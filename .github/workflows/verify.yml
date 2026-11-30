@@ -21,23 +21,49 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      # verify is a required check on dev, so a paths filter on the trigger would leave a PR that
+      # skips it waiting forever. The job runs and passes instead. Typecheck and build read only
+      # src/, public/ and the root config, so supabase/, kg/, docs/ and top-level Markdown cannot
+      # change their result. HEAD^1 is the base: a pull_request run checks out the merge commit.
+      - name: Does this change reach the app build?
+        id: scope
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          changed=$(git diff --name-only HEAD^1 HEAD)
+          printf '%s\n' "$changed"
+          if printf '%s\n' "$changed" | grep -qvE '^(supabase/|kg/|docs/|[^/]+\.md$)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Only supabase/, kg/, docs/ or top-level Markdown changed, so typecheck and build were skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.scope.outputs.run == 'true'
         with:
           node-version: 22
+          cache: npm
 
-      # No package-lock.json (bun.lock is the committed lockfile), so `npm ci` cannot run.
-      - run: npm install
+      - if: steps.scope.outputs.run == 'true'
+        run: npm ci --no-audit --no-fund
 
       - name: Triage classifier tests
+        if: steps.scope.outputs.run == 'true'
         run: npm run test:triage
 
       - name: Guard suite
+        if: steps.scope.outputs.run == 'true'
         run: npm run test:guards
 
       - name: Typecheck
+        if: steps.scope.outputs.run == 'true'
         run: npm run typecheck
 
       - name: Build
+        if: steps.scope.outputs.run == 'true'
         run: npm run build
         env:
           NODE_ENV: production
