@@ -68,7 +68,7 @@ To serve it on a public URL for a claude.ai connector, see [On a public URL](kg/
 ### Benchmark
 
 <!-- kg-mcp-benchmark:start -->
-Graph: 653 nodes, 973 links, export of 2026-11-18. Server 0.2.0.
+Graph: 653 nodes, 973 links, export of 2026-11-18. Server 2.0.0.
 
 | | Result |
 |---|---|
@@ -79,8 +79,8 @@ Graph: 653 nodes, 973 links, export of 2026-11-18. Server 0.2.0.
 | Hide a real tie: the hidden end is among the first ten `find_related` lists after the start's direct ties (1,696 cases) | **67%** (68% looking up to 8 links) |
 | The same for `get_neighbors`, which lists by distance alone | 50% (52% walking through hubs) |
 | Strengths equal to a slow second version of the rule, exactly | **581 of 581** starting nodes |
-| A `find_related` call (median; 95th percentile) | 12 ms; 18 ms |
-| A `find_paths` call | 7 ms; 15 ms |
+| A `find_related` call (median; 95th percentile) | 12 ms; 21 ms |
+| A `find_paths` call | 9 ms; 22 ms |
 | A `find_related` reply (median; largest of the 117 timed) | 13.9 kB; 18.4 kB |
 
 <details><summary>All 42 questions, both ways</summary>

@@ -177,6 +177,8 @@ while the export writes `bbqs:<slot>`, so only 9 of 139 paths match (#422).
 | `explorer_geocode.py` | Curated `org name -> (lat, lng)` table for the Explorer's globe/map views. |
 | `explorer/index.html` | **BBQS Explorer** — single-file D3 v7 app: draggable globe → US map → triple/relationship panel. No build step. |
 | `mcp_server.py` | **MCP server**: read-only traversal of an exported graph for AI clients, over stdio or HTTP. No database, no credentials (see [MCP server](#mcp-server-read-the-graph-from-an-ai-client)). |
+| `Dockerfile` / `.dockerignore` | The MCP server as a container for a host that runs one: the server, its two libraries, the schema and the committed export, nothing else (see [On a public URL](#on-a-public-url)). |
+| `server.json` | The MCP server's entry for the official MCP registry: its name, version and public URL (see [In the MCP registry](#in-the-mcp-registry)). |
 | `test_mcp_server.py` | Its tests: a hand-built graph with known answers, the competency questions through the server, cross-file guards, and the protocol over stdio and HTTP. |
 | `requirements-mcp.txt` | Pinned deps for the server alone: `rdflib` and the MCP SDK. |
 | `bench_mcp_server.py` | Benchmark for the server: all 42 competency questions asked over MCP, as SPARQL and without it; the ranking against distance alone; the speed. Writes the results block in the main `README.md`. |
@@ -640,16 +642,75 @@ the code you read, until you change the id.
 ### On a public URL
 
 A client that cannot start a local process (a claude.ai connector) needs a URL. GitHub Pages
-serves files and cannot run it, so it needs a host that runs a Python process from the repository.
-There: install `kg/requirements-mcp.txt`, and start it with
+serves files and cannot run a server, so this needs a host that runs a container. The container is
+[`Dockerfile`](Dockerfile): the server, its two pinned libraries, the schema, and the committed
+export for when the published copy cannot be read. It holds no secret and connects to no database.
+
+```bash
+docker build -t bbqs-kg-mcp kg
+```
+
+```bash
+docker run --rm -p 8000:8000 bbqs-kg-mcp
+```
+
+Inside, it runs the server as
 
 ```bash
 python kg/mcp_server.py --http --host 0.0.0.0 --no-sparql --allow-host neuromcp.brain-bbqs.org
 ```
 
-It serves MCP at `/mcp` and a health check at `/health`, on `$PORT` (8000 if the host sets none).
-Point a CNAME record for `neuromcp` at the address the host gives, let the host provide HTTPS, and
-add `https://neuromcp.brain-bbqs.org/mcp` as a connector. Nothing in this repo deploys it.
+(the name is `BBQS_KG_ALLOWED_HOSTS` in the Dockerfile, which a host can set without a rebuild). It
+serves MCP at `/mcp` and a health check at `/health`, on `$PORT` (8000 if the host sets none).
+Built and run on this export: about 85 MB of memory, ready a few seconds after it starts, the same
+answers as the server run from a checkout. It keeps no session, so it can be restarted, or run as
+several copies, at any time. Any host that builds a Dockerfile will do; the smallest size is enough.
+
+To put it on its name:
+
+1. On the host, create a web service from this repository: Dockerfile `kg/Dockerfile`, build
+   context `kg`, health check `/health`.
+2. Add `neuromcp.brain-bbqs.org` there as a custom domain. The host then shows the DNS record it
+   wants.
+3. Where the DNS of `brain-bbqs.org` is managed, create that record (a CNAME for `neuromcp`). The
+   host issues the certificate once the record is visible.
+4. `https://neuromcp.brain-bbqs.org/health` then answers with the version and the number of nodes,
+   and `https://neuromcp.brain-bbqs.org/mcp` can be added to a client as a connector.
+
+Nothing in this repo deploys it. It serves the copy of the graph the site publishes and re-reads it
+every hour, so a new export needs no new deploy; only a change to the server does. For another
+name, change it in three places, which `test_mcp_server.py` holds equal: the `url` in
+`server.json`, `BBQS_KG_ALLOWED_HOSTS` in the Dockerfile, and this section.
+
+#### In the MCP registry
+
+[`server.json`](server.json) is this server's entry for the
+[official MCP registry](https://registry.modelcontextprotocol.io): the name
+`io.github.brain-bbqs/neuro-mcp`, the URL above, and no package, because there is nothing to
+install. Versions 1.0.0 to 1.1.1 of that name were an npm package from another repository. The
+registry offers the highest version of a name, which is why this server is 2.0.0.
+
+The registry requires the URL to answer, so publish after step 4, from this folder, with the
+registry's `mcp-publisher`:
+
+```bash
+mcp-publisher validate
+```
+
+```bash
+mcp-publisher login github --token "$TOKEN"
+```
+
+```bash
+mcp-publisher publish
+```
+
+The name belongs to the organization, so the registry wants proof that the publisher is an owner
+of `brain-bbqs`: `$TOKEN` is a classic personal access token with the `read:org` scope and nothing
+else. `mcp-publisher login github` without a token grants a personal name only, and GitHub Actions
+(OIDC) is the other way the registry accepts. The registry checks who owns the name, not who owns
+the URL. A published version cannot be changed: a change to the entry is a new version, in
+`server.json` and in `__version__` together.
 
 There is no sign-in: anyone who can reach it can read whatever the served file holds, which is why
 it should only ever serve the public export (see below), and why SPARQL is left off. `--allow-host`

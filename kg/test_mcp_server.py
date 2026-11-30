@@ -31,6 +31,7 @@ import threading
 import time
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import Counter
 from fractions import Fraction
@@ -1936,6 +1937,92 @@ class OnAPublicUrl(unittest.TestCase):
         self.assertEqual(ask("evil.example"), 421)                                      # not another name
         self.assertEqual(ask("kg.example.org", origin="https://evil.example"), 403)    # nor a page elsewhere
         self.assertEqual(ask("kg.example.org", origin="https://kg.example.org"), 200)
+
+
+class TheRegistryListing(unittest.TestCase):
+    """kg/server.json is the entry for the official MCP registry, and kg/Dockerfile is how a host runs
+    the server behind the URL that entry gives. The public name is written in both and in the README,
+    the version in the entry and in the server: nothing but these tests holds them equal."""
+
+    PREVIOUS = (1, 1, 1)      # the name's last version before this server: an npm package from another repository
+
+    @classmethod
+    def setUpClass(cls):
+        cls.listing = json.loads((HERE / "server.json").read_text(encoding="utf8"))
+        cls.url = cls.listing["remotes"][0]["url"]
+        cls.host = urllib.parse.urlsplit(cls.url).hostname
+        cls.dockerfile = (HERE / "Dockerfile").read_text(encoding="utf8")
+        cls.readme = (HERE / "README.md").read_text(encoding="utf8")
+
+    def instructions(self, word):
+        return [line.split(None, 1)[1].strip() for line in self.dockerfile.splitlines() if line.startswith(word + " ")]
+
+    def test_the_entry_keeps_the_registry_s_rules(self):
+        # The rules of the registry's 2025-12-11 schema that a hand edit is likely to break.
+        listing = self.listing
+        self.assertEqual(listing["$schema"], "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json")
+        self.assertRegex(listing["name"], r"^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$")
+        self.assertTrue(listing["name"].startswith("io.github.brain-bbqs/"))     # the organization's name: an owner publishes it
+        self.assertTrue(1 <= len(listing["description"]) <= 100, len(listing["description"]))
+        self.assertTrue(1 <= len(listing["title"]) <= 100)
+        self.assertEqual(sorted(set(listing) - {"$schema", "name", "title", "description", "version", "websiteUrl",
+                                                 "repository", "remotes"}), [])
+        self.assertNotIn("packages", listing)     # hosted only: nothing to install, so no package whose ownership must be proven
+        self.assertEqual(listing["repository"], {"url": "https://github.com/brain-bbqs/bbqs-app", "source": "github",
+                                                 "id": "1139193978", "subfolder": "kg"})
+        self.assertTrue((HERE.parent / listing["repository"]["subfolder"] / "mcp_server.py").samefile(SERVER))
+        self.assertEqual(listing["websiteUrl"], "https://brain-bbqs.org/")
+
+    def test_it_lists_the_one_url_the_server_answers_on(self):
+        self.assertEqual(self.listing["remotes"], [{"type": "streamable-http", "url": f"https://{self.host}/mcp"}])
+        self.assertRegex(self.host, r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")
+
+    def test_the_version_listed_is_the_one_the_server_reports_and_the_registry_offers(self):
+        self.assertEqual(self.listing["version"], m.__version__)
+        self.assertRegex(m.__version__, r"^\d+\.\d+\.\d+$")
+        # The registry offers the highest semantic version of a name. Below the npm package's last
+        # one, this server would be listed and never offered.
+        self.assertGreater(tuple(int(part) for part in m.__version__.split(".")), self.PREVIOUS)
+
+    def test_the_container_starts_the_server_for_the_listed_name(self):
+        environment = dict(pair.split("=", 1) for line in self.instructions("ENV") for pair in line.split())
+        (command,) = self.instructions("CMD")
+        command = json.loads(command)
+        self.assertEqual(command[:2], ["python", "mcp_server.py"])
+        with mock.patch.dict(os.environ, {"PORT": "", "BBQS_KG_SOURCE": "", **environment}):
+            args = m.command_line(command[2:])
+        self.assertEqual((args.http, args.host, args.port, args.no_sparql, args.source or None),
+                         (True, "0.0.0.0", 8000, True, None))
+        self.assertEqual(args.allow_host, [self.host])        # so /mcp answers that name, and refuses any other
+        self.assertEqual(self.instructions("EXPOSE"), ["8000"])
+        (user,) = self.instructions("USER")
+        self.assertNotIn(user, ("root", "0"))
+
+    def test_the_container_holds_what_the_server_reads_laid_out_as_here(self):
+        needed = {"requirements-mcp.txt", "mcp_server.py", m.SCHEMA_FILE.name, str(m.BUNDLED_EXPORT.relative_to(HERE))}
+        copied = set()
+        for line in self.instructions("COPY"):
+            *sources, target = line.split()
+            for source in sources:
+                # each file lands where the server looks for it: at the same path as in this folder
+                landed = target + Path(source).name if target.endswith("/") else target
+                self.assertEqual(os.path.normpath(landed), source, line)
+                copied.add(source)
+        self.assertEqual(copied, needed)
+        self.assertIn(["pip", "install", "--no-cache-dir", "-r", "requirements-mcp.txt"],
+                      [line.split() for line in self.instructions("RUN")])
+        ignore = [line.strip() for line in (HERE / ".dockerignore").read_text(encoding="utf8").splitlines()]
+        ignore = [line for line in ignore if line and not line.startswith("#")]
+        self.assertEqual(ignore[0], "*")                       # the build is sent nothing ...
+        self.assertEqual({line[1:] for line in ignore if line.startswith("!")}, needed)   # ... but these
+
+    def test_the_readme_gives_the_same_name(self):
+        for readme in (self.readme, (HERE.parent / "README.md").read_text(encoding="utf8")):
+            hosts = set(re.findall(r"https://([a-z0-9.-]+)/mcp\b", readme)) | set(re.findall(r"--allow-host ([a-z0-9.-]+)", readme))
+            self.assertLessEqual(hosts, {self.host})
+        self.assertIn(f"https://{self.host}/mcp", self.readme)
+        self.assertIn(f"--allow-host {self.host}", self.readme)
+        self.assertIn(self.listing["name"], self.readme)
 
 
 class Guards(unittest.TestCase):

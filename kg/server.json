@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.brain-bbqs/neuro-mcp",
+  "title": "NeuroMCP: BBQS knowledge graph",
+  "description": "Read-only BBQS consortium knowledge graph: projects, people, papers, datasets, tools, devices.",
+  "websiteUrl": "https://brain-bbqs.org/",
+  "repository": {
+    "url": "https://github.com/brain-bbqs/bbqs-app",
+    "source": "github",
+    "id": "1139193978",
+    "subfolder": "kg"
+  },
+  "version": "2.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://neuromcp.brain-bbqs.org/mcp"
+    }
+  ]
+}

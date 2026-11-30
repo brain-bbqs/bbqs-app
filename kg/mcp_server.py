@@ -70,7 +70,10 @@ from rdflib.plugins.sparql import prepareQuery
 from rdflib.plugins.sparql.parserutils import CompValue
 from rdflib.util import guess_format
 
-__version__ = "0.2.0"
+# Also the `version` in server.json, the entry for the MCP registry (a test holds them equal). 2.x
+# because the registry offers the highest version of a name, and the name this is listed under,
+# io.github.brain-bbqs/neuro-mcp, was an npm package from another repository up to 1.1.1.
+__version__ = "2.0.0"
 
 HERE = Path(__file__).resolve().parent
 BUNDLED_EXPORT = HERE / "export" / "bbqs.ttl"
