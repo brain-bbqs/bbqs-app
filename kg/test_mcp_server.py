@@ -1944,7 +1944,7 @@ class TheRegistryListing(unittest.TestCase):
     the server behind the URL that entry gives. The public name is written in both and in the README,
     the version in the entry and in the server: nothing but these tests holds them equal."""
 
-    PREVIOUS = (1, 1, 1)      # the name's last version before this server: an npm package from another repository
+    PREVIOUS = (1, 1, 1)      # the one version the registry holds under the name: an npm package from another repository
 
     @classmethod
     def setUpClass(cls):

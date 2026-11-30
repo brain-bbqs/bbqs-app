@@ -687,8 +687,8 @@ name, change it in three places, which `test_mcp_server.py` holds equal: the `ur
 [`server.json`](server.json) is this server's entry for the
 [official MCP registry](https://registry.modelcontextprotocol.io): the name
 `io.github.brain-bbqs/neuro-mcp`, the URL above, and no package, because there is nothing to
-install. Versions 1.0.0 to 1.1.1 of that name were an npm package from another repository. The
-registry offers the highest version of a name, which is why this server is 2.0.0.
+install. The registry holds that name at version 1.1.1, an npm package from another repository,
+and it offers the highest version of a name, which is why this server is 2.0.0.
 
 The registry requires the URL to answer, so publish after step 4, from this folder, with the
 registry's `mcp-publisher`:
