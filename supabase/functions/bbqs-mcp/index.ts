@@ -489,9 +489,12 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
 
   T("group_audit", {
     description: "[curator] Diff LIVE Google Group membership against the roster. action=audit writes nothing; action=repair adds the missing, never removes. 'In Google' minus 'Expected' is NOT drift (expected counts primary addresses only). Trust 'missing' and the unentitled list.",
-    parameters: obj({ action: { type: "string", enum: ["audit", "repair"] } }),
+    parameters: obj({ action: { type: "string", enum: ["audit", "repair", "reconcile"],
+      description: "reconcile closes onboarding steps live state already satisfies (Slack, groups, roster, questionnaire, welcome); it also runs daily" } }),
     handler: async (a: { action?: string }) =>
-      text(await callFunction(jwt, "group-audit", { action: a.action === "repair" ? "repair" : "audit" })),
+      text(await callFunction(jwt, "group-audit", {
+        action: a.action === "repair" || a.action === "reconcile" ? a.action : "audit",
+      })),
   });
 
   T("send_welcome_email", {
