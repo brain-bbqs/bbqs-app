@@ -1,0 +1,7 @@
+# The image is built from four files (see Dockerfile). Nothing else in kg/ is sent to the build:
+# not the harness, not the fixtures, not the Inspector pages.
+*
+!requirements-mcp.txt
+!mcp_server.py
+!bbqs.owl.ttl
+!export/bbqs.ttl
