@@ -156,10 +156,18 @@ jobs:
           else
             echo "Sandbox connection will use SANDBOX_SUPABASE_DB_URL."
           fi
+          # This job writes production's schema and data into the sandbox database. A sandbox
+          # variable or secret that names production would write them back into production.
+          if [ "${SANDBOX_REF}" = "${PRODUCTION_REF}" ] || [[ "${SANDBOX_DB_URL}" == *"${PRODUCTION_REF}"* ]]; then
+            echo "::error::The sandbox project ref or SANDBOX_SUPABASE_DB_URL names production (${PRODUCTION_REF}). Point them at the sandbox project."
+            exit 1
+          fi
         env:
           SANDBOX_DB_URL: ${{ secrets.SANDBOX_SUPABASE_DB_URL }}
           SANDBOX_DB_PASSWORD: ${{ secrets.SANDBOX_DB_PASSWORD }}
           SANDBOX_DB_HOST: ${{ secrets.SANDBOX_DB_HOST || vars.SANDBOX_DB_HOST }}
+          SANDBOX_REF: ${{ vars.SANDBOX_PROJECT_REF || 'vzfsndsqveacpefoqwsu' }}
+          PRODUCTION_REF: vpexxhfpvghlejljwpvt
 
       - name: Normalize sandbox DB URL
         run: source .github/scripts/pg-url-normalize.sh SANDBOX_DB_URL SANDBOX_URL_SAFE
@@ -228,8 +236,10 @@ jobs:
   build-deploy:
     name: 4. Build + publish to sandbox repo
     needs: sandbox
-    # `sandbox` is skipped on push; a failed or cancelled clone still blocks the deploy.
-    if: ${{ !cancelled() && (needs.sandbox.result == 'success' || needs.sandbox.result == 'skipped') }}
+    # `sandbox` is skipped on push, so a push may deploy without it. A manual run may not:
+    # there `sandbox` is also reported as skipped when verify-prod stops on drift or the
+    # approval is rejected (a job whose needs failed is skipped), and that run must stop.
+    if: ${{ !cancelled() && (needs.sandbox.result == 'success' || (github.event_name == 'push' && needs.sandbox.result == 'skipped')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -350,7 +360,8 @@ jobs:
         if: ${{ inputs.deploy_pages || github.event_name == 'push' }}
         env:
           TARGET_REPO: ${{ vars.SANDBOX_PAGES_REPO || 'brain-bbqs/bbqs-app-sandbox' }}
-          SOURCE_BRANCH: ${{ vars.SANDBOX_SOURCE_BRANCH || 'main' }}
+          # The branch that was built (dev on a push), so the mirror's branch names match.
+          SOURCE_BRANCH: ${{ vars.SANDBOX_SOURCE_BRANCH || github.ref_name }}
           PAT: ${{ secrets.SANDBOX_GITHUB_PAT }}
         run: |
           set -euo pipefail
@@ -461,7 +472,8 @@ jobs:
 
       - name: Run smoke suite
         id: smoke
-        continue-on-error: ${{ inputs.smoke_soft_fail }}
+        # A push has no inputs; `== true` is a boolean either way.
+        continue-on-error: ${{ inputs.smoke_soft_fail == true }}
         env:
           BASE_URL: ${{ env.BASE_URL }}
           EDGE_FUNCTIONS_DEPLOYED: ${{ steps.edgefn.outputs.deployed }}
