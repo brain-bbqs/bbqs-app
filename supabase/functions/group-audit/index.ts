@@ -8,10 +8,13 @@
 //
 // POST { action: "audit" }  -> per-group counts + the exact drift, writes nothing.
 // POST { action: "repair" } -> adds the missing members (never removes; removals stay manual).
+// POST { action: "reconcile" } -> passes live membership to reconcile_onboarding_steps(), which
+//   closes onboarding steps the real systems already satisfy. Run daily by cron (service role).
 //
 // Deploy: supabase functions deploy group-audit
 // Needs the same secrets as sync-member-groups: GOOGLE_CLIENT_ID / _SECRET / _REFRESH_TOKEN.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { bearerOf, isServiceRole } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -165,16 +168,24 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
     const { action, group: bodyGroup, email: bodyEmail, groups: bodyGroups } = await req.json().catch(() => ({}));
-    const authHeader = req.headers.get("Authorization") || "";
-    const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: userData } = await supa.auth.getUser();
-    const uid = userData?.user?.id;
-    if (!uid) return json({ ok: false, error: "Not authenticated" }, 401);
-    const { data: roles } = await supa.from("user_roles").select("role").eq("user_id", uid);
-    if (!(roles || []).some((r: { role: string }) => r.role === "admin" || r.role === "curator")) {
-      return json({ ok: false, error: "Admin or curator only" }, 403);
+    // The service role (the daily cron) may only read and reconcile; every change to Google
+    // membership still needs a signed-in admin or curator.
+    if (await isServiceRole(bearerOf(req))) {
+      if (action !== "audit" && action !== "reconcile") {
+        return json({ ok: false, error: "The service role may only audit or reconcile" }, 403);
+      }
+    } else {
+      const authHeader = req.headers.get("Authorization") || "";
+      const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: userData } = await supa.auth.getUser();
+      const uid = userData?.user?.id;
+      if (!uid) return json({ ok: false, error: "Not authenticated" }, 401);
+      const { data: roles } = await supa.from("user_roles").select("role").eq("user_id", uid);
+      if (!(roles || []).some((r: { role: string }) => r.role === "admin" || r.role === "curator")) {
+        return json({ ok: false, error: "Admin or curator only" }, 403);
+      }
     }
 
     // OFFBOARD REMOVAL: remove ONE named member from an explicit list of groups, as computed by
@@ -290,6 +301,7 @@ Deno.serve(async (req) => {
     }
 
     let repaired = 0;
+    const inGoogle: Record<string, string[]> = {};
 
     const alreadyMember: string[] = [];
 
@@ -301,6 +313,7 @@ Deno.serve(async (req) => {
     for (const [group, wanted] of Object.entries(expect)) {
       const actualRows = await listGroupMembers(group, token);
       const actual = new Set(actualRows.map((r) => r.email));
+      inGoogle[group] = [...actual];
       const roleOf = new Map(actualRows.map((r) => [r.email, r.role]));
       const missing = [...wanted].filter((e) => !actual.has(e) && !(alt[e] ?? []).some((a) => actual.has(a)));
       // EXTRA = in the Google Group but not entitled by the KG. Reported by ADDRESS (not just a
@@ -373,12 +386,28 @@ Deno.serve(async (req) => {
       }
     }
 
+    // A failed listing throws above, so nothing is reconciled against a partial picture. A group
+    // that was never listed is left out, and its steps stay as they are.
+    let reconciled: unknown;
+    if (action === "reconcile") {
+      const steps: Record<string, string> = {
+        consortium_group: CONSORTIUM, pi_group: PI_GROUP, young_investigators_group: YI_GROUP,
+      };
+      const in_groups = Object.fromEntries(
+        Object.entries(steps).filter(([, g]) => g in inGoogle).map(([step, g]) => [step, inGoogle[g]]),
+      );
+      const { data: rec, error: recErr } = await admin.rpc("reconcile_onboarding_steps", { _in_groups: in_groups });
+      if (recErr) failures.push(`reconcile_onboarding_steps: ${recErr.message}`);
+      reconciled = rec;
+    }
+
     const summary = Object.fromEntries(Object.entries(groups).map(([g, v]) => [g, {
       expected: (expect[g] ?? new Set()).size, in_google: v.actual_count, missing: v.missing.length, extra: v.extra_count,
     }]));
     return json({
       ok: failures.length === 0,
-      action: action === "repair" ? "repair" : "audit",
+      action: action === "repair" || action === "reconcile" ? action : "audit",
+      reconciled,
       summary,
       missing_by_group: Object.fromEntries(Object.entries(groups).map(([g, v]) => [g, v.missing])),
       extra_by_group: Object.fromEntries(Object.entries(groups).map(([g, v]) => [g, (v as { extra?: string[] }).extra ?? []])),

@@ -102,9 +102,9 @@ export default function AdminConsole() {
         </TabsContent>
 
         <TabsContent value="onboarding" className="mt-0">
-          <div className="mb-4"><SlackBacklogPanel /></div>
           <WorkingGroupRequestsPanel />
           <OnboardingPipelinePanel embedded />
+          <div className="mt-6"><SlackBacklogPanel /></div>
         </TabsContent>
 
         <TabsContent value="add-project" className="mt-0">

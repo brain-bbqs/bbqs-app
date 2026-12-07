@@ -58,7 +58,8 @@ const CURATOR_TOOLS = new Set([
   "onboard_member", "sync_member_groups", "group_audit", "send_welcome_email", "slack_channels",
   "set_onboarding_step", "offboard_member", "add_funding_opportunity", "refresh_grant_from_reporter",
   "create_grant", "repoint_grant", "detect_grant_renumbers", "confirm_species_candidate",
-  "add_resource", "set_suggestion_status", "import_questionnaire_response",
+  "add_resource", "set_suggestion_status", "import_questionnaire_response", "onboarding_digest",
+  "revoke_role", "set_dandiset_hidden",
 ]);
 
 type Caller = { id: string; email: string; roles: string[]; isCurator: boolean };
@@ -161,8 +162,56 @@ function requiredTier(bodyText: string): "public" | "member" | "curator" {
   return tier;
 }
 
-function buildServer(jwt: string, caller: Caller | null) {
-  const mcp = new McpServer({ name: "bbqs-mcp", version: "3.3.0" });
+// Served by Pages from public/brand/. PNG first: the MCP spec requires clients that show icons to
+// support PNG, while SVG support is optional.
+const ICONS = [
+  { src: "https://brain-bbqs.org/brand/bbqs-mcp-icon-256.png", mimeType: "image/png", sizes: ["256x256"] },
+  { src: "https://brain-bbqs.org/brand/bbqs-mcp-icon-512.png", mimeType: "image/png", sizes: ["512x512"] },
+  { src: "https://brain-bbqs.org/brand/bbqs-mcp-icon.svg", mimeType: "image/svg+xml", sizes: ["any"] },
+];
+
+const tierOf = (n: string): "public" | "member" | "curator" =>
+  CURATOR_TOOLS.has(n) ? "curator" : MEMBER_TOOLS.has(n) ? "member" : "public";
+
+/** The tools/call and initialize messages in a JSON-RPC body (one message or a batch). */
+function rpcMessages(bodyText: string): Array<{ method: string; params?: { name?: string; arguments?: unknown; clientInfo?: { name?: string; version?: string } } }> {
+  try {
+    const parsed = JSON.parse(bodyText);
+    return (Array.isArray(parsed) ? parsed : [parsed])
+      .filter((m) => m?.method === "tools/call" || m?.method === "initialize");
+  } catch {
+    return [];
+  }
+}
+
+type RequestMeta = { userAgent: string | null; sessionId: string | null };
+type CallLog = {
+  tool: string; tier: string; outcome: "ok" | "error" | "refused"; error?: string | null;
+  durationMs?: number | null; args?: unknown; method?: string; clientName?: string | null;
+};
+
+/** One row in mcp_usage_log. Sent under the caller's JWT so the row names them, or the anon key when
+ *  there is none. Best-effort: a logging failure never touches the call. Until migration
+ *  20261104120000 is applied log_mcp_usage knows only the first five parameters, so fall back. */
+async function logCall(jwt: string, meta: RequestMeta, e: CallLog, clientTag?: string) {
+  const token = jwt || ANON_KEY;
+  const base = { _tool: e.tool, _tier: e.tier, _ok: e.outcome === "ok", _error: e.error ?? null, _duration_ms: e.durationMs ?? null };
+  try {
+    await rpc(token, "log_mcp_usage", {
+      ...base, _outcome: e.outcome, _args: e.args ?? null, _method: e.method ?? "tools/call",
+      _client_name: e.clientName ?? null, _user_agent: meta.userAgent, _session_id: meta.sessionId,
+    }, clientTag);
+  } catch {
+    try { await rpc(token, "log_mcp_usage", base, clientTag); } catch { /* best-effort */ }
+  }
+}
+
+function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
+  const mcp = new McpServer({ name: "bbqs-mcp", version: "3.4.0" });
+  // mcp-lite 0.10 builds serverInfo from name and version only and returns that same object in the
+  // initialize result, so the spec's display fields (title, websiteUrl, icons) are set on it here.
+  const serverInfo = (mcp as unknown as { serverInfo?: Record<string, unknown> }).serverInfo;
+  if (serverInfo) Object.assign(serverInfo, { title: "BBQS", websiteUrl: "https://brain-bbqs.org", icons: ICONS });
   const obj = (properties: Record<string, unknown>, required?: string[]) =>
     ({ type: "object" as const, properties, ...(required ? { required } : {}) });
 
@@ -171,9 +220,6 @@ function buildServer(jwt: string, caller: Caller | null) {
   const _clientTag = caller ? `bbqs-mcp:${caller.email}` : "bbqs-mcp";
   const restC = (path: string, init?: RequestInit) => rest(jwt, path, init, _clientTag);
   const rpcC = (fn: string, args: unknown) => rpc(jwt, fn, args, _clientTag);
-
-  const toolTier = (n: string): "public" | "member" | "curator" =>
-    CURATOR_TOOLS.has(n) ? "curator" : MEMBER_TOOLS.has(n) ? "member" : "public";
 
   // Register every tool through T: a thrown error becomes a returned isError result carrying the
   // REAL message. Without it mcp-lite flattens a PostgREST error ("duplicate key", "malformed
@@ -194,11 +240,10 @@ function buildServer(jwt: string, caller: Caller | null) {
           ok = false; errMsg = e instanceof Error ? e.message : String(e);
           return { content: [{ type: "text" as const, text: `Error: ${errMsg}` }], isError: true };
         } finally {
-          try {
-            await rpcC("log_mcp_usage", {
-              _tool: name, _tier: toolTier(name), _ok: ok, _error: errMsg, _duration_ms: Date.now() - t0,
-            });
-          } catch { /* usage logging is best-effort */ }
+          await logCall(jwt, meta, {
+            tool: name, tier: tierOf(name), outcome: ok ? "ok" : "error", error: errMsg,
+            durationMs: Date.now() - t0, args: a,
+          }, _clientTag);
         }
       },
     });
@@ -304,6 +349,13 @@ function buildServer(jwt: string, caller: Caller | null) {
     },
   });
 
+  T("onboarding_digest", {
+    description: "[curator] The weekly stuck-onboarding digest: everyone the pipeline flags is_stuck, with days stuck, grants, each open step and the tool that unblocks it. dry_run (default true) returns it without sending. dry_run=false emails it to dcaic-admin@ now, which is OUTWARD-FACING, so confirm with the human first. It also sends itself every Monday.",
+    parameters: obj({ dry_run: { type: "boolean", description: "default true: return the digest, do not email it" } }),
+    handler: async (a: { dry_run?: boolean }) =>
+      text(await callFunction(jwt, "onboarding-stuck-digest", { dry_run: a.dry_run !== false })),
+  });
+
   T("recent_onboardings", {
     description: "[curator] Most recently ADDED people, newest first — the right answer to \"who joined / was last onboarded recently\". Ordered by created_at, NOT onboarding_completed_at (which is null for most and excludes in-flight additions, so it answers a different question).",
     parameters: obj({ limit: { type: "number", description: "default 10, max 50" } }),
@@ -348,6 +400,37 @@ function buildServer(jwt: string, caller: Caller | null) {
     },
   });
 
+  T("revoke_role", {
+    description: "[admin] Remove a role (admin, curator or member) from an account, by email or user_id. The database lets only admins change roles; refuses to remove the last admin. whois first to confirm the account. Revoke-only by design: granting admin is not an MCP capability. THE tool for \"take admin/curator away from X\" — do not write SQL.",
+    parameters: obj({
+      email: { type: "string" }, user_id: { type: "string" },
+      role: { type: "string", enum: ["admin", "curator", "member"] },
+    }, ["role"]),
+    handler: async (a: { email?: string; user_id?: string; role: string }) => {
+      if (!["admin", "curator", "member"].includes(a.role)) throw new Error("role must be admin, curator or member");
+      let uid = a.user_id;
+      if (!uid) {
+        if (!a.email) throw new Error("Provide email or user_id");
+        const who = await rpcC("admin_lookup_user", { _user_id: null, _email: a.email }) as { found?: boolean; user_id?: string };
+        if (!who?.found || !who.user_id) throw new Error(`No account for ${a.email}`);
+        uid = who.user_id;
+      }
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uid)) throw new Error("user_id must be a UUID");
+      if (a.role === "admin") {
+        const admins = await restC("user_roles?select=user_id&role=eq.admin") as Array<{ user_id: string }>;
+        if (admins.every((r) => r.user_id === uid)) throw new Error("Refusing to remove the last admin");
+      }
+      const rows = await restC(`user_roles?user_id=eq.${uid}&role=eq.${a.role}`, {
+        method: "DELETE", headers: { Prefer: "return=representation" },
+      });
+      // RLS turns a forbidden DELETE into zero rows rather than an error.
+      if (!Array.isArray(rows) || !rows.length) {
+        throw new Error(`Nothing removed: ${a.email ?? uid} does not hold ${a.role}, or this account may not change roles`);
+      }
+      return text({ removed: rows, note: "Takes effect on the account's next request; an existing session token keeps working until it expires." });
+    },
+  });
+
   T("find_person", {
     description: "[curator] Find people by email, name fragment, or grant number. Also searches secondary_emails, where alias duplicates hide. Returns roster roles too (grant role ≠ consortium role, #283).",
     parameters: obj({ query: { type: "string" } }, ["query"]),
@@ -378,7 +461,7 @@ function buildServer(jwt: string, caller: Caller | null) {
     description: "[curator] Create/update a person and optionally link a grant roster, seeding their checklist. The roster link is load-bearing: pi@ derives from grant_investigators, not the role label. Raises 42P01 if the person has both an emailed record and an email-less name twin — find_person first when unsure.",
     parameters: obj({
       email: { type: "string" }, name: { type: "string" },
-      role: { type: "string", description: "contact_pi, co_pi, mpi, co-investigator, postdoc, graduate_student, research_staff" },
+      role: { type: "string", description: "contact_pi, co_pi, mpi, co-investigator, postdoc, graduate_student, research_staff, collaborator (someone not on the award or not in the awardee lab)" },
       grant_id: { type: "string" },
       working_groups: { type: "array", items: { type: "string" } },
       institution: { type: "string" },
@@ -406,9 +489,12 @@ function buildServer(jwt: string, caller: Caller | null) {
 
   T("group_audit", {
     description: "[curator] Diff LIVE Google Group membership against the roster. action=audit writes nothing; action=repair adds the missing, never removes. 'In Google' minus 'Expected' is NOT drift (expected counts primary addresses only). Trust 'missing' and the unentitled list.",
-    parameters: obj({ action: { type: "string", enum: ["audit", "repair"] } }),
+    parameters: obj({ action: { type: "string", enum: ["audit", "repair", "reconcile"],
+      description: "reconcile closes onboarding steps live state already satisfies (Slack, groups, roster, questionnaire, welcome); it also runs daily" } }),
     handler: async (a: { action?: string }) =>
-      text(await callFunction(jwt, "group-audit", { action: a.action === "repair" ? "repair" : "audit" })),
+      text(await callFunction(jwt, "group-audit", {
+        action: a.action === "repair" || a.action === "reconcile" ? a.action : "audit",
+      })),
   });
 
   T("send_welcome_email", {
@@ -551,6 +637,28 @@ function buildServer(jwt: string, caller: Caller | null) {
     },
   });
 
+  T("set_dandiset_hidden", {
+    description: "[curator] Hide or unhide EMBER dandisets, by dandiset id. A hidden dandiset stays in the mirror (dandisets) but loses its resources row, so it leaves the Resources page, search and the knowledge graph, and the nightly ember-dandiset-sync will not recreate it. Use it for test uploads, smoke tests and placeholders. Unhiding recreates the resource at once. A reason is required to hide. THE tool for \"take these datasets off the Resources page\" — do not write SQL.",
+    parameters: obj({
+      dandiset_ids: { type: "array", items: { type: "string" }, description: "six-digit EMBER ids, e.g. ['000559', '000560']" },
+      hidden: { type: "boolean", description: "true (default) hides; false unhides" },
+      reason: { type: "string", description: "why, e.g. 'IDP integration test upload'; required to hide" },
+    }, ["dandiset_ids"]),
+    handler: async (a: { dandiset_ids: unknown; hidden?: boolean | string; reason?: string }) => {
+      const ids = coerceArray(a.dandiset_ids).map((x) => String(x).trim()).filter(Boolean);
+      if (!ids.length) throw new Error("dandiset_ids must contain at least one id");
+      const bad = ids.filter((x) => !/^\d{6}$/.test(x));
+      if (bad.length) throw new Error(`Not six-digit dandiset ids: ${bad.join(", ")}`);
+      return text(await rpcC("set_dandiset_hidden", {
+        _dandiset_ids: ids,
+        // Only an explicit false unhides, as with confirm_species_candidate's replace.
+        _hidden: !(a.hidden === false || a.hidden === "false"),
+        _reason: a.reason ?? null,
+        _instance: "ember",
+      }));
+    },
+  });
+
   T("add_funding_opportunity", {
     description: "[curator] Add/refresh a funding opportunity (NIH/NSF/etc.). fon + title required. UPSERTS on fon (re-running fills gaps, no duplicate) and appears on the public Funding page. THE tool for \"add this solicitation to funding announcements\" — never fall back to SQL.",
     parameters: obj({
@@ -598,7 +706,7 @@ function buildServer(jwt: string, caller: Caller | null) {
     parameters: obj({
       name: { type: "string" },
       category: { type: "string", enum: Object.keys(RESOURCE_CATEGORY_TYPE) },
-      url: { type: "string", description: "Homepage or docs URL" },
+      url: { type: "string", description: "Homepage or docs URL (aliases accepted: link, website, homepage, external_url)" },
       description: { type: "string", description: "One line: what it does" },
       repo_url: { type: "string" },
       version: { type: "string" },
@@ -610,6 +718,12 @@ function buildServer(jwt: string, caller: Caller | null) {
       containerized: { type: "boolean" },
     }, ["name", "category"]),
     handler: async (a: Record<string, any>) => {
+      // Clients guess the link field name; accept common aliases rather than silently dropping the link (#501).
+      if (a.url == null) {
+        for (const k of ["external_url", "link", "website", "homepage", "homepage_url", "docs_url"]) {
+          if (a[k] != null && String(a[k]).trim()) { a.url = a[k]; break; }
+        }
+      }
       const resource_type = RESOURCE_CATEGORY_TYPE[a.category];
       if (!resource_type) throw new Error(`category must be one of: ${Object.keys(RESOURCE_CATEGORY_TYPE).join(", ")}`);
       const meta: Record<string, unknown> = { category: a.category };
@@ -636,7 +750,7 @@ function buildServer(jwt: string, caller: Caller | null) {
         });
         // RLS filters a forbidden UPDATE to zero rows instead of erroring; say so rather than "updated".
         if (!Array.isArray(rows) || !rows.length) {
-          throw new Error(`"${name}" exists (id ${row.id}) but RLS did not let this account update it; nothing changed.`);
+          throw new Error(`"${name}" exists (id ${row.id}) but RLS did not let this account update it; nothing changed. Ask an admin to apply the edit.`);
         }
         return text({ action: "updated", rows });
       }
@@ -662,6 +776,7 @@ app.get("/bbqs-mcp", (c) =>
   c.json({
     name: "bbqs-mcp",
     version: "3.0.0",
+    icons: ICONS,
     description: "BBQS knowledge graph over MCP. Public search anonymously; sign in for member self-service; curators onboard and offboard. One endpoint, step-up OAuth.",
     auth: "OAuth 2.1 via Supabase Auth, on demand. Public tools need no account; the server challenges only when a member or curator tool is called.",
     mcp_endpoint: RESOURCE,
@@ -682,6 +797,21 @@ app.get("/bbqs-mcp/.well-known/oauth-protected-resource", (c) =>
 app.all("/bbqs-mcp/*", async (c) => {
   const req = c.req.raw;
   const jwt = (c.req.header("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  const meta: RequestMeta = {
+    userAgent: c.req.header("User-Agent") ?? null,
+    sessionId: c.req.header("mcp-session-id") ?? null,
+  };
+
+  // The body is read before anything can refuse the request, so a refusal is logged with the tools
+  // it refused.
+  const bodyText = req.method === "POST" ? await req.text() : "";
+  const messages = rpcMessages(bodyText);
+  const calls = messages.filter((m) => m.method === "tools/call");
+  const logRefused = (token: string, error: string) =>
+    Promise.all(calls.map((m) => {
+      const name = String(m.params?.name ?? "");
+      return logCall(token, meta, { tool: name, tier: tierOf(name), outcome: "refused", error, args: m.params?.arguments });
+    }));
 
   // Resolve the caller once if a token was sent. A present-but-invalid token is rejected here so a
   // stale token never silently degrades to anonymous.
@@ -689,6 +819,7 @@ app.all("/bbqs-mcp/*", async (c) => {
   if (jwt) {
     caller = await resolveCaller(jwt);
     if (!caller) {
+      await logRefused("", "invalid_token");
       return c.json({ error: "invalid_token", error_description: "Token is invalid or expired." },
         401, challenge({ error: "invalid_token" }));
     }
@@ -696,11 +827,10 @@ app.all("/bbqs-mcp/*", async (c) => {
 
   // Step-up gate. Peek the JSON-RPC body BEFORE the transport runs, so a call above the caller's
   // tier is refused at the HTTP layer with a proper challenge instead of executing.
-  let bodyText = "";
   if (req.method === "POST") {
-    bodyText = await req.text();
     const tier = requiredTier(bodyText);
     if (tier === "curator" && !caller?.isCurator) {
+      await logRefused(jwt, caller ? "not a curator" : "not signed in");
       return caller
         ? c.json({ error: "insufficient_scope", error_description: `${caller.email} is not a BBQS curator.` },
             403, challenge({ error: "insufficient_scope", scope: "curator" }))
@@ -708,6 +838,7 @@ app.all("/bbqs-mcp/*", async (c) => {
             401, challenge({ scope: "curator" }));
     }
     if (tier === "member" && !caller) {
+      await logRefused(jwt, "not signed in");
       return c.json({ error: "unauthorized", error_description: "Sign in to use this tool." },
         401, challenge());
     }
@@ -719,9 +850,17 @@ app.all("/bbqs-mcp/*", async (c) => {
     : req;
 
   try {
-    const handler = new StreamableHttpTransport().bind(buildServer(jwt, caller));
+    const handler = new StreamableHttpTransport().bind(buildServer(jwt, caller, meta));
     const res = await handler(forwarded);
     for (const [k, v] of Object.entries(CORS)) res.headers.set(k, v);
+    // initialize is where a client says what it is; the session id it is given comes back on the response.
+    for (const m of messages.filter((x) => x.method === "initialize")) {
+      const ci = m.params?.clientInfo;
+      await logCall(jwt, { ...meta, sessionId: res.headers.get("mcp-session-id") ?? meta.sessionId }, {
+        tool: "(initialize)", tier: "public", outcome: res.ok ? "ok" : "error", method: "initialize",
+        clientName: ci?.name ? `${ci.name}${ci.version ? ` ${ci.version}` : ""}` : null,
+      });
+    }
     return res;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
