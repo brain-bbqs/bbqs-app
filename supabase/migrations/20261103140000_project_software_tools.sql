@@ -1,5 +1,7 @@
 -- Project -> SoftwareTool links, so the graph can say which tools a project uses (#475: SoftwareTool was
--- isolated). Only EVIDENCED links: each row below is a tool a PI named in their questionnaire answer.
+-- isolated). Only EVIDENCED links: each row below is a tool a PI named in their questionnaire answer,
+-- except R34DA059507 -> Open Ephys, which is inferred from a named file format and is marked below.
+-- U01DA063581 -> SLEAP, excluded here, was evidenced after all; 20261207150000 adds it.
 -- Not included: 10 rows whose only evidence is the generic questionnaire option "(e.g., BORIS,
 -- DeepLabCut)" -- ticking a category does not show a lab uses that tool -- and U01DA063581 / SLEAP,
 -- whose evidence did not name SLEAP in the visible text (a co-PI leads SLEAP; that is not evidence).
@@ -33,7 +35,7 @@ FROM (VALUES
   ('97c8c83a-6ed1-478e-a0b1-92701ab768b3','ee338c2e-d22a-4a97-a801-f622a04d2910'),  -- R34DA059716: LabStreamingLayer
   ('b08b4fea-ef1f-477d-b796-eda6add1b03d','ee338c2e-d22a-4a97-a801-f622a04d2910'),  -- R61MH138713: LabStreamingLayer
   ('54515994-4559-4322-b8f7-1129e9ab979f','8abe8f28-d943-44c4-a529-2045f657563f'),  -- R34DA059513: MoSeq
-  ('f4fbcd97-9228-4e89-a1a6-8f471a366c8d','27c41a8f-88b6-45ad-b80c-7b3d66bcace9'),  -- R34DA059507: Open Ephys
+  ('f4fbcd97-9228-4e89-a1a6-8f471a366c8d','27c41a8f-88b6-45ad-b80c-7b3d66bcace9'),  -- R34DA059507: Open Ephys. INFERRED, the one row that is: the PI named the file format "Open Ephys binary" under neural_data_formats, not the tool (noted in review of #512)
   ('97c8c83a-6ed1-478e-a0b1-92701ab768b3','ff5b71d1-f007-4bb6-a090-095efbfcbfd0'),  -- R34DA059716: OpenFace
   ('2d7edb33-077a-4502-b44e-937a0e6e66cb','ff5b71d1-f007-4bb6-a090-095efbfcbfd0'),  -- R61MH138967: OpenFace
   ('2d7edb33-077a-4502-b44e-937a0e6e66cb','d54a6c70-34bc-409d-9740-fc78797129d2'),  -- R61MH138967: OpenPose
