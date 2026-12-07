@@ -7,7 +7,7 @@ import { Loader2, Slack, Copy, Check, UserPlus, Hash } from "lucide-react";
 import { toast } from "sonner";
 import { edgeError } from "@/lib/edgeError";
 
-type Person = { email: string; name: string | null; role: string | null; working_groups: string[] | null };
+type Person = { id?: string; email: string; name: string | null; role: string | null; working_groups: string[] | null };
 type Row = { email: string; name: string | null; in_workspace: boolean; missing?: string[]; missing_ids?: string[]; reason?: string };
 type Result = { ok?: boolean; checked?: number; needs_guest_invite?: Row[]; needs_channels?: Row[]; complete?: Row[]; error?: string };
 
@@ -51,6 +51,32 @@ export function SlackInvitesDialog({ people }: { people: Person[] }) {
       toast.success(`${guests.length} email(s) copied — paste into Slack's invite box`);
     } catch {
       toast.error("Could not copy — select the list and copy manually");
+    }
+  };
+
+  // Joining Slack is up to the invitee, so the step closes once the invite is sent, not when they
+  // accept. The daily reconcile also closes it for anyone it later finds in a channel.
+  const markInvited = async () => {
+    setBusy(true);
+    let ok = 0;
+    const failed: string[] = [];
+    try {
+      for (const g of guests) {
+        const id = people.find((p) => p.email.toLowerCase() === g.email.toLowerCase())?.id;
+        if (!id) { failed.push(`${g.email}: no member record`); continue; }
+        const { error } = await supabase.rpc("set_onboarding_step", {
+          _investigator_id: id, _step: "slack", _status: "done",
+        });
+        if (error) failed.push(`${g.email}: ${error.message}`); else ok++;
+      }
+      toast[failed.length ? "warning" : "success"](
+        failed.length ? `Marked ${ok} invited, ${failed.length} failed` : `Marked ${ok} member(s) invited to Slack`,
+      );
+      if (failed.length) console.warn("slack mark-invited failures:", failed);
+      queryClient.invalidateQueries({ queryKey: ["onboarding-pipeline"] });
+      setRes(null);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -116,10 +142,14 @@ export function SlackInvitesDialog({ people }: { people: Person[] }) {
                   <>
                     <p className="text-xs text-muted-foreground mb-2">
                       Copy these, then in Slack: <strong>Invite people</strong> → paste the whole list → send one group invite.
+                      Then mark them invited: their Slack step is done once the invite is sent.
                     </p>
                     <div className="text-xs font-mono bg-muted rounded p-2 max-h-32 overflow-y-auto break-all">
                       {guests.map((g) => g.email).join(", ")}
                     </div>
+                    <Button size="sm" variant="secondary" className="mt-2" onClick={markInvited} disabled={busy}>
+                      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Check className="mr-1.5 h-3.5 w-3.5" />Invites sent — mark {guests.length} invited</>}
+                    </Button>
                   </>
                 )}
               </div>

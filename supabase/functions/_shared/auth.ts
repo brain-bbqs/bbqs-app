@@ -91,8 +91,18 @@ export async function requireAuth(
   return { user };
 }
 
+/** The caller's roles from user_roles, read under their own JWT (RLS lets a user read their own). */
+async function callerRoles(authHeader: string, userId: string): Promise<string[]> {
+  const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data } = await client.from("user_roles").select("role").eq("user_id", userId);
+  return (data ?? []).map((r: { role: string }) => r.role);
+}
+
 /**
- * Validates JWT and checks the user is an admin (MIT email or in ADMIN_EMAILS).
+ * Validates JWT and checks the user holds the admin role (or is listed in ADMIN_EMAILS). An email
+ * domain is not an authority: sign-in is open to whole institutions.
  */
 export async function requireAdmin(
   req: Request,
@@ -107,10 +117,10 @@ export async function requireAdmin(
     .map((e: string) => e.trim().toLowerCase())
     .filter(Boolean);
 
-  const isMitUser = email.endsWith("@mit.edu");
-  const isExplicitAdmin = adminEmails.includes(email);
+  const isAdmin = adminEmails.includes(email) ||
+    (await callerRoles(req.headers.get("Authorization")!, result.user.id)).includes("admin");
 
-  if (!isMitUser && !isExplicitAdmin) {
+  if (!isAdmin) {
     return {
       user: null,
       error: new Response(
@@ -121,4 +131,71 @@ export async function requireAdmin(
   }
 
   return result;
+}
+
+export function bearerOf(req: Request): string {
+  return (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+}
+
+/** The role claim, unverified. Only ever used to skip asking the platform about a token that
+ *  cannot be the service role; it never grants anything. */
+function unverifiedRole(token: string): string | null {
+  try {
+    const p = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4))).role ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether `bearer` is this project's service-role credential, as the platform decides: only the
+ * service role may list auth users. The injected SUPABASE_SERVICE_ROLE_KEY is one such credential
+ * but not the only one — on this project it is not the key the dashboard shows and the vault holds,
+ * so byte equality alone refused every cron and DB-trigger call (2026-11-04;
+ * tests/guards/service-role-check).
+ */
+export async function isServiceRole(bearer: string): Promise<boolean> {
+  if (!bearer) return false;
+  if (bearer === (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "")) return true;
+  const secretKey = bearer.startsWith("sb_secret_");
+  if (!secretKey && unverifiedRole(bearer) !== "service_role") return false;
+  const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/admin/users?page=1&per_page=1`, {
+    headers: secretKey ? { apikey: bearer } : { apikey: bearer, Authorization: `Bearer ${bearer}` },
+  });
+  await res.body?.cancel();
+  return res.ok;
+}
+
+/**
+ * For functions that act on the consortium's behalf (send email, write the KG): the service-role key
+ * (cron and DB triggers via cron_invoke) or a signed-in admin/curator. Returns the rejection to send,
+ * or null to proceed. The public anon key is rejected — it ships in every browser bundle.
+ */
+export async function requireCuratorOrService(
+  req: Request,
+  headers: Record<string, string>,
+): Promise<Response | null> {
+  const authHeader = req.headers.get("Authorization") || "";
+  if (await isServiceRole(bearerOf(req))) return null;
+
+  const deny = (status: number, error: string) =>
+    new Response(JSON.stringify({ error }), { status, headers: { ...headers, "Content-Type": "application/json" } });
+  const result = await requireAuth(req, headers);
+  if (result.error) return result.error;
+  const roles = await callerRoles(authHeader, result.user.id);
+  return roles.includes("admin") || roles.includes("curator") ? null : deny(403, "Admin or curator only");
+}
+
+/** For functions only cron or the database call: the service-role key, nothing else. */
+export async function requireService(req: Request, headers: Record<string, string>): Promise<Response | null> {
+  if (await isServiceRole(bearerOf(req))) return null;
+  return new Response(JSON.stringify({ error: "Service role only" }), {
+    status: 401, headers: { ...headers, "Content-Type": "application/json" },
+  });
+}
+
+/** Escape text interpolated into an HTML email. */
+export function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }

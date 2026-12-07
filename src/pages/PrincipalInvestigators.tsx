@@ -20,6 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, Users, ExternalLink, Columns3, Filter } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
+import { selectWithOptionalColumns } from "@/lib/optionalColumns";
 import { normalizePiName, piProfileUrl, institutionUrl } from "@/lib/pi-utils";
 import { MARR_PROJECTS } from "@/data/marr-projects";
 // Note: PrincipalInvestigators still uses static MARR_PROJECTS as fallback
@@ -364,7 +365,11 @@ const ResearchAreasCell = ({ data }: { data: PIRow }) => {
 /* ── Data fetching ── */
 const fetchPIs = async (): Promise<PIRow[]> => {
   const [invResult, grantsResult, giResult, ioResult, orgResult] = await Promise.all([
-    supabase.from("investigators_public" as any).select("*"),
+    // Named columns, never "*": anon may read only the public columns of this view (20261117190000),
+    // and select=* asks for user_id and pending_role too, which a visitor is refused. `onboarded`
+    // exists only once 20261008120000 is applied, so it is asked for as an optional column.
+    selectWithOptionalColumns("investigators_public",
+      "id, name, profile_url, working_groups, research_areas, skills, resource_id", ["onboarded"]),
     supabase.from("grants").select("*"),
     supabase.from("grant_investigators").select("*"),
     supabase.from("investigator_organizations").select("investigator_id, organization_id"),
@@ -396,8 +401,8 @@ const fetchPIs = async (): Promise<PIRow[]> => {
 
     // Include investigators who have grants, working groups, or went through onboarding. The
     // roster is RePORTER-derived, so onboarded trainees/staff with no grant picked were invisible
-    // here (Jared Reiling, #232). `onboarded` comes from 20261008120000; until that is
-    // applied it is undefined and this falls back to grants-or-working-groups.
+    // here (Jared Reiling, #232). `onboarded` comes from 20261008120000, which production did not
+    // have on 2026-11-18; a row without it falls back to grants-or-working-groups.
     if (piGrantLinks.length === 0 && wgs.length === 0 && inv.onboarded !== true) continue;
 
     let piAsPi = 0;
@@ -605,7 +610,7 @@ const ALL_COLUMNS = [
 type ColumnId = "investigator" | "institution" | "workingGroups" | "projects" | "grants" | "funding" | "skills" | "researchAreas";
 
 type RoleFilter = "all" | "pi";
-type WgFilter = "all" | "WG-Analytics" | "WG-Devices" | "WG-ELSI" | "WG-Standards";
+type WgFilter = "all" | "WG-Analytics" | "WG-Devices" | "WG-ELSI" | "WG-Standards" | "WG-Cross-Species";
 
 const ROLE_FILTERS: { id: RoleFilter; label: string }[] = [
   { id: "all", label: "All" },
@@ -618,6 +623,7 @@ const WG_FILTERS: { id: WgFilter; label: string }[] = [
   { id: "WG-Devices", label: "Devices" },
   { id: "WG-ELSI", label: "ELSI" },
   { id: "WG-Standards", label: "Standards" },
+  { id: "WG-Cross-Species", label: "Cross-Species" },
 ];
 
 // wgChairNames removed — using isWorkingGroupChair() instead
@@ -726,6 +732,7 @@ export default function PrincipalInvestigators() {
           "WG-Devices": "bg-violet-500/10 text-violet-700 border-violet-500/30 dark:text-violet-400",
           "WG-ELSI": "bg-rose-500/10 text-rose-700 border-rose-500/30 dark:text-rose-400",
           "WG-Standards": "bg-teal-500/10 text-teal-700 border-teal-500/30 dark:text-teal-400",
+          "WG-Cross-Species": "bg-amber-500/10 text-amber-700 border-amber-500/30 dark:text-amber-400",
         };
         return (
           <div className="flex flex-wrap gap-1 py-1">

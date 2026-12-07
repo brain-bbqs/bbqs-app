@@ -1,10 +1,5 @@
 {
-  "violations": {
-    "ProjectIdentifiersAgreeShape": 2,
-    "ProjectIsAnAwardShape": 1,
-    "StudiesSpeciesResolvesShape": 6,
-    "UrlFieldsAreUrlsShape": 2
-  },
+  "violations": {},
   "warnings": {
     "AuthorOrcidResolvesShape": 147
   },
@@ -37,6 +32,7 @@
     "OneClassPerNodeShape",
     "OneRolePerPersonPerGrantShape",
     "OrcidUniquePerPersonShape",
+    "OrganizationVariantsCollapseShape",
     "ProjectIdentifiersAgreeShape",
     "ProjectIsAnAwardShape",
     "ProjectRoleTokenShape",
@@ -44,7 +40,7 @@
     "UrlFieldsAreUrlsShape",
     "WorkingGroupCanonicalShape"
   ],
-  "isolated": 180,
-  "isolated_unexplained": 133,
-  "nodes": 747
+  "isolated": 189,
+  "isolated_unexplained": 144,
+  "nodes": 808
 }

@@ -12,7 +12,8 @@ standalone_by_design:
     decision: >-
       Attaches to a ResearchOrganization only, through part_of_org (resources.organization_id,
       already exported when set). No project or working-group edge: the database has no column that
-      says which. All 12 have an empty organization_id, so until one is set they stand alone.
+      says which. 6 of 12 have an organization_id in the 2026-11-04 export; the rest stand alone
+      until one is set.
     revisit_when: an announcement names the organization or project it is about.
   Protocol:
     decision: >-
