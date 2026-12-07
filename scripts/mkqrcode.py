@@ -2,13 +2,14 @@
 # /// script
 # requires-python = ">=3.10"
 # dependencies = [
-#     "numpy",
 #     "qrcode[pil]",
 #     "pillow",
 #     "pyzbar",
-#     "scipy",
 # ]
 # ///
+#
+# pyzbar needs the zbar system library (Debian/Ubuntu: apt install libzbar0; macOS: brew install
+# zbar), which uv cannot install. Without it the QR code is still written, but not read back.
 
 
 import argparse
@@ -18,7 +19,6 @@ import sys
 
 import qrcode
 from PIL import Image
-from pyzbar.pyzbar import decode
 from qrcode.image.styledpil import StyledPilImage
 from qrcode.image.styles.moduledrawers.pil import GappedSquareModuleDrawer
 
@@ -41,6 +41,33 @@ def validate_compression_qualities(qualities):
     return qualities
 
 
+def load_decoder():
+    """pyzbar's decode, or None when the zbar system library is missing."""
+    try:
+        from pyzbar.pyzbar import decode
+    except ImportError as e:
+        lgr.warning(
+            f"Cannot read QR codes back ({e}). Install zbar "
+            "(apt install libzbar0, or brew install zbar) to check them."
+        )
+        return None
+    return decode
+
+
+def make_qr(text, quality, output_image, kws):
+    qr = qrcode.QRCode(
+        error_correction=getattr(qrcode.constants, f"ERROR_CORRECT_{quality}")
+    )
+    qr.add_data(text)
+    img = qr.make_image(
+        image_factory=StyledPilImage,
+        module_drawer=GappedSquareModuleDrawer(),
+        **kws,
+    )
+    img.save(output_image)
+    lgr.debug(f"Saved QR code image to: {output_image}")
+
+
 def main(text, input_image, output_image, compression_qualities):
     lgr.debug(f"Processing text: {text}")
     kws = {}
@@ -48,20 +75,23 @@ def main(text, input_image, output_image, compression_qualities):
     if input_image:
         lgr.debug(f"Embedding image: {input_image}")
         kws["embeded_image_path"] = input_image
+        # qrcode raises ValueError for any other level when an image is embedded.
+        if compression_qualities != "H":
+            lgr.info("An embedded image needs error correction H; using H only.")
+            compression_qualities = "H"
+
+    decode = load_decoder()
+    if decode is None:
+        quality = max(compression_qualities, key="LMQH".index)
+        make_qr(text, quality, output_image, kws)
+        lgr.warning(
+            f"Wrote {output_image} with error correction {quality} without "
+            "checking that it reads back."
+        )
+        return
 
     for q in compression_qualities:
-        compress_quality = getattr(qrcode.constants, f"ERROR_CORRECT_{q}")
-
-        qr = qrcode.QRCode(error_correction=compress_quality)
-        qr.add_data(text)
-
-        img = qr.make_image(
-            image_factory=StyledPilImage,
-            module_drawer=GappedSquareModuleDrawer(),
-            **kws,
-        )
-        img.save(output_image)
-        lgr.debug(f"Saved QR code image to: {output_image}")
+        make_qr(text, q, output_image, kws)
 
         decoded = decode(Image.open(output_image))
 
@@ -70,13 +100,11 @@ def main(text, input_image, output_image, compression_qualities):
             continue
 
         decoded_data = decoded[0]
-        lgr.debug(
-            f"DEBUG: error correction {q} - quality: {decoded_data.quality}"
-        )
+        lgr.debug(f"Error correction {q} - quality: {decoded_data.quality}")
 
         if decoded_data.quality < 0.5:
             lgr.warning(
-                "With error correction {q} "
+                f"With error correction {q} "
                 f"got too low quality {decoded_data.quality}."
             )
             continue
