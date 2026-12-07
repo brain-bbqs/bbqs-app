@@ -41,7 +41,7 @@ function outline(markdown: string) {
 
 function Breadcrumb({ current }: { current?: string }) {
   return (
-    <nav className="flex items-center gap-1 text-sm text-muted-foreground mb-4">
+    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground mb-4">
       <Link to="/working-groups" className="hover:text-foreground">Working Groups</Link>
       <ChevronRight className="h-3.5 w-3.5" />
       {current ? (
@@ -72,7 +72,7 @@ function Unavailable() {
 /** /working-groups/standards — lists the documents. */
 export function StandardsDocsIndex() {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <div className="max-w-5xl mx-auto px-4 pt-16 pb-8 md:pt-8">
       <PageMeta
         title="WG-Standards Documents"
         description="Guidelines and charter of the BBQS Working Group on Data Standards"
@@ -127,7 +127,7 @@ export default function StandardsDoc() {
 
   if (!doc) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="max-w-5xl mx-auto px-4 pt-16 pb-8 md:pt-8">
         <Breadcrumb current={slug} />
         {standardsDocs.length === 0 ? (
           <Unavailable />
@@ -187,7 +187,7 @@ export default function StandardsDoc() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="max-w-7xl mx-auto px-4 pt-16 pb-8 md:pt-8">
       <PageMeta title={doc.shortTitle} description={doc.description || doc.title} />
       <Breadcrumb current={doc.shortTitle} />
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-10">
