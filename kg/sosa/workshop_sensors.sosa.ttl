@@ -80,7 +80,7 @@
     ns1:deployment_foi <https://brain-bbqs.org/id/sosa/foi/R61MH138612/subject> ;
     ns1:grant_match "title" ;
     ns1:grant_note "SeeMe (facial micromovements) is the Mofakham/Mikell project; no lead listed in the roster" ;
-    ns1:on_project <https://brain-bbqs.org/id/a1b2c3d4-0004-4000-8000-000000000001> .
+    ns1:on_project <https://brain-bbqs.org/id/80e226a5-f7e6-49d2-a64a-524940d498a5> .
 
 <https://brain-bbqs.org/id/sosa/deployment/R61MH138705> a ssn:Deployment ;
     rdfs:label "Sensors deployed on R61MH138705" ;
@@ -93,7 +93,9 @@
 
 <https://brain-bbqs.org/id/sosa/foi/R34DA059500/subject> a sosa:FeatureOfInterest ;
     rdfs:label "Study subjects of R34DA059500" ;
-    ssn:hasProperty <https://brain-bbqs.org/id/sosa/property/optical_neural_activity> .
+    ssn:hasProperty <https://brain-bbqs.org/id/sosa/property/optical_neural_activity> ;
+    ns1:studies_species <https://brain-bbqs.org/id/436525a6-acbf-4066-ac75-82845a8db8cc>,
+        <https://brain-bbqs.org/id/8e40951f-ace0-4470-ab0f-3dd6bc366c8b> .
 
 <https://brain-bbqs.org/id/sosa/foi/R34DA059506/subject> a sosa:FeatureOfInterest ;
     rdfs:label "Study subjects of R34DA059506" ;
@@ -119,11 +121,13 @@
     ssn:hasProperty <https://brain-bbqs.org/id/sosa/property/individual_identity>,
         <https://brain-bbqs.org/id/sosa/property/lfp>,
         <https://brain-bbqs.org/id/sosa/property/single_unit_spikes>,
-        <https://brain-bbqs.org/id/sosa/property/video_rgb> .
+        <https://brain-bbqs.org/id/sosa/property/video_rgb> ;
+    ns1:studies_species <https://brain-bbqs.org/id/7b2f0bde-f010-4315-b856-c217e8ca7788> .
 
 <https://brain-bbqs.org/id/sosa/foi/R34DA059512/subject> a sosa:FeatureOfInterest ;
     rdfs:label "Study subjects of R34DA059512" ;
-    ssn:hasProperty <https://brain-bbqs.org/id/sosa/property/pose_3d> .
+    ssn:hasProperty <https://brain-bbqs.org/id/sosa/property/pose_3d> ;
+    ns1:studies_species <https://brain-bbqs.org/id/9f227f88-53ba-4c7c-91e7-334641e4b759> .
 
 <https://brain-bbqs.org/id/sosa/foi/R34DA059513/subject> a sosa:FeatureOfInterest ;
     rdfs:label "Study subjects of R34DA059513" ;
@@ -165,12 +169,15 @@
     rdfs:label "Study subjects of R34DA059723" ;
     ssn:hasProperty <https://brain-bbqs.org/id/sosa/property/fine_motor_kinematics>,
         <https://brain-bbqs.org/id/sosa/property/respiratory_airflow>,
-        <https://brain-bbqs.org/id/sosa/property/video_rgb> .
+        <https://brain-bbqs.org/id/sosa/property/video_rgb> ;
+    ns1:studies_species <https://brain-bbqs.org/id/9f227f88-53ba-4c7c-91e7-334641e4b759> .
 
 <https://brain-bbqs.org/id/sosa/foi/R34DA061924/subject> a sosa:FeatureOfInterest ;
     rdfs:label "Study subjects of R34DA061924" ;
     ssn:hasProperty <https://brain-bbqs.org/id/sosa/property/body_acceleration>,
-        <https://brain-bbqs.org/id/sosa/property/lfp> .
+        <https://brain-bbqs.org/id/sosa/property/lfp> ;
+    ns1:studies_species <https://brain-bbqs.org/id/311017ec-9209-4d63-95fb-1967bc8a81b7>,
+        <https://brain-bbqs.org/id/63464d21-4ef2-4405-a192-4b60e344ff40> .
 
 <https://brain-bbqs.org/id/sosa/foi/R34DA061925/subject> a sosa:FeatureOfInterest ;
     rdfs:label "Study subjects of R34DA061925" ;
@@ -194,7 +201,8 @@
 
 <https://brain-bbqs.org/id/sosa/foi/R34DA062119/subject> a sosa:FeatureOfInterest ;
     rdfs:label "Study subjects of R34DA062119" ;
-    ssn:hasProperty <https://brain-bbqs.org/id/sosa/property/core_body_temperature> .
+    ssn:hasProperty <https://brain-bbqs.org/id/sosa/property/core_body_temperature> ;
+    ns1:studies_species <https://brain-bbqs.org/id/9f227f88-53ba-4c7c-91e7-334641e4b759> .
 
 <https://brain-bbqs.org/id/sosa/foi/R61MH135106/subject> a sosa:FeatureOfInterest ;
     rdfs:label "Study subjects of R61MH135106" ;

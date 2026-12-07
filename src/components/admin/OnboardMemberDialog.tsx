@@ -27,6 +27,7 @@ const ROLES: { value: string; label: string }[] = [
   { value: "project_manager", label: "Project Manager" },
   { value: "nih_program", label: "NIH Program" },
   { value: "admin", label: "Admin (role)" },
+  { value: "collaborator", label: "Collaborator" },
   { value: "other", label: "Other" },
 ];
 
@@ -35,6 +36,7 @@ const WORKING_GROUPS = [
   { token: "WG-Devices", label: "Devices" },
   { token: "WG-ELSI", label: "ELSI" },
   { token: "WG-Standards", label: "Standards" },
+  { token: "WG-Cross-Species", label: "Cross-Species" },
 ];
 
 const PI_ROLES = new Set(["contact_pi", "co_pi", "mpi", "co-investigator"]);

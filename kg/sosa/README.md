@@ -64,7 +64,7 @@ R61MH138713 | GSR (Shimmer3 / iMotions)  | Human | Shimmer3 GSR+
 | `build_sosa.py` | Runs **the real exporter** over simulated tables. The staged ingestion records are promoted the way `promote_ingestion_record()` does it, and grants, devices and categories come from the committed export. It writes the SOSA part of the result. There is no second implementation that could drift. `--check` runs the gate. |
 | `sosa.shapes.ttl` | 9 SHACL shapes (S-1 … S-9): the triangle closes, every system is deployed, project and `grant_match` agree, provenance is present, unconfirmed rows are flagged, device links resolve. |
 | `fixtures/{clean,contradictions}.ttl` | GREEN and RED fixtures, the same contract as `kg/shapes/`: every shape fires on RED, and GREEN conforms. |
-| `workshop_sensors.sosa.ttl` | What a live export will emit once the migrations are applied: 1,818 triples covering 25 deployments, 15 platforms, 97 sensors, 2 actuators, 52 properties and 26 features of interest. |
+| `workshop_sensors.sosa.ttl` | What a live export will emit once the migrations are applied: 1,826 triples covering 25 deployments, 15 platforms, 97 sensors, 2 actuators, 52 properties and 26 features of interest. |
 
 ```bash
 pip install -r kg/requirements.txt

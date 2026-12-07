@@ -24,7 +24,7 @@
 //
 // Requires (KG project function secrets, same values the agent uses):
 //   GOOGLE_CLIENT_ID · GOOGLE_CLIENT_SECRET · GOOGLE_REFRESH_TOKEN
-import { createClient } from "npm:@supabase/supabase-js@2.39.3";
+import { requireCuratorOrService } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,8 +41,9 @@ const GROUPS: Record<string, string> = {
   wg_devices: "wg-devices@brain-bbqs.org",
   wg_elsi: "wg-elsi@brain-bbqs.org",
   wg_standards: "wg-standards@brain-bbqs.org",
+  wg_cross_species: "wg-cross-species@brain-bbqs.org",
 };
-const WG_KEYS = ["wg_analytics", "wg_devices", "wg_elsi", "wg_standards"];
+const WG_KEYS = ["wg_analytics", "wg_devices", "wg_elsi", "wg_standards", "wg_cross_species"];
 // Role-driven groups this function is allowed to add/remove (consortium is separate —
 // always ensured, never removed).
 const ROLE_KEYS = ["pi", "young_investigators", "dcaic_all", "nih"];
@@ -51,10 +52,22 @@ const ROLE_KEYS = ["pi", "young_investigators", "dcaic_all", "nih"];
 // "WG-Analytics", "ELSI", "Ethics", etc.
 function normaliseWG(raw: string): string | null {
   const s = (raw ?? "").toLowerCase().trim();
+  // A leading WG token decides. Form option descriptions use other groups' words: the Standards
+  // option says "ethically aligned", which the substring checks below would route to ELSI.
+  const lead = s.match(/^wg[-_ ]?([a-z]+(?:[-_ ][a-z]+)?)/);
+  if (lead) {
+    const t = lead[1].replace(/[-_ ]/g, "");
+    if (t === "analytics") return "wg_analytics";
+    if (t === "devices") return "wg_devices";
+    if (t === "elsi") return "wg_elsi";
+    if (t === "standards") return "wg_standards";
+    if (t === "crossspecies") return "wg_cross_species";
+  }
   if (s.includes("analyt")) return "wg_analytics";
   if (s.includes("device")) return "wg_devices";
-  if (s.includes("elsi") || s.includes("ethic")) return "wg_elsi";
   if (s.includes("standard")) return "wg_standards";
+  if (s.includes("elsi") || s.includes("ethic")) return "wg_elsi";
+  if (s.includes("cross") || s.includes("species")) return "wg_cross_species";
   return null;
 }
 function wgSet(arr: unknown): Set<string> {
@@ -165,22 +178,8 @@ Deno.serve(async (req) => {
   // trigger, via cron_invoke, and manual cron_invoke) — same branch as reporter-pi-sync. Otherwise
   // the caller must be a signed-in admin/curator, checked under their own forwarded JWT — the
   // pattern slack-channels uses. Anything else (including the public anon key) is rejected.
-  const authHeader = req.headers.get("Authorization") || "";
-  const bearer = authHeader.replace(/^Bearer\s+/i, "").trim();
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-  const isServiceRole = bearer.length > 0 && bearer === serviceKey;
-  if (!isServiceRole) {
-    const asUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: userData } = await asUser.auth.getUser();
-    const uid = userData?.user?.id;
-    if (!uid) return json({ ok: false, error: "Not authenticated — sign in as an admin/curator, or call with the service role key" }, 401);
-    const { data: roles } = await asUser.from("user_roles").select("role").eq("user_id", uid);
-    if (!(roles ?? []).some((r: { role: string }) => r.role === "admin" || r.role === "curator")) {
-      return json({ ok: false, error: "Admin or curator only" }, 403);
-    }
-  }
+  const denied = await requireCuratorOrService(req, corsHeaders);
+  if (denied) return denied;
 
   try {
     const body = await req.json().catch(() => ({}));

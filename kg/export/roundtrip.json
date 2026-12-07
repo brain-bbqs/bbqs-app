@@ -1,32 +1,32 @@
 {
- "data_file": "fresh anon export, 2026-09-30",
- "cells": 5006,
- "carried": 3156,
- "pct": 63.0,
+ "data_file": "bbqs.ttl",
+ "cells": 6283,
+ "carried": 4505,
+ "pct": 71.7,
  "tables": [
   {
    "table": "resources",
    "readable": true,
-   "rows": 582,
-   "noded": 582,
-   "cells": 1906,
-   "carried": 1534,
-   "pct": 80.5,
+   "rows": 680,
+   "noded": 680,
+   "cells": 2314,
+   "carried": 1843,
+   "pct": 79.6,
    "columns": {
     "description": {
-     "cells": 143,
-     "carried": 143,
+     "cells": 178,
+     "carried": 178,
      "pct": 100.0,
      "examples": []
     },
     "external_url": {
-     "cells": 227,
-     "carried": 227,
+     "cells": 305,
+     "carried": 305,
      "pct": 100.0,
      "examples": []
     },
     "metadata": {
-     "cells": 372,
+     "cells": 471,
      "carried": 0,
      "pct": 0.0,
      "examples": [
@@ -35,14 +35,14 @@
      ]
     },
     "name": {
-     "cells": 582,
-     "carried": 582,
+     "cells": 680,
+     "carried": 680,
      "pct": 100.0,
      "examples": []
     },
     "resource_type": {
-     "cells": 582,
-     "carried": 582,
+     "cells": 680,
+     "carried": 680,
      "pct": 100.0,
      "examples": []
     }
@@ -107,8 +107,8 @@
    "rows": 33,
    "noded": 33,
    "cells": 224,
-   "carried": 160,
-   "pct": 71.4,
+   "carried": 159,
+   "pct": 71.0,
    "columns": {
     "grant_number": {
      "cells": 33,
@@ -123,7 +123,7 @@
      "examples": []
     },
     "metadata": {
-     "cells": 31,
+     "cells": 32,
      "carried": 0,
      "pct": 0.0,
      "examples": [
@@ -157,33 +157,27 @@
      "carried": 31,
      "pct": 100.0,
      "examples": []
-    },
-    "website": {
-     "cells": 1,
-     "carried": 1,
-     "pct": 100.0,
-     "examples": []
     }
    }
   },
   {
    "table": "grant_investigators",
    "readable": true,
-   "rows": 111,
-   "noded": 111,
-   "cells": 222,
-   "carried": 222,
+   "rows": 128,
+   "noded": 128,
+   "cells": 256,
+   "carried": 256,
    "pct": 100.0,
    "columns": {
     "role": {
-     "cells": 111,
-     "carried": 111,
+     "cells": 128,
+     "carried": 128,
      "pct": 100.0,
      "examples": []
     },
     "role_source": {
-     "cells": 111,
-     "carried": 111,
+     "cells": 128,
+     "carried": 128,
      "pct": 100.0,
      "examples": []
     }
@@ -192,28 +186,28 @@
   {
    "table": "investigators_public",
    "readable": true,
-   "rows": 249,
-   "noded": 249,
-   "cells": 780,
-   "carried": 268,
-   "pct": 34.4,
+   "rows": 250,
+   "noded": 248,
+   "cells": 791,
+   "carried": 775,
+   "pct": 98.0,
    "columns": {
     "name": {
-     "cells": 249,
-     "carried": 246,
-     "pct": 98.8,
+     "cells": 250,
+     "carried": 244,
+     "pct": 97.6,
      "examples": [
       "Joseph Neimat",
-      "Laura Yenisa Cabrera Trujillo"
+      "Joel White"
      ]
     },
     "orcid": {
-     "cells": 113,
-     "carried": 0,
-     "pct": 0.0,
+     "cells": 114,
+     "carried": 112,
+     "pct": 98.2,
      "examples": [
-      "0000-0002-9726-9115",
-      "0000-0002-4704-2852"
+      "MARABAYLIS",
+      "0000000324485797"
      ]
     },
     "pending_role": {
@@ -226,73 +220,61 @@
      ]
     },
     "profile_url": {
-     "cells": 25,
+     "cells": 26,
      "carried": 22,
-     "pct": 88.0,
+     "pct": 84.6,
      "examples": [
-      "https://www.pesaranlab.org",
-      "https://jreiling1.github.io/"
+      "https://arishalreja.github.io/",
+      "https://www.pesaranlab.org"
      ]
     },
     "research_areas": {
      "cells": 19,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "['Ethics', 'Law', 'Regulation']",
-      "['Computational and systems neuroscience', 'Neuro-AI', 'Behavioral neuroscience'"
-     ]
+     "carried": 19,
+     "pct": 100.0,
+     "examples": []
     },
     "role": {
-     "cells": 206,
-     "carried": 0,
-     "pct": 0.0,
+     "cells": 212,
+     "carried": 210,
+     "pct": 99.1,
      "examples": [
-      "Ember/DCAIC team",
-      "Research Staff (Scientist and others)"
+      "Research Staff (Scientist and others)",
+      "Postdoc/Grad Student"
      ]
     },
     "scholar_id": {
-     "cells": 3,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "fKsY32YAAAAJ&hl",
-      "AWOkpNcAAAAJ"
-     ]
+     "cells": 4,
+     "carried": 4,
+     "pct": 100.0,
+     "examples": []
     },
     "skills": {
      "cells": 14,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "['Data engineering', 'Metadata standards', 'Pipeline orchestration']",
-      "['Behavioral neuroscience']"
-     ]
+     "carried": 14,
+     "pct": 100.0,
+     "examples": []
     },
     "working_groups": {
-     "cells": 149,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "['WG-Devices']",
-      "['WG-Analytics']"
-     ]
+     "cells": 150,
+     "carried": 150,
+     "pct": 100.0,
+     "examples": []
     }
    }
   },
   {
    "table": "organizations",
    "readable": true,
-   "rows": 37,
-   "noded": 37,
-   "cells": 38,
-   "carried": 38,
+   "rows": 57,
+   "noded": 57,
+   "cells": 58,
+   "carried": 58,
    "pct": 100.0,
    "columns": {
     "name": {
-     "cells": 37,
-     "carried": 37,
+     "cells": 57,
+     "carried": 57,
      "pct": 100.0,
      "examples": []
     },
@@ -307,42 +289,48 @@
   {
    "table": "publications",
    "readable": true,
-   "rows": 45,
-   "noded": 45,
-   "cells": 412,
-   "carried": 225,
-   "pct": 54.6,
+   "rows": 89,
+   "noded": 89,
+   "cells": 842,
+   "carried": 523,
+   "pct": 62.1,
    "columns": {
     "author_orcids": {
      "cells": 21,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "[{'name': 'Chandra, Vikram', 'orcid': '0000-0002-8020-0664'}, {'name': 'Nejad, M",
-      "[{'name': 'Vargas, Federico S&#xe1;nchez', 'orcid': '0009-0000-5456-5881'}, {'na"
+      "[{'name': 'Peterson, Ralph E', 'orcid': '0000-0002-2692-5955'}, {'name': 'Mitelu",
+      "[{'name': 'Mitelut, Catalin', 'orcid': '0000-0003-0471-9816'}, {'name': 'Diez Ca"
      ]
     },
     "authors": {
-     "cells": 45,
+     "cells": 89,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "Vahidi, Parsa, Sani, Omid G, Shanechi, Maryam M",
-      "Hosseini, Mohammad, Shanechi, Maryam M"
+      "Peterson, Ralph E, Choudhri, Aman, Mitelut, Catalin, Tanelus, Aramis, Capo-Batta",
+      "Peterson, Ralph E, Choudhri, Aman, Mitelut, Catalin, Tanelus, Aramis, Capo-Batta"
      ]
     },
     "citations": {
-     "cells": 45,
+     "cells": 89,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "0",
-      "0"
+      "9",
+      "2"
      ]
     },
+    "doi": {
+     "cells": 78,
+     "carried": 78,
+     "pct": 100.0,
+     "examples": []
+    },
     "journal": {
-     "cells": 45,
-     "carried": 45,
+     "cells": 89,
+     "carried": 89,
      "pct": 100.0,
      "examples": []
     },
@@ -351,40 +339,40 @@
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "['HDAC', 'SCFAs', 'circadian clock', 'histone modification', 'immunity', 'metabo",
-      "['circadian rhythms', 'immune', 'infection', 'mucosa', 'norovirus']"
+      "['auditory neuroscience', 'bioacoustics', 'ecology', 'ethology', 'mongolian gerb",
+      "['bioacoustics', 'ethology', 'family behavior', 'longitudinal monitoring', 'soci"
      ]
     },
     "pmid": {
-     "cells": 45,
-     "carried": 45,
+     "cells": 89,
+     "carried": 89,
      "pct": 100.0,
      "examples": []
     },
     "pubmed_link": {
-     "cells": 45,
-     "carried": 45,
+     "cells": 89,
+     "carried": 89,
      "pct": 100.0,
      "examples": []
     },
     "rcr": {
-     "cells": 45,
+     "cells": 89,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "0",
-      "0"
+      "2.259361952893084",
+      "0.5368027383852817"
      ]
     },
     "title": {
-     "cells": 45,
-     "carried": 45,
+     "cells": 89,
+     "carried": 89,
      "pct": 100.0,
      "examples": []
     },
     "year": {
-     "cells": 45,
-     "carried": 45,
+     "cells": 89,
+     "carried": 89,
      "pct": 100.0,
      "examples": []
     }
@@ -393,14 +381,14 @@
   {
    "table": "dandisets",
    "readable": true,
-   "rows": 22,
-   "noded": 22,
-   "cells": 296,
-   "carried": 64,
-   "pct": 21.6,
+   "rows": 51,
+   "noded": 51,
+   "cells": 668,
+   "carried": 153,
+   "pct": 22.9,
    "columns": {
     "access": {
-     "cells": 22,
+     "cells": 51,
      "carried": 0,
      "pct": 0.0,
      "examples": [
@@ -409,57 +397,55 @@
      ]
     },
     "api_url": {
-     "cells": 22,
+     "cells": 51,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "https://api-dandi.emberarchive.org/api/dandisets/000463/versions/draft/",
-      "https://api-dandi.emberarchive.org/api/dandisets/000470/versions/draft/"
+      "https://api-dandi.emberarchive.org/api/dandisets/000551/versions/draft/",
+      "https://api-dandi.emberarchive.org/api/dandisets/000607/versions/draft/"
      ]
     },
     "award_numbers": {
      "cells": 3,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "['R34DA059723', 'R37NS061963']",
-      "['U01NS117838']"
-     ]
+     "carried": 3,
+     "pct": 100.0,
+     "examples": []
     },
     "contact_name": {
-     "cells": 22,
+     "cells": 50,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "Gao, Mang",
-      "Baker, Cody"
+      "Krishna, D Gopal ",
+      "Wilbrecht, Linda"
      ]
     },
     "description": {
-     "cells": 22,
-     "carried": 21,
-     "pct": 95.5,
+     "cells": 51,
+     "carried": 49,
+     "pct": 96.1,
      "examples": [
-      "This dataset contains automated contributions of bounding boxes for subjects fro"
+      "This dataset contains automated contributions of bounding boxes for subjects fro",
+      "This dataset contains 1,132 one-hour open field video recordings of mice, collec"
      ]
     },
     "draft_url": {
-     "cells": 22,
-     "carried": 22,
+     "cells": 51,
+     "carried": 51,
      "pct": 100.0,
      "examples": []
     },
     "file_count": {
-     "cells": 22,
+     "cells": 51,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "3366",
-      "13"
+      "0",
+      "9"
      ]
     },
     "instance": {
-     "cells": 22,
+     "cells": 51,
      "carried": 0,
      "pct": 0.0,
      "examples": [
@@ -468,65 +454,65 @@
      ]
     },
     "last_synced_at": {
-     "cells": 22,
+     "cells": 51,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "2026-09-30T04:17:03.852+00:00",
-      "2026-09-30T04:17:05.358+00:00"
+      "2026-10-28T04:17:08.057+00:00",
+      "2026-11-04T04:17:04.404+00:00"
      ]
     },
     "license": {
-     "cells": 22,
+     "cells": 46,
      "carried": 0,
      "pct": 0.0,
      "examples": [
       "spdx:CC-BY-4.0",
-      "spdx:CC-BY-4.0"
+      "spdx:CC0-1.0"
      ]
     },
     "name": {
-     "cells": 22,
-     "carried": 21,
-     "pct": 95.5,
+     "cells": 51,
+     "carried": 50,
+     "pct": 98.0,
      "examples": [
       "Pozu: Bounding Box"
      ]
     },
     "neurosift_url": {
-     "cells": 22,
+     "cells": 51,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "https://neurosift.app/dandiset/000463?dandisetVersion=draft&staging=ember",
-      "https://neurosift.app/dandiset/000470?dandisetVersion=draft&staging=ember"
+      "https://neurosift.app/dandiset/000551?dandisetVersion=draft&staging=ember",
+      "https://neurosift.app/dandiset/000607?dandisetVersion=draft&staging=ember"
      ]
     },
     "raw": {
-     "cells": 22,
+     "cells": 51,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "{'id': 'EMBER-DANDI:000463/draft', 'url': 'https://dandi.emberarchive.org/dandis",
-      "{'id': 'EMBER-DANDI:000470/draft', 'url': 'https://dandi.emberarchive.org/dandis"
+      "{'id': 'EMBER-DANDI:000551/draft', 'url': 'https://dandi.emberarchive.org/dandis",
+      "{'id': 'EMBER-DANDI:000607/draft', 'url': 'https://dandi.emberarchive.org/dandis"
      ]
     },
     "size_bytes": {
-     "cells": 22,
+     "cells": 51,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "3254527486964",
-      "124982"
+      "0",
+      "3414513"
      ]
     },
     "species": {
-     "cells": 7,
+     "cells": 8,
      "carried": 0,
      "pct": 0.0,
      "examples": [
       "['Mus musculus - House mouse']",
-      "['Mus musculus - House mouse']"
+      "['Unidentified']"
      ]
     }
    }
@@ -537,8 +523,8 @@
    "rows": 18,
    "noded": 18,
    "cells": 75,
-   "carried": 53,
-   "pct": 70.7,
+   "carried": 74,
+   "pct": 98.7,
    "columns": {
     "description": {
      "cells": 18,
@@ -550,29 +536,21 @@
     },
     "docs_url": {
      "cells": 1,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "https://lightning-pose.readthedocs.io/"
-     ]
+     "carried": 1,
+     "pct": 100.0,
+     "examples": []
     },
     "language": {
      "cells": 18,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "Python",
-      "Python"
-     ]
+     "carried": 18,
+     "pct": 100.0,
+     "examples": []
     },
     "license": {
      "cells": 2,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "Open Source",
-      "Open Source"
-     ]
+     "carried": 2,
+     "pct": 100.0,
+     "examples": []
     },
     "name": {
      "cells": 18,
@@ -594,25 +572,20 @@
    "rows": 14,
    "noded": 14,
    "cells": 168,
-   "carried": 40,
-   "pct": 23.8,
+   "carried": 111,
+   "pct": 66.1,
    "columns": {
     "activity_code": {
      "cells": 14,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "R01/R21",
-      "Fellowship"
-     ]
+     "carried": 14,
+     "pct": 100.0,
+     "examples": []
     },
     "announcement_type": {
      "cells": 1,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "New"
-     ]
+     "carried": 1,
+     "pct": 100.0,
+     "examples": []
     },
     "budget_ceiling": {
      "cells": 4,
@@ -634,29 +607,21 @@
     },
     "eligible_activity_codes": {
      "cells": 1,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "['R34']"
-     ]
+     "carried": 1,
+     "pct": 100.0,
+     "examples": []
     },
     "expiration_date": {
      "cells": 7,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "2027-09-29",
-      "2028-06-24"
-     ]
+     "carried": 7,
+     "pct": 100.0,
+     "examples": []
     },
     "fon": {
      "cells": 14,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "NOT-MH-25-155",
-      "NSF 26-526"
-     ]
+     "carried": 14,
+     "pct": 100.0,
+     "examples": []
     },
     "notes": {
      "cells": 12,
@@ -669,12 +634,9 @@
     },
     "open_date": {
      "cells": 6,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "2026-09-07",
-      "2025-09-28"
-     ]
+     "carried": 6,
+     "pct": 100.0,
+     "examples": []
     },
     "participating_orgs": {
      "cells": 13,
@@ -687,12 +649,9 @@
     },
     "posted_date": {
      "cells": 14,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "2026-02-24",
-      "2026-08-25"
-     ]
+     "carried": 14,
+     "pct": 100.0,
+     "examples": []
     },
     "purpose": {
      "cells": 12,
@@ -711,12 +670,9 @@
     },
     "status": {
      "cells": 14,
-     "carried": 0,
-     "pct": 0.0,
-     "examples": [
-      "open",
-      "open"
-     ]
+     "carried": 14,
+     "pct": 100.0,
+     "examples": []
     },
     "title": {
      "cells": 14,
@@ -756,7 +712,7 @@
      "pct": 0.0,
      "examples": [
       "True",
-      "False"
+      "True"
      ]
     },
     "link": {
@@ -773,8 +729,8 @@
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "Learn more & participate",
-      "View on Job Board"
+      "Subscribe to listserv",
+      "BRAIN Initiative website"
      ]
     },
     "title": {
@@ -791,8 +747,8 @@
    "rows": 15,
    "noded": 15,
    "cells": 87,
-   "carried": 36,
-   "pct": 41.4,
+   "carried": 37,
+   "pct": 42.5,
    "columns": {
     "common_name": {
      "cells": 15,
@@ -825,8 +781,8 @@
     },
     "taxonomy_family": {
      "cells": 14,
-     "carried": 0,
-     "pct": 0.0,
+     "carried": 1,
+     "pct": 7.1,
      "examples": [
       "Muridae",
       "Muridae"
@@ -1017,7 +973,7 @@
   {
    "table": "investigator_organizations",
    "readable": true,
-   "rows": 95,
+   "rows": 137,
    "noded": 0,
    "cells": 0,
    "carried": 0,
@@ -1027,7 +983,7 @@
   {
    "table": "project_publications",
    "readable": true,
-   "rows": 2,
+   "rows": 89,
    "noded": 0,
    "cells": 0,
    "carried": 0,
@@ -1037,19 +993,19 @@
   {
    "table": "grant_dandisets",
    "readable": true,
-   "rows": 2,
+   "rows": 4,
    "noded": 0,
-   "cells": 4,
+   "cells": 6,
    "carried": 0,
    "pct": 0.0,
    "columns": {
     "match_source": {
-     "cells": 2,
+     "cells": 4,
      "carried": 0,
      "pct": 0.0,
      "examples": [
-      "award_number",
-      "award_number"
+      "curator",
+      "curator"
      ]
     },
     "matched_award": {

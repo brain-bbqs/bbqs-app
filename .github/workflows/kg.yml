@@ -55,6 +55,10 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         run: python kg/ci_check.py --check-generated
 
+      - name: Exporter reads only the columns anon may read
+        if: steps.scope.outputs.run == 'true'
+        run: python kg/test_anon_columns.py
+
       - name: Data ingestion -- records valid against their schema, seed migration current (ingest/README.md)
         if: steps.scope.outputs.run == 'true'
         run: python ingest/to_sql.py --check

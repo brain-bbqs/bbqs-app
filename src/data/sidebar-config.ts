@@ -53,6 +53,7 @@ export interface NavGroup {
 const mainItems: NavItem[] = [
   { title: "Home", url: "/", icon: Home },
   { title: "About", url: "/about", icon: Info },
+  { title: "Progress", url: "/progress", icon: Map },
   { title: "Settings", url: "/settings", icon: Settings, authRequired: true },
   { title: "BBQS Agent", url: "https://agent.brain-bbqs.org", icon: Bot, external: true },
   { title: "My Dashboard", url: "/dashboard", icon: LayoutDashboard, authRequired: true },
@@ -85,7 +86,12 @@ const communityItems: NavItem[] = [
   { title: "Calendar", url: "/calendar", icon: CalendarDays, authRequired: true },
 ];
 
-const conferencesItems: NavItem[] = [
+// Events move from Upcoming to Past by hand once they have taken place.
+const upcomingEventsItems: NavItem[] = [
+  { title: "SFN 2026", url: "/sfn-2026", icon: Calendar },
+];
+
+const pastEventsItems: NavItem[] = [
   {
     title: "MIT Workshop 2026",
     url: "/mit-workshop-2026",
@@ -106,7 +112,6 @@ const conferencesItems: NavItem[] = [
 // like tier 1, but AppSidebar resolves it as `isAdmin || isCurator` — tier 1 AND 2 — which is the
 // intended audience here. Suggest a Feature stays open deliberately: it is the consortium's way in.
 const engineeringItems: NavItem[] = [
-  { title: "Roadmap", url: "/roadmap", icon: Map, adminOnly: true },
   { title: "Data Model", url: "/data-model", icon: Database, adminOnly: true },
   { title: "BBQS Schema", url: "/schema", icon: Database, adminOnly: true },
   { title: "Suggest a Feature", url: "/suggest-feature", icon: Lightbulb },
@@ -122,7 +127,8 @@ export const sidebarGroups: NavGroup[] = [
   { label: "Community", items: communityItems },
   { label: "Tools", items: toolsItems },
   { label: "Knowledge Base", items: knowledgeBaseItems },
-  { label: "Conferences", items: conferencesItems },
+  { label: "Upcoming Events", items: upcomingEventsItems },
+  { label: "Past Events", items: pastEventsItems },
   { label: "Engineering", items: engineeringItems },
   { label: "Legal", items: legalItems },
 ];
