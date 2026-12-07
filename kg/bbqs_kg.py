@@ -400,21 +400,23 @@ class BBQSKnowledgeGraph:
             self.add(n, "journal", pub.get("journal"))
             self.add(n, "year", pub.get("year"), cast=None)
 
+        tool_node = {}
         for st in self.fetch("software_tools"):
             rid = st.get("resource_id")
             if not rid:
                 continue
-            n = BID[rid]
+            n = tool_node[st["id"]] = BID[rid]
             self.add(n, "repo_url", st.get("repo_url"), datatype=XSD.anyURI)
             self.add(n, "docs_url", st.get("docs_url"), datatype=XSD.anyURI)
             self.add(n, "language", st.get("language"))
             self.add(n, "software_license", st.get("license"))
             self.add(n, "version", st.get("version"))
+        fund_node = {}
         for fo in self.fetch("funding_opportunities"):
             rid = fo.get("resource_id")
             if not rid:
                 continue
-            n = BID[rid]
+            n = fund_node[fo["id"]] = BID[rid]
             for col in ("fon", "activity_code", "status", "announcement_type"):
                 self.add(n, "opportunity_type" if col == "announcement_type" else col, fo.get(col))
             for col in ("open_date", "posted_date", "expiration_date"):   # typed, so date comparisons work
@@ -497,6 +499,32 @@ class BBQSKnowledgeGraph:
                 links_written += 1
             else:
                 links_skipped += 1
+        # Who funds each call (funding_opportunity_orgs, 20261103130000): one row per organization
+        # behind a call, resolved from its participating_orgs. The issuer is among them, and is the
+        # call's part_of_org as well (its spine row): part_of_org says who issued it, funding_org who
+        # pays, so "which calls does this institute fund" needs only funding_org. Written between a
+        # FundingOpportunity node and a ResearchOrganization node; any other row is skipped.
+        funder_links = funder_skipped = 0
+        for fo_org in self.fetch("funding_opportunity_orgs", "funding_opportunity_id,organization_id"):
+            call, org = fund_node.get(fo_org.get("funding_opportunity_id")), org_node.get(fo_org.get("organization_id"))
+            if spine_class.get(call) == "FundingOpportunity" and spine_class.get(org) == "ResearchOrganization":
+                g.add((call, BBQS["funding_org"], org))
+                funder_links += 1
+            else:
+                funder_skipped += 1
+        # The software a project is recorded as using (project_software_tools, 20261103140000). Only
+        # relation 'uses' is written: 'develops' has no slot, and is not called 'uses'.
+        software_links = software_skipped = software_other = 0
+        for ps in self.fetch("project_software_tools", "project_id,software_tool_id,relation"):
+            if (ps.get("relation") or "uses") != "uses":
+                software_other += 1
+                continue
+            proj, tool = proj_node.get(ps.get("project_id")), tool_node.get(ps.get("software_tool_id"))
+            if spine_class.get(proj) == "Project" and spine_class.get(tool) == "SoftwareTool":
+                g.add((proj, BBQS["uses_software"], tool))
+                software_links += 1
+            else:
+                software_skipped += 1
         for pp in self.fetch("project_publications"):
             proj, pub = proj_node.get(pp.get("project_id")), pub_node.get(pp.get("publication_id"))
             if proj is not None and pub is not None:
@@ -556,8 +584,15 @@ class BBQSKnowledgeGraph:
               + (f"; {bad_expiry} expires_at not a timestamp (not written)" if bad_expiry else ""))
         print(f"posted_by links (public_job_posters): {len(posted)}")
         print(f"resource_links: {links_written} written, {links_skipped} skipped")
+        print(f"funding_org links (funding_opportunity_orgs): {funder_links}"
+              + (f", {funder_skipped} skipped (an end that is not a node)" if funder_skipped else ""))
+        print(f"uses_software links (project_software_tools): {software_links}"
+              + (f", {software_skipped} skipped (an end that is not a node)" if software_skipped else "")
+              + (f", {software_other} with a relation other than uses (not written)" if software_other else ""))
         for table, lost in (("public_jobs", "job details (kind, place, expiry, link, institution text)"),
                             ("public_job_posters", "posted_by"),
+                            ("funding_opportunity_orgs", "funding_org"),
+                            ("project_software_tools", "uses_software"),
                             ("resource_links", "curated links (" + ", ".join(sorted(RESOURCE_LINK_SLOTS)) + ")")):
             if table in self.unreadable:
                 print(f"  {table} not readable ({self.unreadable[table]}): no {lost} in this export")
@@ -611,7 +646,7 @@ class BBQSKnowledgeGraph:
 
         edges = []
         asserted_predicates = {"on_project", "studies_species", "part_of_org", "held_by",
-                                "device_category", "manufacturer"} | RESOURCE_LINK_SLOTS
+                                "device_category", "manufacturer", "funding_org", "uses_software"} | RESOURCE_LINK_SLOTS
         for s, p, o in g:
             local = str(p).rsplit("#", 1)[-1]
             if local in asserted_predicates and not isinstance(o, Literal):

@@ -143,7 +143,7 @@ RESOURCE_LINKS = [
     {"subject_id": PUBLISHED, "predicate": "revision_of", "object_id": PREPRINT},
     {"subject_id": MODEL, "predicate": "trained_on", "object_id": DATASET},
     {"subject_id": BENCHMARK, "predicate": "evaluates", "object_id": SOFTWARE},
-    {"subject_id": BENCHMARK, "predicate": "uses_software", "object_id": SOFTWARE},     # no such slot
+    {"subject_id": BENCHMARK, "predicate": "uses_software", "object_id": SOFTWARE},     # not a resource_links predicate
     {"subject_id": BENCHMARK, "predicate": "evaluates", "object_id": DELETED},           # no node at that end
     {"subject_id": LEGACY_PROJECT, "predicate": "produced", "object_id": DATASET},       # a type the spine skips
 ]
@@ -155,6 +155,44 @@ LINK_TABLES = {**TABLES, "resources": LINK_RESOURCES, "resource_links": RESOURCE
                                  "author_orcids": [LOWER_X], "pmid": "200001"},
                                 {"id": uid(72), "resource_id": PREPRINT, "title": "Mapping behavior across species",
                                  "journal": "bioRxiv", "pmid": "200002"}]}
+
+
+# funding_opportunity_orgs and project_software_tools (20261103130000, 20261103140000): a call's
+# funders and the software a project uses, each row a pair of detail-table ids.
+CALL, CALL_NO_ISSUER, PROJECT, TOOL_USED, TOOL_MADE, TOOL_UNUSED = (uid(n) for n in range(81, 87))
+CALL_ID, CALL_NO_ISSUER_ID, GRANT_ID, PROJECT_ID = uid(91), uid(92), uid(93), uid(94)
+TOOL_USED_ID, TOOL_MADE_ID, TOOL_UNUSED_ID = uid(95), uid(96), uid(98)
+FUNDER_TABLES = {
+    "resources": RESOURCES + [
+        {"id": CALL, "resource_type": "funding", "name": "A call organization A issues", "organization_id": ORG_A_ID},
+        {"id": CALL_NO_ISSUER, "resource_type": "funding", "name": "A call with no issuer on its spine row"},
+        {"id": PROJECT, "resource_type": "grant", "name": "A project"},
+        {"id": TOOL_USED, "resource_type": "software", "name": "Tracker"},
+        {"id": TOOL_MADE, "resource_type": "software", "name": "Sorter"},
+        {"id": TOOL_UNUSED, "resource_type": "software", "name": "Plotter"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "funding_opportunities": [{"id": CALL_ID, "resource_id": CALL, "fon": "RFA-XX-27-001"},
+                              {"id": CALL_NO_ISSUER_ID, "resource_id": CALL_NO_ISSUER, "fon": "RFA-XX-27-002"}],
+    "funding_opportunity_orgs": [
+        {"funding_opportunity_id": CALL_ID, "organization_id": ORG_A_ID},           # the issuer is a funder too
+        {"funding_opportunity_id": CALL_ID, "organization_id": ORG_B_ID},
+        {"funding_opportunity_id": CALL_NO_ISSUER_ID, "organization_id": ORG_B_ID},
+        {"funding_opportunity_id": CALL_ID, "organization_id": ORG_NOWHERE_ID},     # no such organization
+        {"funding_opportunity_id": uid(90), "organization_id": ORG_A_ID},           # no such call
+    ],
+    "grants": [{"id": GRANT_ID, "resource_id": PROJECT, "grant_number": "R01XX000001", "title": "A project"}],
+    "projects": [{"id": PROJECT_ID, "grant_number": "R01XX000001"}],
+    "software_tools": [{"id": TOOL_USED_ID, "resource_id": TOOL_USED}, {"id": TOOL_MADE_ID, "resource_id": TOOL_MADE},
+                       {"id": TOOL_UNUSED_ID, "resource_id": TOOL_UNUSED}],
+    "project_software_tools": [
+        {"project_id": PROJECT_ID, "software_tool_id": TOOL_USED_ID, "relation": "uses"},
+        {"project_id": PROJECT_ID, "software_tool_id": TOOL_MADE_ID, "relation": "develops"},  # no slot says develops
+        {"project_id": PROJECT_ID, "software_tool_id": uid(89), "relation": "uses"},           # no such tool
+        {"project_id": uid(88), "software_tool_id": TOOL_USED_ID, "relation": "uses"},         # no such project
+    ],
+}
 
 
 class FakePostgrest:
@@ -491,6 +529,66 @@ class ResourceLinks(unittest.TestCase):
                 table = RoundTrip(path).table("resource_links")
         self.assertEqual((table["rows"], table["links"], table["carried"]), (6, 6, 3))
         self.assertNotIn("cells", table)                     # links are not fact cells, and add none to the total
+
+
+class FundersAndSoftware(unittest.TestCase):
+    """funding_opportunity_orgs and project_software_tools (20261103130000, 20261103140000): the
+    organizations behind a call, and the software a project is recorded as using. Both are link
+    tables the site already shows; each row is one link, written only between two nodes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=FUNDER_TABLES)
+
+    def test_each_funder_of_a_call_is_a_link_to_its_organization(self):
+        self.assertIn("funding_opportunity_orgs", self.fake.asked)
+        self.assertEqual(objects(self.g, CALL, "funding_org"), {BID[ORG_A], BID[ORG_B]})
+        self.assertEqual(objects(self.g, CALL_NO_ISSUER, "funding_org"), {BID[ORG_B]})
+        self.assertIn("funding_org links (funding_opportunity_orgs): 3", self.said)
+
+    def test_the_issuer_stays_the_calls_organization_and_is_a_funder_too(self):
+        # part_of_org says who issued the call (its spine row), funding_org who pays: one does not stand in for the other
+        self.assertEqual(objects(self.g, CALL, "part_of_org"), {BID[ORG_A]})
+        self.assertIn((BID[CALL], BBQS.funding_org, BID[ORG_A]), self.g)
+        self.assertEqual(objects(self.g, CALL_NO_ISSUER, "part_of_org"), set())
+
+    def test_a_funder_row_whose_end_is_not_a_node_is_skipped(self):
+        self.assertEqual(len(set(self.g.subject_objects(BBQS.funding_org))), 3)
+        for _, o in self.g.subject_objects(BBQS.funding_org):
+            self.assertIn((o, RDF.type, BBQS.ResearchOrganization), self.g)
+
+    def test_software_a_project_uses_is_a_link_to_the_tool(self):
+        self.assertIn("project_software_tools", self.fake.asked)
+        self.assertEqual(objects(self.g, PROJECT, "uses_software"), {BID[TOOL_USED]})
+        self.assertIn("uses_software links (project_software_tools): 1", self.said)
+
+    def test_a_relation_other_than_uses_is_not_called_uses(self):
+        self.assertNotIn((BID[PROJECT], BBQS.uses_software, BID[TOOL_MADE]), self.g)
+        self.assertEqual(set(self.g.subjects(None, BID[TOOL_MADE])), set())      # and nothing else links it
+        self.assertIn("1 with a relation other than uses (not written)", self.said)
+
+    def test_a_software_row_whose_end_is_not_a_node_is_skipped(self):
+        self.assertEqual(set(self.g.subject_objects(BBQS.uses_software)), {(BID[PROJECT], BID[TOOL_USED])})
+        self.assertEqual(set(self.g.subjects(None, BID[TOOL_UNUSED])), set())    # a tool nobody is recorded as using
+
+    def test_only_the_two_columns_of_each_pair_are_asked_for(self):
+        self.assertEqual(self.fake.selects["funding_opportunity_orgs"], ["funding_opportunity_id,organization_id"])
+        self.assertEqual(self.fake.selects["project_software_tools"], ["project_id,software_tool_id,relation"])
+
+    def test_a_table_that_is_not_there_is_noted_and_the_export_completes(self):
+        kg, g, said, _ = export(tables=FUNDER_TABLES, missing={"funding_opportunity_orgs", "project_software_tools"})
+        self.assertEqual(kg.unreadable["funding_opportunity_orgs"], "HTTP 404 42P01")
+        self.assertIn("funding_opportunity_orgs not readable (HTTP 404 42P01)", said)
+        self.assertIn("project_software_tools not readable (HTTP 404 42P01)", said)
+        self.assertEqual(set(g.subject_objects(BBQS.funding_org)) | set(g.subject_objects(BBQS.uses_software)), set())
+        self.assertEqual(objects(g, CALL, "part_of_org"), {BID[ORG_A]})                 # the rest is there
+
+    def test_the_schema_declares_both_links(self):
+        schema = (Path(__file__).resolve().parent / "bbqs.linkml.yaml").read_text(encoding="utf8")
+        owl = (Path(__file__).resolve().parent / "bbqs.owl.ttl").read_text(encoding="utf8")
+        for slot in ("funding_org", "uses_software"):
+            self.assertRegex(schema, rf"(?m)^  {slot}:\s")
+            self.assertIn(f"bbqs:{slot} a owl:ObjectProperty", owl)
 
 
 class TheQuestionsReadWhatTheExporterWrites(unittest.TestCase):
