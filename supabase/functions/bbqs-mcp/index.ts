@@ -461,7 +461,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
     description: "[curator] Create/update a person and optionally link a grant roster, seeding their checklist. The roster link is load-bearing: pi@ derives from grant_investigators, not the role label. Raises 42P01 if the person has both an emailed record and an email-less name twin — find_person first when unsure.",
     parameters: obj({
       email: { type: "string" }, name: { type: "string" },
-      role: { type: "string", description: "contact_pi, co_pi, mpi, co-investigator, postdoc, graduate_student, research_staff" },
+      role: { type: "string", description: "contact_pi, co_pi, mpi, co-investigator, postdoc, graduate_student, research_staff, collaborator (someone not on the award or not in the awardee lab)" },
       grant_id: { type: "string" },
       working_groups: { type: "array", items: { type: "string" } },
       institution: { type: "string" },
@@ -489,9 +489,12 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
 
   T("group_audit", {
     description: "[curator] Diff LIVE Google Group membership against the roster. action=audit writes nothing; action=repair adds the missing, never removes. 'In Google' minus 'Expected' is NOT drift (expected counts primary addresses only). Trust 'missing' and the unentitled list.",
-    parameters: obj({ action: { type: "string", enum: ["audit", "repair"] } }),
+    parameters: obj({ action: { type: "string", enum: ["audit", "repair", "reconcile"],
+      description: "reconcile closes onboarding steps live state already satisfies (Slack, groups, roster, questionnaire, welcome); it also runs daily" } }),
     handler: async (a: { action?: string }) =>
-      text(await callFunction(jwt, "group-audit", { action: a.action === "repair" ? "repair" : "audit" })),
+      text(await callFunction(jwt, "group-audit", {
+        action: a.action === "repair" || a.action === "reconcile" ? a.action : "audit",
+      })),
   });
 
   T("send_welcome_email", {
@@ -703,7 +706,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
     parameters: obj({
       name: { type: "string" },
       category: { type: "string", enum: Object.keys(RESOURCE_CATEGORY_TYPE) },
-      url: { type: "string", description: "Homepage or docs URL" },
+      url: { type: "string", description: "Homepage or docs URL (aliases accepted: link, website, homepage, external_url)" },
       description: { type: "string", description: "One line: what it does" },
       repo_url: { type: "string" },
       version: { type: "string" },
@@ -715,6 +718,12 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
       containerized: { type: "boolean" },
     }, ["name", "category"]),
     handler: async (a: Record<string, any>) => {
+      // Clients guess the link field name; accept common aliases rather than silently dropping the link (#501).
+      if (a.url == null) {
+        for (const k of ["external_url", "link", "website", "homepage", "homepage_url", "docs_url"]) {
+          if (a[k] != null && String(a[k]).trim()) { a.url = a[k]; break; }
+        }
+      }
       const resource_type = RESOURCE_CATEGORY_TYPE[a.category];
       if (!resource_type) throw new Error(`category must be one of: ${Object.keys(RESOURCE_CATEGORY_TYPE).join(", ")}`);
       const meta: Record<string, unknown> = { category: a.category };
@@ -741,7 +750,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
         });
         // RLS filters a forbidden UPDATE to zero rows instead of erroring; say so rather than "updated".
         if (!Array.isArray(rows) || !rows.length) {
-          throw new Error(`"${name}" exists (id ${row.id}) but RLS did not let this account update it; nothing changed.`);
+          throw new Error(`"${name}" exists (id ${row.id}) but RLS did not let this account update it; nothing changed. Ask an admin to apply the edit.`);
         }
         return text({ action: "updated", rows });
       }

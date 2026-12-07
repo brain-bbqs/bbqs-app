@@ -41,6 +41,24 @@ TYPE_CLASS = {
     "working_group": "WorkingGroup", "event": "Event", "standard": "Standard",
 }
 
+# The columns anon may read of the objects whose anon access is column by column (migration
+# 20261117190000_hide_private_columns_from_anon). PostgREST runs select=* as SELECT *, which needs
+# every column, so anon is refused it on these: fetch() asks for these columns instead. None is a
+# private column; tests/guards/anon-private-columns and kg/test_anon_columns.py check that against
+# the migration. The lists work before the migration too.
+PUBLIC_COLUMNS = {
+    "resources": "id,name,resource_type,description,external_url,metadata,organization_id,created_at,updated_at",
+    "projects": "id,grant_number,grant_id,organization_id,resource_id,metadata,metadata_completeness,keywords,"
+                "study_species,study_human,website,onboarding_status,created_at,updated_at",
+    "investigators_public": "id,name,orcid,profile_url,role,working_groups,research_areas,skills,resource_id,"
+                            "scholar_id,created_at,updated_at,onboarded",
+    "dandisets": "id,resource_id,instance,dandiset_id,name,description,contact_name,file_count,size_bytes,"
+                 "license,access,species,award_numbers,draft_url,api_url,neurosift_url,last_synced_at,"
+                 "created_at,updated_at,hidden",
+    "announcements": "id,title,content,link,link_text,is_external_link,organization_id,resource_id,"
+                     "created_at,updated_at",
+}
+
 
 def _shown(path) -> str:
     """A path for log lines, relative to kg/ when it can be (relpath fails across Windows drives)."""
@@ -79,17 +97,37 @@ class BBQSKnowledgeGraph:
         return m.group(1) if m else None
 
     def fetch(self, table, select="*"):
-        """All rows of a table via PostgREST (tables here are < 1000 rows, so one request)."""
-        req = urllib.request.Request(
-            f"{self.url}/rest/v1/{table}?select={select}",
-            headers={"apikey": self.key, "Authorization": f"Bearer {self.key}", "Range": "0-9999"},
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                return json.loads(r.read() or "[]")
-        except urllib.error.HTTPError as e:
-            print(f"  ! {table}: HTTP {e.code} (RLS hidden or missing)", file=sys.stderr)
-            return []
+        """All rows of a table via PostgREST (tables here are < 1000 rows, so one request).
+
+        "*" means every column anon may read: PUBLIC_COLUMNS for an object anon reads column by column.
+        A listed column this database lacks (PostgREST 42703, its migration not applied yet) costs that
+        column, not the table: it is dropped and the read asked again."""
+        if select == "*":
+            select = PUBLIC_COLUMNS.get(table, "*")
+        columns = None if select == "*" else [c.strip() for c in select.split(",") if c.strip()]
+        while True:
+            req = urllib.request.Request(
+                f"{self.url}/rest/v1/{table}?select={','.join(columns) if columns else '*'}",
+                headers={"apikey": self.key, "Authorization": f"Bearer {self.key}", "Range": "0-9999"},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    return json.loads(r.read() or "[]")
+            except urllib.error.HTTPError as e:
+                try:
+                    body = json.loads(e.read() or b"{}")
+                    code, message = body.get("code") or "", body.get("message") or ""
+                except (AttributeError, OSError, TypeError, ValueError):
+                    code, message = "", ""
+                gone = re.search(r'column (?:"?\w+"?\.)?"?(\w+)"? does not exist', message)
+                if code == "42703" and columns and len(columns) > 1 and gone and gone.group(1) in columns:
+                    columns.remove(gone.group(1))
+                    print(f"  ! {table}: column {gone.group(1)} does not exist in this database; "
+                          "exported without it", file=sys.stderr)
+                    continue
+                print(f"  ! {table}: HTTP {e.code}{' ' + code if code else ''} (RLS hidden or missing)",
+                      file=sys.stderr)
+                return []
 
     @staticmethod
     def mechanism(grant_number):
