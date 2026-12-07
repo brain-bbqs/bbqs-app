@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { selectWithOptionalColumns } from "@/lib/optionalColumns";
 import { SummaryField } from "../SummaryField";
 import { SummaryTabs } from "../SummaryTabs";
 import { useEntitySummary } from "@/contexts/EntitySummaryContext";
@@ -133,7 +134,7 @@ function EditableTagList({ items, onChange, placeholder }: {
 // Google Groups (the sync-member-groups edge function maps on these). Free-text entry
 // produced drift ("Analytics" vs "WG-Analytics"), so working groups are now picked from
 // this fixed list only.
-const CANONICAL_WORKING_GROUPS = ["WG-Analytics", "WG-Devices", "WG-ELSI", "WG-Standards"] as const;
+const CANONICAL_WORKING_GROUPS = ["WG-Analytics", "WG-Devices", "WG-ELSI", "WG-Standards", "WG-Cross-Species"] as const;
 
 // Standardized working-group picker — choose from the canonical list, no free text.
 function EditableWorkingGroups({ items, onChange }: {
@@ -387,11 +388,12 @@ export function InvestigatorSummary({ id }: { id: string }) {
   const { data, isLoading } = useQuery({
     queryKey: ["entity-investigator", id],
     queryFn: async () => {
-      const { data: inv, error } = await supabase
-        .from("investigators_public" as any)
-        .select("*")
-        .eq("id", id)
-        .single() as { data: any; error: any };
+      // Named public columns: a visitor may not read user_id or pending_role (20261117190000), and
+      // select("*") asks for both. Ownership is read from the base table (useInvestigatorOwnership).
+      // `onboarded` exists only once 20261008120000 is applied: asked for as an optional column.
+      const { data: inv, error } = await selectWithOptionalColumns<any>("investigators_public",
+        "id, name, orcid, profile_url, role, working_groups, research_areas, skills, resource_id, scholar_id, created_at, updated_at",
+        ["onboarded"], (query) => query.eq("id", id).single());
       if (error) throw error;
 
       // Get organizations
@@ -555,9 +557,11 @@ export function InvestigatorSummary({ id }: { id: string }) {
       </SummaryField>
 
       {/* Email — sourced from the base table (investigators_public omits it) so the
-          owner/curator sees the real value and edits persist visibly. */}
+          owner/curator sees the real value and edits persist visibly. Email and Consortium Role are
+          curator-edits only: they decide sign-in identity and mailing lists, and the DB refuses them
+          from anyone else (guard_investigator_client_write). */}
       <SummaryField label="Email" field="email">
-        {canEdit ? (
+        {isCurator ? (
           <EditableText value={emailValue} onSave={(v) => handleSave("email", v)} placeholder="Enter email address" type="email" />
         ) : emailValue ? (
           <a href={`mailto:${emailValue}`} className="text-primary hover:underline">{emailValue}</a>
@@ -612,7 +616,7 @@ export function InvestigatorSummary({ id }: { id: string }) {
 
       {/* Consortium Role */}
       <SummaryField label="Consortium Role" field="role">
-        {canEdit ? (
+        {isCurator ? (
           <EditableText
             value={data.role || ""}
             onSave={(v) => handleSave("role", v)}

@@ -237,9 +237,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
-      # No package-lock.json in this repo (bun.lock is the committed lockfile), so `npm ci` cannot run.
-      - run: npm install
+      - run: npm ci --no-audit --no-fund
 
       - name: Resolve + verify sandbox API key
         env:
@@ -388,8 +388,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
-      - run: npm install
+      - run: npm ci --no-audit --no-fund
 
       - run: npx playwright install --with-deps chromium
 
