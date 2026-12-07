@@ -70,6 +70,8 @@
 --    WHERE metadata ?| ARRAY['questionnaire_submitted_by', 'questionnaire_submitted_at', 'questionnaire_response_id']
 --    ORDER BY 1, 2;
 --
+-- APPLY AFTER the front end that names these columns is live on main, and after
+-- 20261008120000_people_page_onboarded_members (section 0 refuses to run before it).
 -- HOW TO APPLY: Supabase SQL editor, project vpexxhfpvghlejljwpvt, as its default role (postgres).
 -- Paste the WHOLE file, Run: one transaction, and a second run changes nothing. It refuses to commit
 -- if anon could still read a private column, if anon would lose a public one, or if signed-in users'
@@ -94,6 +96,15 @@ DECLARE
 BEGIN
   IF to_regclass('public.projects') IS NULL OR to_regclass('public.grants') IS NULL THEN
     RAISE EXCEPTION 'public.projects or public.grants is missing: this is not the KG database';
+  END IF;
+
+  -- Section 4 grants anon the columns it can read at this moment. A column a view gains afterwards
+  -- is not granted, so investigators_public.onboarded must exist first, or the People page's
+  -- visitors would be refused it (42501, which src/lib/optionalColumns.ts does not fall back on).
+  IF NOT EXISTS (SELECT 1 FROM pg_attribute
+                  WHERE attrelid = to_regclass('public.investigators_public')
+                    AND attname = 'onboarded' AND NOT attisdropped) THEN
+    RAISE EXCEPTION 'investigators_public has no onboarded column: apply 20261008120000_people_page_onboarded_members first; nothing changed';
   END IF;
 
   -- A second run finds the attribution columns made by the first; anything else of that name stops it.

@@ -51,9 +51,10 @@ TYPE_CLASS = {
 # The columns anon may read of the objects whose anon access is column by column (migration
 # 20261117190000_hide_private_columns_from_anon). PostgREST runs select=* as SELECT *, which needs
 # every column, so anon is refused it on these: fetch() asks for these columns instead. None is a
-# private column (auth user id, e-mail address, review note); tests/guards/anon-private-columns
-# checks that against the migration, and test_exporter.py serves these objects the way PostgREST
-# does after it. Every column here exists live (types.ts), so the lists work before the migration too.
+# private column (auth user id, e-mail address, review note); tests/guards/anon-private-columns and
+# kg/test_anon_columns.py check that against the migration, and test_exporter.py serves these objects
+# the way PostgREST does after it. Every column here exists live (types.ts), so the lists work before
+# the migration too.
 # projects.metadata, every questionnaire answer, is not anon's since 20261118120000_privacy_round_two,
 # and the export writes nothing from it, so it is not asked for.
 PUBLIC_COLUMNS = {
@@ -64,7 +65,7 @@ PUBLIC_COLUMNS = {
                             "scholar_id,created_at,updated_at,onboarded",
     "dandisets": "id,resource_id,instance,dandiset_id,name,description,contact_name,file_count,size_bytes,"
                  "license,access,species,award_numbers,draft_url,api_url,neurosift_url,last_synced_at,"
-                 "created_at,updated_at",
+                 "created_at,updated_at,hidden",
     "announcements": "id,title,content,link,link_text,is_external_link,organization_id,resource_id,"
                      "created_at,updated_at",
 }

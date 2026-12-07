@@ -107,7 +107,27 @@ Deno.serve(async (req) => {
     }
 
     console.log("Welcome email sent:", data.id, "to", to);
-    return new Response(JSON.stringify({ success: true, id: data.id }), {
+
+    // Close the checklist step here, under the caller's identity, so every caller (console wizard,
+    // MCP, cron) does it, not only the wizard. A failure is reported, never fatal: the email went.
+    let stepMarked = false;
+    try {
+      const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/mark_welcome_email_sent`, {
+        method: "POST",
+        headers: {
+          apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+          Authorization: req.headers.get("Authorization") ?? "",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ _email: to }),
+      });
+      stepMarked = r.ok;
+      if (!r.ok) console.warn("mark_welcome_email_sent:", r.status, (await r.text()).slice(0, 200));
+    } catch (e) {
+      console.warn("mark_welcome_email_sent failed:", e);
+    }
+
+    return new Response(JSON.stringify({ success: true, id: data.id, step_marked: stepMarked }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {

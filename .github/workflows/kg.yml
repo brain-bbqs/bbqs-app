@@ -60,6 +60,10 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         run: python kg/test_exporter.py
 
+      - name: Exporter reads only the columns anon may read
+        if: steps.scope.outputs.run == 'true'
+        run: python kg/test_anon_columns.py
+
       # kg/mcp_server.py: the traversal answers, the read-only guarantee, and the protocol itself
       # (a real server process over stdio and HTTP). Adds the MCP SDK to the environment above.
       - name: MCP server tests
