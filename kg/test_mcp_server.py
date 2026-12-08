@@ -1343,7 +1343,7 @@ class TheExport(unittest.TestCase):
         # the nodes of its own type that the start is not already tied to. Scored as the chance of
         # being in the first ten when equals fall in any order, which is what a list really shows.
         kg = m.GraphSource(str(EXPORT)).current()         # a graph of its own: ties are taken out and put back
-        cases, by_strength, by_distance, pair, two_out = 0, 0.0, 0.0, 0, 0
+        cases, by_strength, by_routes, by_distance, pair, two_out = 0, 0.0, 0.0, 0.0, 0, 0
         for node in sorted((n for n in kg.nodes.values() if n.links), key=lambda n: n.iri):
             for other_iri in [iri for iri in node.near if node.iri < iri]:
                 pair += 1
@@ -1356,13 +1356,18 @@ class TheExport(unittest.TestCase):
                         continue                                    # it was the start's only tie: nothing to go on
                     cases += 1
                     wave = kg._wave(start)
+                    # Two links out, strength is the resource allocation index (Zhou, Lü & Zhang 2009),
+                    # worked here from the links for every node the wave reaches at that distance. The
+                    # hidden end is seldom one of them: a tie taken out of this graph mostly leaves its
+                    # two ends three links apart, so the hidden ends alone would be a handful of checks.
+                    for iri, found in wave.items():
+                        if found.hops == 2:
+                            two_out += 1
+                            self.assertEqual(found.strength,
+                                             sum(Fraction(1, len(kg.nodes[between].near)) for between in start.near
+                                                 if iri in kg.nodes[between].near), (start.id, kg.nodes[iri].id))
                     if hidden.iri not in wave:
                         continue                                    # not found, by either ordering
-                    if wave[hidden.iri].hops == 2:                  # two links out, strength is the resource allocation
-                        two_out += 1                                # index (Zhou, Lü & Zhang 2009), worked here from the links
-                        self.assertEqual(wave[hidden.iri].strength,
-                                         sum(Fraction(1, len(kg.nodes[between].near)) for between in start.near
-                                             if hidden.iri in kg.nodes[between].near), (start.id, hidden.id))
                     rivals = [found for iri, found in wave.items()
                               if found.hops and iri not in start.near and kg.nodes[iri].type == hidden.type]
 
@@ -1372,14 +1377,19 @@ class TheExport(unittest.TestCase):
                         return min(max((10 - ahead) / level, 0.0), 1.0)
 
                     by_strength += in_first_ten(lambda found: (found.hops, -found.strength))
+                    by_routes += in_first_ten(lambda found: (found.hops, -found.routes))
                     by_distance += in_first_ten(lambda found: found.hops)
                 node.near[other_iri], other.near[node.iri] = links, back
         self.assertGreater(cases, 400)
-        self.assertGreater(two_out, 200)
-        # 2026-11-05, every third tie: in the first ten 65% of the time by strength, 45% by distance
-        # alone. Counting routes and ignoring what each brings scores 1.34 times distance; this 1.44.
-        self.assertGreater(by_strength, 1.38 * by_distance, (by_strength / cases, by_distance / cases))
-        self.assertGreater(by_strength / cases, 0.5)
+        self.assertGreater(two_out, 20000)          # 31,664 on the export of 2026-12-08
+        # 2026-12-08, every third tie: in the first ten 70% of the time by strength, 63% counting
+        # routes and ignoring what each brings, 52% by distance alone (2026-11-18: 70%, 62%, 49%).
+        # Strength is held against the two rules it replaced, not as a ratio to distance: the links
+        # added since (a call's funders, a project's software, a dataset's species) lift distance
+        # alone, so the ratio shrinks (1.43 on 2026-11-18, 1.33 now) though the ranking is unchanged.
+        self.assertGreater(by_strength, by_routes + 0.04 * cases, (by_strength / cases, by_routes / cases))
+        self.assertGreater(by_strength, by_distance + 0.12 * cases, (by_strength / cases, by_distance / cases))
+        self.assertGreater(by_strength / cases, 0.6)
 
     def test_a_working_group_is_not_cut_off_it_just_passes_on_little(self):
         # The fan effect in place of a cut-off: two members of a big working group are tied through it
@@ -1425,13 +1435,15 @@ class TheExport(unittest.TestCase):
 
     def test_related_replies_stay_a_size_a_client_can_take(self):
         # What the tool sends, in bytes, for the questions most likely to be asked. Before distances
-        # were limited and the routes kept short, five starting nodes came to 78,000.
+        # were limited and the routes kept short, five starting nodes came to 78,000. The budget was
+        # 20,000 until the export of 2026-12-08: a call's funders, a project's software and a
+        # dataset's species bring more within reach (the five below: 17,445 on 2026-11-18, 20,112).
         def sent(*args, **options):
             return len(json.dumps(self.kg.related(*args, **options), separators=(",", ":"), ensure_ascii=False))
 
         linked = sorted((node for node in self.kg.nodes.values() if node.links), key=lambda node: node.iri)
-        self.assertLess(max(sent(node.iri) for node in linked[::7]), 20_000)
-        self.assertLess(sent(["House Mouse", "WG-Devices", "WG-Analytics", "R34DA059723", "Human"]), 20_000)
+        self.assertLess(max(sent(node.iri) for node in linked[::7]), 24_000)
+        self.assertLess(sent(["House Mouse", "WG-Devices", "WG-Analytics", "R34DA059723", "Human"]), 24_000)
         self.assertLess(max(sent(node.iri, limit=25, max_hops=m.MAX_HOPS) for node in linked[::25]), 60_000)
         # Naming types lifts the cap from 10 to 25, but only for up to three of them: naming every
         # type came to 72,000 when it lifted the cap for all. Naming every type gets the lists naming

@@ -530,6 +530,7 @@ class BBQSKnowledgeGraph:
             if proj is not None and pub is not None:
                 g.add((proj, BBQS["produced"], pub))
         dandi_node = {}
+        species_links, species_unnamed = set(), []
         for d in self.fetch("dandisets"):
             if not d.get("resource_id"):
                 continue
@@ -539,6 +540,18 @@ class BBQSKnowledgeGraph:
                 proj = gn_node.get(self.core_award(award))
                 if proj is not None:
                     g.add((proj, BBQS["funded_datasets"], n))
+            # The species its own DANDI record names. DANDI writes "<scientific name> - <common name>"
+            # ("Mus musculus - House mouse"), which is no species row's name as a whole, so each half is
+            # tried after the whole value. Link, don't copy: a value that resolves is the link alone; one
+            # that names no species node ("Unidentified") is left out and counted, never a guessed node.
+            for value in d.get("species") or []:
+                forms = [str(value)] + [half for half in str(value).split(" - ") if half.strip()]
+                target = next((t for t in map(resolve_species, forms) if t is not None), None)
+                if target is not None:
+                    g.add((n, BBQS["dataset_species"], target))
+                    species_links.add((n, target))
+                else:
+                    species_unnamed.append(f"{d.get('dandiset_id')} {str(value)!r}")
         for gd in self.fetch("grant_dandisets"):
             proj, ds = grant_node.get(gd.get("grant_id")), dandi_node.get(gd.get("dandiset_id"))
             if proj is not None and ds is not None:
@@ -589,6 +602,9 @@ class BBQSKnowledgeGraph:
         print(f"uses_software links (project_software_tools): {software_links}"
               + (f", {software_skipped} skipped (an end that is not a node)" if software_skipped else "")
               + (f", {software_other} with a relation other than uses (not written)" if software_other else ""))
+        print(f"dataset_species links (dandisets.species): {len(species_links)}"
+              + (f", {len(species_unnamed)} value(s) that name no species node (not written): "
+                 + ", ".join(species_unnamed) if species_unnamed else ""))
         for table, lost in (("public_jobs", "job details (kind, place, expiry, link, institution text)"),
                             ("public_job_posters", "posted_by"),
                             ("funding_opportunity_orgs", "funding_org"),

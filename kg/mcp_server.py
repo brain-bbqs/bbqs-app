@@ -1728,7 +1728,8 @@ def build_server(source: GraphSource, sparql: "bool | SparqlProcess" = True):
         reaches splits what it received equally among the nodes it is linked to; amounts that arrive together
         add up. So a direct link has strength 1, a tie through one node with 5 neighbours 0.2, and two such
         routes 0.4. Each node type is ranked on its own, nearest first and then strongest: strength compares
-        nodes the same distance away, and being a sum it can pass 1 where many routes arrive. With several
+        nodes the same distance away, and being a sum it can pass 1 where many routes arrive. Two links out,
+        strength is the resource allocation index of link prediction (Zhou, Lü & Zhang 2009). With several
         starting nodes only what every one of them reaches is returned, each node placed by its worst tie (the
         farthest starting node, then the weakest), then by its next worst, and so on; such a row has
         `per_start`, its tie to each starting node, in place of link, through, routes and share. Per type,

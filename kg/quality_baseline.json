@@ -59,8 +59,8 @@
     "StudiesSpeciesResolvesShape",
     "UrlFieldsAreUrlsShape"
   ],
-  "isolated": 73,
-  "nodes": 758,
+  "isolated": 51,
+  "nodes": 760,
   "duplicates": 0,
   "versions": 5,
   "versions_to_check": 0,

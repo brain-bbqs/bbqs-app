@@ -2,15 +2,15 @@
  "data_file": "kg/export/bbqs.ttl",
  "access": "anon",
  "source": "kg/export/bbqs.ttl",
- "built_at": "2026-11-23T15:21:05+00:00",
- "commit": "c419f2e8",
+ "built_at": "2026-12-08T14:27:44+00:00",
+ "commit": "18b6185f + uncommitted kg/ changes",
  "structure": {
-  "triples": 5362,
-  "nodes": 758,
-  "edges": 1050,
-  "components": 101,
-  "largest_component": 575,
-  "isolated": 73,
+  "triples": 5470,
+  "nodes": 760,
+  "edges": 1151,
+  "components": 75,
+  "largest_component": 592,
+  "isolated": 51,
   "dangling_refs": [],
   "per_class": {
    "Announcement": {
@@ -30,11 +30,11 @@
     "in_edges": 1
    },
    "Dataset": {
-    "nodes": 20,
-    "isolated": 15,
-    "mean_degree": 0.25,
-    "max_degree": 1,
-    "out_edges": 0,
+    "nodes": 21,
+    "isolated": 10,
+    "mean_degree": 0.57,
+    "max_degree": 2,
+    "out_edges": 7,
     "in_edges": 5
    },
    "Device": {
@@ -72,18 +72,18 @@
    "FundingOpportunity": {
     "nodes": 13,
     "isolated": 0,
-    "mean_degree": 1.0,
-    "max_degree": 1,
-    "out_edges": 13,
+    "mean_degree": 6.38,
+    "max_degree": 12,
+    "out_edges": 83,
     "in_edges": 0
    },
    "Investigator": {
     "nodes": 246,
     "isolated": 7,
-    "mean_degree": 2.28,
+    "mean_degree": 2.29,
     "max_degree": 6,
-    "out_edges": 268,
-    "in_edges": 293
+    "out_edges": 269,
+    "in_edges": 294
    },
    "Job": {
     "nodes": 6,
@@ -104,17 +104,17 @@
    "Project": {
     "nodes": 33,
     "isolated": 0,
-    "mean_degree": 11.67,
+    "mean_degree": 12.33,
     "max_degree": 27,
-    "out_edges": 257,
-    "in_edges": 128
+    "out_edges": 278,
+    "in_edges": 129
    },
    "ProjectRole": {
-    "nodes": 128,
+    "nodes": 129,
     "isolated": 0,
     "mean_degree": 1.98,
     "max_degree": 2,
-    "out_edges": 254,
+    "out_edges": 256,
     "in_edges": 0
    },
    "Protocol": {
@@ -135,27 +135,27 @@
    },
    "ResearchOrganization": {
     "nodes": 59,
-    "isolated": 9,
-    "mean_degree": 3.41,
+    "isolated": 0,
+    "mean_degree": 4.59,
     "max_degree": 20,
     "out_edges": 165,
-    "in_edges": 36
+    "in_edges": 106
    },
    "SoftwareTool": {
     "nodes": 23,
-    "isolated": 21,
-    "mean_degree": 0.09,
-    "max_degree": 1,
+    "isolated": 13,
+    "mean_degree": 1.0,
+    "max_degree": 8,
     "out_edges": 1,
-    "in_edges": 1
+    "in_edges": 22
    },
    "Species": {
     "nodes": 14,
     "isolated": 1,
-    "mean_degree": 2.29,
-    "max_degree": 13,
+    "mean_degree": 2.79,
+    "max_degree": 14,
     "out_edges": 0,
-    "in_edges": 32
+    "in_edges": 39
    },
    "Standard": {
     "nodes": 1,
@@ -168,10 +168,10 @@
    "WorkingGroup": {
     "nodes": 4,
     "isolated": 0,
-    "mean_degree": 67.0,
-    "max_degree": 114,
+    "mean_degree": 67.25,
+    "max_degree": 115,
     "out_edges": 0,
-    "in_edges": 268
+    "in_edges": 269
    }
   },
   "edge_matrix": [
@@ -179,7 +179,7 @@
     "from": "Investigator",
     "predicate": "member_of_group",
     "to": "WorkingGroup",
-    "count": 268
+    "count": 269
    },
    {
     "from": "ResearchOrganization",
@@ -191,7 +191,13 @@
     "from": "ProjectRole",
     "predicate": "on_project",
     "to": "Project",
-    "count": 128
+    "count": 129
+   },
+   {
+    "from": "ProjectRole",
+    "predicate": "held_by",
+    "to": "Investigator",
+    "count": 127
    },
    {
     "from": "Project",
@@ -200,16 +206,16 @@
     "count": 127
    },
    {
-    "from": "ProjectRole",
-    "predicate": "held_by",
-    "to": "Investigator",
-    "count": 126
-   },
-   {
     "from": "Project",
     "predicate": "produced",
     "to": "Publication",
     "count": 89
+   },
+   {
+    "from": "FundingOpportunity",
+    "predicate": "funding_org",
+    "to": "ResearchOrganization",
+    "count": 70
    },
    {
     "from": "Device",
@@ -230,6 +236,12 @@
     "count": 32
    },
    {
+    "from": "Project",
+    "predicate": "uses_software",
+    "to": "SoftwareTool",
+    "count": 21
+   },
+   {
     "from": "FundingOpportunity",
     "predicate": "part_of_org",
     "to": "ResearchOrganization",
@@ -240,6 +252,12 @@
     "predicate": "part_of_org",
     "to": "ResearchOrganization",
     "count": 12
+   },
+   {
+    "from": "Dataset",
+    "predicate": "dataset_species",
+    "to": "Species",
+    "count": 7
    },
    {
     "from": "Job",
@@ -266,9 +284,9 @@
     "count": 2
    },
    {
-    "from": "Benchmark",
-    "predicate": "evaluates",
-    "to": "SoftwareTool",
+    "from": "SoftwareTool",
+    "predicate": "part_of_org",
+    "to": "ResearchOrganization",
     "count": 1
    },
    {
@@ -278,13 +296,13 @@
     "count": 1
    },
    {
-    "from": "Event",
-    "predicate": "part_of_org",
-    "to": "ResearchOrganization",
+    "from": "Benchmark",
+    "predicate": "evaluates",
+    "to": "SoftwareTool",
     "count": 1
    },
    {
-    "from": "SoftwareTool",
+    "from": "Event",
     "predicate": "part_of_org",
     "to": "ResearchOrganization",
     "count": 1
@@ -1061,30 +1079,6 @@
      "U01DA063581"
     ],
     [
-     "https://brain-bbqs.org/id/2db5ee93-296a-446a-a3e6-59fd3d28c4a6",
-     "R34DA059723"
-    ],
-    [
-     "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e",
-     "R34DA059718"
-    ],
-    [
-     "https://brain-bbqs.org/id/f294b0d9-175a-47c7-854c-d4d750009812",
-     "R34DA062119"
-    ],
-    [
-     "https://brain-bbqs.org/id/071aa27a-456a-4eb1-abd2-35d9f0eceaf7",
-     "R34DA059509"
-    ],
-    [
-     "https://brain-bbqs.org/id/1e1fc06b-fe5c-4ec2-9f64-474f98ae31e8",
-     "R34DA059512"
-    ],
-    [
-     "https://brain-bbqs.org/id/bf3493c0-de28-4731-9baf-c976ccc7c484",
-     "U01DA063565"
-    ],
-    [
      "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9",
      "R61MH135106"
     ],
@@ -1131,6 +1125,30 @@
     [
      "https://brain-bbqs.org/id/8095d361-d12f-4015-86e7-67fced46f2e9",
      "U01MH144347"
+    ],
+    [
+     "https://brain-bbqs.org/id/2db5ee93-296a-446a-a3e6-59fd3d28c4a6",
+     "R34DA059723"
+    ],
+    [
+     "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e",
+     "R34DA059718"
+    ],
+    [
+     "https://brain-bbqs.org/id/f294b0d9-175a-47c7-854c-d4d750009812",
+     "R34DA062119"
+    ],
+    [
+     "https://brain-bbqs.org/id/071aa27a-456a-4eb1-abd2-35d9f0eceaf7",
+     "R34DA059509"
+    ],
+    [
+     "https://brain-bbqs.org/id/1e1fc06b-fe5c-4ec2-9f64-474f98ae31e8",
+     "R34DA059512"
+    ],
+    [
+     "https://brain-bbqs.org/id/bf3493c0-de28-4731-9baf-c976ccc7c484",
+     "U01DA063565"
     ]
    ],
    "row_count": 25,
@@ -1168,13 +1186,13 @@
      null
     ],
     [
-     "https://brain-bbqs.org/id/4a00b65d-6b1b-4385-86c7-9f72c2724152",
-     "U24DA064429",
+     "https://brain-bbqs.org/id/df28e74c-eeb6-40e2-a5e4-a9220ad7c540",
+     "R24MH136632",
      "All Species"
     ],
     [
-     "https://brain-bbqs.org/id/df28e74c-eeb6-40e2-a5e4-a9220ad7c540",
-     "R24MH136632",
+     "https://brain-bbqs.org/id/4a00b65d-6b1b-4385-86c7-9f72c2724152",
+     "U24DA064429",
      "All Species"
     ]
    ],
@@ -1651,20 +1669,8 @@
      "https://idtracker.ai/latest/"
     ],
     [
-     "SLEAP",
-     "https://sleap.ai/"
-    ],
-    [
-     "Bonsai",
-     "https://bonsai-rx.org/"
-    ],
-    [
      "Lightning Pose",
      "https://github.com/paninski-lab/lightning-pose"
-    ],
-    [
-     "OpenPose",
-     "https://github.com/CMU-Perceptual-Computing-Lab/openpose"
     ],
     [
      "DeepSqueak",
@@ -1675,20 +1681,8 @@
      "https://github.com/neuroethology/MARS"
     ],
     [
-     "Anipose",
-     "https://anipose.readthedocs.io/"
-    ],
-    [
-     "MoSeq",
-     "https://dattalab.github.io/moseq2-website/"
-    ],
-    [
      "BENTO",
      "https://github.com/annkennedy/bento"
-    ],
-    [
-     "Open Ephys",
-     "https://open-ephys.org/"
     ],
     [
      "DeepPoseKit",
@@ -1703,6 +1697,30 @@
      "https://github.com/fastplotlib/fastplotlib"
     ],
     [
+     "JAABA",
+     "https://jaaba.sourceforge.net/"
+    ],
+    [
+     "Bonsai",
+     "https://bonsai-rx.org/"
+    ],
+    [
+     "OpenPose",
+     "https://github.com/CMU-Perceptual-Computing-Lab/openpose"
+    ],
+    [
+     "Anipose",
+     "https://anipose.readthedocs.io/"
+    ],
+    [
+     "MoSeq",
+     "https://dattalab.github.io/moseq2-website/"
+    ],
+    [
+     "Open Ephys",
+     "https://open-ephys.org/"
+    ],
+    [
      "OpenFace",
      "https://github.com/TadasBaltrusaitis/OpenFace"
     ],
@@ -1711,8 +1729,8 @@
      "https://labstreaminglayer.org/"
     ],
     [
-     "JAABA",
-     "https://jaaba.sourceforge.net/"
+     "SLEAP",
+     "https://sleap.ai/"
     ],
     [
      "DeepLabCut",
@@ -2221,6 +2239,11 @@
     ],
     [
      "WG-Analytics",
+     "Avniel Ghuman",
+     "R61MH138967"
+    ],
+    [
+     "WG-Analytics",
      "Aydin Tasevac",
      null
     ],
@@ -2278,14 +2301,9 @@
      "WG-Analytics",
      "Dan Sanes",
      "R34DA059513"
-    ],
-    [
-     "WG-Analytics",
-     "Dan Sanes",
-     "U01DA063581"
     ]
    ],
-   "row_count": 272,
+   "row_count": 273,
    "status": "answered"
   },
   {
@@ -2846,7 +2864,7 @@
      "R34DA059500"
     ]
    ],
-   "row_count": 83,
+   "row_count": 84,
    "status": "answered"
   },
   {
@@ -3596,7 +3614,7 @@
   {
    "shape": "HeldByResolvesShape",
    "target_class": "ProjectRole",
-   "targets": 128,
+   "targets": 129,
    "checks": [
     "held_by",
     "on_project"
@@ -3632,7 +3650,7 @@
   {
    "shape": "OneClassPerNodeShape",
    "target_class": "subjects of type",
-   "targets": 758,
+   "targets": 760,
    "checks": [],
    "missing_inputs": [],
    "exercised": true
@@ -3640,7 +3658,7 @@
   {
    "shape": "OneRolePerPersonPerGrantShape",
    "target_class": "ProjectRole",
-   "targets": 128,
+   "targets": 129,
    "checks": [
     "held_by",
     "on_project",
@@ -3698,7 +3716,7 @@
   {
    "shape": "ProjectRoleTokenShape",
    "target_class": "ProjectRole",
-   "targets": 128,
+   "targets": 129,
    "checks": [
     "project_role"
    ],
@@ -3733,7 +3751,7 @@
   {
    "shape": "UrlFieldsAreUrlsShape",
    "target_class": "subjects of external_url, homepage_url, nih_link, website",
-   "targets": 276,
+   "targets": 277,
    "checks": [
     "external_url",
     "homepage_url",
@@ -4302,6 +4320,33 @@
    "violations": []
   },
   {
+   "id": "https://brain-bbqs.org/id/b5194cbe-f475-4c93-829a-ea024a618356",
+   "class": "Dataset",
+   "label": "Humanized Mecp2 R270X mouse model",
+   "facts": {
+    "description": [
+     "Rare diseases collectively affect millions of people, yet therapeutic development remains limited by preclinical phenotyping which is often dependent on subjective, low-resolution manual behavioral assessment. Rett syndrome (RTT), a rare disease affecting 1 in 10,000 female births, is caused by a MeCP2 deficiency. In mouse models for this disease, symptom severity is measured primarily with the observational Bird score. This subjective six-item ordinal scale was used to demonstrate that MeCP2 deficiency is reversible, but offers limited resolution for ranking candidate therapies or detecting partial rescue. We applied an automated machine learning (ML) pipeline to a humanized Mecp2 R270X mouse model. We conducted weekly Bird scoring and recorded one-hour open-field trials from 3 to 10 weeks of age in 24 hemizygous (Mecp2−/Y) males and 24 wild-type littermates, then extracted over 400 behavioral features spanning gait kinematics, open-field activity, body morphometrics, and trained behavior classifiers. Manual Bird scoring tracked overall disease trajectory, but most of its dynamic range derived from two of six items. In contrast, ML features separated genotypes as early as three weeks and identified disease-relevant behaviors not captured by the Bird protocol, including increased tail-tip amplitude, repetitive wall-directed jumping, and prolonged behavioral arrest. Sparse PLS-DA separated genotypes at every age tested. A composite score modeled from the ML features reproduced the temporal pattern of the total Bird score with substantially less variability. Subsampling analyses showed that the ML feature set reached 5% cross-validated genotype misclassification error with only 12 to 16 animals, whereas the Bird score did not reach the 5% threshold even with 44 animals before week 6, a reduction in animal use consistent with the 3Rs. Applied to a Mecp2 minigene rescue study, the composite score reproduced genotype separation in an independent cohort and detected both a partial shift of treated hemizygous survivors toward wild-type values and adverse effects of the construct in wild-type mice. These results establish an objective, high-resolution severity index for RTT and a generalizable framework for preclinical phenotyping in a rare disease.\n\n"
+    ],
+    "external_url": [
+     "https://dandi.emberarchive.org/dandiset/000636"
+    ],
+    "name": [
+     "Humanized Mecp2 R270X mouse model"
+    ]
+   },
+   "out": [
+    {
+     "predicate": "dataset_species",
+     "target": "https://brain-bbqs.org/id/9f227f88-53ba-4c7c-91e7-334641e4b759"
+    }
+   ],
+   "in": [],
+   "dangling": [],
+   "degree": 1,
+   "flags": [],
+   "violations": []
+  },
+  {
    "id": "https://brain-bbqs.org/id/b5211490-2071-4d4d-8ce6-9ca471210299",
    "class": "Dataset",
    "label": "Isogenic and Genetically Diverse Aging Video dataset",
@@ -4316,13 +4361,16 @@
      "Isogenic and Genetically Diverse Aging Video dataset"
     ]
    },
-   "out": [],
+   "out": [
+    {
+     "predicate": "dataset_species",
+     "target": "https://brain-bbqs.org/id/9f227f88-53ba-4c7c-91e7-334641e4b759"
+    }
+   ],
    "in": [],
    "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
-   ],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -4344,7 +4392,12 @@
      "Mouse food sniff"
     ]
    },
-   "out": [],
+   "out": [
+    {
+     "predicate": "dataset_species",
+     "target": "https://brain-bbqs.org/id/9f227f88-53ba-4c7c-91e7-334641e4b759"
+    }
+   ],
    "in": [
     {
      "predicate": "funded_datasets",
@@ -4352,7 +4405,7 @@
     }
    ],
    "dangling": [],
-   "degree": 1,
+   "degree": 2,
    "flags": [],
    "violations": []
   },
@@ -4371,13 +4424,16 @@
      "Mouse Open-Field Semicircle Foraging Task"
     ]
    },
-   "out": [],
+   "out": [
+    {
+     "predicate": "dataset_species",
+     "target": "https://brain-bbqs.org/id/9f227f88-53ba-4c7c-91e7-334641e4b759"
+    }
+   ],
    "in": [],
    "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
-   ],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -4395,13 +4451,16 @@
      "Naturalistic Mouse Behavior"
     ]
    },
-   "out": [],
+   "out": [
+    {
+     "predicate": "dataset_species",
+     "target": "https://brain-bbqs.org/id/9f227f88-53ba-4c7c-91e7-334641e4b759"
+    }
+   ],
    "in": [],
    "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
-   ],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -4542,13 +4601,16 @@
      "SLEAP Annotations"
     ]
    },
-   "out": [],
+   "out": [
+    {
+     "predicate": "dataset_species",
+     "target": "https://brain-bbqs.org/id/9f227f88-53ba-4c7c-91e7-334641e4b759"
+    }
+   ],
    "in": [],
    "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
-   ],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -4638,13 +4700,16 @@
      "Tracking Motor Representations in the Corticostriatal Axis During Reinforcement of Naturalistic Behavior"
     ]
    },
-   "out": [],
+   "out": [
+    {
+     "predicate": "dataset_species",
+     "target": "https://brain-bbqs.org/id/9f227f88-53ba-4c7c-91e7-334641e4b759"
+    }
+   ],
    "in": [],
    "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
-   ],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -6296,7 +6361,15 @@
    "in": [
     {
      "predicate": "device_category",
+     "source": "https://brain-bbqs.org/id/f77c0d96-5deb-4d90-bc8e-7acb14863595"
+    },
+    {
+     "predicate": "device_category",
      "source": "https://brain-bbqs.org/id/429c73a9-8440-4f1f-a2f7-a8a1b75958a7"
+    },
+    {
+     "predicate": "device_category",
+     "source": "https://brain-bbqs.org/id/4dc711e8-2a6e-458e-88cb-a5dcd9b8336e"
     },
     {
      "predicate": "device_category",
@@ -6304,19 +6377,11 @@
     },
     {
      "predicate": "device_category",
-     "source": "https://brain-bbqs.org/id/f77c0d96-5deb-4d90-bc8e-7acb14863595"
-    },
-    {
-     "predicate": "device_category",
-     "source": "https://brain-bbqs.org/id/85dba242-244b-4a63-b463-b9e6bf4d29e1"
-    },
-    {
-     "predicate": "device_category",
      "source": "https://brain-bbqs.org/id/2538b9fd-01c4-453f-a20b-e7351cfa8c21"
     },
     {
      "predicate": "device_category",
-     "source": "https://brain-bbqs.org/id/4dc711e8-2a6e-458e-88cb-a5dcd9b8336e"
+     "source": "https://brain-bbqs.org/id/85dba242-244b-4a63-b463-b9e6bf4d29e1"
     }
    ],
    "dangling": [],
@@ -6480,51 +6545,11 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/f294b0d9-175a-47c7-854c-d4d750009812"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
-    },
-    {
-     "predicate": "uses_device_category",
      "source": "https://brain-bbqs.org/id/4614269a-0d7f-4390-b4cc-568a09fa6a45"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/ca25b66c-c03f-4d7e-90e8-93bc12fafeb1"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/071aa27a-456a-4eb1-abd2-35d9f0eceaf7"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/1573f2f2-dfe7-476f-ba44-55011c0f5d1b"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/b02aaf9f-0a7e-4759-b1ba-cb100a2d4eed"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3a4fb38d-dc54-4d06-a1cf-a5a959d3321b"
+     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
     },
     {
      "predicate": "uses_device_category",
@@ -6536,7 +6561,39 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
+     "source": "https://brain-bbqs.org/id/f294b0d9-175a-47c7-854c-d4d750009812"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/1573f2f2-dfe7-476f-ba44-55011c0f5d1b"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/b02aaf9f-0a7e-4759-b1ba-cb100a2d4eed"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/3a4fb38d-dc54-4d06-a1cf-a5a959d3321b"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/071aa27a-456a-4eb1-abd2-35d9f0eceaf7"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
     },
     {
      "predicate": "uses_device_category",
@@ -6544,7 +6601,15 @@
     },
     {
      "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
+    },
+    {
+     "predicate": "uses_device_category",
      "source": "https://brain-bbqs.org/id/797fd7cf-49dc-40a2-811d-aeec94460ead"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/ca25b66c-c03f-4d7e-90e8-93bc12fafeb1"
     }
    ],
    "dangling": [],
@@ -6756,7 +6821,19 @@
    "in": [
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
+     "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/3846417f-c783-484b-9cfc-fbbf8f83fdf5"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/4614269a-0d7f-4390-b4cc-568a09fa6a45"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
     },
     {
      "predicate": "uses_device_category",
@@ -6764,11 +6841,7 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
+     "source": "https://brain-bbqs.org/id/80e226a5-f7e6-49d2-a64a-524940d498a5"
     },
     {
      "predicate": "uses_device_category",
@@ -6776,7 +6849,27 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/80e226a5-f7e6-49d2-a64a-524940d498a5"
+     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
     },
     {
      "predicate": "uses_device_category",
@@ -6785,34 +6878,6 @@
     {
      "predicate": "uses_device_category",
      "source": "https://brain-bbqs.org/id/797fd7cf-49dc-40a2-811d-aeec94460ead"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3846417f-c783-484b-9cfc-fbbf8f83fdf5"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/4614269a-0d7f-4390-b4cc-568a09fa6a45"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
     }
    ],
    "dangling": [],
@@ -7021,11 +7086,7 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
+     "source": "https://brain-bbqs.org/id/3a4fb38d-dc54-4d06-a1cf-a5a959d3321b"
     },
     {
      "predicate": "uses_device_category",
@@ -7033,15 +7094,11 @@
     },
     {
      "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
+    },
+    {
+     "predicate": "uses_device_category",
      "source": "https://brain-bbqs.org/id/b02aaf9f-0a7e-4759-b1ba-cb100a2d4eed"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/e285ab2b-1a7d-4b2e-9400-b24d6faff6de"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
     },
     {
      "predicate": "uses_device_category",
@@ -7049,7 +7106,15 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3a4fb38d-dc54-4d06-a1cf-a5a959d3321b"
+     "source": "https://brain-bbqs.org/id/e285ab2b-1a7d-4b2e-9400-b24d6faff6de"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
     }
    ],
    "dangling": [],
@@ -7100,11 +7165,7 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/e285ab2b-1a7d-4b2e-9400-b24d6faff6de"
+     "source": "https://brain-bbqs.org/id/4f2619b1-a6a4-48e5-b21a-0f5455354ea9"
     },
     {
      "predicate": "uses_device_category",
@@ -7112,47 +7173,7 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/df28e74c-eeb6-40e2-a5e4-a9220ad7c540"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/2db5ee93-296a-446a-a3e6-59fd3d28c4a6"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/bf3493c0-de28-4731-9baf-c976ccc7c484"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/1e1fc06b-fe5c-4ec2-9f64-474f98ae31e8"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3846417f-c783-484b-9cfc-fbbf8f83fdf5"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/f294b0d9-175a-47c7-854c-d4d750009812"
+     "source": "https://brain-bbqs.org/id/e285ab2b-1a7d-4b2e-9400-b24d6faff6de"
     },
     {
      "predicate": "uses_device_category",
@@ -7160,19 +7181,15 @@
     },
     {
      "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/df28e74c-eeb6-40e2-a5e4-a9220ad7c540"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/3846417f-c783-484b-9cfc-fbbf8f83fdf5"
+    },
+    {
+     "predicate": "uses_device_category",
      "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/4f2619b1-a6a4-48e5-b21a-0f5455354ea9"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/1e2423ff-965b-4485-8557-797c1e1dee38"
     },
     {
      "predicate": "uses_device_category",
@@ -7180,7 +7197,39 @@
     },
     {
      "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/1e1fc06b-fe5c-4ec2-9f64-474f98ae31e8"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/f294b0d9-175a-47c7-854c-d4d750009812"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/1e2423ff-965b-4485-8557-797c1e1dee38"
+    },
+    {
+     "predicate": "uses_device_category",
      "source": "https://brain-bbqs.org/id/1573f2f2-dfe7-476f-ba44-55011c0f5d1b"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/2db5ee93-296a-446a-a3e6-59fd3d28c4a6"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
     },
     {
      "predicate": "uses_device_category",
@@ -7188,7 +7237,23 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
+     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/bf3493c0-de28-4731-9baf-c976ccc7c484"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
     }
    ],
    "dangling": [],
@@ -7247,35 +7312,7 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3846417f-c783-484b-9cfc-fbbf8f83fdf5"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/4614269a-0d7f-4390-b4cc-568a09fa6a45"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
+     "source": "https://brain-bbqs.org/id/3a4fb38d-dc54-4d06-a1cf-a5a959d3321b"
     },
     {
      "predicate": "uses_device_category",
@@ -7283,7 +7320,35 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3a4fb38d-dc54-4d06-a1cf-a5a959d3321b"
+     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/3846417f-c783-484b-9cfc-fbbf8f83fdf5"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/4614269a-0d7f-4390-b4cc-568a09fa6a45"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
     },
     {
      "predicate": "uses_device_category",
@@ -7295,7 +7360,7 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
+     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
     },
     {
      "predicate": "uses_device_category",
@@ -7341,15 +7406,15 @@
    "in": [
     {
      "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/df28e74c-eeb6-40e2-a5e4-a9220ad7c540"
+    },
+    {
+     "predicate": "uses_device_category",
      "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
     },
     {
      "predicate": "uses_device_category",
      "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/df28e74c-eeb6-40e2-a5e4-a9220ad7c540"
     }
    ],
    "dangling": [],
@@ -7391,19 +7456,19 @@
    "in": [
     {
      "predicate": "device_category",
-     "source": "https://brain-bbqs.org/id/f8ca9029-6e50-43a2-802d-e61784795036"
-    },
-    {
-     "predicate": "device_category",
      "source": "https://brain-bbqs.org/id/773ddab2-ad45-41ac-8003-b80935d30c32"
     },
     {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/80e226a5-f7e6-49d2-a64a-524940d498a5"
+     "predicate": "device_category",
+     "source": "https://brain-bbqs.org/id/f8ca9029-6e50-43a2-802d-e61784795036"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
+     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
     },
     {
      "predicate": "uses_device_category",
@@ -7415,11 +7480,11 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
+     "source": "https://brain-bbqs.org/id/80e226a5-f7e6-49d2-a64a-524940d498a5"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
+     "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
     }
    ],
    "dangling": [],
@@ -7620,11 +7685,11 @@
    "in": [
     {
      "predicate": "device_category",
-     "source": "https://brain-bbqs.org/id/ba876f06-02b2-4ca2-bbc0-2877890b6f6a"
+     "source": "https://brain-bbqs.org/id/66955dda-ed5c-4e05-bfbb-5f9f203af4dd"
     },
     {
      "predicate": "device_category",
-     "source": "https://brain-bbqs.org/id/66955dda-ed5c-4e05-bfbb-5f9f203af4dd"
+     "source": "https://brain-bbqs.org/id/ba876f06-02b2-4ca2-bbc0-2877890b6f6a"
     }
    ],
    "dangling": [],
@@ -7837,35 +7902,7 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/1573f2f2-dfe7-476f-ba44-55011c0f5d1b"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
-    },
-    {
-     "predicate": "uses_device_category",
      "source": "https://brain-bbqs.org/id/e285ab2b-1a7d-4b2e-9400-b24d6faff6de"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/a98fe953-d2ad-4770-8c8c-1759f8500c4a"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
     },
     {
      "predicate": "uses_device_category",
@@ -7873,15 +7910,23 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
+     "source": "https://brain-bbqs.org/id/4f2619b1-a6a4-48e5-b21a-0f5455354ea9"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
+     "source": "https://brain-bbqs.org/id/ca25b66c-c03f-4d7e-90e8-93bc12fafeb1"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/bf3493c0-de28-4731-9baf-c976ccc7c484"
+     "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/3846417f-c783-484b-9cfc-fbbf8f83fdf5"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
     },
     {
      "predicate": "uses_device_category",
@@ -7889,7 +7934,19 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
+     "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/4614269a-0d7f-4390-b4cc-568a09fa6a45"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/1e2423ff-965b-4485-8557-797c1e1dee38"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/1573f2f2-dfe7-476f-ba44-55011c0f5d1b"
     },
     {
      "predicate": "uses_device_category",
@@ -7901,31 +7958,39 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
+     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/4f2619b1-a6a4-48e5-b21a-0f5455354ea9"
+     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
+     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/1e2423ff-965b-4485-8557-797c1e1dee38"
+     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3846417f-c783-484b-9cfc-fbbf8f83fdf5"
+     "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/4614269a-0d7f-4390-b4cc-568a09fa6a45"
+     "source": "https://brain-bbqs.org/id/bf3493c0-de28-4731-9baf-c976ccc7c484"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/ca25b66c-c03f-4d7e-90e8-93bc12fafeb1"
+     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/a98fe953-d2ad-4770-8c8c-1759f8500c4a"
     }
    ],
    "dangling": [],
@@ -8009,35 +8074,39 @@
    "in": [
     {
      "predicate": "device_category",
-     "source": "https://brain-bbqs.org/id/47974228-8745-4b67-8857-4450426743a7"
-    },
-    {
-     "predicate": "device_category",
      "source": "https://brain-bbqs.org/id/55e0ecb2-5960-47a0-9fb6-6c2162bfe182"
     },
     {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/1573f2f2-dfe7-476f-ba44-55011c0f5d1b"
+     "predicate": "device_category",
+     "source": "https://brain-bbqs.org/id/47974228-8745-4b67-8857-4450426743a7"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
+     "source": "https://brain-bbqs.org/id/ca25b66c-c03f-4d7e-90e8-93bc12fafeb1"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/071aa27a-456a-4eb1-abd2-35d9f0eceaf7"
+     "source": "https://brain-bbqs.org/id/4614269a-0d7f-4390-b4cc-568a09fa6a45"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/b02aaf9f-0a7e-4759-b1ba-cb100a2d4eed"
+     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
     },
     {
      "predicate": "uses_device_category",
      "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/80e226a5-f7e6-49d2-a64a-524940d498a5"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/f294b0d9-175a-47c7-854c-d4d750009812"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
     },
     {
      "predicate": "uses_device_category",
@@ -8049,19 +8118,11 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
+     "source": "https://brain-bbqs.org/id/1573f2f2-dfe7-476f-ba44-55011c0f5d1b"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/3a4fb38d-dc54-4d06-a1cf-a5a959d3321b"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/80e226a5-f7e6-49d2-a64a-524940d498a5"
-    },
-    {
-     "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
+     "source": "https://brain-bbqs.org/id/b02aaf9f-0a7e-4759-b1ba-cb100a2d4eed"
     },
     {
      "predicate": "uses_device_category",
@@ -8069,19 +8130,23 @@
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/35f57798-cd39-4ec1-a147-3b0ccf9d3608"
+     "source": "https://brain-bbqs.org/id/3a4fb38d-dc54-4d06-a1cf-a5a959d3321b"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/f294b0d9-175a-47c7-854c-d4d750009812"
+     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/ca25b66c-c03f-4d7e-90e8-93bc12fafeb1"
+     "source": "https://brain-bbqs.org/id/071aa27a-456a-4eb1-abd2-35d9f0eceaf7"
     },
     {
      "predicate": "uses_device_category",
-     "source": "https://brain-bbqs.org/id/4614269a-0d7f-4390-b4cc-568a09fa6a45"
+     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
+    },
+    {
+     "predicate": "uses_device_category",
+     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
     }
    ],
    "dangling": [],
@@ -8723,11 +8788,11 @@
    "in": [
     {
      "predicate": "manufacturer",
-     "source": "https://brain-bbqs.org/id/6c4c36dd-6d17-47d9-8bff-c1cde1750dc7"
+     "source": "https://brain-bbqs.org/id/2538b9fd-01c4-453f-a20b-e7351cfa8c21"
     },
     {
      "predicate": "manufacturer",
-     "source": "https://brain-bbqs.org/id/2538b9fd-01c4-453f-a20b-e7351cfa8c21"
+     "source": "https://brain-bbqs.org/id/6c4c36dd-6d17-47d9-8bff-c1cde1750dc7"
     }
    ],
    "dangling": [],
@@ -8877,15 +8942,15 @@
    "in": [
     {
      "predicate": "manufacturer",
-     "source": "https://brain-bbqs.org/id/4dc711e8-2a6e-458e-88cb-a5dcd9b8336e"
-    },
-    {
-     "predicate": "manufacturer",
      "source": "https://brain-bbqs.org/id/85dba242-244b-4a63-b463-b9e6bf4d29e1"
     },
     {
      "predicate": "manufacturer",
      "source": "https://brain-bbqs.org/id/f77c0d96-5deb-4d90-bc8e-7acb14863595"
+    },
+    {
+     "predicate": "manufacturer",
+     "source": "https://brain-bbqs.org/id/4dc711e8-2a6e-458e-88cb-a5dcd9b8336e"
     }
    ],
    "dangling": [],
@@ -9006,13 +9071,53 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/28609b98-6f97-4a46-b875-9f5084f1c7cd"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/32f761ce-6857-451c-9eb7-fc5b8b221449"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/69aa906c-2a0c-4524-8958-4e1009f96060"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/6db7f54b-3093-42cc-8011-007e7c9012f2"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/9860f60e-6ccf-44b5-b941-45c88e0ffed7"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/a6ed8610-4f99-43cb-b0fa-ed983bfa2f20"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c39b3d7a-4ea4-4711-837c-45cef389b959"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c93dcda4-c504-4ca5-a8a5-a62aecf9e841"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/ec41db91-9533-4a3c-8956-8ae3d9030c8c"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/f1f7e238-efa6-42a5-b5f2-530e56d6cd35"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/28609b98-6f97-4a46-b875-9f5084f1c7cd"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 11,
    "flags": [],
    "violations": []
   },
@@ -9054,13 +9159,57 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/28609b98-6f97-4a46-b875-9f5084f1c7cd"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/292698fe-d705-45ac-a255-3c699228f21a"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/32f761ce-6857-451c-9eb7-fc5b8b221449"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/69aa906c-2a0c-4524-8958-4e1009f96060"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/6db7f54b-3093-42cc-8011-007e7c9012f2"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/a6ed8610-4f99-43cb-b0fa-ed983bfa2f20"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c39b3d7a-4ea4-4711-837c-45cef389b959"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c93dcda4-c504-4ca5-a8a5-a62aecf9e841"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/d5a4e8e7-26ef-474d-bb33-055d3b151a83"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/ec41db91-9533-4a3c-8956-8ae3d9030c8c"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/f1f7e238-efa6-42a5-b5f2-530e56d6cd35"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/69aa906c-2a0c-4524-8958-4e1009f96060"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 12,
    "flags": [],
    "violations": []
   },
@@ -9102,13 +9251,53 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/28609b98-6f97-4a46-b875-9f5084f1c7cd"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/292698fe-d705-45ac-a255-3c699228f21a"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/32f761ce-6857-451c-9eb7-fc5b8b221449"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/69aa906c-2a0c-4524-8958-4e1009f96060"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/6db7f54b-3093-42cc-8011-007e7c9012f2"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/a6ed8610-4f99-43cb-b0fa-ed983bfa2f20"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c39b3d7a-4ea4-4711-837c-45cef389b959"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c93dcda4-c504-4ca5-a8a5-a62aecf9e841"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/ec41db91-9533-4a3c-8956-8ae3d9030c8c"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/f1f7e238-efa6-42a5-b5f2-530e56d6cd35"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/69aa906c-2a0c-4524-8958-4e1009f96060"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 11,
    "flags": [],
    "violations": []
   },
@@ -9156,13 +9345,53 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/28609b98-6f97-4a46-b875-9f5084f1c7cd"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/292698fe-d705-45ac-a255-3c699228f21a"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/32f761ce-6857-451c-9eb7-fc5b8b221449"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/69aa906c-2a0c-4524-8958-4e1009f96060"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/6db7f54b-3093-42cc-8011-007e7c9012f2"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/a6ed8610-4f99-43cb-b0fa-ed983bfa2f20"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c39b3d7a-4ea4-4711-837c-45cef389b959"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c93dcda4-c504-4ca5-a8a5-a62aecf9e841"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/ec41db91-9533-4a3c-8956-8ae3d9030c8c"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/f1f7e238-efa6-42a5-b5f2-530e56d6cd35"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/69aa906c-2a0c-4524-8958-4e1009f96060"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 11,
    "flags": [],
    "violations": []
   },
@@ -9204,13 +9433,57 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/28609b98-6f97-4a46-b875-9f5084f1c7cd"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/292698fe-d705-45ac-a255-3c699228f21a"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/32f761ce-6857-451c-9eb7-fc5b8b221449"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/69aa906c-2a0c-4524-8958-4e1009f96060"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/6db7f54b-3093-42cc-8011-007e7c9012f2"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/a6ed8610-4f99-43cb-b0fa-ed983bfa2f20"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c39b3d7a-4ea4-4711-837c-45cef389b959"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c93dcda4-c504-4ca5-a8a5-a62aecf9e841"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/d5a4e8e7-26ef-474d-bb33-055d3b151a83"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/ec41db91-9533-4a3c-8956-8ae3d9030c8c"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/f1f7e238-efa6-42a5-b5f2-530e56d6cd35"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/69aa906c-2a0c-4524-8958-4e1009f96060"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 12,
    "flags": [],
    "violations": []
   },
@@ -9252,13 +9525,53 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/28609b98-6f97-4a46-b875-9f5084f1c7cd"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/292698fe-d705-45ac-a255-3c699228f21a"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/32f761ce-6857-451c-9eb7-fc5b8b221449"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/69aa906c-2a0c-4524-8958-4e1009f96060"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/6db7f54b-3093-42cc-8011-007e7c9012f2"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/a6ed8610-4f99-43cb-b0fa-ed983bfa2f20"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c39b3d7a-4ea4-4711-837c-45cef389b959"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/c93dcda4-c504-4ca5-a8a5-a62aecf9e841"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/ec41db91-9533-4a3c-8956-8ae3d9030c8c"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/f1f7e238-efa6-42a5-b5f2-530e56d6cd35"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/32f761ce-6857-451c-9eb7-fc5b8b221449"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 11,
    "flags": [],
    "violations": []
   },
@@ -9297,13 +9610,17 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/2548a017-fd14-4934-9762-b30d7071821a"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/2548a017-fd14-4934-9762-b30d7071821a"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 2,
    "flags": [],
    "violations": []
   },
@@ -9339,13 +9656,17 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/2548a017-fd14-4934-9762-b30d7071821a"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/2548a017-fd14-4934-9762-b30d7071821a"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 2,
    "flags": [],
    "violations": []
   },
@@ -9384,13 +9705,17 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/2548a017-fd14-4934-9762-b30d7071821a"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/2548a017-fd14-4934-9762-b30d7071821a"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 2,
    "flags": [],
    "violations": []
   },
@@ -9426,13 +9751,17 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/62826284-8258-4f21-af3e-64fc755ef2b2"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/62826284-8258-4f21-af3e-64fc755ef2b2"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 2,
    "flags": [],
    "violations": []
   },
@@ -9471,13 +9800,17 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/2548a017-fd14-4934-9762-b30d7071821a"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/2548a017-fd14-4934-9762-b30d7071821a"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 2,
    "flags": [],
    "violations": []
   },
@@ -9511,7 +9844,7 @@
      "2026-09-01"
     ],
     "status": [
-     "open"
+     "closed"
     ],
     "url": [
      "https://www.simonsfoundation.org/grant/utilizing-the-full-power-of-empire-ai-request-for-applications/"
@@ -9519,13 +9852,21 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/1a88610e-c3bc-41b8-a97e-36698d0b0c28"
+    },
+    {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/98f1fdd4-77a8-4bd5-8703-ed6fb8c4af0e"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/1a88610e-c3bc-41b8-a97e-36698d0b0c28"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 3,
    "flags": [],
    "violations": []
   },
@@ -9564,13 +9905,17 @@
    },
    "out": [
     {
+     "predicate": "funding_org",
+     "target": "https://brain-bbqs.org/id/2548a017-fd14-4934-9762-b30d7071821a"
+    },
+    {
      "predicate": "part_of_org",
      "target": "https://brain-bbqs.org/id/2548a017-fd14-4934-9762-b30d7071821a"
     }
    ],
    "in": [],
    "dangling": [],
-   "degree": 1,
+   "degree": 2,
    "flags": [],
    "violations": []
   },
@@ -9862,11 +10207,11 @@
    "in": [
     {
      "predicate": "held_by",
-     "source": "https://brain-bbqs.org/id/role/bf0e6573-c228-4923-badd-e3667105e287"
+     "source": "https://brain-bbqs.org/id/role/f0b8e0cd-ac28-4f72-8410-be9b81689d08"
     },
     {
      "predicate": "held_by",
-     "source": "https://brain-bbqs.org/id/role/f0b8e0cd-ac28-4f72-8410-be9b81689d08"
+     "source": "https://brain-bbqs.org/id/role/bf0e6573-c228-4923-badd-e3667105e287"
     },
     {
      "predicate": "members",
@@ -10269,7 +10614,12 @@
      "Avniel Ghuman"
     ]
    },
-   "out": [],
+   "out": [
+    {
+     "predicate": "member_of_group",
+     "target": "https://brain-bbqs.org/id/47cf050c-ab07-42fa-b251-d1fecc7ceb40"
+    }
+   ],
    "in": [
     {
      "predicate": "held_by",
@@ -10281,7 +10631,7 @@
     }
    ],
    "dangling": [],
-   "degree": 2,
+   "degree": 3,
    "flags": [],
    "violations": []
   },
@@ -11587,12 +11937,16 @@
    "out": [],
    "in": [
     {
+     "predicate": "held_by",
+     "source": "https://brain-bbqs.org/id/role/e0e97ec0-c045-4b47-ba6f-c409a8218f91"
+    },
+    {
      "predicate": "members",
      "source": "https://brain-bbqs.org/id/7924e7d9-5b53-4525-95ef-3f5a6b9112a5"
     }
    ],
    "dangling": [],
-   "degree": 1,
+   "degree": 2,
    "flags": [],
    "violations": []
   },
@@ -11925,11 +12279,11 @@
    "in": [
     {
      "predicate": "held_by",
-     "source": "https://brain-bbqs.org/id/role/dbaa6f57-01e4-4168-88fa-7fa673a6cf6f"
+     "source": "https://brain-bbqs.org/id/role/db582fe3-ef66-4a67-aca9-9daec764cd4c"
     },
     {
      "predicate": "held_by",
-     "source": "https://brain-bbqs.org/id/role/db582fe3-ef66-4a67-aca9-9daec764cd4c"
+     "source": "https://brain-bbqs.org/id/role/dbaa6f57-01e4-4168-88fa-7fa673a6cf6f"
     },
     {
      "predicate": "members",
@@ -13631,11 +13985,11 @@
     },
     {
      "predicate": "members",
-     "source": "https://brain-bbqs.org/id/1ec93ddb-bb26-4062-9a18-1214bc458102"
+     "source": "https://brain-bbqs.org/id/7924e7d9-5b53-4525-95ef-3f5a6b9112a5"
     },
     {
      "predicate": "members",
-     "source": "https://brain-bbqs.org/id/7924e7d9-5b53-4525-95ef-3f5a6b9112a5"
+     "source": "https://brain-bbqs.org/id/1ec93ddb-bb26-4062-9a18-1214bc458102"
     }
    ],
    "dangling": [],
@@ -14800,11 +15154,11 @@
     },
     {
      "predicate": "members",
-     "source": "https://brain-bbqs.org/id/93fa0810-51f4-4e71-badf-e5e8d3e40dc3"
+     "source": "https://brain-bbqs.org/id/32f14ee1-e0b4-4753-869a-f630f1786682"
     },
     {
      "predicate": "members",
-     "source": "https://brain-bbqs.org/id/32f14ee1-e0b4-4753-869a-f630f1786682"
+     "source": "https://brain-bbqs.org/id/93fa0810-51f4-4e71-badf-e5e8d3e40dc3"
     }
    ],
    "dangling": [],
@@ -14844,11 +15198,11 @@
     },
     {
      "predicate": "members",
-     "source": "https://brain-bbqs.org/id/6efc2552-7cd7-4e53-bd2d-41fee6824cf7"
+     "source": "https://brain-bbqs.org/id/d2821755-977a-46a2-a089-169f6e66aeea"
     },
     {
      "predicate": "members",
-     "source": "https://brain-bbqs.org/id/d2821755-977a-46a2-a089-169f6e66aeea"
+     "source": "https://brain-bbqs.org/id/6efc2552-7cd7-4e53-bd2d-41fee6824cf7"
     }
    ],
    "dangling": [],
@@ -15816,11 +16170,11 @@
    "in": [
     {
      "predicate": "held_by",
-     "source": "https://brain-bbqs.org/id/role/58923333-d8e5-4e54-a86d-c229e523fec8"
+     "source": "https://brain-bbqs.org/id/role/692b00f5-b8e0-4344-8bd0-75def6c4b99e"
     },
     {
      "predicate": "held_by",
-     "source": "https://brain-bbqs.org/id/role/692b00f5-b8e0-4344-8bd0-75def6c4b99e"
+     "source": "https://brain-bbqs.org/id/role/58923333-d8e5-4e54-a86d-c229e523fec8"
     },
     {
      "predicate": "members",
@@ -16548,11 +16902,11 @@
     },
     {
      "predicate": "members",
-     "source": "https://brain-bbqs.org/id/db72ef76-b8e2-4d0e-85da-c8d475d70628"
+     "source": "https://brain-bbqs.org/id/f28a2f16-5259-4e2f-9c8e-a5d11d2b5c5f"
     },
     {
      "predicate": "members",
-     "source": "https://brain-bbqs.org/id/f28a2f16-5259-4e2f-9c8e-a5d11d2b5c5f"
+     "source": "https://brain-bbqs.org/id/db72ef76-b8e2-4d0e-85da-c8d475d70628"
     }
    ],
    "dangling": [],
@@ -17627,35 +17981,15 @@
    "in": [
     {
      "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/455424c4-b3b7-466e-b6f0-c959fbb74b77"
+    },
+    {
+     "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/5c64f851-de9f-4496-84da-58ed338ffa65"
     },
     {
      "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/3d109ffa-adb1-4a1e-b2fd-5f516280d7f7"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/68749a60-249f-4eb2-ad4a-7ae78c76a2f9"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/7492a89a-dd5f-46af-871d-c6f9a0bd6eb7"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/3cc8ceb9-f7ea-4724-91ed-546efb08242b"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/b450bf2e-e124-481f-8950-2e7b03832f17"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/0dca4f7e-50c2-4cc8-ac51-1cbe7cd5deaa"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/455424c4-b3b7-466e-b6f0-c959fbb74b77"
     },
     {
      "predicate": "on_project",
@@ -17667,7 +18001,27 @@
     },
     {
      "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/0dca4f7e-50c2-4cc8-ac51-1cbe7cd5deaa"
+    },
+    {
+     "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/642bc862-c174-48ba-8b1b-e7c1356e07ab"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/b450bf2e-e124-481f-8950-2e7b03832f17"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/7492a89a-dd5f-46af-871d-c6f9a0bd6eb7"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/68749a60-249f-4eb2-ad4a-7ae78c76a2f9"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/3cc8ceb9-f7ea-4724-91ed-546efb08242b"
     }
    ],
    "dangling": [],
@@ -17779,10 +18133,6 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/fa7fab82-ca22-484b-a5aa-f775d831c4a6"
-    },
-    {
-     "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/0a29a35d-e673-42f7-a590-23f0fe7055f7"
     },
     {
@@ -17792,6 +18142,10 @@
     {
      "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/bf82a7b1-f5dc-4ec7-8117-927452fa5027"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/fa7fab82-ca22-484b-a5aa-f775d831c4a6"
     }
    ],
    "dangling": [],
@@ -17959,12 +18313,24 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/ffee4fa8-d435-43e4-8c3d-9c4570b54ab0"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/340ce805-e6f8-454a-bb4b-83ef53e0d444"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/4009a1f6-c173-495b-9725-bb51571a3cdf"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/bea2a223-4980-44da-b8da-807ac4301bc6"
     }
    ],
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/db582fe3-ef66-4a67-aca9-9daec764cd4c"
+     "source": "https://brain-bbqs.org/id/role/8f554f84-7a48-4b4a-8032-cbab841613fd"
     },
     {
      "predicate": "on_project",
@@ -17972,15 +18338,15 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/2de0b139-4980-4479-9362-e6d68c33d1c8"
+     "source": "https://brain-bbqs.org/id/role/db582fe3-ef66-4a67-aca9-9daec764cd4c"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/8f554f84-7a48-4b4a-8032-cbab841613fd"
+     "source": "https://brain-bbqs.org/id/role/2de0b139-4980-4479-9362-e6d68c33d1c8"
     }
    ],
    "dangling": [],
-   "degree": 8,
+   "degree": 11,
    "flags": [],
    "violations": []
   },
@@ -18108,7 +18474,7 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/6e99e32c-bc60-4da2-80ac-d6438cc1d6c6"
+     "source": "https://brain-bbqs.org/id/role/2cf61a9f-a799-4586-94fc-a71bc80104d6"
     },
     {
      "predicate": "on_project",
@@ -18116,11 +18482,11 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/2cf61a9f-a799-4586-94fc-a71bc80104d6"
+     "source": "https://brain-bbqs.org/id/role/ad57ca2b-08ac-42a0-991e-61feaf2c5e39"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/ad57ca2b-08ac-42a0-991e-61feaf2c5e39"
+     "source": "https://brain-bbqs.org/id/role/6e99e32c-bc60-4da2-80ac-d6438cc1d6c6"
     }
    ],
    "dangling": [],
@@ -18187,20 +18553,28 @@
     {
      "predicate": "studies_species",
      "target": "https://brain-bbqs.org/id/7b2f0bde-f010-4315-b856-c217e8ca7788"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/4009a1f6-c173-495b-9725-bb51571a3cdf"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/92768805-b266-42bc-90a6-adb1029ebde2"
     }
    ],
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/b8a0aee0-0fb1-4ede-9846-a717a2b63d47"
+     "source": "https://brain-bbqs.org/id/role/0bfdefd7-14a0-48aa-93c2-9f80f19e8e72"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/0bfdefd7-14a0-48aa-93c2-9f80f19e8e72"
+     "source": "https://brain-bbqs.org/id/role/b8a0aee0-0fb1-4ede-9846-a717a2b63d47"
     }
    ],
    "dangling": [],
-   "degree": 4,
+   "degree": 6,
    "flags": [],
    "violations": []
   },
@@ -18289,11 +18663,7 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/df63e239-d918-4780-9eaa-ed34a5748f01"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/a31e280c-89d7-4d68-b3a3-4ecc10429cee"
+     "source": "https://brain-bbqs.org/id/role/7ef4da01-8107-42b2-bc56-e4fe58d1c6a2"
     },
     {
      "predicate": "on_project",
@@ -18301,7 +18671,11 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/7ef4da01-8107-42b2-bc56-e4fe58d1c6a2"
+     "source": "https://brain-bbqs.org/id/role/a31e280c-89d7-4d68-b3a3-4ecc10429cee"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/df63e239-d918-4780-9eaa-ed34a5748f01"
     }
    ],
    "dangling": [],
@@ -18420,6 +18794,22 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/ffee4fa8-d435-43e4-8c3d-9c4570b54ab0"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/340ce805-e6f8-454a-bb4b-83ef53e0d444"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/38d4f5ae-7854-42cc-ad36-77a89e6205bf"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/4009a1f6-c173-495b-9725-bb51571a3cdf"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/b2f1e74e-20e6-4a73-a04c-37339768e70f"
     }
    ],
    "in": [
@@ -18437,7 +18827,7 @@
     }
    ],
    "dangling": [],
-   "degree": 18,
+   "degree": 22,
    "flags": [],
    "violations": []
   },
@@ -18593,6 +18983,14 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/f328ad53-2dd2-490f-adf1-40e9cd85b5bd"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/d38cd5f0-0429-4fc0-a9e3-06039719e581"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/e611ba01-166e-44ed-8005-979e29dee9ed"
     }
    ],
    "in": [
@@ -18610,7 +19008,7 @@
     }
    ],
    "dangling": [],
-   "degree": 7,
+   "degree": 9,
    "flags": [],
    "violations": []
   },
@@ -18709,16 +19107,20 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/ffee4fa8-d435-43e4-8c3d-9c4570b54ab0"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/340ce805-e6f8-454a-bb4b-83ef53e0d444"
     }
    ],
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/692b00f5-b8e0-4344-8bd0-75def6c4b99e"
+     "source": "https://brain-bbqs.org/id/role/3300103b-a7d5-4bdd-8f50-24fb3e24767a"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/3300103b-a7d5-4bdd-8f50-24fb3e24767a"
+     "source": "https://brain-bbqs.org/id/role/692b00f5-b8e0-4344-8bd0-75def6c4b99e"
     },
     {
      "predicate": "on_project",
@@ -18726,7 +19128,7 @@
     }
    ],
    "dangling": [],
-   "degree": 14,
+   "degree": 15,
    "flags": [],
    "violations": []
   },
@@ -18810,20 +19212,24 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/ffee4fa8-d435-43e4-8c3d-9c4570b54ab0"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/4009a1f6-c173-495b-9725-bb51571a3cdf"
     }
    ],
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/0b8db858-64e3-41bc-8ecc-948b44cdf963"
+     "source": "https://brain-bbqs.org/id/role/c3e5b648-cf18-47f4-b514-fc38390d2431"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/c3e5b648-cf18-47f4-b514-fc38390d2431"
+     "source": "https://brain-bbqs.org/id/role/0b8db858-64e3-41bc-8ecc-948b44cdf963"
     }
    ],
    "dangling": [],
-   "degree": 9,
+   "degree": 10,
    "flags": [],
    "violations": []
   },
@@ -18922,12 +19328,20 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/ffee4fa8-d435-43e4-8c3d-9c4570b54ab0"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/4009a1f6-c173-495b-9725-bb51571a3cdf"
     }
    ],
    "in": [
     {
      "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/dce97439-b94a-4549-af78-4839bc63d315"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/cc0de44a-82ef-4fcf-811e-9695a46b47df"
     },
     {
      "predicate": "on_project",
@@ -18940,14 +19354,10 @@
     {
      "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/cfcdf43e-bc65-4c3b-8046-9429be511ed1"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/cc0de44a-82ef-4fcf-811e-9695a46b47df"
     }
    ],
    "dangling": [],
-   "degree": 16,
+   "degree": 17,
    "flags": [],
    "violations": []
   },
@@ -19031,16 +19441,20 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/ffee4fa8-d435-43e4-8c3d-9c4570b54ab0"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/4009a1f6-c173-495b-9725-bb51571a3cdf"
     }
    ],
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/9478d651-eb81-4c6f-8b55-4cabb137e46d"
+     "source": "https://brain-bbqs.org/id/role/86821e6a-b746-49fd-b4b6-5ea4dd02e5d7"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/86821e6a-b746-49fd-b4b6-5ea4dd02e5d7"
+     "source": "https://brain-bbqs.org/id/role/d7f6d7e4-401f-43ea-a3e2-ac34d7e73f1f"
     },
     {
      "predicate": "on_project",
@@ -19048,11 +19462,11 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/d7f6d7e4-401f-43ea-a3e2-ac34d7e73f1f"
+     "source": "https://brain-bbqs.org/id/role/9478d651-eb81-4c6f-8b55-4cabb137e46d"
     }
    ],
    "dangling": [],
-   "degree": 11,
+   "degree": 12,
    "flags": [],
    "violations": []
   },
@@ -19227,11 +19641,11 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/535c5cae-fbd2-4199-a1c2-02af47928538"
+     "source": "https://brain-bbqs.org/id/role/d2505ade-278d-4203-8ebf-bbc8ebfc48c9"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/d2505ade-278d-4203-8ebf-bbc8ebfc48c9"
+     "source": "https://brain-bbqs.org/id/role/535c5cae-fbd2-4199-a1c2-02af47928538"
     }
    ],
    "dangling": [],
@@ -19331,6 +19745,10 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/ffee4fa8-d435-43e4-8c3d-9c4570b54ab0"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/e611ba01-166e-44ed-8005-979e29dee9ed"
     }
    ],
    "in": [
@@ -19340,7 +19758,7 @@
     }
    ],
    "dangling": [],
-   "degree": 11,
+   "degree": 12,
    "flags": [],
    "violations": []
   },
@@ -19453,11 +19871,11 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/d64865d3-893f-4968-bcba-e3b33a6a4f1b"
+     "source": "https://brain-bbqs.org/id/role/c7360c73-0ef1-4e34-88ac-585b15257b2d"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/c7360c73-0ef1-4e34-88ac-585b15257b2d"
+     "source": "https://brain-bbqs.org/id/role/d64865d3-893f-4968-bcba-e3b33a6a4f1b"
     }
    ],
    "dangling": [],
@@ -19554,7 +19972,7 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/60988e88-27ec-4264-9203-98d80d2f3489"
+     "source": "https://brain-bbqs.org/id/role/d940349f-ae79-43ae-8931-2c4b17d14f44"
     },
     {
      "predicate": "on_project",
@@ -19562,11 +19980,11 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/b5ea3f60-fb2d-4b61-b6ca-04c67600b8b0"
+     "source": "https://brain-bbqs.org/id/role/60988e88-27ec-4264-9203-98d80d2f3489"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/d940349f-ae79-43ae-8931-2c4b17d14f44"
+     "source": "https://brain-bbqs.org/id/role/b5ea3f60-fb2d-4b61-b6ca-04c67600b8b0"
     }
    ],
    "dangling": [],
@@ -19663,19 +20081,19 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/8c42852d-0c57-4a3e-b874-3ba8874287a7"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/f25003fd-234f-453b-9bc8-238213a55269"
-    },
-    {
-     "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/d1c407f2-001d-44da-ada2-0c59c6f8503a"
     },
     {
      "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/a617a421-6fe5-4f66-9c63-ce24bbea02eb"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/8c42852d-0c57-4a3e-b874-3ba8874287a7"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/f25003fd-234f-453b-9bc8-238213a55269"
     }
    ],
    "dangling": [],
@@ -19839,11 +20257,11 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/e165b281-959b-4738-b6c6-cd404994d003"
+     "source": "https://brain-bbqs.org/id/role/2849f8eb-0feb-48ba-b73e-577eb81e4b91"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/2849f8eb-0feb-48ba-b73e-577eb81e4b91"
+     "source": "https://brain-bbqs.org/id/role/e165b281-959b-4738-b6c6-cd404994d003"
     }
    ],
    "dangling": [],
@@ -20045,11 +20463,11 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/66819421-258e-42c3-b30a-5ed7345463e3"
+     "source": "https://brain-bbqs.org/id/role/173d4dd7-5a55-48f7-b5ee-e08bfe25ac71"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/173d4dd7-5a55-48f7-b5ee-e08bfe25ac71"
+     "source": "https://brain-bbqs.org/id/role/66819421-258e-42c3-b30a-5ed7345463e3"
     }
    ],
    "dangling": [],
@@ -20189,6 +20607,10 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/ffee4fa8-d435-43e4-8c3d-9c4570b54ab0"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/e611ba01-166e-44ed-8005-979e29dee9ed"
     }
    ],
    "in": [
@@ -20214,7 +20636,7 @@
     }
    ],
    "dangling": [],
-   "degree": 25,
+   "degree": 26,
    "flags": [],
    "violations": []
   },
@@ -20380,6 +20802,14 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/f328ad53-2dd2-490f-adf1-40e9cd85b5bd"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/529a7b7d-e25c-4d71-b61a-05733ab55f08"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/d38cd5f0-0429-4fc0-a9e3-06039719e581"
     }
    ],
    "in": [
@@ -20389,11 +20819,11 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/776f6ad8-5dbf-4a6b-a49e-4bdff826a969"
+     "source": "https://brain-bbqs.org/id/role/b096be30-abda-4dbf-b167-4dea42f69dfa"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/b096be30-abda-4dbf-b167-4dea42f69dfa"
+     "source": "https://brain-bbqs.org/id/role/776f6ad8-5dbf-4a6b-a49e-4bdff826a969"
     },
     {
      "predicate": "on_project",
@@ -20405,7 +20835,7 @@
     }
    ],
    "dangling": [],
-   "degree": 10,
+   "degree": 12,
    "flags": [],
    "violations": []
   },
@@ -20460,7 +20890,7 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/bc9cb644-1dc5-4caf-ae76-da464cb8e2dc"
+     "source": "https://brain-bbqs.org/id/role/182058c5-770d-4ac3-984a-ea1f4d8d48f1"
     },
     {
      "predicate": "on_project",
@@ -20468,7 +20898,7 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/182058c5-770d-4ac3-984a-ea1f4d8d48f1"
+     "source": "https://brain-bbqs.org/id/role/bc9cb644-1dc5-4caf-ae76-da464cb8e2dc"
     },
     {
      "predicate": "on_project",
@@ -20548,12 +20978,16 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/ffee4fa8-d435-43e4-8c3d-9c4570b54ab0"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/4009a1f6-c173-495b-9725-bb51571a3cdf"
     }
    ],
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/714db00c-3814-4ee2-878e-332e1894bc11"
+     "source": "https://brain-bbqs.org/id/role/82015065-d290-4efc-982b-75d67daa4d00"
     },
     {
      "predicate": "on_project",
@@ -20565,7 +20999,7 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/c3efc4fa-34d8-4630-93b5-7dd34f4e03cd"
+     "source": "https://brain-bbqs.org/id/role/b87d800c-a0aa-4ea4-aa2e-4fba4fbf8480"
     },
     {
      "predicate": "on_project",
@@ -20573,19 +21007,19 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/82015065-d290-4efc-982b-75d67daa4d00"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/b87d800c-a0aa-4ea4-aa2e-4fba4fbf8480"
-    },
-    {
-     "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/baae3ddb-11fc-48ce-a5f1-23a481b233da"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/714db00c-3814-4ee2-878e-332e1894bc11"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/c3efc4fa-34d8-4630-93b5-7dd34f4e03cd"
     }
    ],
    "dangling": [],
-   "degree": 12,
+   "degree": 13,
    "flags": [],
    "violations": []
   },
@@ -20654,13 +21088,13 @@
     {
      "predicate": "uses_device_category",
      "target": "https://brain-bbqs.org/id/ffee4fa8-d435-43e4-8c3d-9c4570b54ab0"
+    },
+    {
+     "predicate": "uses_software",
+     "target": "https://brain-bbqs.org/id/340ce805-e6f8-454a-bb4b-83ef53e0d444"
     }
    ],
    "in": [
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/182007aa-956e-44c7-92ff-39e22486c0a1"
-    },
     {
      "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/99b4e8a5-97d9-4392-9cfd-da2d0cc46470"
@@ -20671,11 +21105,15 @@
     },
     {
      "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/182007aa-956e-44c7-92ff-39e22486c0a1"
+    },
+    {
+     "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/a8d46449-f002-41d2-8fad-ee7cd5126178"
     }
    ],
    "dangling": [],
-   "degree": 7,
+   "degree": 8,
    "flags": [],
    "violations": []
   },
@@ -20758,7 +21196,7 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/1de9735a-b2fe-4554-85a2-01fb284ebd01"
+     "source": "https://brain-bbqs.org/id/role/bf0e6573-c228-4923-badd-e3667105e287"
     },
     {
      "predicate": "on_project",
@@ -20766,11 +21204,11 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/bf0e6573-c228-4923-badd-e3667105e287"
+     "source": "https://brain-bbqs.org/id/role/14faecbb-11c6-469d-aea3-8a57dba85867"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/14faecbb-11c6-469d-aea3-8a57dba85867"
+     "source": "https://brain-bbqs.org/id/role/1de9735a-b2fe-4554-85a2-01fb284ebd01"
     }
    ],
    "dangling": [],
@@ -20826,11 +21264,11 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/eedb7237-95d4-4633-8431-0a94da8db187"
+     "source": "https://brain-bbqs.org/id/role/c381ea7d-4332-4bf6-8491-474a2f6b6b41"
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/c381ea7d-4332-4bf6-8491-474a2f6b6b41"
+     "source": "https://brain-bbqs.org/id/role/eedb7237-95d4-4633-8431-0a94da8db187"
     }
    ],
    "dangling": [],
@@ -20893,7 +21331,7 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/53e6a0e7-68a8-457d-8fa8-0763d062dcda"
+     "source": "https://brain-bbqs.org/id/role/9200c2fb-5bea-4d89-9115-1064c1387222"
     },
     {
      "predicate": "on_project",
@@ -20901,15 +21339,15 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/f9acc694-4a05-45f7-b0be-24c6dd4a7637"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/9200c2fb-5bea-4d89-9115-1064c1387222"
-    },
-    {
-     "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/da20601e-5e20-41cc-a57b-63e66c143df4"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/53e6a0e7-68a8-457d-8fa8-0763d062dcda"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/f9acc694-4a05-45f7-b0be-24c6dd4a7637"
     },
     {
      "predicate": "on_project",
@@ -20993,35 +21431,7 @@
    "in": [
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/39fa5a3f-6869-4e43-a085-b6d94ee497fa"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/eed7f06b-7ec2-42e5-8307-da70b41c7482"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/540b143e-459b-41df-98bd-9ec0b18d9bd6"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/c6847ede-7f3e-4557-9af6-0740d2a0babc"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/29a72f60-6de3-4c19-928c-05cd16342d6e"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/d1bb4677-b510-48ad-a89b-680830403a37"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/57b86bca-ace5-49e8-8145-7c49011d8cd6"
-    },
-    {
-     "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/c70a461e-5956-4c4f-aaba-40f11cc7b350"
+     "source": "https://brain-bbqs.org/id/role/e0e97ec0-c045-4b47-ba6f-c409a8218f91"
     },
     {
      "predicate": "on_project",
@@ -21029,15 +21439,47 @@
     },
     {
      "predicate": "on_project",
-     "source": "https://brain-bbqs.org/id/role/3df7974f-d227-4954-a984-3d403436fa70"
+     "source": "https://brain-bbqs.org/id/role/540b143e-459b-41df-98bd-9ec0b18d9bd6"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/39fa5a3f-6869-4e43-a085-b6d94ee497fa"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/29a72f60-6de3-4c19-928c-05cd16342d6e"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/c6847ede-7f3e-4557-9af6-0740d2a0babc"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/d1bb4677-b510-48ad-a89b-680830403a37"
     },
     {
      "predicate": "on_project",
      "source": "https://brain-bbqs.org/id/role/d530f31d-a94a-4d0d-8e40-3c41610d768a"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/eed7f06b-7ec2-42e5-8307-da70b41c7482"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/c70a461e-5956-4c4f-aaba-40f11cc7b350"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/57b86bca-ace5-49e8-8145-7c49011d8cd6"
+    },
+    {
+     "predicate": "on_project",
+     "source": "https://brain-bbqs.org/id/role/3df7974f-d227-4954-a984-3d403436fa70"
     }
    ],
    "dangling": [],
-   "degree": 14,
+   "degree": 15,
    "flags": [],
    "violations": []
   },
@@ -24577,6 +25019,34 @@
     {
      "predicate": "held_by",
      "target": "https://brain-bbqs.org/id/5f8ac3c4-a0fb-44d6-ae2d-b505816d4141"
+    },
+    {
+     "predicate": "on_project",
+     "target": "https://brain-bbqs.org/id/4a00b65d-6b1b-4385-86c7-9f72c2724152"
+    }
+   ],
+   "in": [],
+   "dangling": [],
+   "degree": 2,
+   "flags": [],
+   "violations": []
+  },
+  {
+   "id": "https://brain-bbqs.org/id/role/e0e97ec0-c045-4b47-ba6f-c409a8218f91",
+   "class": "ProjectRole",
+   "label": "research_staff on U24DA064429",
+   "facts": {
+    "project_role": [
+     "research_staff"
+    ],
+    "role_source": [
+     "curator"
+    ]
+   },
+   "out": [
+    {
+     "predicate": "held_by",
+     "target": "https://brain-bbqs.org/id/f9cc96dd-52b0-41bc-b687-47a1e4df3e2c"
     },
     {
      "predicate": "on_project",
@@ -29234,7 +29704,11 @@
     },
     {
      "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/eac8b2aa-4353-4d9a-af21-601294a8ef4a"
+     "source": "https://brain-bbqs.org/id/5b87def1-786b-470f-879c-9089ebde049d"
+    },
+    {
+     "predicate": "part_of_org",
+     "source": "https://brain-bbqs.org/id/00343fc4-d3b9-4b22-8445-dcef0a11a5e4"
     },
     {
      "predicate": "part_of_org",
@@ -29246,11 +29720,7 @@
     },
     {
      "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/00343fc4-d3b9-4b22-8445-dcef0a11a5e4"
-    },
-    {
-     "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/5b87def1-786b-470f-879c-9089ebde049d"
+     "source": "https://brain-bbqs.org/id/eac8b2aa-4353-4d9a-af21-601294a8ef4a"
     }
    ],
    "dangling": [],
@@ -29510,12 +29980,15 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/20adc9fb-c389-48a7-85ec-931501f0ce13"
+    }
    ],
+   "dangling": [],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -29528,12 +30001,31 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/3fb868da-b941-439e-a81e-927a543defd3"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
+    }
    ],
+   "dangling": [],
+   "degree": 5,
+   "flags": [],
    "violations": []
   },
   {
@@ -29779,11 +30271,11 @@
    "in": [
     {
      "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/c4b8f5ff-4ac3-4c1b-a978-bd7d1c2dbb86"
+     "source": "https://brain-bbqs.org/id/8515cd09-418b-43c0-89b2-9076744b17e6"
     },
     {
      "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/8515cd09-418b-43c0-89b2-9076744b17e6"
+     "source": "https://brain-bbqs.org/id/c4b8f5ff-4ac3-4c1b-a978-bd7d1c2dbb86"
     }
    ],
    "dangling": [],
@@ -29830,12 +30322,35 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/3fb868da-b941-439e-a81e-927a543defd3"
+    }
    ],
+   "dangling": [],
+   "degree": 6,
+   "flags": [],
    "violations": []
   },
   {
@@ -29848,12 +30363,35 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/3fb868da-b941-439e-a81e-927a543defd3"
+    }
    ],
+   "dangling": [],
+   "degree": 6,
+   "flags": [],
    "violations": []
   },
   {
@@ -29866,12 +30404,35 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/3fb868da-b941-439e-a81e-927a543defd3"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
+    }
    ],
+   "dangling": [],
+   "degree": 6,
+   "flags": [],
    "violations": []
   },
   {
@@ -29899,12 +30460,36 @@
    ],
    "in": [
     {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/3fb868da-b941-439e-a81e-927a543defd3"
+    },
+    {
      "predicate": "part_of_org",
      "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
     }
    ],
    "dangling": [],
-   "degree": 4,
+   "degree": 10,
    "flags": [],
    "violations": []
   },
@@ -29929,12 +30514,36 @@
    ],
    "in": [
     {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/3fb868da-b941-439e-a81e-927a543defd3"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    },
+    {
      "predicate": "part_of_org",
      "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
     },
     {
      "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
     },
     {
      "predicate": "part_of_org",
@@ -29942,11 +30551,11 @@
     },
     {
      "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
     }
    ],
    "dangling": [],
-   "degree": 6,
+   "degree": 12,
    "flags": [],
    "violations": []
   },
@@ -29960,12 +30569,35 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/3fb868da-b941-439e-a81e-927a543defd3"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    }
    ],
+   "dangling": [],
+   "degree": 6,
+   "flags": [],
    "violations": []
   },
   {
@@ -29978,12 +30610,35 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/3fb868da-b941-439e-a81e-927a543defd3"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
+    }
    ],
+   "dangling": [],
+   "degree": 6,
+   "flags": [],
    "violations": []
   },
   {
@@ -30001,9 +30656,34 @@
      "target": "https://brain-bbqs.org/id/4412f5e5-aba7-49fb-876c-618f59f9b226"
     }
    ],
-   "in": [],
+   "in": [
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/3fb868da-b941-439e-a81e-927a543defd3"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
+    }
+   ],
    "dangling": [],
-   "degree": 1,
+   "degree": 7,
    "flags": [],
    "violations": []
   },
@@ -30024,12 +30704,36 @@
    ],
    "in": [
     {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/07448ab8-2717-4b6e-83e0-9abf492240e5"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/3fb868da-b941-439e-a81e-927a543defd3"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
+    },
+    {
      "predicate": "part_of_org",
      "source": "https://brain-bbqs.org/id/d3423658-1147-421f-a6f8-f31067133351"
     }
    ],
    "dangling": [],
-   "degree": 2,
+   "degree": 8,
    "flags": [],
    "violations": []
   },
@@ -30079,6 +30783,10 @@
    "in": [
     {
      "predicate": "part_of_org",
+     "source": "https://brain-bbqs.org/id/1cf7c61c-a403-4eb5-8a84-07a1e2da8fb4"
+    },
+    {
+     "predicate": "part_of_org",
      "source": "https://brain-bbqs.org/id/7766280c-d6f3-4c55-8e7e-f9207dbc1d1f"
     },
     {
@@ -30087,15 +30795,11 @@
     },
     {
      "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/0cdfab9b-92fe-45c6-afbe-9f22d7eda7dd"
-    },
-    {
-     "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/1cf7c61c-a403-4eb5-8a84-07a1e2da8fb4"
-    },
-    {
-     "predicate": "part_of_org",
      "source": "https://brain-bbqs.org/id/30ae82dc-0473-443d-96ae-8bbf8b0206cb"
+    },
+    {
+     "predicate": "part_of_org",
+     "source": "https://brain-bbqs.org/id/0cdfab9b-92fe-45c6-afbe-9f22d7eda7dd"
     }
    ],
    "dangling": [],
@@ -30115,6 +30819,10 @@
    "out": [],
    "in": [
     {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/a8990457-e9da-49eb-9a0c-5b2af1a4ca61"
+    },
+    {
      "predicate": "part_of_org",
      "source": "https://brain-bbqs.org/id/a8990457-e9da-49eb-9a0c-5b2af1a4ca61"
     },
@@ -30124,7 +30832,7 @@
     }
    ],
    "dangling": [],
-   "degree": 2,
+   "degree": 3,
    "flags": [],
    "violations": []
   },
@@ -30229,12 +30937,19 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9fe36a51-d470-42f8-baa1-0c7aa68a9dea"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/912f67fc-5862-47a2-b6f4-891fcd98f244"
+    }
    ],
+   "dangling": [],
+   "degree": 2,
+   "flags": [],
    "violations": []
   },
   {
@@ -30247,12 +30962,15 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/67d25d9e-afa4-4571-aa3c-3c0d4aee3388"
+    }
    ],
+   "dangling": [],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -30267,16 +30985,28 @@
    "out": [],
    "in": [
     {
-     "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/09e37e7e-a6a7-409a-b532-9f000647f007"
-    },
-    {
-     "predicate": "part_of_org",
+     "predicate": "funding_org",
      "source": "https://brain-bbqs.org/id/8b9d5dda-2b99-4e1c-ba27-968f74ef8b77"
     },
     {
-     "predicate": "part_of_org",
+     "predicate": "funding_org",
      "source": "https://brain-bbqs.org/id/ac01b838-9803-4a39-8adf-6b9ac9883535"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/09e37e7e-a6a7-409a-b532-9f000647f007"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/b76af5cd-30c7-4f75-a127-d4e8a669cdd6"
+    },
+    {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/9db8fc93-1890-4237-b758-d5f94c5e6306"
+    },
+    {
+     "predicate": "part_of_org",
+     "source": "https://brain-bbqs.org/id/09e37e7e-a6a7-409a-b532-9f000647f007"
     },
     {
      "predicate": "part_of_org",
@@ -30285,10 +31015,18 @@
     {
      "predicate": "part_of_org",
      "source": "https://brain-bbqs.org/id/b76af5cd-30c7-4f75-a127-d4e8a669cdd6"
+    },
+    {
+     "predicate": "part_of_org",
+     "source": "https://brain-bbqs.org/id/8b9d5dda-2b99-4e1c-ba27-968f74ef8b77"
+    },
+    {
+     "predicate": "part_of_org",
+     "source": "https://brain-bbqs.org/id/ac01b838-9803-4a39-8adf-6b9ac9883535"
     }
    ],
    "dangling": [],
-   "degree": 5,
+   "degree": 10,
    "flags": [],
    "violations": []
   },
@@ -30400,12 +31138,16 @@
    "out": [],
    "in": [
     {
+     "predicate": "funding_org",
+     "source": "https://brain-bbqs.org/id/20adc9fb-c389-48a7-85ec-931501f0ce13"
+    },
+    {
      "predicate": "part_of_org",
      "source": "https://brain-bbqs.org/id/20adc9fb-c389-48a7-85ec-931501f0ce13"
     }
    ],
    "dangling": [],
-   "degree": 1,
+   "degree": 2,
    "flags": [],
    "violations": []
   },
@@ -30590,11 +31332,11 @@
    "in": [
     {
      "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/35e3244e-6533-49e7-b63a-3619d2cf18dc"
+     "source": "https://brain-bbqs.org/id/7117c8b9-6d2f-4737-9490-09934fd89aeb"
     },
     {
      "predicate": "part_of_org",
-     "source": "https://brain-bbqs.org/id/7117c8b9-6d2f-4737-9490-09934fd89aeb"
+     "source": "https://brain-bbqs.org/id/35e3244e-6533-49e7-b63a-3619d2cf18dc"
     }
    ],
    "dangling": [],
@@ -31068,12 +31810,15 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/e5bb6e4f-d3cf-44d4-ac1a-59f76724c0d2"
+    }
    ],
+   "dangling": [],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -31128,12 +31873,15 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
+    }
    ],
+   "dangling": [],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -31162,10 +31910,38 @@
     {
      "predicate": "evaluates",
      "source": "https://brain-bbqs.org/id/b9f28848-dd76-4bf7-9fd6-a4d1509154eb"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/1573f2f2-dfe7-476f-ba44-55011c0f5d1b"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/e285ab2b-1a7d-4b2e-9400-b24d6faff6de"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/2db5ee93-296a-446a-a3e6-59fd3d28c4a6"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/e5bb6e4f-d3cf-44d4-ac1a-59f76724c0d2"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/1e2423ff-965b-4485-8557-797c1e1dee38"
     }
    ],
    "dangling": [],
-   "degree": 1,
+   "degree": 8,
    "flags": [],
    "violations": []
   },
@@ -31368,12 +32144,23 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/b02aaf9f-0a7e-4759-b1ba-cb100a2d4eed"
+    }
    ],
+   "dangling": [],
+   "degree": 3,
+   "flags": [],
    "violations": []
   },
   {
@@ -31467,12 +32254,15 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
+    }
    ],
+   "dangling": [],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -31497,12 +32287,15 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/e285ab2b-1a7d-4b2e-9400-b24d6faff6de"
+    }
    ],
+   "dangling": [],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -31527,12 +32320,19 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/797fd7cf-49dc-40a2-811d-aeec94460ead"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/b02aaf9f-0a7e-4759-b1ba-cb100a2d4eed"
+    }
    ],
+   "dangling": [],
+   "degree": 2,
+   "flags": [],
    "violations": []
   },
   {
@@ -31557,12 +32357,15 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/797fd7cf-49dc-40a2-811d-aeec94460ead"
+    }
    ],
+   "dangling": [],
+   "degree": 1,
+   "flags": [],
    "violations": []
   },
   {
@@ -31638,12 +32441,27 @@
     ]
    },
    "out": [],
-   "in": [],
-   "dangling": [],
-   "degree": 0,
-   "flags": [
-    "isolated"
+   "in": [
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/e285ab2b-1a7d-4b2e-9400-b24d6faff6de"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/bf3493c0-de28-4731-9baf-c976ccc7c484"
+    },
+    {
+     "predicate": "uses_software",
+     "source": "https://brain-bbqs.org/id/492fdfe9-53d5-4926-8ef0-933e957fed18"
+    }
    ],
+   "dangling": [],
+   "degree": 4,
+   "flags": [],
    "violations": []
   },
   {
@@ -32031,8 +32849,32 @@
    "out": [],
    "in": [
     {
-     "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/4f2619b1-a6a4-48e5-b21a-0f5455354ea9"
+     "predicate": "dataset_species",
+     "source": "https://brain-bbqs.org/id/199d9cea-460f-4470-957d-c9f458c237f1"
+    },
+    {
+     "predicate": "dataset_species",
+     "source": "https://brain-bbqs.org/id/41b331ec-b7ab-400f-9899-6c314e9eea6e"
+    },
+    {
+     "predicate": "dataset_species",
+     "source": "https://brain-bbqs.org/id/a177387c-24d4-4e12-8f7d-76994130f853"
+    },
+    {
+     "predicate": "dataset_species",
+     "source": "https://brain-bbqs.org/id/99f38f2a-e4e4-49f7-bd61-5d3ba17134cc"
+    },
+    {
+     "predicate": "dataset_species",
+     "source": "https://brain-bbqs.org/id/b5211490-2071-4d4d-8ce6-9ca471210299"
+    },
+    {
+     "predicate": "dataset_species",
+     "source": "https://brain-bbqs.org/id/4d91ac05-5c53-49d7-93b4-64184b795b2d"
+    },
+    {
+     "predicate": "dataset_species",
+     "source": "https://brain-bbqs.org/id/b5194cbe-f475-4c93-829a-ea024a618356"
     },
     {
      "predicate": "studies_species",
@@ -32044,7 +32886,15 @@
     },
     {
      "predicate": "studies_species",
+     "source": "https://brain-bbqs.org/id/f294b0d9-175a-47c7-854c-d4d750009812"
+    },
+    {
+     "predicate": "studies_species",
      "source": "https://brain-bbqs.org/id/071aa27a-456a-4eb1-abd2-35d9f0eceaf7"
+    },
+    {
+     "predicate": "studies_species",
+     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
     },
     {
      "predicate": "studies_species",
@@ -32052,15 +32902,11 @@
     },
     {
      "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/f294b0d9-175a-47c7-854c-d4d750009812"
-    },
-    {
-     "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/1f64a2ba-572e-415a-ac19-68a6e3a0f15e"
+     "source": "https://brain-bbqs.org/id/4f2619b1-a6a4-48e5-b21a-0f5455354ea9"
     }
    ],
    "dangling": [],
-   "degree": 7,
+   "degree": 14,
    "flags": [],
    "violations": []
   },
@@ -32091,19 +32937,7 @@
    "in": [
     {
      "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
-    },
-    {
-     "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
-    },
-    {
-     "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/b02aaf9f-0a7e-4759-b1ba-cb100a2d4eed"
-    },
-    {
-     "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
+     "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
     },
     {
      "predicate": "studies_species",
@@ -32111,11 +32945,19 @@
     },
     {
      "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
+     "source": "https://brain-bbqs.org/id/80db3a04-a9ad-486d-abf1-4b20f8370ff9"
     },
     {
      "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
+     "source": "https://brain-bbqs.org/id/d663edcd-08bc-426b-b97d-a45cd47a97c0"
+    },
+    {
+     "predicate": "studies_species",
+     "source": "https://brain-bbqs.org/id/38289d36-f3a6-43e1-955b-db1d3d400cb2"
+    },
+    {
+     "predicate": "studies_species",
+     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
     },
     {
      "predicate": "studies_species",
@@ -32123,7 +32965,7 @@
     },
     {
      "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/22e61529-38ba-465f-b38b-274e24160fb6"
+     "source": "https://brain-bbqs.org/id/f70949e4-d1f6-4364-a940-741c96057bae"
     },
     {
      "predicate": "studies_species",
@@ -32131,7 +32973,11 @@
     },
     {
      "predicate": "studies_species",
-     "source": "https://brain-bbqs.org/id/3352859e-5677-46dd-89d6-17c898b6f097"
+     "source": "https://brain-bbqs.org/id/adc6c1dd-57a9-49bb-a57d-521fd1208a76"
+    },
+    {
+     "predicate": "studies_species",
+     "source": "https://brain-bbqs.org/id/b02aaf9f-0a7e-4759-b1ba-cb100a2d4eed"
     },
     {
      "predicate": "studies_species",
@@ -32285,171 +33131,7 @@
    "in": [
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/67f260ea-2946-4086-9111-c926fb4e6df7"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/1f6fa922-b662-4325-aac7-cb622ac10ef3"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/7a5a1c11-f5f8-4643-b444-71228b1f298a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0ded1b71-e572-475b-8457-bf370ed6335f"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/c6056429-1e03-4506-8484-5be9acff8170"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/4543ce04-8f6e-4713-8fa7-2552664e28ae"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e729b65b-8a22-4dc9-9d4d-d525f33f778f"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f33c9c03-f685-4166-b0bf-9ce704b5fa78"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/81d6f976-8ae2-4e38-853a-9e0fe8ac7839"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6cedc563-ca67-467e-9c98-48b5b67123de"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/88203e28-70c5-4730-af2d-93d7f09b4250"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/1962a240-a592-484c-b812-122a5dad2951"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/397816f1-2188-4817-af29-e7aa82ef1afb"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6f2586d0-5743-4ab9-83b6-915ffa98736a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/82e9264e-8bec-4d1e-ab39-9e42f8f5384d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/bcdcd220-fa82-47d4-9c1b-7a8da03dadd8"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/4626de5c-667e-4f70-be3e-44dffde3887b"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/ee077b61-eb2c-4cd9-b587-a46418c45265"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/2984e917-2448-4596-9648-b52dc92b2c5d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6d29e182-e1cd-43d5-9f95-7cfef6ff9396"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e03557cc-99aa-4b15-8786-bde9a5253fd1"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/783ff194-17e8-46d9-bd1f-57ca4070a90c"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e058af74-abc7-453f-8aa6-93cd056c50e3"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0a39ab50-9241-4b17-b6d4-77d5ac81e519"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/41e042c3-81ad-486b-b933-bf77fcefd4f5"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/60b6dd1c-dbb1-46e3-9a33-abc7aca65a8a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/189027bf-98cc-4173-8571-06759988ff2b"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/831a48e1-025d-499a-bf11-83d05285ed4b"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f088160e-1dea-4cb9-b73f-1c30d0e40053"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/b2b7ce80-8dbf-4cf8-804c-9daebe9a9fa5"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/98076d7b-270f-4a2a-af91-53d1b7644c90"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/9095f7a2-0d1a-4ac7-9cdd-12f28dbe42ea"
-    },
-    {
-     "predicate": "member_of_group",
      "source": "https://brain-bbqs.org/id/40d5a0bc-769a-4450-9355-d561ff9494eb"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6450030e-c137-4842-8bae-8d6dd913c50b"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/d0f582a1-20fd-43ca-a9f1-21bf0ee548c1"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0f8bad99-d648-46e7-97cc-a669746511ee"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/a7318228-623e-4f94-a7e6-5e3fed968e1a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/57f1a4fe-523b-4963-b6e6-a38c7da47500"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/c3989bae-203d-43b6-8f09-90935634f1d2"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/77aecb31-a637-4d08-9a35-e72ea6a46fe5"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e6996650-b858-4ddb-b422-4fd92fdfaac4"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/cf033709-106e-4288-a326-f7bb353ba0a4"
     },
     {
      "predicate": "member_of_group",
@@ -32457,243 +33139,7 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/25f1bccb-0c04-4e0e-8951-ac2620fb969c"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/ab51c79a-9096-4c6b-9724-ae605b7ffae2"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/a82b872c-fb47-43ba-9d01-258026913f06"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/d303b6df-88e0-4e0d-88f6-46b3d45c1ea4"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/4b90a4f4-0010-4b31-8adb-db169e15a70a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0b1dab3b-4478-4149-a41a-72cf69d47788"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f0d2d9d0-b5e5-4f52-a40d-0d5a06229b14"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/3be55dd2-fe02-418e-a97b-aa223e988663"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/79d8d638-23c0-490f-8044-dbe06e0f63b5"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/1b3e8304-f2d6-4ed6-aa5c-7d49ca278344"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/32937527-a5e9-4a99-84c0-719435f25f8b"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/9a233497-f3cd-4888-b5b6-a83630e5f1ee"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/00618660-a724-4059-85c1-c6ca3ccc1744"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0da76ce9-654a-4940-a9c6-d0785167ebad"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/538a6b26-2685-4ea8-9f0d-91ae90693108"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/ea29a939-e638-4a3c-8d28-1edda890490a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/3161638e-fa1b-4af1-a998-a34139b2a0b1"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/40f7a980-ec6a-4278-82f7-b7ea3601ce40"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/af80d437-679c-42d0-aeed-fc7129b8a7b7"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/ffac8b9d-1a4c-4b02-ad6d-3cd1fd2d4980"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0823bcd5-786e-4d68-91b0-95bdec0b5d37"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/bf6867b2-09d3-4cc3-89ba-b931b646cd42"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/5f8ac3c4-a0fb-44d6-ae2d-b505816d4141"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/dfbc5c5d-f4a9-4b08-8454-321df0c98e18"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/bab963f7-54f8-4b01-a914-de675535b004"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f34a38e7-364a-4091-8436-a8c52b684cc2"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/924e4ef8-ee41-480e-9d33-9807b471878d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/eaa38acf-84a1-44ce-a1c6-eda307583731"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/b050adf2-88b1-42e2-912b-2843d5b96854"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6119344c-d2da-45d1-8d69-ea22d8859dd3"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/09865181-38c6-44d9-aba4-68e373f0286d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/9045540f-6ba2-4b95-bc69-98527f947a27"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/fedfc5af-eb8e-4ee5-88e7-a18ab2f00b26"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/afe5dc6f-8e97-48c9-bb79-5af130f1e62a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/5835b3d1-bdaf-4f30-a9e7-cf70d1861b61"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/ddf3df70-64df-4112-822c-1ebf2bb895e0"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/3d87d6b0-c802-4610-813b-86b94e3e76d6"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/732f511e-4b61-412b-b54d-9c8dbd93c273"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/2634f607-be46-4d8d-baae-6ec0d66a5436"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f4d7cfd7-30aa-4f19-8601-f85f9689884a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/8fa8009e-d4af-4b39-b0e5-7efed3696a4c"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/be8d825d-140a-4d72-a39a-2534cf2b4145"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/5cac268b-ef4e-4b85-8a9b-9f968992dfe7"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/4cd9c282-4677-471a-81c0-aa97d94a687e"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/fe4790d5-bf32-469d-b098-cb4f44f6fa19"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/de5929a1-5c9a-4f4f-8d0f-4cc0d040160f"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/13ccc90e-b105-48b2-8590-4804cd2b5f54"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e6fb5750-5310-4d85-8beb-4cc8addbd988"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/8694fef3-33b8-491f-a806-7d0c8b5a60bf"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/93a3260d-e267-451b-9960-06cc9ae3a40c"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/22edcc49-fd41-4423-92b6-89e7abba292d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/196ba606-dec6-4863-876e-907559234c80"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/2fb1cdc9-28b2-4709-adf4-c914a44e042d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/8e52b630-7ecc-4336-9f31-d0b6a1c85100"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/4f18ae48-4099-486d-8e89-1a8a736e59e4"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/24981995-2cd1-407a-9d2c-0f89f026edeb"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0410e3c0-a5b5-4f3f-a0e0-2dc7e71c2d18"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/c140b518-3ea9-4cad-a8b2-c7b30385589b"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/5f18877b-67fd-4779-be9a-d859314e0b4a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/d69b71df-b5e8-490c-8df0-5a7883fac0d5"
+     "source": "https://brain-bbqs.org/id/8c977c24-da2f-4866-b860-b71aa2540bd4"
     },
     {
      "predicate": "member_of_group",
@@ -32701,7 +33147,23 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/7db5db3c-9f1f-4e01-a942-e05c340cbd8e"
+     "source": "https://brain-bbqs.org/id/5cac268b-ef4e-4b85-8a9b-9f968992dfe7"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/397816f1-2188-4817-af29-e7aa82ef1afb"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/9a233497-f3cd-4888-b5b6-a83630e5f1ee"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/dc09061c-41ce-4e6e-bfe9-5e4805b4356c"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/ee077b61-eb2c-4cd9-b587-a46418c45265"
     },
     {
      "predicate": "member_of_group",
@@ -32709,23 +33171,31 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/a6f825d6-cb5c-4136-9208-eee059bf6f49"
+     "source": "https://brain-bbqs.org/id/f4d7cfd7-30aa-4f19-8601-f85f9689884a"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/8c977c24-da2f-4866-b860-b71aa2540bd4"
+     "source": "https://brain-bbqs.org/id/831a48e1-025d-499a-bf11-83d05285ed4b"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/7eb2abf1-f38f-4693-afb6-9313f96d2ff4"
+     "source": "https://brain-bbqs.org/id/538a6b26-2685-4ea8-9f0d-91ae90693108"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/3576ac45-d083-4c4c-84c0-04a44227dc2b"
+     "source": "https://brain-bbqs.org/id/0f8bad99-d648-46e7-97cc-a669746511ee"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/a72c6169-713d-49ef-b9c2-4d9d05247473"
+     "source": "https://brain-bbqs.org/id/7a5a1c11-f5f8-4643-b444-71228b1f298a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/24981995-2cd1-407a-9d2c-0f89f026edeb"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/0a39ab50-9241-4b17-b6d4-77d5ac81e519"
     },
     {
      "predicate": "member_of_group",
@@ -32733,15 +33203,395 @@
     },
     {
      "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/0410e3c0-a5b5-4f3f-a0e0-2dc7e71c2d18"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6cedc563-ca67-467e-9c98-48b5b67123de"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/b050adf2-88b1-42e2-912b-2843d5b96854"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/2fb1cdc9-28b2-4709-adf4-c914a44e042d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/bab963f7-54f8-4b01-a914-de675535b004"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/5f8ac3c4-a0fb-44d6-ae2d-b505816d4141"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/d0f582a1-20fd-43ca-a9f1-21bf0ee548c1"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/c140b518-3ea9-4cad-a8b2-c7b30385589b"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6f2586d0-5743-4ab9-83b6-915ffa98736a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/732f511e-4b61-412b-b54d-9c8dbd93c273"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/7eb2abf1-f38f-4693-afb6-9313f96d2ff4"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/4cd9c282-4677-471a-81c0-aa97d94a687e"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/196ba606-dec6-4863-876e-907559234c80"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/bcdcd220-fa82-47d4-9c1b-7a8da03dadd8"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e6996650-b858-4ddb-b422-4fd92fdfaac4"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/ea29a939-e638-4a3c-8d28-1edda890490a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6119344c-d2da-45d1-8d69-ea22d8859dd3"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/c3989bae-203d-43b6-8f09-90935634f1d2"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/3576ac45-d083-4c4c-84c0-04a44227dc2b"
+    },
+    {
+     "predicate": "member_of_group",
      "source": "https://brain-bbqs.org/id/f1ff44d0-aff1-4a53-91e6-7a6b64aa0af0"
     },
     {
      "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/8694fef3-33b8-491f-a806-7d0c8b5a60bf"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/8fa8009e-d4af-4b39-b0e5-7efed3696a4c"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/4543ce04-8f6e-4713-8fa7-2552664e28ae"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/13ccc90e-b105-48b2-8590-4804cd2b5f54"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e03557cc-99aa-4b15-8786-bde9a5253fd1"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/3161638e-fa1b-4af1-a998-a34139b2a0b1"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/3be55dd2-fe02-418e-a97b-aa223e988663"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/4f18ae48-4099-486d-8e89-1a8a736e59e4"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/2634f607-be46-4d8d-baae-6ec0d66a5436"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/bf6867b2-09d3-4cc3-89ba-b931b646cd42"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/f34a38e7-364a-4091-8436-a8c52b684cc2"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/f0d2d9d0-b5e5-4f52-a40d-0d5a06229b14"
+    },
+    {
+     "predicate": "member_of_group",
      "source": "https://brain-bbqs.org/id/709c64f2-d02c-48f9-b286-b9222a106f27"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/afe5dc6f-8e97-48c9-bb79-5af130f1e62a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/8e52b630-7ecc-4336-9f31-d0b6a1c85100"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/0ded1b71-e572-475b-8457-bf370ed6335f"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/a7318228-623e-4f94-a7e6-5e3fed968e1a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/a82b872c-fb47-43ba-9d01-258026913f06"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/77aecb31-a637-4d08-9a35-e72ea6a46fe5"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/c6056429-1e03-4506-8484-5be9acff8170"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/fedfc5af-eb8e-4ee5-88e7-a18ab2f00b26"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/22edcc49-fd41-4423-92b6-89e7abba292d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/dfbc5c5d-f4a9-4b08-8454-321df0c98e18"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/de5929a1-5c9a-4f4f-8d0f-4cc0d040160f"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/7db5db3c-9f1f-4e01-a942-e05c340cbd8e"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/f088160e-1dea-4cb9-b73f-1c30d0e40053"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/4626de5c-667e-4f70-be3e-44dffde3887b"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/81d6f976-8ae2-4e38-853a-9e0fe8ac7839"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/b2b7ce80-8dbf-4cf8-804c-9daebe9a9fa5"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/0da76ce9-654a-4940-a9c6-d0785167ebad"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e058af74-abc7-453f-8aa6-93cd056c50e3"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/d303b6df-88e0-4e0d-88f6-46b3d45c1ea4"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/40f7a980-ec6a-4278-82f7-b7ea3601ce40"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/1b3e8304-f2d6-4ed6-aa5c-7d49ca278344"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/60b6dd1c-dbb1-46e3-9a33-abc7aca65a8a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/41e042c3-81ad-486b-b933-bf77fcefd4f5"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/189027bf-98cc-4173-8571-06759988ff2b"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/5f18877b-67fd-4779-be9a-d859314e0b4a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/4b90a4f4-0010-4b31-8adb-db169e15a70a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/783ff194-17e8-46d9-bd1f-57ca4070a90c"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/a72c6169-713d-49ef-b9c2-4d9d05247473"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/0b1dab3b-4478-4149-a41a-72cf69d47788"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/82e9264e-8bec-4d1e-ab39-9e42f8f5384d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/57f1a4fe-523b-4963-b6e6-a38c7da47500"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/67f260ea-2946-4086-9111-c926fb4e6df7"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/eaa38acf-84a1-44ce-a1c6-eda307583731"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/79d8d638-23c0-490f-8044-dbe06e0f63b5"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/3d87d6b0-c802-4610-813b-86b94e3e76d6"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/be8d825d-140a-4d72-a39a-2534cf2b4145"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/ddf3df70-64df-4112-822c-1ebf2bb895e0"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6d29e182-e1cd-43d5-9f95-7cfef6ff9396"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e6fb5750-5310-4d85-8beb-4cc8addbd988"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6450030e-c137-4842-8bae-8d6dd913c50b"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/09865181-38c6-44d9-aba4-68e373f0286d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/5835b3d1-bdaf-4f30-a9e7-cf70d1861b61"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/fe4790d5-bf32-469d-b098-cb4f44f6fa19"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/d69b71df-b5e8-490c-8df0-5a7883fac0d5"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/32937527-a5e9-4a99-84c0-719435f25f8b"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/ffac8b9d-1a4c-4b02-ad6d-3cd1fd2d4980"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/93a3260d-e267-451b-9960-06cc9ae3a40c"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/1962a240-a592-484c-b812-122a5dad2951"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/9045540f-6ba2-4b95-bc69-98527f947a27"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/9095f7a2-0d1a-4ac7-9cdd-12f28dbe42ea"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/00618660-a724-4059-85c1-c6ca3ccc1744"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/cf033709-106e-4288-a326-f7bb353ba0a4"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/924e4ef8-ee41-480e-9d33-9807b471878d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/25f1bccb-0c04-4e0e-8951-ac2620fb969c"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/2984e917-2448-4596-9648-b52dc92b2c5d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/a6f825d6-cb5c-4136-9208-eee059bf6f49"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e729b65b-8a22-4dc9-9d4d-d525f33f778f"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/1f6fa922-b662-4325-aac7-cb622ac10ef3"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/f33c9c03-f685-4166-b0bf-9ce704b5fa78"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/88203e28-70c5-4730-af2d-93d7f09b4250"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/af80d437-679c-42d0-aeed-fc7129b8a7b7"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/0823bcd5-786e-4d68-91b0-95bdec0b5d37"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/ab51c79a-9096-4c6b-9724-ae605b7ffae2"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/98076d7b-270f-4a2a-af91-53d1b7644c90"
     }
    ],
    "dangling": [],
-   "degree": 114,
+   "degree": 115,
    "flags": [],
    "violations": []
   },
@@ -32758,15 +33608,7 @@
    "in": [
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/924e4ef8-ee41-480e-9d33-9807b471878d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/b050adf2-88b1-42e2-912b-2843d5b96854"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/09865181-38c6-44d9-aba4-68e373f0286d"
+     "source": "https://brain-bbqs.org/id/98076d7b-270f-4a2a-af91-53d1b7644c90"
     },
     {
      "predicate": "member_of_group",
@@ -32774,23 +33616,7 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/fedfc5af-eb8e-4ee5-88e7-a18ab2f00b26"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/ddf3df70-64df-4112-822c-1ebf2bb895e0"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/3d87d6b0-c802-4610-813b-86b94e3e76d6"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f4d7cfd7-30aa-4f19-8601-f85f9689884a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/8fa8009e-d4af-4b39-b0e5-7efed3696a4c"
+     "source": "https://brain-bbqs.org/id/924e4ef8-ee41-480e-9d33-9807b471878d"
     },
     {
      "predicate": "member_of_group",
@@ -32798,39 +33624,7 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/de5929a1-5c9a-4f4f-8d0f-4cc0d040160f"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e6fb5750-5310-4d85-8beb-4cc8addbd988"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/8694fef3-33b8-491f-a806-7d0c8b5a60bf"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/c96b95c1-3ba5-4da4-9683-d714b853e4d8"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/22edcc49-fd41-4423-92b6-89e7abba292d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/2fb1cdc9-28b2-4709-adf4-c914a44e042d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0410e3c0-a5b5-4f3f-a0e0-2dc7e71c2d18"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/5f18877b-67fd-4779-be9a-d859314e0b4a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/7db5db3c-9f1f-4e01-a942-e05c340cbd8e"
+     "source": "https://brain-bbqs.org/id/9a233497-f3cd-4888-b5b6-a83630e5f1ee"
     },
     {
      "predicate": "member_of_group",
@@ -32838,7 +33632,11 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/a6f825d6-cb5c-4136-9208-eee059bf6f49"
+     "source": "https://brain-bbqs.org/id/0a39ab50-9241-4b17-b6d4-77d5ac81e519"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/9fb13eb4-a3bc-483a-9969-f3908d13143d"
     },
     {
      "predicate": "member_of_group",
@@ -32846,47 +33644,19 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/7eb2abf1-f38f-4693-afb6-9313f96d2ff4"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/3576ac45-d083-4c4c-84c0-04a44227dc2b"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/a72c6169-713d-49ef-b9c2-4d9d05247473"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/02f970e3-bc54-4d97-b033-fe732d43fbb3"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f1ff44d0-aff1-4a53-91e6-7a6b64aa0af0"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/9fd2cbaa-449d-4c9d-bcbb-b627f245cbf3"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/709c64f2-d02c-48f9-b286-b9222a106f27"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/4543ce04-8f6e-4713-8fa7-2552664e28ae"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e729b65b-8a22-4dc9-9d4d-d525f33f778f"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f33c9c03-f685-4166-b0bf-9ce704b5fa78"
+     "source": "https://brain-bbqs.org/id/0410e3c0-a5b5-4f3f-a0e0-2dc7e71c2d18"
     },
     {
      "predicate": "member_of_group",
      "source": "https://brain-bbqs.org/id/6cedc563-ca67-467e-9c98-48b5b67123de"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/b050adf2-88b1-42e2-912b-2843d5b96854"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/5f8ac3c4-a0fb-44d6-ae2d-b505816d4141"
     },
     {
      "predicate": "member_of_group",
@@ -32898,63 +33668,15 @@
     },
     {
      "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/7eb2abf1-f38f-4693-afb6-9313f96d2ff4"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/f4d7cfd7-30aa-4f19-8601-f85f9689884a"
+    },
+    {
+     "predicate": "member_of_group",
      "source": "https://brain-bbqs.org/id/b7b55255-04e1-45e6-934e-af38990ff414"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/82e9264e-8bec-4d1e-ab39-9e42f8f5384d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/a3de5020-ea6c-41c1-b397-3e0f6d43e98a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/bcdcd220-fa82-47d4-9c1b-7a8da03dadd8"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/4626de5c-667e-4f70-be3e-44dffde3887b"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/2984e917-2448-4596-9648-b52dc92b2c5d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6d29e182-e1cd-43d5-9f95-7cfef6ff9396"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e03557cc-99aa-4b15-8786-bde9a5253fd1"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/783ff194-17e8-46d9-bd1f-57ca4070a90c"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e058af74-abc7-453f-8aa6-93cd056c50e3"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0a39ab50-9241-4b17-b6d4-77d5ac81e519"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/b2b7ce80-8dbf-4cf8-804c-9daebe9a9fa5"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/98076d7b-270f-4a2a-af91-53d1b7644c90"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6450030e-c137-4842-8bae-8d6dd913c50b"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/57f1a4fe-523b-4963-b6e6-a38c7da47500"
     },
     {
      "predicate": "member_of_group",
@@ -32962,55 +33684,27 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/77aecb31-a637-4d08-9a35-e72ea6a46fe5"
+     "source": "https://brain-bbqs.org/id/3576ac45-d083-4c4c-84c0-04a44227dc2b"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/9fb13eb4-a3bc-483a-9969-f3908d13143d"
+     "source": "https://brain-bbqs.org/id/f1ff44d0-aff1-4a53-91e6-7a6b64aa0af0"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/25f1bccb-0c04-4e0e-8951-ac2620fb969c"
+     "source": "https://brain-bbqs.org/id/2fb1cdc9-28b2-4709-adf4-c914a44e042d"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/03f8e307-5f04-4d22-9aef-c1bb9d3e6905"
+     "source": "https://brain-bbqs.org/id/8694fef3-33b8-491f-a806-7d0c8b5a60bf"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/ab51c79a-9096-4c6b-9724-ae605b7ffae2"
+     "source": "https://brain-bbqs.org/id/8fa8009e-d4af-4b39-b0e5-7efed3696a4c"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f0d2d9d0-b5e5-4f52-a40d-0d5a06229b14"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/79d8d638-23c0-490f-8044-dbe06e0f63b5"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/1b3e8304-f2d6-4ed6-aa5c-7d49ca278344"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/9a233497-f3cd-4888-b5b6-a83630e5f1ee"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/7ef0ea15-6f36-4bca-8eee-626e9bf76254"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/b1b421fc-5477-4c2f-8968-ab757344ab2d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/40f7a980-ec6a-4278-82f7-b7ea3601ce40"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/5f8ac3c4-a0fb-44d6-ae2d-b505816d4141"
+     "source": "https://brain-bbqs.org/id/4543ce04-8f6e-4713-8fa7-2552664e28ae"
     },
     {
      "predicate": "member_of_group",
@@ -33018,7 +33712,163 @@
     },
     {
      "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e03557cc-99aa-4b15-8786-bde9a5253fd1"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/bcdcd220-fa82-47d4-9c1b-7a8da03dadd8"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/c96b95c1-3ba5-4da4-9683-d714b853e4d8"
+    },
+    {
+     "predicate": "member_of_group",
      "source": "https://brain-bbqs.org/id/f34a38e7-364a-4091-8436-a8c52b684cc2"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/f0d2d9d0-b5e5-4f52-a40d-0d5a06229b14"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/709c64f2-d02c-48f9-b286-b9222a106f27"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/03f8e307-5f04-4d22-9aef-c1bb9d3e6905"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/77aecb31-a637-4d08-9a35-e72ea6a46fe5"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/fedfc5af-eb8e-4ee5-88e7-a18ab2f00b26"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/22edcc49-fd41-4423-92b6-89e7abba292d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/de5929a1-5c9a-4f4f-8d0f-4cc0d040160f"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/7db5db3c-9f1f-4e01-a942-e05c340cbd8e"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/4626de5c-667e-4f70-be3e-44dffde3887b"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/b2b7ce80-8dbf-4cf8-804c-9daebe9a9fa5"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e058af74-abc7-453f-8aa6-93cd056c50e3"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/40f7a980-ec6a-4278-82f7-b7ea3601ce40"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/1b3e8304-f2d6-4ed6-aa5c-7d49ca278344"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/b1b421fc-5477-4c2f-8968-ab757344ab2d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/7ef0ea15-6f36-4bca-8eee-626e9bf76254"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/5f18877b-67fd-4779-be9a-d859314e0b4a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/783ff194-17e8-46d9-bd1f-57ca4070a90c"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/82e9264e-8bec-4d1e-ab39-9e42f8f5384d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/57f1a4fe-523b-4963-b6e6-a38c7da47500"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/3d87d6b0-c802-4610-813b-86b94e3e76d6"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/79d8d638-23c0-490f-8044-dbe06e0f63b5"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/9fd2cbaa-449d-4c9d-bcbb-b627f245cbf3"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/ddf3df70-64df-4112-822c-1ebf2bb895e0"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e6fb5750-5310-4d85-8beb-4cc8addbd988"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/09865181-38c6-44d9-aba4-68e373f0286d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/a72c6169-713d-49ef-b9c2-4d9d05247473"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/25f1bccb-0c04-4e0e-8951-ac2620fb969c"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/2984e917-2448-4596-9648-b52dc92b2c5d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/a6f825d6-cb5c-4136-9208-eee059bf6f49"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e729b65b-8a22-4dc9-9d4d-d525f33f778f"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/a3de5020-ea6c-41c1-b397-3e0f6d43e98a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6d29e182-e1cd-43d5-9f95-7cfef6ff9396"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/02f970e3-bc54-4d97-b033-fe732d43fbb3"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/f33c9c03-f685-4166-b0bf-9ce704b5fa78"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6450030e-c137-4842-8bae-8d6dd913c50b"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/ab51c79a-9096-4c6b-9724-ae605b7ffae2"
     }
    ],
    "dangling": [],
@@ -33039,59 +33889,27 @@
    "in": [
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/8e52b630-7ecc-4336-9f31-d0b6a1c85100"
+     "source": "https://brain-bbqs.org/id/6d29e182-e1cd-43d5-9f95-7cfef6ff9396"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/5fd6169e-d169-41be-8cd0-e8a691f0b345"
+     "source": "https://brain-bbqs.org/id/e6fb5750-5310-4d85-8beb-4cc8addbd988"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e0d25d6e-4879-436d-980f-e690e3e5a937"
+     "source": "https://brain-bbqs.org/id/d2f77d44-3a20-4759-be29-69403ae039ef"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/3576ac45-d083-4c4c-84c0-04a44227dc2b"
+     "source": "https://brain-bbqs.org/id/353d2c1b-0f19-47a0-98be-6a721845c0c2"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/a72c6169-713d-49ef-b9c2-4d9d05247473"
+     "source": "https://brain-bbqs.org/id/cf033709-106e-4288-a326-f7bb353ba0a4"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6340c8ee-1d5b-45f0-87ff-c320a38df17d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/4543ce04-8f6e-4713-8fa7-2552664e28ae"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f33c9c03-f685-4166-b0bf-9ce704b5fa78"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/d25f9d24-5496-41a5-9a39-b686719d9eb7"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/c2074402-c96d-40c5-8b3c-ad8a8fcf2031"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/397816f1-2188-4817-af29-e7aa82ef1afb"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6f2586d0-5743-4ab9-83b6-915ffa98736a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/af52d4d6-a0e2-4a87-b747-6ede8ebf212f"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/bcdcd220-fa82-47d4-9c1b-7a8da03dadd8"
+     "source": "https://brain-bbqs.org/id/924e4ef8-ee41-480e-9d33-9807b471878d"
     },
     {
      "predicate": "member_of_group",
@@ -33099,7 +33917,55 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6d29e182-e1cd-43d5-9f95-7cfef6ff9396"
+     "source": "https://brain-bbqs.org/id/c2074402-c96d-40c5-8b3c-ad8a8fcf2031"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e0d25d6e-4879-436d-980f-e690e3e5a937"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/f33c9c03-f685-4166-b0bf-9ce704b5fa78"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/b359432d-39e2-4ab8-bb3b-16afe458820c"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/1b49aee4-301e-46c9-b22d-209481f68437"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/0823bcd5-786e-4d68-91b0-95bdec0b5d37"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/178d1833-2f0c-4a20-9f06-c3106f12b21c"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/ec6cb02d-5d60-4e1b-bfa8-e7ce7f857f90"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/397816f1-2188-4817-af29-e7aa82ef1afb"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/20d3bb9f-8cbe-45b8-974e-1c84e0d9631f"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6a1a2d08-5aec-4450-a9db-8dad62b8f4c4"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/2fb1cdc9-28b2-4709-adf4-c914a44e042d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6f2586d0-5743-4ab9-83b6-915ffa98736a"
     },
     {
      "predicate": "member_of_group",
@@ -33111,47 +33977,11 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f088160e-1dea-4cb9-b73f-1c30d0e40053"
+     "source": "https://brain-bbqs.org/id/af52d4d6-a0e2-4a87-b747-6ede8ebf212f"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/1b49aee4-301e-46c9-b22d-209481f68437"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/c302f348-ef46-4a60-801c-55a7783ca421"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/a5644db3-8ade-4026-9139-c1945c0869d6"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/42fcde10-7fc8-4243-9c6f-845abf7d194c"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/57f1a4fe-523b-4963-b6e6-a38c7da47500"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6a1a2d08-5aec-4450-a9db-8dad62b8f4c4"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/c3989bae-203d-43b6-8f09-90935634f1d2"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/77aecb31-a637-4d08-9a35-e72ea6a46fe5"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/cf033709-106e-4288-a326-f7bb353ba0a4"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/ec6cb02d-5d60-4e1b-bfa8-e7ce7f857f90"
+     "source": "https://brain-bbqs.org/id/bcdcd220-fa82-47d4-9c1b-7a8da03dadd8"
     },
     {
      "predicate": "member_of_group",
@@ -33159,23 +33989,27 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f0d2d9d0-b5e5-4f52-a40d-0d5a06229b14"
+     "source": "https://brain-bbqs.org/id/f34a38e7-364a-4091-8436-a8c52b684cc2"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/7ef0ea15-6f36-4bca-8eee-626e9bf76254"
+     "source": "https://brain-bbqs.org/id/c3989bae-203d-43b6-8f09-90935634f1d2"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/40f7a980-ec6a-4278-82f7-b7ea3601ce40"
+     "source": "https://brain-bbqs.org/id/3576ac45-d083-4c4c-84c0-04a44227dc2b"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/54ef6069-cc01-4d5b-9aaa-8ef9e1505001"
+     "source": "https://brain-bbqs.org/id/77aecb31-a637-4d08-9a35-e72ea6a46fe5"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0823bcd5-786e-4d68-91b0-95bdec0b5d37"
+     "source": "https://brain-bbqs.org/id/4543ce04-8f6e-4713-8fa7-2552664e28ae"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/d25f9d24-5496-41a5-9a39-b686719d9eb7"
     },
     {
      "predicate": "member_of_group",
@@ -33183,35 +34017,11 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/2febecec-70dd-4db0-8bed-2060a1d13b5e"
+     "source": "https://brain-bbqs.org/id/c302f348-ef46-4a60-801c-55a7783ca421"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f34a38e7-364a-4091-8436-a8c52b684cc2"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/924e4ef8-ee41-480e-9d33-9807b471878d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/b359432d-39e2-4ab8-bb3b-16afe458820c"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/fedfc5af-eb8e-4ee5-88e7-a18ab2f00b26"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/d2f77d44-3a20-4759-be29-69403ae039ef"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/20d3bb9f-8cbe-45b8-974e-1c84e0d9631f"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/353d2c1b-0f19-47a0-98be-6a721845c0c2"
+     "source": "https://brain-bbqs.org/id/54ef6069-cc01-4d5b-9aaa-8ef9e1505001"
     },
     {
      "predicate": "member_of_group",
@@ -33219,19 +34029,59 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e6fb5750-5310-4d85-8beb-4cc8addbd988"
+     "source": "https://brain-bbqs.org/id/42fcde10-7fc8-4243-9c6f-845abf7d194c"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/178d1833-2f0c-4a20-9f06-c3106f12b21c"
+     "source": "https://brain-bbqs.org/id/f0d2d9d0-b5e5-4f52-a40d-0d5a06229b14"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/2fb1cdc9-28b2-4709-adf4-c914a44e042d"
+     "source": "https://brain-bbqs.org/id/8e52b630-7ecc-4336-9f31-d0b6a1c85100"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/a5644db3-8ade-4026-9139-c1945c0869d6"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/5fd6169e-d169-41be-8cd0-e8a691f0b345"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/fedfc5af-eb8e-4ee5-88e7-a18ab2f00b26"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/2febecec-70dd-4db0-8bed-2060a1d13b5e"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/57f1a4fe-523b-4963-b6e6-a38c7da47500"
     },
     {
      "predicate": "member_of_group",
      "source": "https://brain-bbqs.org/id/e6d4c722-8089-4163-901c-3a77f6a2a90b"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/f088160e-1dea-4cb9-b73f-1c30d0e40053"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6340c8ee-1d5b-45f0-87ff-c320a38df17d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/40f7a980-ec6a-4278-82f7-b7ea3601ce40"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/7ef0ea15-6f36-4bca-8eee-626e9bf76254"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/a72c6169-713d-49ef-b9c2-4d9d05247473"
     }
    ],
    "dangling": [],
@@ -33252,19 +34102,15 @@
    "in": [
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/43d7d5a8-8912-4a93-b571-f3c97f41bd9d"
+     "source": "https://brain-bbqs.org/id/25f1bccb-0c04-4e0e-8951-ac2620fb969c"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e6fb5750-5310-4d85-8beb-4cc8addbd988"
+     "source": "https://brain-bbqs.org/id/0f3bb33c-e7ee-4013-af5d-894d1adfa0ee"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/8694fef3-33b8-491f-a806-7d0c8b5a60bf"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/2fb1cdc9-28b2-4709-adf4-c914a44e042d"
+     "source": "https://brain-bbqs.org/id/2984e917-2448-4596-9648-b52dc92b2c5d"
     },
     {
      "predicate": "member_of_group",
@@ -33272,7 +34118,71 @@
     },
     {
      "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/40d5a0bc-769a-4450-9355-d561ff9494eb"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/5cac268b-ef4e-4b85-8a9b-9f968992dfe7"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/397816f1-2188-4817-af29-e7aa82ef1afb"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/831a48e1-025d-499a-bf11-83d05285ed4b"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/c3989bae-203d-43b6-8f09-90935634f1d2"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/2fb1cdc9-28b2-4709-adf4-c914a44e042d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/5ed180e1-004a-49d3-a05f-e8a4da27718f"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/8694fef3-33b8-491f-a806-7d0c8b5a60bf"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/13ccc90e-b105-48b2-8590-4804cd2b5f54"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6f2586d0-5743-4ab9-83b6-915ffa98736a"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e03557cc-99aa-4b15-8786-bde9a5253fd1"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/af52d4d6-a0e2-4a87-b747-6ede8ebf212f"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/3be55dd2-fe02-418e-a97b-aa223e988663"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/40a825b2-31fc-4ffe-b686-9b09a1576b33"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/f34a38e7-364a-4091-8436-a8c52b684cc2"
+    },
+    {
+     "predicate": "member_of_group",
      "source": "https://brain-bbqs.org/id/3576ac45-d083-4c4c-84c0-04a44227dc2b"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/77aecb31-a637-4d08-9a35-e72ea6a46fe5"
     },
     {
      "predicate": "member_of_group",
@@ -33284,91 +34194,11 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/397816f1-2188-4817-af29-e7aa82ef1afb"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6f2586d0-5743-4ab9-83b6-915ffa98736a"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/af52d4d6-a0e2-4a87-b747-6ede8ebf212f"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/82e9264e-8bec-4d1e-ab39-9e42f8f5384d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/2984e917-2448-4596-9648-b52dc92b2c5d"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/6d29e182-e1cd-43d5-9f95-7cfef6ff9396"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/e03557cc-99aa-4b15-8786-bde9a5253fd1"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/831a48e1-025d-499a-bf11-83d05285ed4b"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/5ed180e1-004a-49d3-a05f-e8a4da27718f"
-    },
-    {
-     "predicate": "member_of_group",
      "source": "https://brain-bbqs.org/id/c302f348-ef46-4a60-801c-55a7783ca421"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/42fcde10-7fc8-4243-9c6f-845abf7d194c"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/40d5a0bc-769a-4450-9355-d561ff9494eb"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/57f1a4fe-523b-4963-b6e6-a38c7da47500"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/c3989bae-203d-43b6-8f09-90935634f1d2"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/77aecb31-a637-4d08-9a35-e72ea6a46fe5"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/25f1bccb-0c04-4e0e-8951-ac2620fb969c"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/b0b69ef8-90b3-481a-b095-a01f1ddf4663"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/d303b6df-88e0-4e0d-88f6-46b3d45c1ea4"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/40a825b2-31fc-4ffe-b686-9b09a1576b33"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/3be55dd2-fe02-418e-a97b-aa223e988663"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/1b3e8304-f2d6-4ed6-aa5c-7d49ca278344"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/7ef0ea15-6f36-4bca-8eee-626e9bf76254"
+     "source": "https://brain-bbqs.org/id/43d7d5a8-8912-4a93-b571-f3c97f41bd9d"
     },
     {
      "predicate": "member_of_group",
@@ -33376,15 +34206,7 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/0f3bb33c-e7ee-4013-af5d-894d1adfa0ee"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/f34a38e7-364a-4091-8436-a8c52b684cc2"
-    },
-    {
-     "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/924e4ef8-ee41-480e-9d33-9807b471878d"
+     "source": "https://brain-bbqs.org/id/42fcde10-7fc8-4243-9c6f-845abf7d194c"
     },
     {
      "predicate": "member_of_group",
@@ -33392,11 +34214,15 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/d2f77d44-3a20-4759-be29-69403ae039ef"
+     "source": "https://brain-bbqs.org/id/57f1a4fe-523b-4963-b6e6-a38c7da47500"
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/5cac268b-ef4e-4b85-8a9b-9f968992dfe7"
+     "source": "https://brain-bbqs.org/id/d303b6df-88e0-4e0d-88f6-46b3d45c1ea4"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/1b3e8304-f2d6-4ed6-aa5c-7d49ca278344"
     },
     {
      "predicate": "member_of_group",
@@ -33404,7 +34230,31 @@
     },
     {
      "predicate": "member_of_group",
-     "source": "https://brain-bbqs.org/id/13ccc90e-b105-48b2-8590-4804cd2b5f54"
+     "source": "https://brain-bbqs.org/id/7ef0ea15-6f36-4bca-8eee-626e9bf76254"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/82e9264e-8bec-4d1e-ab39-9e42f8f5384d"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/b0b69ef8-90b3-481a-b095-a01f1ddf4663"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/6d29e182-e1cd-43d5-9f95-7cfef6ff9396"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/e6fb5750-5310-4d85-8beb-4cc8addbd988"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/d2f77d44-3a20-4759-be29-69403ae039ef"
+    },
+    {
+     "predicate": "member_of_group",
+     "source": "https://brain-bbqs.org/id/924e4ef8-ee41-480e-9d33-9807b471878d"
     }
    ],
    "dangling": [],
@@ -33611,7 +34461,7 @@
      {
       "id": "https://brain-bbqs.org/id/4a00b65d-6b1b-4385-86c7-9f72c2724152",
       "grant_number": "U24DA064429",
-      "roster": 11
+      "roster": 12
      }
     ],
     "author_orcids": 0,
@@ -34267,7 +35117,7 @@
      {
       "id": "https://brain-bbqs.org/id/4a00b65d-6b1b-4385-86c7-9f72c2724152",
       "grant_number": "U24DA064429",
-      "roster": 11
+      "roster": 12
      }
     ],
     "author_orcids": 0,
@@ -34908,7 +35758,7 @@
      {
       "id": "https://brain-bbqs.org/id/4a00b65d-6b1b-4385-86c7-9f72c2724152",
       "grant_number": "U24DA064429",
-      "roster": 11
+      "roster": 12
      }
     ],
     "author_orcids": 0,
@@ -35121,5 +35971,307 @@
  "revision_links": {
   "count": 0,
   "links": []
+ },
+ "traversals": {
+  "measured_on": {
+   "nodes": 654,
+   "links": 1073,
+   "server": "2.0.0",
+   "dated": "2026-12-08"
+  },
+  "same_export": true,
+  "ranking": {
+   "cases": 1868,
+   "in_first_ten": {
+    "find_related": 69.1,
+    "find_related, up to 8 links": 69.9,
+    "get_neighbors": 53.5,
+    "get_neighbors, through hubs": 56.0
+   },
+   "rules": {
+    "nearest first, then strongest": {
+     "what": "find_related's order: fewest links away first, then the strength the first wave of spreading activation brings (each node on the way dividing among its neighbors)",
+     "from": "this server",
+     "in_first_ten": 69.9,
+     "give_or_take": 2.2,
+     "mean_reciprocal_rank": 0.563
+    },
+    "nearest first": {
+     "what": "get_neighbors' order: fewest links away first, and nothing to tell equals apart",
+     "from": "breadth-first search",
+     "in_first_ten": 52.1,
+     "give_or_take": 1.9,
+     "mean_reciprocal_rank": 0.333,
+     "find_related_ahead_by": {
+      "points": 17.8,
+      "give_or_take": 1.7
+     }
+    },
+    "resource allocation": {
+     "what": "the neighbors the two share, each counting 1 over its number of neighbors",
+     "from": "Zhou, Lü & Zhang 2009",
+     "in_first_ten": 1.6,
+     "give_or_take": 0.8,
+     "mean_reciprocal_rank": 0.014,
+     "find_related_ahead_by": {
+      "points": 68.3,
+      "give_or_take": 2.3
+     }
+    },
+    "Adamic-Adar": {
+     "what": "the neighbors the two share, each counting 1 over the logarithm of its number of neighbors",
+     "from": "Adamic & Adar 2003",
+     "in_first_ten": 1.6,
+     "give_or_take": 0.8,
+     "mean_reciprocal_rank": 0.014,
+     "find_related_ahead_by": {
+      "points": 68.3,
+      "give_or_take": 2.3
+     }
+    },
+    "common neighbors": {
+     "what": "how many neighbors the two share",
+     "from": "Newman 2001",
+     "in_first_ten": 1.6,
+     "give_or_take": 0.8,
+     "mean_reciprocal_rank": 0.014,
+     "find_related_ahead_by": {
+      "points": 68.3,
+      "give_or_take": 2.3
+     }
+    },
+    "Jaccard": {
+     "what": "the neighbors the two share, as a part of all the neighbors either has",
+     "from": "Jaccard 1901",
+     "in_first_ten": 1.6,
+     "give_or_take": 0.8,
+     "mean_reciprocal_rank": 0.014,
+     "find_related_ahead_by": {
+      "points": 68.3,
+      "give_or_take": 2.3
+     }
+    },
+    "three-link paths (L3)": {
+     "what": "the routes of three links between the two, each counting 1 over the square root of its two middle nodes' numbers of neighbors, multiplied",
+     "from": "Kovács et al. 2019",
+     "in_first_ten": 67.5,
+     "give_or_take": 2.3,
+     "mean_reciprocal_rank": 0.553,
+     "find_related_ahead_by": {
+      "points": 2.4,
+      "give_or_take": 0.9
+     }
+    },
+    "Katz": {
+     "what": "every walk between the two, a walk of n links counting 0.005 to the power n (walks of up to 8 links)",
+     "from": "Katz 1953",
+     "in_first_ten": 62.9,
+     "give_or_take": 2.2,
+     "mean_reciprocal_rank": 0.501,
+     "find_related_ahead_by": {
+      "points": 7.0,
+      "give_or_take": 1.3
+     }
+    },
+    "random walk with restart": {
+     "what": "where a walker from the start is found in the long run, when at every step it goes back to the start with chance 0.15",
+     "from": "Tong, Faloutsos & Pan 2006",
+     "in_first_ten": 68.9,
+     "give_or_take": 2.2,
+     "mean_reciprocal_rank": 0.545,
+     "find_related_ahead_by": {
+      "points": 1.0,
+      "give_or_take": 0.6
+     }
+    },
+    "most linked first": {
+     "what": "the candidates with the most links first, whatever the start (preferential attachment)",
+     "from": "Barabási & Albert 1999",
+     "in_first_ten": 46.9,
+     "give_or_take": 2.1,
+     "mean_reciprocal_rank": 0.302,
+     "find_related_ahead_by": {
+      "points": 23.0,
+      "give_or_take": 2.4
+     }
+    },
+    "any order": {
+     "what": "no rule at all: the candidates in any order",
+     "from": "chance",
+     "in_first_ten": 37.1,
+     "give_or_take": 1.2,
+     "mean_reciprocal_rank": 0.186,
+     "find_related_ahead_by": {
+      "points": 32.8,
+      "give_or_take": 2.4
+     }
+    }
+   },
+   "by_distance": [
+    {
+     "hidden_end": "2 links away",
+     "cases": 30,
+     "in_first_ten": {
+      "nearest first, then strongest": 100.0,
+      "nearest first": 100.0,
+      "resource allocation": 100.0,
+      "Adamic-Adar": 100.0,
+      "common neighbors": 100.0,
+      "Jaccard": 100.0,
+      "three-link paths (L3)": 63.3,
+      "Katz": 100.0,
+      "random walk with restart": 100.0,
+      "most linked first": 16.4,
+      "any order": 23.3
+     }
+    },
+    {
+     "hidden_end": "3 links away",
+     "cases": 1492,
+     "in_first_ten": {
+      "nearest first, then strongest": 84.3,
+      "nearest first": 62.1,
+      "resource allocation": 0.0,
+      "Adamic-Adar": 0.0,
+      "common neighbors": 0.0,
+      "Jaccard": 0.0,
+      "three-link paths (L3)": 83.2,
+      "Katz": 75.6,
+      "random walk with restart": 83.1,
+      "most linked first": 54.4,
+      "any order": 39.5
+     }
+    },
+    {
+     "hidden_end": "4 links away",
+     "cases": 4,
+     "in_first_ten": {
+      "nearest first, then strongest": 76.1,
+      "nearest first": 59.5,
+      "resource allocation": 0.0,
+      "Adamic-Adar": 0.0,
+      "common neighbors": 0.0,
+      "Jaccard": 0.0,
+      "three-link paths (L3)": 0.0,
+      "Katz": 75.0,
+      "random walk with restart": 75.0,
+      "most linked first": 50.0,
+      "any order": 55.3
+     }
+    },
+    {
+     "hidden_end": "5 or more links away",
+     "cases": 42,
+     "in_first_ten": {
+      "nearest first, then strongest": 36.0,
+      "nearest first": 32.8,
+      "resource allocation": 0.0,
+      "Adamic-Adar": 0.0,
+      "common neighbors": 0.0,
+      "Jaccard": 0.0,
+      "three-link paths (L3)": 0.0,
+      "Katz": 31.0,
+      "random walk with restart": 31.0,
+      "most linked first": 33.0,
+      "any order": 30.8
+     }
+    },
+    {
+     "hidden_end": "no route to it",
+     "cases": 300,
+     "in_first_ten": {
+      "nearest first, then strongest": 0.0,
+      "nearest first": 0.0,
+      "resource allocation": 0.0,
+      "Adamic-Adar": 0.0,
+      "common neighbors": 0.0,
+      "Jaccard": 0.0,
+      "three-link paths (L3)": 0.0,
+      "Katz": 0.0,
+      "random walk with restart": 0.0,
+      "most linked first": 14.7,
+      "any order": 27.0
+     }
+    }
+   ],
+   "two_links_out": {
+    "cases": 30,
+    "placed_as_resource_allocation_places_it": 30
+   },
+   "starts_checked_against_the_slow_version": 604,
+   "starts_exactly_equal": 604,
+   "lists_of_people": 529,
+   "lists_of_people_cut_among_equals": 365
+  },
+  "questions": {
+   "asked": 42,
+   "adopted": 42,
+   "answered": 34,
+   "answered_adopted": 34,
+   "need_the_full_export": 3,
+   "none_in_this_export": 5,
+   "not_modelled": 0,
+   "could_not_be_asked": 0,
+   "sparql_agree": 34,
+   "tools_agree": 34,
+   "silent_agree": 8,
+   "all_agree": true
+  },
+  "speed": {
+   "tools": {
+    "find_related": {
+     "calls": 121,
+     "median_ms": 9.0,
+     "p95_ms": 10.6,
+     "median_bytes": 15936,
+     "largest_bytes": 19221
+    },
+    "find_related, one type": {
+     "calls": 121,
+     "median_ms": 6.2,
+     "p95_ms": 6.9,
+     "median_bytes": 1329,
+     "largest_bytes": 2194
+    },
+    "find_paths": {
+     "calls": 75,
+     "median_ms": 4.9,
+     "p95_ms": 11.7,
+     "median_bytes": 2770,
+     "largest_bytes": 4067
+    },
+    "get_neighbors, two links": {
+     "calls": 121,
+     "median_ms": 1.4,
+     "p95_ms": 2.0,
+     "median_bytes": 2494,
+     "largest_bytes": 10247
+    },
+    "get_node": {
+     "calls": 121,
+     "median_ms": 1.3,
+     "p95_ms": 1.8,
+     "median_bytes": 750,
+     "largest_bytes": 7734
+    },
+    "search_nodes": {
+     "calls": 121,
+     "median_ms": 1.4,
+     "p95_ms": 6.0,
+     "median_bytes": 292,
+     "largest_bytes": 2922
+    },
+    "sparql_query": {
+     "calls": 42,
+     "median_ms": 11.5,
+     "p95_ms": 195.2,
+     "median_bytes": 623,
+     "largest_bytes": 10325
+    }
+   },
+   "ready_seconds": 1.96,
+   "machine": "Linux x86_64, Python 3.10.20"
+  },
+  "tests": 167
  }
 }

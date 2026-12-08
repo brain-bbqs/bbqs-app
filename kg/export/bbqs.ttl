@@ -35,6 +35,16 @@ bid:07448ab8-2717-4b6e-83e0-9abf492240e5 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2026-06-18"^^xsd:date ;
     bbqs:external_url "https://grants.nih.gov/grants/guide/rfa-files/RFA-NS-25-016.html"^^xsd:anyURI ;
     bbqs:fon "RFA-NS-25-016" ;
+    bbqs:funding_org bid:28609b98-6f97-4a46-b875-9f5084f1c7cd,
+        bid:292698fe-d705-45ac-a255-3c699228f21a,
+        bid:32f761ce-6857-451c-9eb7-fc5b8b221449,
+        bid:69aa906c-2a0c-4524-8958-4e1009f96060,
+        bid:6db7f54b-3093-42cc-8011-007e7c9012f2,
+        bid:a6ed8610-4f99-43cb-b0fa-ed983bfa2f20,
+        bid:c39b3d7a-4ea4-4711-837c-45cef389b959,
+        bid:c93dcda4-c504-4ca5-a8a5-a62aecf9e841,
+        bid:ec41db91-9533-4a3c-8956-8ae3d9030c8c,
+        bid:f1f7e238-efa6-42a5-b5f2-530e56d6cd35 ;
     bbqs:name "BRAIN Initiative: Promoting Health for All Through BRAIN Technology Partnerships" ;
     bbqs:open_date "2025-05-17"^^xsd:date ;
     bbqs:opportunity_type "New" ;
@@ -56,6 +66,7 @@ bid:09e37e7e-a6a7-409a-b532-9f000647f007 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2026-10-20"^^xsd:date ;
     bbqs:external_url "https://simpler.grants.gov/opportunity/d07ebcd7-96cf-40cb-8ae3-f401b6274080"^^xsd:anyURI ;
     bbqs:fon "RFA-RM-27-012" ;
+    bbqs:funding_org bid:2548a017-fd14-4934-9762-b30d7071821a ;
     bbqs:name "PRIMED-AI: Data-to-Model Academic-Industrial Partnerships (D2M-AIP) for Precision Medicine with AI: Integrating Imaging with Multimodal Data (UG3/UH3 Clinical Trial Optional)" ;
     bbqs:part_of_org bid:2548a017-fd14-4934-9762-b30d7071821a ;
     bbqs:posted_date "2026-06-30"^^xsd:date ;
@@ -174,6 +185,7 @@ bid:18d4c4a6-7d69-4425-8792-de1e60d0b35f a bbqs:DeviceCategory ;
         "Stress physiology" .
 
 bid:199d9cea-460f-4470-957d-c9f458c237f1 a bbqs:Dataset ;
+    bbqs:dataset_species bid:9f227f88-53ba-4c7c-91e7-334641e4b759 ;
     bbqs:description "Mice with implanted Neuropixels electrodes freely locomote in a semicircle apparatus in which 27 choice ports line the rounded rim of the arena. A trial start / reward port in the center of the flat part of the arena provides a liquid sugar water reward probabilistically based on the animals choice." ;
     bbqs:external_url "https://dandi.emberarchive.org/dandiset/000532"^^xsd:anyURI ;
     bbqs:name "Mouse Open-Field Semicircle Foraging Task" .
@@ -221,11 +233,13 @@ bid:20adc9fb-c389-48a7-85ec-931501f0ce13 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2026-12-01"^^xsd:date ;
     bbqs:external_url "https://www.simonsfoundation.org/grant/utilizing-the-full-power-of-empire-ai-request-for-applications/"^^xsd:anyURI ;
     bbqs:fon "SIMONS-EMPIRE-AI-2026" ;
+    bbqs:funding_org bid:1a88610e-c3bc-41b8-a97e-36698d0b0c28,
+        bid:98f1fdd4-77a8-4bd5-8703-ed6fb8c4af0e ;
     bbqs:name "Utilizing the Full Power of Empire AI — Request for Applications (Simons Foundation)" ;
     bbqs:open_date "2026-09-01"^^xsd:date ;
     bbqs:part_of_org bid:1a88610e-c3bc-41b8-a97e-36698d0b0c28 ;
     bbqs:posted_date "2026-09-01"^^xsd:date ;
-    bbqs:status "open" ;
+    bbqs:status "closed" ;
     bbqs:url "https://www.simonsfoundation.org/grant/utilizing-the-full-power-of-empire-ai-request-for-applications/"^^xsd:anyURI .
 
 bid:24c105cd-2a0b-4a0e-8e6a-67e7a28f7315 a bbqs:ResearchOrganization ;
@@ -244,9 +258,6 @@ bid:2759fdf8-4690-4aea-b5d6-3a44bd3270e4 a bbqs:SoftwareTool ;
     bbqs:description "Bayesian modeling and inference of dynamical systems from real-world data" ;
     bbqs:external_url "https://basisresearch.github.io/dynestyx"^^xsd:anyURI ;
     bbqs:name "Dynestyx" .
-
-bid:292698fe-d705-45ac-a255-3c699228f21a a bbqs:ResearchOrganization ;
-    bbqs:name "Eunice Kennedy Shriver National Institute of Child Health and Human Development" .
 
 bid:29d3cb38-1cbb-43b7-baa6-f413d0a0bdad a bbqs:ResearchOrganization ;
     bbqs:members bid:3516554a-8253-4773-af22-a89b3ccb3267,
@@ -296,13 +307,6 @@ bid:32f14ee1-e0b4-4753-869a-f630f1786682 a bbqs:ResearchOrganization ;
         bid:b050adf2-88b1-42e2-912b-2843d5b96854,
         bid:e6996650-b858-4ddb-b422-4fd92fdfaac4 ;
     bbqs:name "UNIVERSITY OF CALIFORNIA LOS ANGELES" .
-
-bid:340ce805-e6f8-454a-bb4b-83ef53e0d444 a bbqs:SoftwareTool ;
-    bbqs:description "Multi-animal pose tracking without markers" ;
-    bbqs:external_url "https://sleap.ai/"^^xsd:anyURI ;
-    bbqs:language "Python" ;
-    bbqs:name "SLEAP" ;
-    bbqs:repo_url "https://sleap.ai/"^^xsd:anyURI .
 
 bid:342800f7-b7b5-4b7e-9f41-d528b68d3c3d a bbqs:Device ;
     bbqs:aliases "GSR (Shimmer3 / iMotions)",
@@ -362,13 +366,6 @@ bid:36f00adf-1d84-4267-85c0-0af7379df8cc a bbqs:Publication ;
     bbqs:title "A Multiparadigm Approach to Characterize Dominance Behaviors in CD1 and C57BL6 Male Mice." ;
     bbqs:year 2024 .
 
-bid:38d4f5ae-7854-42cc-ad36-77a89e6205bf a bbqs:SoftwareTool ;
-    bbqs:description "Real-time heterogeneous data stream synchronization and processing" ;
-    bbqs:external_url "https://bonsai-rx.org/"^^xsd:anyURI ;
-    bbqs:language ".NET" ;
-    bbqs:name "Bonsai" ;
-    bbqs:repo_url "https://bonsai-rx.org/"^^xsd:anyURI .
-
 bid:397816f1-2188-4817-af29-e7aa82ef1afb a bbqs:Investigator ;
     bbqs:consortium_role "NIH Program" ;
     bbqs:member_of_group bid:4737d7d7-4bbe-4b72-b397-5f341a0dd5dd,
@@ -426,6 +423,16 @@ bid:3fb868da-b941-439e-a81e-927a543defd3 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2026-06-16"^^xsd:date ;
     bbqs:external_url "https://grants.nih.gov/grants/guide/rfa-files/RFA-NS-25-018.html"^^xsd:anyURI ;
     bbqs:fon "RFA-NS-25-018" ;
+    bbqs:funding_org bid:28609b98-6f97-4a46-b875-9f5084f1c7cd,
+        bid:292698fe-d705-45ac-a255-3c699228f21a,
+        bid:32f761ce-6857-451c-9eb7-fc5b8b221449,
+        bid:69aa906c-2a0c-4524-8958-4e1009f96060,
+        bid:6db7f54b-3093-42cc-8011-007e7c9012f2,
+        bid:a6ed8610-4f99-43cb-b0fa-ed983bfa2f20,
+        bid:c39b3d7a-4ea4-4711-837c-45cef389b959,
+        bid:c93dcda4-c504-4ca5-a8a5-a62aecf9e841,
+        bid:ec41db91-9533-4a3c-8956-8ae3d9030c8c,
+        bid:f1f7e238-efa6-42a5-b5f2-530e56d6cd35 ;
     bbqs:name "BRAIN Initiative: New Technologies and Novel Approaches for Recording and Modulation in the Nervous System (R01 Clinical Trial Not Allowed)" ;
     bbqs:open_date "2025-05-02"^^xsd:date ;
     bbqs:part_of_org bid:69aa906c-2a0c-4524-8958-4e1009f96060 ;
@@ -448,6 +455,7 @@ bid:40f7a980-ec6a-4278-82f7-b7ea3601ce40 a bbqs:Investigator ;
     bbqs:name "Alex Cabral" .
 
 bid:41b331ec-b7ab-400f-9899-6c314e9eea6e a bbqs:Dataset ;
+    bbqs:dataset_species bid:9f227f88-53ba-4c7c-91e7-334641e4b759 ;
     bbqs:description "Annotations for testing clip of mice in a standard home cage setting from sleap.ai/datasets.html" ;
     bbqs:external_url "https://dandi.emberarchive.org/dandiset/000265"^^xsd:anyURI ;
     bbqs:name "SLEAP Annotations" .
@@ -537,6 +545,7 @@ bid:4d59ea78-e15f-4f78-92d4-28f4041b297f a bbqs:Device ;
     bbqs:product_url "https://www.minidsp.com/products/usb-audio-interface/uma-16"^^xsd:anyURI .
 
 bid:4d91ac05-5c53-49d7-93b4-64184b795b2d a bbqs:Dataset ;
+    bbqs:dataset_species bid:9f227f88-53ba-4c7c-91e7-334641e4b759 ;
     bbqs:description "Corticostriatal recordings---L2/3 and L5/6 of caudal forelimb area (CFA) of mouse motor cortex as well as dorsomedial (DMS) and ventromedial striatum (VMS)---as mice learn to associate the execution of naturalistic behaviors with a sugar water reward." ;
     bbqs:external_url "https://dandi.emberarchive.org/dandiset/000632"^^xsd:anyURI ;
     bbqs:name "Tracking Motor Representations in the Corticostriatal Axis During Reinforcement of Naturalistic Behavior" .
@@ -553,13 +562,6 @@ bid:515ee9e5-9453-4797-8017-f55c6dd7f1f7 a bbqs:SoftwareTool ;
     bbqs:description "Deep neural networks for sound source localization and vocalization attribution in rodents, from multi-channel audio" ;
     bbqs:external_url "https://github.com/neurostatslab/vocalocator"^^xsd:anyURI ;
     bbqs:name "Vocalocator" .
-
-bid:529a7b7d-e25c-4d71-b61a-05733ab55f08 a bbqs:SoftwareTool ;
-    bbqs:description "Real-time multi-person 2D pose estimation (body, hands, face)" ;
-    bbqs:external_url "https://github.com/CMU-Perceptual-Computing-Lab/openpose"^^xsd:anyURI ;
-    bbqs:language "C++" ;
-    bbqs:name "OpenPose" ;
-    bbqs:repo_url "https://github.com/CMU-Perceptual-Computing-Lab/openpose"^^xsd:anyURI .
 
 bid:52fcb5e7-1274-4621-b368-17f269eaec86 a bbqs:ResearchOrganization ;
     bbqs:members bid:1d3b5b5b-7a52-4380-82f4-931b67831917 ;
@@ -716,6 +718,16 @@ bid:67d25d9e-afa4-4571-aa3c-3c0d4aee3388 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2027-09-29"^^xsd:date ;
     bbqs:external_url "https://grants.nih.gov/funding/find-a-fit-for-your-research/highlighted-topics/18"^^xsd:anyURI ;
     bbqs:fon "NOT-MH-25-155" ;
+    bbqs:funding_org bid:28609b98-6f97-4a46-b875-9f5084f1c7cd,
+        bid:32f761ce-6857-451c-9eb7-fc5b8b221449,
+        bid:69aa906c-2a0c-4524-8958-4e1009f96060,
+        bid:6db7f54b-3093-42cc-8011-007e7c9012f2,
+        bid:9860f60e-6ccf-44b5-b941-45c88e0ffed7,
+        bid:a6ed8610-4f99-43cb-b0fa-ed983bfa2f20,
+        bid:c39b3d7a-4ea4-4711-837c-45cef389b959,
+        bid:c93dcda4-c504-4ca5-a8a5-a62aecf9e841,
+        bid:ec41db91-9533-4a3c-8956-8ae3d9030c8c,
+        bid:f1f7e238-efa6-42a5-b5f2-530e56d6cd35 ;
     bbqs:name "BRAIN Initiative: Data Knowledgebase Ecosystem and NeuroAI Integration (NIH Highlighted Topic)" ;
     bbqs:part_of_org bid:28609b98-6f97-4a46-b875-9f5084f1c7cd ;
     bbqs:posted_date "2026-02-24"^^xsd:date ;
@@ -760,9 +772,6 @@ bid:6d29e182-e1cd-43d5-9f95-7cfef6ff9396 a bbqs:Investigator ;
         bid:4be84d82-5396-4c3d-907f-8c6e10787cd3,
         bid:f340cdf9-cdfc-43f4-b18b-4d9fbebac604 ;
     bbqs:name "Holly Moore" .
-
-bid:6db7f54b-3093-42cc-8011-007e7c9012f2 a bbqs:ResearchOrganization ;
-    bbqs:name "National Institute on Aging" .
 
 bid:6efc2552-7cd7-4e53-bd2d-41fee6824cf7 a bbqs:ResearchOrganization ;
     bbqs:members bid:03f8e307-5f04-4d22-9aef-c1bb9d3e6905,
@@ -1039,6 +1048,7 @@ bid:8b9d5dda-2b99-4e1c-ba27-968f74ef8b77 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2026-10-10"^^xsd:date ;
     bbqs:external_url "https://simpler.grants.gov/opportunity/5b0a5980-5b84-4cdf-9370-2a36c301760b"^^xsd:anyURI ;
     bbqs:fon "RFA-RM-27-011" ;
+    bbqs:funding_org bid:2548a017-fd14-4934-9762-b30d7071821a ;
     bbqs:name "Development and Testing of a Multi-use Frameworks Playbook for Precision Medicine with AI: Integrating Imaging with Multimodal Data (PRIMED-AI) (U01 Clinical Trial Not Allowed)" ;
     bbqs:part_of_org bid:2548a017-fd14-4934-9762-b30d7071821a ;
     bbqs:posted_date "2026-06-30"^^xsd:date ;
@@ -1115,19 +1125,23 @@ bid:912f67fc-5862-47a2-b6f4-891fcd98f244 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2028-10-07"^^xsd:date ;
     bbqs:external_url "https://simpler.grants.gov/opportunity/92fe438d-91dc-4ce2-9a45-edc615c4d0b6"^^xsd:anyURI ;
     bbqs:fon "RFA-NS-27-001" ;
+    bbqs:funding_org bid:28609b98-6f97-4a46-b875-9f5084f1c7cd,
+        bid:292698fe-d705-45ac-a255-3c699228f21a,
+        bid:32f761ce-6857-451c-9eb7-fc5b8b221449,
+        bid:69aa906c-2a0c-4524-8958-4e1009f96060,
+        bid:6db7f54b-3093-42cc-8011-007e7c9012f2,
+        bid:a6ed8610-4f99-43cb-b0fa-ed983bfa2f20,
+        bid:c39b3d7a-4ea4-4711-837c-45cef389b959,
+        bid:c93dcda4-c504-4ca5-a8a5-a62aecf9e841,
+        bid:d5a4e8e7-26ef-474d-bb33-055d3b151a83,
+        bid:ec41db91-9533-4a3c-8956-8ae3d9030c8c,
+        bid:f1f7e238-efa6-42a5-b5f2-530e56d6cd35 ;
     bbqs:name "BRAIN Initiative: Research Resource Grants for Technology Integration and Dissemination (U24 Clinical Trial Not Allowed)" ;
     bbqs:open_date "2026-05-10"^^xsd:date ;
     bbqs:part_of_org bid:69aa906c-2a0c-4524-8958-4e1009f96060 ;
     bbqs:posted_date "2026-02-09"^^xsd:date ;
     bbqs:status "open" ;
     bbqs:url "https://simpler.grants.gov/opportunity/92fe438d-91dc-4ce2-9a45-edc615c4d0b6"^^xsd:anyURI .
-
-bid:92768805-b266-42bc-90a6-adb1029ebde2 a bbqs:SoftwareTool ;
-    bbqs:description "3D pose estimation from multi-camera views" ;
-    bbqs:external_url "https://anipose.readthedocs.io/"^^xsd:anyURI ;
-    bbqs:language "Python" ;
-    bbqs:name "Anipose" ;
-    bbqs:repo_url "https://anipose.readthedocs.io/"^^xsd:anyURI .
 
 bid:92f22292-007f-4091-83e9-10df11f14110 a bbqs:ResearchOrganization ;
     bbqs:members bid:4f18ae48-4099-486d-8e89-1a8a736e59e4,
@@ -1147,12 +1161,6 @@ bid:93329bb6-37be-42e7-ab57-1fd03dde223b a bbqs:Dataset ;
 bid:9515d721-456a-45d1-885c-d97a482317f8 a bbqs:ResearchOrganization ;
     bbqs:members bid:e1fcac8e-1f50-4dc8-8f14-f0ee62614861 ;
     bbqs:name "CEDARS-SINAI MEDICAL CENTER" .
-
-bid:9860f60e-6ccf-44b5-b941-45c88e0ffed7 a bbqs:ResearchOrganization ;
-    bbqs:name "NIH Office of Research on Women's Health" .
-
-bid:98f1fdd4-77a8-4bd5-8703-ed6fb8c4af0e a bbqs:ResearchOrganization ;
-    bbqs:name "Empire AI Consortium" .
 
 bid:99bc7f7b-2a3d-4e34-99f1-ec08e12133b2 a bbqs:ResearchOrganization ;
     bbqs:members bid:977712f0-0daf-4238-a693-42c96f0874a2,
@@ -1176,6 +1184,7 @@ bid:9db8fc93-1890-4237-b758-d5f94c5e6306 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2026-10-03"^^xsd:date ;
     bbqs:external_url "https://simpler.grants.gov/opportunity/40ac94ea-e7b9-44af-9ae4-d3340c342757"^^xsd:anyURI ;
     bbqs:fon "RFA-RM-27-014" ;
+    bbqs:funding_org bid:2548a017-fd14-4934-9762-b30d7071821a ;
     bbqs:name "Validation Center for Precision Medicine with AI: Integrating Imaging with Multimodal Data (PRIMED-AI) (U54 Clinical Trials Not Allowed)" ;
     bbqs:part_of_org bid:2548a017-fd14-4934-9762-b30d7071821a ;
     bbqs:posted_date "2026-06-30"^^xsd:date ;
@@ -1206,6 +1215,17 @@ bid:9fe36a51-d470-42f8-baa1-0c7aa68a9dea a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2028-06-24"^^xsd:date ;
     bbqs:external_url "https://simpler.grants.gov/opportunity/ffe98704-96a8-4f41-a32b-49edd0409006"^^xsd:anyURI ;
     bbqs:fon "RFA-NS-27-002" ;
+    bbqs:funding_org bid:28609b98-6f97-4a46-b875-9f5084f1c7cd,
+        bid:292698fe-d705-45ac-a255-3c699228f21a,
+        bid:32f761ce-6857-451c-9eb7-fc5b8b221449,
+        bid:69aa906c-2a0c-4524-8958-4e1009f96060,
+        bid:6db7f54b-3093-42cc-8011-007e7c9012f2,
+        bid:a6ed8610-4f99-43cb-b0fa-ed983bfa2f20,
+        bid:c39b3d7a-4ea4-4711-837c-45cef389b959,
+        bid:c93dcda4-c504-4ca5-a8a5-a62aecf9e841,
+        bid:d5a4e8e7-26ef-474d-bb33-055d3b151a83,
+        bid:ec41db91-9533-4a3c-8956-8ae3d9030c8c,
+        bid:f1f7e238-efa6-42a5-b5f2-530e56d6cd35 ;
     bbqs:name "BRAIN Initiative: Integrative Team-Research BRAIN Circuits Program - iBCP (RM1 Clinical Trial Not Allowed)" ;
     bbqs:open_date "2026-09-07"^^xsd:date ;
     bbqs:part_of_org bid:69aa906c-2a0c-4524-8958-4e1009f96060 ;
@@ -1214,6 +1234,7 @@ bid:9fe36a51-d470-42f8-baa1-0c7aa68a9dea a bbqs:FundingOpportunity ;
     bbqs:url "https://simpler.grants.gov/opportunity/ffe98704-96a8-4f41-a32b-49edd0409006"^^xsd:anyURI .
 
 bid:a177387c-24d4-4e12-8f7d-76994130f853 a bbqs:Dataset ;
+    bbqs:dataset_species bid:9f227f88-53ba-4c7c-91e7-334641e4b759 ;
     bbqs:description "Videos from four cameras placed around a clear arena while a mouse freely behaves." ;
     bbqs:external_url "https://dandi.emberarchive.org/dandiset/000465"^^xsd:anyURI ;
     bbqs:name "Naturalistic Mouse Behavior" .
@@ -1250,10 +1271,6 @@ bid:a36c70d6-19a8-40b6-a8a1-7aaea7e5b918 a bbqs:Device ;
     bbqs:product_url "https://natus.com/"^^xsd:anyURI ;
     bbqs:regulatory_class "FDA-cleared" .
 
-bid:a6ed8610-4f99-43cb-b0fa-ed983bfa2f20 a bbqs:ResearchOrganization ;
-    bbqs:members bid:4412f5e5-aba7-49fb-876c-618f59f9b226 ;
-    bbqs:name "National Institute on Deafness and Other Communication Disorders" .
-
 bid:a6f825d6-cb5c-4136-9208-eee059bf6f49 a bbqs:Investigator ;
     bbqs:consortium_role "Research Staff (Scientist and others)" ;
     bbqs:member_of_group bid:47cf050c-ab07-42fa-b251-d1fecc7ceb40,
@@ -1270,6 +1287,7 @@ bid:a8990457-e9da-49eb-9a0c-5b2af1a4ca61 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2026-10-23"^^xsd:date ;
     bbqs:external_url "https://www.nsf.gov/funding/opportunities/grfp-nsf-graduate-research-fellowship-program/nsf26-526/solicitation"^^xsd:anyURI ;
     bbqs:fon "NSF 26-526" ;
+    bbqs:funding_org bid:62826284-8258-4f21-af3e-64fc755ef2b2 ;
     bbqs:name "NSF Graduate Research Fellowship Program (GRFP)" ;
     bbqs:part_of_org bid:62826284-8258-4f21-af3e-64fc755ef2b2 ;
     bbqs:posted_date "2026-08-25"^^xsd:date ;
@@ -1346,6 +1364,7 @@ bid:ac01b838-9803-4a39-8adf-6b9ac9883535 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2026-10-20"^^xsd:date ;
     bbqs:external_url "https://simpler.grants.gov/opportunity/360c4588-1512-4fa4-9b61-52a3f1d6c368"^^xsd:anyURI ;
     bbqs:fon "RFA-RM-27-013" ;
+    bbqs:funding_org bid:2548a017-fd14-4934-9762-b30d7071821a ;
     bbqs:name "Model-to-Clinic (M2C) for Precision Medicine with AI: Integrating Imaging with Multimodal Data (PRIMED-AI) (UG3/UH3 Clinical Trial Optional)" ;
     bbqs:part_of_org bid:2548a017-fd14-4934-9762-b30d7071821a ;
     bbqs:posted_date "2026-06-30"^^xsd:date ;
@@ -1369,14 +1388,16 @@ bid:b26a04a7-e254-470c-9d43-1c618d60434e a bbqs:Device ;
     bbqs:output_signals "RGB video" ;
     bbqs:product_url "https://www.baslerweb.com/"^^xsd:anyURI .
 
-bid:b2f1e74e-20e6-4a73-a04c-37339768e70f a bbqs:SoftwareTool ;
-    bbqs:description "Unsupervised behavioral segmentation into reusable action syllables" ;
-    bbqs:external_url "https://dattalab.github.io/moseq2-website/"^^xsd:anyURI ;
-    bbqs:language "Python" ;
-    bbqs:name "MoSeq" ;
-    bbqs:repo_url "https://dattalab.github.io/moseq2-website/"^^xsd:anyURI .
+bid:b5194cbe-f475-4c93-829a-ea024a618356 a bbqs:Dataset ;
+    bbqs:dataset_species bid:9f227f88-53ba-4c7c-91e7-334641e4b759 ;
+    bbqs:description """Rare diseases collectively affect millions of people, yet therapeutic development remains limited by preclinical phenotyping which is often dependent on subjective, low-resolution manual behavioral assessment. Rett syndrome (RTT), a rare disease affecting 1 in 10,000 female births, is caused by a MeCP2 deficiency. In mouse models for this disease, symptom severity is measured primarily with the observational Bird score. This subjective six-item ordinal scale was used to demonstrate that MeCP2 deficiency is reversible, but offers limited resolution for ranking candidate therapies or detecting partial rescue. We applied an automated machine learning (ML) pipeline to a humanized Mecp2 R270X mouse model. We conducted weekly Bird scoring and recorded one-hour open-field trials from 3 to 10 weeks of age in 24 hemizygous (Mecp2−/Y) males and 24 wild-type littermates, then extracted over 400 behavioral features spanning gait kinematics, open-field activity, body morphometrics, and trained behavior classifiers. Manual Bird scoring tracked overall disease trajectory, but most of its dynamic range derived from two of six items. In contrast, ML features separated genotypes as early as three weeks and identified disease-relevant behaviors not captured by the Bird protocol, including increased tail-tip amplitude, repetitive wall-directed jumping, and prolonged behavioral arrest. Sparse PLS-DA separated genotypes at every age tested. A composite score modeled from the ML features reproduced the temporal pattern of the total Bird score with substantially less variability. Subsampling analyses showed that the ML feature set reached 5% cross-validated genotype misclassification error with only 12 to 16 animals, whereas the Bird score did not reach the 5% threshold even with 44 animals before week 6, a reduction in animal use consistent with the 3Rs. Applied to a Mecp2 minigene rescue study, the composite score reproduced genotype separation in an independent cohort and detected both a partial shift of treated hemizygous survivors toward wild-type values and adverse effects of the construct in wild-type mice. These results establish an objective, high-resolution severity index for RTT and a generalizable framework for preclinical phenotyping in a rare disease.
+
+""" ;
+    bbqs:external_url "https://dandi.emberarchive.org/dandiset/000636"^^xsd:anyURI ;
+    bbqs:name "Humanized Mecp2 R270X mouse model" .
 
 bid:b5211490-2071-4d4d-8ce6-9ca471210299 a bbqs:Dataset ;
+    bbqs:dataset_species bid:9f227f88-53ba-4c7c-91e7-334641e4b759 ;
     bbqs:description "This dataset consists of over 1,100 - 1 hour of open field videos meant to capture frailty. The animals range from 8 weeks to 4.2 years. The following papers have used this data. The work has been funded by the National Institute on Aging. @article{Hessionetal2022,  author  = {Hession, Luke E. and Sabnis, Gautam S. and Churchill, Gary A. and Kumar, Vivek},  title   = {A machine-vision-based frailty index for mice},  journal = {Nature Aging},  year    = {2022},  volume  = {2},  pages   = {756--766},  doi     = {10.1038/s43587-022-00266-0}}@article{Sabnisetal2025,  author  = {Sabnis, Gautam S. and Churchill, Gary A. and Kumar, Vivek},  title   = {Machine vision based frailty assessment for genetically diverse mice},  journal = {GeroScience},  year    = {2025},  doi     = {10.1007/s11357-025-01583-z}}@article{Kumar2026,  author  = {Kumar Lab},  title   = {Integrating supervised and unsupervised machine learning for behavior segmentation reveals latent frailty signatures and improves aging clocks in isogenic and outbred mice},  journal = {bioRxiv},  year    = {2026},  doi     = {10.64898/2026.03.23.713050v1}}" ;
     bbqs:external_url "https://dandi.emberarchive.org/dandiset/000466"^^xsd:anyURI ;
     bbqs:name "Isogenic and Genetically Diverse Aging Video dataset" .
@@ -1391,6 +1412,7 @@ bid:b76af5cd-30c7-4f75-a127-d4e8a669cdd6 a bbqs:FundingOpportunity ;
     bbqs:description "Coordination and support center for the PRIMED-AI Program, operating administration, evaluation, and outreach cores that collect, organize, and disseminate information about tools created across the consortium. 1 award, $575K–$750K." ;
     bbqs:external_url "https://simpler.grants.gov/opportunity/a975ac4b-ca02-4d2b-8dcd-c75493f04087"^^xsd:anyURI ;
     bbqs:fon "RFA-RM-27-015" ;
+    bbqs:funding_org bid:2548a017-fd14-4934-9762-b30d7071821a ;
     bbqs:name "Logistics Center for Precision Medicine with AI: Integrating Imaging with Multimodal Data (PRIMED-AI) (U24)" ;
     bbqs:part_of_org bid:2548a017-fd14-4934-9762-b30d7071821a ;
     bbqs:posted_date "2026-06-30"^^xsd:date ;
@@ -1442,13 +1464,6 @@ bid:bb9dc9ee-cda3-4d2a-a016-1a0aa705bdec a bbqs:SoftwareTool ;
     bbqs:name "BENTO" ;
     bbqs:repo_url "https://github.com/annkennedy/bento"^^xsd:anyURI .
 
-bid:bea2a223-4980-44da-b8da-807ac4301bc6 a bbqs:SoftwareTool ;
-    bbqs:description "Electrophysiology data acquisition and real-time processing" ;
-    bbqs:external_url "https://open-ephys.org/"^^xsd:anyURI ;
-    bbqs:language "C++" ;
-    bbqs:name "Open Ephys" ;
-    bbqs:repo_url "https://open-ephys.org/"^^xsd:anyURI .
-
 bid:c04b3bcd-d1db-4b3c-9dc6-a4c97039cad6 a bbqs:ResearchOrganization ;
     bbqs:members bid:223a91b2-1ffb-49e6-9cd7-d97f6f2beece,
         bid:87b79b22-888b-40ac-bee6-32a62f07645f,
@@ -1461,9 +1476,6 @@ bid:c2074402-c96d-40c5-8b3c-ad8a8fcf2031 a bbqs:Investigator ;
     bbqs:member_of_group bid:4be84d82-5396-4c3d-907f-8c6e10787cd3 ;
     bbqs:name "Eran Klein" ;
     bbqs:orcid <https://orcid.org/0000-0002-0132-5777> .
-
-bid:c39b3d7a-4ea4-4711-837c-45cef389b959 a bbqs:ResearchOrganization ;
-    bbqs:name "National Eye Institute" .
 
 bid:c4b8f5ff-4ac3-4c1b-a978-bd7d1c2dbb86 a bbqs:Job ;
     bbqs:description "The Canada Impact+ Research Training Awards (CIRTA) is a targeted, one-time initiative to recruit international or returning Canadian doctoral students to Canada. Funded by CIHR, NSERC, and SSHRC. Award value: $40,000/year for 3 years (600 awards across Canada, 30 allocated to McGill). Priority areas include: Advanced digital technologies (AI, quantum, cybersecurity), Health/biotechnology, Clean technology, Environment/climate resilience, Food/water security, Democratic/community resilience, Manufacturing/advanced materials, and Defense/dual-use technologies. McGill Faculty members (supervisors) identify and nominate incoming doctoral students for Fall 2026." ;
@@ -1488,9 +1500,6 @@ bid:c7ddfa55-b28b-4143-a94f-ebddaf38bd77 a bbqs:SoftwareTool ;
     bbqs:language "Python" ;
     bbqs:name "SimBA" ;
     bbqs:repo_url "https://github.com/sgoldenlab/simba"^^xsd:anyURI .
-
-bid:c93dcda4-c504-4ca5-a8a5-a62aecf9e841 a bbqs:ResearchOrganization ;
-    bbqs:name "National Center for Complementary and Integrative Health" .
 
 bid:c96b95c1-3ba5-4da4-9683-d714b853e4d8 a bbqs:Investigator ;
     bbqs:member_of_group bid:f340cdf9-cdfc-43f4-b18b-4d9fbebac604 ;
@@ -1547,19 +1556,22 @@ bid:d3423658-1147-421f-a6f8-f31067133351 a bbqs:FundingOpportunity ;
     bbqs:expiration_date "2027-11-09"^^xsd:date ;
     bbqs:external_url "https://grants.nih.gov/grants/guide/rfa-files/RFA-DA-27-004.html"^^xsd:anyURI ;
     bbqs:fon "RFA-DA-27-004" ;
+    bbqs:funding_org bid:28609b98-6f97-4a46-b875-9f5084f1c7cd,
+        bid:292698fe-d705-45ac-a255-3c699228f21a,
+        bid:32f761ce-6857-451c-9eb7-fc5b8b221449,
+        bid:69aa906c-2a0c-4524-8958-4e1009f96060,
+        bid:6db7f54b-3093-42cc-8011-007e7c9012f2,
+        bid:a6ed8610-4f99-43cb-b0fa-ed983bfa2f20,
+        bid:c39b3d7a-4ea4-4711-837c-45cef389b959,
+        bid:c93dcda4-c504-4ca5-a8a5-a62aecf9e841,
+        bid:ec41db91-9533-4a3c-8956-8ae3d9030c8c,
+        bid:f1f7e238-efa6-42a5-b5f2-530e56d6cd35 ;
     bbqs:name "BRAIN Initiative: Theories, Models and Methods for Analysis of Complex Data from the Brain (R01 Clinical Trial Not Allowed)" ;
     bbqs:open_date "2025-09-28"^^xsd:date ;
     bbqs:part_of_org bid:32f761ce-6857-451c-9eb7-fc5b8b221449 ;
     bbqs:posted_date "2025-09-16"^^xsd:date ;
     bbqs:status "open" ;
     bbqs:url "https://grants.nih.gov/grants/guide/rfa-files/RFA-DA-27-004.html"^^xsd:anyURI .
-
-bid:d38cd5f0-0429-4fc0-a9e3-06039719e581 a bbqs:SoftwareTool ;
-    bbqs:description "Facial behavior analysis: landmarks, head pose, gaze, action units" ;
-    bbqs:external_url "https://github.com/TadasBaltrusaitis/OpenFace"^^xsd:anyURI ;
-    bbqs:language "C++" ;
-    bbqs:name "OpenFace" ;
-    bbqs:repo_url "https://github.com/TadasBaltrusaitis/OpenFace"^^xsd:anyURI .
 
 bid:d3a36c76-22a9-4762-8ce6-a53725475669 a bbqs:Device ;
     bbqs:aliases "Neuropixels",
@@ -1583,9 +1595,6 @@ bid:d49fe87c-2047-4788-8247-2130a5e0d931 a bbqs:Dataset ;
     bbqs:description "Training data for top-view mouse pose estimation" ;
     bbqs:external_url "https://huggingface.co/datasets/DeepLabCut/SuperAnimal-TopViewMouse-5K"^^xsd:anyURI ;
     bbqs:name "SuperAnimal-TopViewMouse-5K" .
-
-bid:d5a4e8e7-26ef-474d-bb33-055d3b151a83 a bbqs:ResearchOrganization ;
-    bbqs:name "NIH Office of Behavioral and Social Sciences Research" .
 
 bid:da6f9584-5487-4fe8-a9ed-462fface8db2 a bbqs:ResearchOrganization ;
     bbqs:members bid:77aecb31-a637-4d08-9a35-e72ea6a46fe5 ;
@@ -1677,13 +1686,6 @@ bid:e5044d9f-fe07-4a69-a9c3-7aecc245b941 a bbqs:ResearchOrganization ;
         bid:f6fd8ef2-e06f-4f72-bfc9-4464947fc0b9 ;
     bbqs:name "YALE UNIVERSITY" .
 
-bid:e611ba01-166e-44ed-8005-979e29dee9ed a bbqs:SoftwareTool ;
-    bbqs:description "Multi-source data streaming and temporal synchronization" ;
-    bbqs:external_url "https://labstreaminglayer.org/"^^xsd:anyURI ;
-    bbqs:language "C++" ;
-    bbqs:name "LabStreamingLayer" ;
-    bbqs:repo_url "https://labstreaminglayer.org/"^^xsd:anyURI .
-
 bid:e6bf3fa7-714c-43a8-9676-3cef1b1da171 a bbqs:SoftwareTool ;
     bbqs:description "Automated behavior classification from video features" ;
     bbqs:external_url "https://jaaba.sourceforge.net/"^^xsd:anyURI ;
@@ -1717,9 +1719,6 @@ bid:eac8b2aa-4353-4d9a-af21-601294a8ef4a a bbqs:Event ;
     bbqs:name "BBQS MIT Workshop 2026" ;
     bbqs:part_of_org bid:766331fd-daea-4a31-86c4-589737e533ea .
 
-bid:ec41db91-9533-4a3c-8956-8ae3d9030c8c a bbqs:ResearchOrganization ;
-    bbqs:name "National Institute on Alcohol Abuse and Alcoholism" .
-
 bid:ec6cb02d-5d60-4e1b-bfa8-e7ce7f857f90 a bbqs:Investigator ;
     bbqs:member_of_group bid:4be84d82-5396-4c3d-907f-8c6e10787cd3 ;
     bbqs:name "Tim Brown" ;
@@ -1738,9 +1737,6 @@ bid:f088160e-1dea-4cb9-b73f-1c30d0e40053 a bbqs:Investigator ;
         bid:4be84d82-5396-4c3d-907f-8c6e10787cd3 ;
     bbqs:name "Fang Yu Chang" ;
     bbqs:orcid <https://orcid.org/0000-0002-5511-3876> .
-
-bid:f1f7e238-efa6-42a5-b5f2-530e56d6cd35 a bbqs:ResearchOrganization ;
-    bbqs:name "National Institute of Biomedical Imaging and Bioengineering" .
 
 bid:f1ff44d0-aff1-4a53-91e6-7a6b64aa0af0 a bbqs:Investigator ;
     bbqs:member_of_group bid:47cf050c-ab07-42fa-b251-d1fecc7ceb40,
@@ -2529,6 +2525,12 @@ bid:ffac8b9d-1a4c-4b02-ad6d-3cd1fd2d4980 a bbqs:Investigator ;
     bbqs:project_role "contact_pi" ;
     bbqs:role_source "reporter" .
 
+<https://brain-bbqs.org/id/role/e0e97ec0-c045-4b47-ba6f-c409a8218f91> a bbqs:ProjectRole ;
+    bbqs:held_by bid:f9cc96dd-52b0-41bc-b687-47a1e4df3e2c ;
+    bbqs:on_project bid:4a00b65d-6b1b-4385-86c7-9f72c2724152 ;
+    bbqs:project_role "research_staff" ;
+    bbqs:role_source "curator" .
+
 <https://brain-bbqs.org/id/role/e165b281-959b-4738-b6c6-cd404994d003> a bbqs:ProjectRole ;
     bbqs:held_by bid:608bd920-0a69-4a7a-a0fe-0740195f0c64 ;
     bbqs:on_project bid:3a4fb38d-dc54-4d06-a1cf-a5a959d3321b ;
@@ -2773,9 +2775,6 @@ bid:1a3ec6ab-3abd-4da5-b938-e9818c52b95a a bbqs:DeviceManufacturer ;
     bbqs:homepage_url "https://www.garmin.com/"^^xsd:anyURI ;
     bbqs:name "Garmin Ltd." .
 
-bid:1a88610e-c3bc-41b8-a97e-36698d0b0c28 a bbqs:ResearchOrganization ;
-    bbqs:name "Simons Foundation" .
-
 bid:1b1f912c-a054-4bd1-a6b8-748f902e53f4 a bbqs:Investigator ;
     bbqs:consortium_role "Postdoc/Grad Student" ;
     bbqs:name "Meghan Cum" ;
@@ -2890,12 +2889,6 @@ bid:276aa727-0539-4f2b-9fa0-c0b86a868876 a bbqs:Publication ;
     bbqs:pmid "40832056" ;
     bbqs:title "An Intelligent Infrastructure as a Foundation for Modern Science." ;
     bbqs:year 2025 .
-
-bid:28609b98-6f97-4a46-b875-9f5084f1c7cd a bbqs:ResearchOrganization ;
-    bbqs:members bid:2f334517-3173-4654-987e-dc44e0e94eb2,
-        bid:7745a449-07ce-4762-988e-e355a72b0775,
-        bid:8b45a6d3-febb-4537-9786-69685e36aa6d ;
-    bbqs:name "National Institute of Mental Health" .
 
 bid:2911be71-0f8a-47d5-9b0b-df9c7e75ce2f a bbqs:DeviceManufacturer ;
     bbqs:external_url "https://www.avisoft.com/"^^xsd:anyURI ;
@@ -3028,10 +3021,6 @@ bid:31c5064c-5df0-4821-9ea7-d3807308ba18 a bbqs:DeviceManufacturer ;
     bbqs:homepage_url "https://www.emotibit.com/"^^xsd:anyURI ;
     bbqs:name "Connected Future Labs" .
 
-bid:32f761ce-6857-451c-9eb7-fc5b8b221449 a bbqs:ResearchOrganization ;
-    bbqs:members bid:24703152-c43b-4f4f-8d73-65f3ef490ff0 ;
-    bbqs:name "National Institute on Drug Abuse" .
-
 bid:34971c92-6e5a-4231-8d74-3759c2301d8b a bbqs:DeviceManufacturer ;
     bbqs:external_url "https://www.biopac.com/"^^xsd:anyURI ;
     bbqs:homepage_url "https://www.biopac.com/"^^xsd:anyURI ;
@@ -3104,6 +3093,13 @@ complex collective behaviors in a large-brained highly social animal model.""" ;
         bid:e2c21bfc-1707-4f6d-aa18-c6db03f53c2d,
         bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
 
+bid:38d4f5ae-7854-42cc-ad36-77a89e6205bf a bbqs:SoftwareTool ;
+    bbqs:description "Real-time heterogeneous data stream synchronization and processing" ;
+    bbqs:external_url "https://bonsai-rx.org/"^^xsd:anyURI ;
+    bbqs:language ".NET" ;
+    bbqs:name "Bonsai" ;
+    bbqs:repo_url "https://bonsai-rx.org/"^^xsd:anyURI .
+
 bid:38fab5c5-6eb6-4ba1-980a-78e5c2bf2312 a bbqs:Publication ;
     bbqs:author_orcids <https://orcid.org/0000-0003-0471-9816>,
         <https://orcid.org/0009-0007-1271-2434> ;
@@ -3149,13 +3145,6 @@ bid:3eaf894a-5a66-47be-b36f-ce28d5cd1e9c a bbqs:DeviceManufacturer ;
     bbqs:external_url "https://www.baslerweb.com/"^^xsd:anyURI ;
     bbqs:homepage_url "https://www.baslerweb.com/"^^xsd:anyURI ;
     bbqs:name "Basler AG" .
-
-bid:4009a1f6-c173-495b-9725-bb51571a3cdf a bbqs:SoftwareTool ;
-    bbqs:description "Markerless pose estimation of user-defined body parts across species" ;
-    bbqs:external_url "https://deeplabcut.github.io/DeepLabCut/"^^xsd:anyURI ;
-    bbqs:language "Python" ;
-    bbqs:name "DeepLabCut" ;
-    bbqs:repo_url "https://deeplabcut.github.io/DeepLabCut/"^^xsd:anyURI .
 
 bid:40a825b2-31fc-4ffe-b686-9b09a1576b33 a bbqs:Investigator ;
     bbqs:consortium_role "Research Staff (Scientist and others)" ;
@@ -3330,6 +3319,13 @@ bid:51afd359-3797-4082-8f34-f356eaa33848 a bbqs:Publication ;
     bbqs:pmid "41920968" ;
     bbqs:title "Resilient nanostructured bioanalytic microneedle longitudinally monitors preclinical renal and hepatic drug clearance and dysfunction." ;
     bbqs:year 2026 .
+
+bid:529a7b7d-e25c-4d71-b61a-05733ab55f08 a bbqs:SoftwareTool ;
+    bbqs:description "Real-time multi-person 2D pose estimation (body, hands, face)" ;
+    bbqs:external_url "https://github.com/CMU-Perceptual-Computing-Lab/openpose"^^xsd:anyURI ;
+    bbqs:language "C++" ;
+    bbqs:name "OpenPose" ;
+    bbqs:repo_url "https://github.com/CMU-Perceptual-Computing-Lab/openpose"^^xsd:anyURI .
 
 bid:53f6094d-cb6e-4899-8b0d-d358b863fab9 a bbqs:Investigator ;
     bbqs:name "Gabriella" .
@@ -3738,7 +3734,8 @@ freely moving human behavior in naturalistic and ecologically valid environments
         bid:dac56889-e81e-478e-827d-7f08bb15efd3,
         bid:e2c21bfc-1707-4f6d-aa18-c6db03f53c2d,
         bid:f328ad53-2dd2-490f-adf1-40e9cd85b5bd,
-        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
+        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 ;
+    bbqs:uses_software bid:e611ba01-166e-44ed-8005-979e29dee9ed .
 
 bid:820bf47c-7868-47f1-a5a7-b4a900ee16de a bbqs:Publication ;
     bbqs:doi "10.1126/sciadv.aed3610"^^xsd:anyURI ;
@@ -3847,6 +3844,13 @@ bid:924e4ef8-ee41-480e-9d33-9807b471878d a bbqs:Investigator ;
         bid:f340cdf9-cdfc-43f4-b18b-4d9fbebac604 ;
     bbqs:name "Sara Sanchez-Alonso" .
 
+bid:92768805-b266-42bc-90a6-adb1029ebde2 a bbqs:SoftwareTool ;
+    bbqs:description "3D pose estimation from multi-camera views" ;
+    bbqs:external_url "https://anipose.readthedocs.io/"^^xsd:anyURI ;
+    bbqs:language "Python" ;
+    bbqs:name "Anipose" ;
+    bbqs:repo_url "https://anipose.readthedocs.io/"^^xsd:anyURI .
+
 bid:933edfb2-8cdf-4a82-a113-102e200d5619 a bbqs:Publication ;
     bbqs:author_orcids <https://orcid.org/0000-0001-7425-9507>,
         <https://orcid.org/0000-0002-3115-6804>,
@@ -3911,6 +3915,9 @@ bid:95b1db49-e4dd-4bab-9bb1-21400d850386 a bbqs:Dataset ;
 bid:977712f0-0daf-4238-a693-42c96f0874a2 a bbqs:Investigator ;
     bbqs:name "Ugne Klibaite" .
 
+bid:9860f60e-6ccf-44b5-b941-45c88e0ffed7 a bbqs:ResearchOrganization ;
+    bbqs:name "NIH Office of Research on Women's Health" .
+
 bid:987e3cf1-5d05-4e16-8849-4b5899ac84dc a bbqs:Publication ;
     bbqs:doi "10.1016/j.neuropsychologia.2024.108842"^^xsd:anyURI ;
     bbqs:external_url "https://pubmed.ncbi.nlm.nih.gov/38428520/"^^xsd:anyURI ;
@@ -3920,9 +3927,13 @@ bid:987e3cf1-5d05-4e16-8849-4b5899ac84dc a bbqs:Publication ;
     bbqs:title "FMRI correlates of autobiographical memory: Comparing silent retrieval with narrated retrieval." ;
     bbqs:year 2024 .
 
+bid:98f1fdd4-77a8-4bd5-8703-ed6fb8c4af0e a bbqs:ResearchOrganization ;
+    bbqs:name "Empire AI Consortium" .
+
 bid:99f38f2a-e4e4-49f7-bd61-5d3ba17134cc a bbqs:Dataset ;
     bbqs:award_numbers "R34DA059723",
         "R37NS061963" ;
+    bbqs:dataset_species bid:9f227f88-53ba-4c7c-91e7-334641e4b759 ;
     bbqs:description "This dataset accompanies Gao et al. \"Dexterous single sniffs for ethological active olfaction\"." ;
     bbqs:external_url "https://dandi.emberarchive.org/dandiset/000463"^^xsd:anyURI ;
     bbqs:name "Mouse food sniff" .
@@ -4058,6 +4069,13 @@ bid:b2c565ea-4b4a-4586-9543-e61df6570936 a bbqs:Investigator ;
     bbqs:member_of_group bid:f340cdf9-cdfc-43f4-b18b-4d9fbebac604 ;
     bbqs:name "Lauren Diaz" .
 
+bid:b2f1e74e-20e6-4a73-a04c-37339768e70f a bbqs:SoftwareTool ;
+    bbqs:description "Unsupervised behavioral segmentation into reusable action syllables" ;
+    bbqs:external_url "https://dattalab.github.io/moseq2-website/"^^xsd:anyURI ;
+    bbqs:language "Python" ;
+    bbqs:name "MoSeq" ;
+    bbqs:repo_url "https://dattalab.github.io/moseq2-website/"^^xsd:anyURI .
+
 bid:b723b975-9438-4c08-b9b9-404846e31272 a bbqs:Investigator ;
     bbqs:consortium_role "NIH Program" ;
     bbqs:name "Karen David" ;
@@ -4103,6 +4121,13 @@ bid:bd142774-20d3-461d-a99f-7fdc94c120bd a bbqs:Publication ;
     bbqs:pmid "42664356" ;
     bbqs:title "Central complex representations of self-movement are sufficient to compute wind direction in flight." ;
     bbqs:year 2026 .
+
+bid:bea2a223-4980-44da-b8da-807ac4301bc6 a bbqs:SoftwareTool ;
+    bbqs:description "Electrophysiology data acquisition and real-time processing" ;
+    bbqs:external_url "https://open-ephys.org/"^^xsd:anyURI ;
+    bbqs:language "C++" ;
+    bbqs:name "Open Ephys" ;
+    bbqs:repo_url "https://open-ephys.org/"^^xsd:anyURI .
 
 bid:bef479f9-d7a4-472b-8ff7-eb0b098beb7c a bbqs:Species ;
     bbqs:aliases "Callithrix jacchus",
@@ -4513,9 +4538,6 @@ bid:f97c2277-9e93-4712-ac91-7f5e04482ba8 a bbqs:Publication ;
     bbqs:title "Learning Mixtures of Linear Dynamical Systems via Hybrid Tensor-EM Method." ;
     bbqs:year 2026 .
 
-bid:f9cc96dd-52b0-41bc-b687-47a1e4df3e2c a bbqs:Investigator ;
-    bbqs:name "Dorota Jarecka" .
-
 bid:fd825a1b-0bb9-4d2d-83e0-d901810e15b5 a bbqs:Publication ;
     bbqs:doi "10.1523/JNEUROSCI.1116-25.2026"^^xsd:anyURI ;
     bbqs:external_url "https://pubmed.ncbi.nlm.nih.gov/41786608/"^^xsd:anyURI ;
@@ -4577,6 +4599,9 @@ bid:16d82048-d1f5-4b80-a6e0-2baf5c1bed4f a bbqs:Investigator ;
         "Multimodal classification",
         "Physiological signal analysis",
         "Pose estimation" .
+
+bid:1a88610e-c3bc-41b8-a97e-36698d0b0c28 a bbqs:ResearchOrganization ;
+    bbqs:name "Simons Foundation" .
 
 bid:1a8f0486-7381-4156-824c-b2e9ff0dc817 a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
@@ -4690,7 +4715,8 @@ in general.""" ;
     bbqs:studies_species bid:9f227f88-53ba-4c7c-91e7-334641e4b759 ;
     bbqs:title "Multimodal behavioral analysis of oromanual food-handling in freely moving animals" ;
     bbqs:uses_device_category bid:dac56889-e81e-478e-827d-7f08bb15efd3,
-        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
+        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 ;
+    bbqs:uses_software bid:4009a1f6-c173-495b-9725-bb51571a3cdf .
 
 bid:2dd8fea9-363a-43da-8bd1-6ae4674c60b9 a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
@@ -4941,9 +4967,6 @@ bid:5fd6169e-d169-41be-8cd0-e8a691f0b345 a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
     bbqs:member_of_group bid:4be84d82-5396-4c3d-907f-8c6e10787cd3 ;
     bbqs:name "Jennie Grammer" .
-
-bid:62826284-8258-4f21-af3e-64fc755ef2b2 a bbqs:ResearchOrganization ;
-    bbqs:name "National Science Foundation" .
 
 bid:6340c8ee-1d5b-45f0-87ff-c320a38df17d a bbqs:Investigator ;
     bbqs:consortium_role "Postdoc/Grad Student" ;
@@ -5246,9 +5269,19 @@ bid:d2f77d44-3a20-4759-be29-69403ae039ef a bbqs:Investigator ;
     bbqs:name "Brock Wester" ;
     bbqs:orcid <https://orcid.org/0000-0002-1500-2143> .
 
+bid:d38cd5f0-0429-4fc0-a9e3-06039719e581 a bbqs:SoftwareTool ;
+    bbqs:description "Facial behavior analysis: landmarks, head pose, gaze, action units" ;
+    bbqs:external_url "https://github.com/TadasBaltrusaitis/OpenFace"^^xsd:anyURI ;
+    bbqs:language "C++" ;
+    bbqs:name "OpenFace" ;
+    bbqs:repo_url "https://github.com/TadasBaltrusaitis/OpenFace"^^xsd:anyURI .
+
 bid:d3cae382-1e79-42c1-8f37-75cd049d0ff6 a bbqs:Investigator ;
     bbqs:consortium_role "Co-Investigator" ;
     bbqs:name "Marcela Benitez" .
+
+bid:d5a4e8e7-26ef-474d-bb33-055d3b151a83 a bbqs:ResearchOrganization ;
+    bbqs:name "NIH Office of Behavioral and Social Sciences Research" .
 
 bid:d69b71df-b5e8-490c-8df0-5a7883fac0d5 a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
@@ -5268,6 +5301,7 @@ bid:db663fc5-af00-457b-beb7-f9ee831eef71 a bbqs:Investigator ;
 
 bid:dc09061c-41ce-4e6e-bfe9-5e4805b4356c a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
+    bbqs:member_of_group bid:47cf050c-ab07-42fa-b251-d1fecc7ceb40 ;
     bbqs:name "Avniel Ghuman" .
 
 bid:dd96356c-60d7-4a65-9be7-7a622de4287d a bbqs:Investigator ;
@@ -5327,7 +5361,9 @@ way for a large-scale R01.""" ;
     bbqs:reporter_project_num "5R34DA059510-02" ;
     bbqs:studies_human false ;
     bbqs:studies_species bid:7b2f0bde-f010-4315-b856-c217e8ca7788 ;
-    bbqs:title "A modeling framework and arena for measuring contextual influences of behavior" .
+    bbqs:title "A modeling framework and arena for measuring contextual influences of behavior" ;
+    bbqs:uses_software bid:4009a1f6-c173-495b-9725-bb51571a3cdf,
+        bid:92768805-b266-42bc-90a6-adb1029ebde2 .
 
 bid:e5bdf58e-a1ff-4f5f-aa6d-667de414e16e a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
@@ -5396,6 +5432,9 @@ bid:f6fd8ef2-e06f-4f72-bfc9-4464947fc0b9 a bbqs:Investigator ;
     bbqs:research_areas "Social cognition",
         "comparative cognition",
         "spatial-social interactions" .
+
+bid:f9cc96dd-52b0-41bc-b687-47a1e4df3e2c a bbqs:Investigator ;
+    bbqs:name "Dorota Jarecka" .
 
 bid:fa14bcd8-d960-44b1-874c-49e040b64e61 a bbqs:Publication ;
     bbqs:doi "10.1016/j.cell.2025.01.044"^^xsd:anyURI ;
@@ -5490,7 +5529,8 @@ unprecedented resolution.""" ;
     bbqs:uses_device_category bid:851882bb-3321-45ed-af75-6ae08836c1fc,
         bid:dac56889-e81e-478e-827d-7f08bb15efd3,
         bid:e2c21bfc-1707-4f6d-aa18-c6db03f53c2d,
-        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
+        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 ;
+    bbqs:uses_software bid:340ce805-e6f8-454a-bb4b-83ef53e0d444 .
 
 bid:24981995-2cd1-407a-9d2c-0f89f026edeb a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
@@ -5576,7 +5616,11 @@ auditory/behavioral covariates (encoding models).""" ;
         bid:e2c21bfc-1707-4f6d-aa18-c6db03f53c2d,
         bid:e80e0495-82ff-4d51-995f-36e9349b40fb,
         bid:f328ad53-2dd2-490f-adf1-40e9cd85b5bd,
-        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
+        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 ;
+    bbqs:uses_software bid:340ce805-e6f8-454a-bb4b-83ef53e0d444,
+        bid:38d4f5ae-7854-42cc-ad36-77a89e6205bf,
+        bid:4009a1f6-c173-495b-9725-bb51571a3cdf,
+        bid:b2f1e74e-20e6-4a73-a04c-37339768e70f .
 
 bid:4f2619b1-a6a4-48e5-b21a-0f5455354ea9 a bbqs:Project ;
     bbqs:abstract """Project Summary
@@ -5628,6 +5672,9 @@ bid:5f8ac3c4-a0fb-44d6-ae2d-b505816d4141 a bbqs:Investigator ;
         "Neural computation",
         "Neuro-AI",
         "neurobiology" .
+
+bid:62826284-8258-4f21-af3e-64fc755ef2b2 a bbqs:ResearchOrganization ;
+    bbqs:name "National Science Foundation" .
 
 bid:7a2ad901-f50d-40bc-a404-b4ef0c33944b a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
@@ -5735,7 +5782,9 @@ streaming delays. We will also develop computational frameworks for analyses of 
     bbqs:title "Interpersonal behavioral synchrony in virtual and in-person dyadic conversation" ;
     bbqs:uses_device_category bid:006caa68-8b24-474f-867f-82a6199a84b1,
         bid:e80e0495-82ff-4d51-995f-36e9349b40fb,
-        bid:f328ad53-2dd2-490f-adf1-40e9cd85b5bd .
+        bid:f328ad53-2dd2-490f-adf1-40e9cd85b5bd ;
+    bbqs:uses_software bid:d38cd5f0-0429-4fc0-a9e3-06039719e581,
+        bid:e611ba01-166e-44ed-8005-979e29dee9ed .
 
 bid:b050adf2-88b1-42e2-912b-2843d5b96854 a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
@@ -5782,6 +5831,13 @@ bid:e0179c68-8fe6-48ca-9140-84a567b5f661 a bbqs:Investigator ;
 bid:e1fcac8e-1f50-4dc8-8f14-f0ee62614861 a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
     bbqs:name "Ueli Rutishauser" .
+
+bid:e611ba01-166e-44ed-8005-979e29dee9ed a bbqs:SoftwareTool ;
+    bbqs:description "Multi-source data streaming and temporal synchronization" ;
+    bbqs:external_url "https://labstreaminglayer.org/"^^xsd:anyURI ;
+    bbqs:language "C++" ;
+    bbqs:name "LabStreamingLayer" ;
+    bbqs:repo_url "https://labstreaminglayer.org/"^^xsd:anyURI .
 
 bid:f2372c9c-91ac-449f-8ae8-182327e93a85 a bbqs:Investigator ;
     bbqs:consortium_role "Principal Investigator (PI)" ;
@@ -5939,7 +5995,8 @@ to inform translational science and ultimately enhance our understanding of huma
     bbqs:uses_device_category bid:006caa68-8b24-474f-867f-82a6199a84b1,
         bid:dac56889-e81e-478e-827d-7f08bb15efd3,
         bid:f328ad53-2dd2-490f-adf1-40e9cd85b5bd,
-        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
+        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 ;
+    bbqs:uses_software bid:4009a1f6-c173-495b-9725-bb51571a3cdf .
 
 bid:1e1fc06b-fe5c-4ec2-9f64-474f98ae31e8 a bbqs:Project ;
     bbqs:abstract """Summary
@@ -6048,6 +6105,13 @@ bid:3161638e-fa1b-4af1-a998-a34139b2a0b1 a bbqs:Investigator ;
     bbqs:member_of_group bid:47cf050c-ab07-42fa-b251-d1fecc7ceb40 ;
     bbqs:name "David Schneider" ;
     bbqs:orcid <https://orcid.org/0000-0002-8945-2024> .
+
+bid:340ce805-e6f8-454a-bb4b-83ef53e0d444 a bbqs:SoftwareTool ;
+    bbqs:description "Multi-animal pose tracking without markers" ;
+    bbqs:external_url "https://sleap.ai/"^^xsd:anyURI ;
+    bbqs:language "Python" ;
+    bbqs:name "SLEAP" ;
+    bbqs:repo_url "https://sleap.ai/"^^xsd:anyURI .
 
 bid:35f57798-cd39-4ec1-a147-3b0ccf9d3608 a bbqs:Project ;
     bbqs:abstract """PROJECT SUMMARY / ABSTRACT
@@ -6161,11 +6225,6 @@ bid:68fe4ee2-5beb-4a6e-ac58-2d31ad350cfd a bbqs:Investigator ;
         "Dynamical systems modeling",
         "Signal processing" .
 
-bid:69aa906c-2a0c-4524-8958-4e1009f96060 a bbqs:ResearchOrganization ;
-    bbqs:members bid:36ba050d-e4f4-470c-a780-eddef3b4bab8,
-        bid:b723b975-9438-4c08-b9b9-404846e31272 ;
-    bbqs:name "National Institute of Neurological Disorders and Stroke" .
-
 bid:bf3493c0-de28-4731-9baf-c976ccc7c484 a bbqs:Project ;
     bbqs:abstract """Project Summary
 The family is the canonical basis of social structure for mammalian species. Families help ensure that offspring
@@ -6219,7 +6278,8 @@ individual brain states and hormone systems on survival strategies.""" ;
     bbqs:studies_species bid:9f227f88-53ba-4c7c-91e7-334641e4b759 ;
     bbqs:title "Neurobehavioral Mechanisms of Social Behavior and Familial Structure" ;
     bbqs:uses_device_category bid:dac56889-e81e-478e-827d-7f08bb15efd3,
-        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
+        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 ;
+    bbqs:uses_software bid:340ce805-e6f8-454a-bb4b-83ef53e0d444 .
 
 bid:cbc8640e-6d05-4872-bf01-6e3f7d89c349 a bbqs:Project ;
     bbqs:abstract """Project summary
@@ -6341,7 +6401,10 @@ activity.""" ;
     bbqs:title "Development of a \"smart aviary\" to probe neural dynamics of complex social behaviors in a gregarious songbird" ;
     bbqs:uses_device_category bid:dac56889-e81e-478e-827d-7f08bb15efd3,
         bid:e80e0495-82ff-4d51-995f-36e9349b40fb,
-        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
+        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 ;
+    bbqs:uses_software bid:340ce805-e6f8-454a-bb4b-83ef53e0d444,
+        bid:4009a1f6-c173-495b-9725-bb51571a3cdf,
+        bid:bea2a223-4980-44da-b8da-807ac4301bc6 .
 
 bid:208980e9-92b9-447e-a2ca-e83bf61db159 a bbqs:ResearchOrganization ;
     bbqs:external_url "https://www.nih.gov"^^xsd:anyURI,
@@ -6355,8 +6418,8 @@ bid:208980e9-92b9-447e-a2ca-e83bf61db159 a bbqs:ResearchOrganization ;
         bid:9eb4af78-4485-4c7b-9179-76d079bde109 ;
     bbqs:name "National Institutes of Health" .
 
-bid:2548a017-fd14-4934-9762-b30d7071821a a bbqs:ResearchOrganization ;
-    bbqs:name "NIH Office of the Director (Common Fund)" .
+bid:292698fe-d705-45ac-a255-3c699228f21a a bbqs:ResearchOrganization ;
+    bbqs:name "Eunice Kennedy Shriver National Institute of Child Health and Human Development" .
 
 bid:797fd7cf-49dc-40a2-811d-aeec94460ead a bbqs:Project ;
     bbqs:abstract """Summary/Abstract
@@ -6410,7 +6473,9 @@ world. For example, the response of the brain to """ ;
     bbqs:uses_device_category bid:006caa68-8b24-474f-867f-82a6199a84b1,
         bid:851882bb-3321-45ed-af75-6ae08836c1fc,
         bid:e2c21bfc-1707-4f6d-aa18-c6db03f53c2d,
-        bid:f328ad53-2dd2-490f-adf1-40e9cd85b5bd .
+        bid:f328ad53-2dd2-490f-adf1-40e9cd85b5bd ;
+    bbqs:uses_software bid:529a7b7d-e25c-4d71-b61a-05733ab55f08,
+        bid:d38cd5f0-0429-4fc0-a9e3-06039719e581 .
 
 bid:a98fe953-d2ad-4770-8c8c-1759f8500c4a a bbqs:Project ;
     bbqs:abstract """PROJECT SUMMARY
@@ -6527,7 +6592,8 @@ psychosocial interventions.""" ;
         bid:e2c21bfc-1707-4f6d-aa18-c6db03f53c2d,
         bid:e9d52180-5701-46ba-b5dc-7fc6fa32233b,
         bid:f328ad53-2dd2-490f-adf1-40e9cd85b5bd,
-        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
+        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 ;
+    bbqs:uses_software bid:4009a1f6-c173-495b-9725-bb51571a3cdf .
 
 bid:f70949e4-d1f6-4364-a940-741c96057bae a bbqs:Project ;
     bbqs:abstract """Project Summary
@@ -6595,7 +6661,11 @@ of determining sources of inattention on individual basis, thus allowing for mor
         bid:dac56889-e81e-478e-827d-7f08bb15efd3,
         bid:e2c21bfc-1707-4f6d-aa18-c6db03f53c2d,
         bid:f328ad53-2dd2-490f-adf1-40e9cd85b5bd,
-        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
+        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 ;
+    bbqs:uses_software bid:e611ba01-166e-44ed-8005-979e29dee9ed .
+
+bid:6db7f54b-3093-42cc-8011-007e7c9012f2 a bbqs:ResearchOrganization ;
+    bbqs:name "National Institute on Aging" .
 
 bid:766331fd-daea-4a31-86c4-589737e533ea a bbqs:ResearchOrganization ;
     bbqs:name "BBQS Consortium" .
@@ -6610,6 +6680,32 @@ bid:829b9463-611f-45d6-bd24-262a5410c325 a bbqs:DeviceCategory ;
     bbqs:schema_org_type "MedicalDevice" ;
     bbqs:typical_use_cases "Diagnostic assessment",
         "Phenotyping" .
+
+bid:a6ed8610-4f99-43cb-b0fa-ed983bfa2f20 a bbqs:ResearchOrganization ;
+    bbqs:members bid:4412f5e5-aba7-49fb-876c-618f59f9b226 ;
+    bbqs:name "National Institute on Deafness and Other Communication Disorders" .
+
+bid:c39b3d7a-4ea4-4711-837c-45cef389b959 a bbqs:ResearchOrganization ;
+    bbqs:name "National Eye Institute" .
+
+bid:c93dcda4-c504-4ca5-a8a5-a62aecf9e841 a bbqs:ResearchOrganization ;
+    bbqs:name "National Center for Complementary and Integrative Health" .
+
+bid:ec41db91-9533-4a3c-8956-8ae3d9030c8c a bbqs:ResearchOrganization ;
+    bbqs:name "National Institute on Alcohol Abuse and Alcoholism" .
+
+bid:f1f7e238-efa6-42a5-b5f2-530e56d6cd35 a bbqs:ResearchOrganization ;
+    bbqs:name "National Institute of Biomedical Imaging and Bioengineering" .
+
+bid:28609b98-6f97-4a46-b875-9f5084f1c7cd a bbqs:ResearchOrganization ;
+    bbqs:members bid:2f334517-3173-4654-987e-dc44e0e94eb2,
+        bid:7745a449-07ce-4762-988e-e355a72b0775,
+        bid:8b45a6d3-febb-4537-9786-69685e36aa6d ;
+    bbqs:name "National Institute of Mental Health" .
+
+bid:32f761ce-6857-451c-9eb7-fc5b8b221449 a bbqs:ResearchOrganization ;
+    bbqs:members bid:24703152-c43b-4f4f-8d73-65f3ef490ff0 ;
+    bbqs:name "National Institute on Drug Abuse" .
 
 bid:8095d361-d12f-4015-86e7-67fced46f2e9 a bbqs:Project ;
     bbqs:abstract """Project Summary
@@ -6650,16 +6746,6 @@ electroencephalographic (iEEG) recordings from DBS""" ;
     bbqs:studies_human true ;
     bbqs:studies_species bid:63464d21-4ef2-4405-a192-4b60e344ff40 ;
     bbqs:title "SMART-DBS: A Symptom-Manipulating, Adaptive and Responsive Therapy for continuous brain-behavioral recording and stimulation" .
-
-bid:9f227f88-53ba-4c7c-91e7-334641e4b759 a bbqs:Species ;
-    bbqs:aliases "Mus musculus",
-        "house mouse",
-        "mice",
-        "mouse",
-        "mus musculus" ;
-    bbqs:common_name "House Mouse" ;
-    bbqs:name "House Mouse" ;
-    bbqs:taxonomy_class "Mammalia" .
 
 bid:1e2423ff-965b-4485-8557-797c1e1dee38 a bbqs:Project ;
     bbqs:abstract """Project Summary
@@ -6709,7 +6795,15 @@ understanding of primate social interactions to date, along with novel generativ
     bbqs:studies_species bid:bef479f9-d7a4-472b-8ff7-eb0b098beb7c ;
     bbqs:title "Toward comprehensive models of naturalistic cooperation and competition in primates" ;
     bbqs:uses_device_category bid:dac56889-e81e-478e-827d-7f08bb15efd3,
-        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
+        bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 ;
+    bbqs:uses_software bid:4009a1f6-c173-495b-9725-bb51571a3cdf .
+
+bid:4009a1f6-c173-495b-9725-bb51571a3cdf a bbqs:SoftwareTool ;
+    bbqs:description "Markerless pose estimation of user-defined body parts across species" ;
+    bbqs:external_url "https://deeplabcut.github.io/DeepLabCut/"^^xsd:anyURI ;
+    bbqs:language "Python" ;
+    bbqs:name "DeepLabCut" ;
+    bbqs:repo_url "https://deeplabcut.github.io/DeepLabCut/"^^xsd:anyURI .
 
 bid:e9d52180-5701-46ba-b5dc-7fc6fa32233b a bbqs:DeviceCategory ;
     bbqs:category_key "neurostimulation" ;
@@ -6723,6 +6817,14 @@ bid:e9d52180-5701-46ba-b5dc-7fc6fa32233b a bbqs:DeviceCategory ;
     bbqs:typical_use_cases "Deep brain stimulation",
         "Responsive neurostimulation" .
 
+bid:2548a017-fd14-4934-9762-b30d7071821a a bbqs:ResearchOrganization ;
+    bbqs:name "NIH Office of the Director (Common Fund)" .
+
+bid:69aa906c-2a0c-4524-8958-4e1009f96060 a bbqs:ResearchOrganization ;
+    bbqs:members bid:36ba050d-e4f4-470c-a780-eddef3b4bab8,
+        bid:b723b975-9438-4c08-b9b9-404846e31272 ;
+    bbqs:name "National Institute of Neurological Disorders and Stroke" .
+
 bid:e80e0495-82ff-4d51-995f-36e9349b40fb a bbqs:DeviceCategory ;
     bbqs:category_key "microphone" ;
     bbqs:description "Audible-range microphones, arrays, and field recorders." ;
@@ -6733,60 +6835,6 @@ bid:e80e0495-82ff-4d51-995f-36e9349b40fb a bbqs:DeviceCategory ;
     bbqs:schema_org_type "MedicalDevice" ;
     bbqs:typical_use_cases "Passive acoustic monitoring",
         "Speech and vocalization capture" .
-
-bid:4a00b65d-6b1b-4385-86c7-9f72c2724152 a bbqs:Project ;
-    bbqs:abstract """SUMMARY
-Understanding the complex relationship between brain activity and behavior is one of the most exciting and
-challenging pursuits in neuroscience. The proposed BBQS AI Resource and Data Coordinating Center
-(BARD.CC) aims to facilitate innovative research in this area by managing, sharing, and harnessing the power
-of vast amounts of data and machine learning resources generated by various projects within the BBQS
-consortium. We will focus on five interrelated aims: 1) Data Management; 2) Data Standards; 3) Machine
-Learning and Artificial Intelligence (ML/AI) Resources; 4) Data Ecosystem; and 5) Dissemination, Training, and
-Coordination. The first aim is to serve as a hub for efficient data curation, management, and sharing. We will
-collaborate with other BBQS projects and coordinate with existing BRAIN data archives to curate and
-harmonize project data. Data management will be handled by a combination of automated data ingestion and
-human oversight, transitioning to a fully automated system over time. We will work with scientists and relevant
-communities to implement robust quality assurance and control solutions. The second aim focuses on
-establishing data standards for novel sensors and multimodal data integration, as informed by the use of
-existing standards and best practices from similar efforts. We will aggregate relevant standards for data and
-metadata, data processing methods, appropriate ontologies, and common data elements, and adapt as
-needed for evolving methodologies. The third aim involves the development and definition of ML/AI resources
-for BBQS. We will evaluate and curate relevant ML/AI models and platforms, aggregating datasets, models,
-and other ML/AI resources from both within and outside the BBQS consortium. These resources will be made
-available to consortium members, with each resource's origin documented and evaluated for performance and
-ethical generation and use. Moreover, all models will be made available through public repositories, allowing
-for widespread access and utilization. The fourth aim involves creating a cloud-based data ecosystem and
-computational platform. We will collaborate with relevant archives and computing facilities to develop a
-computational platform in the cloud. This platform will enable access to and processing of even very large data
-sets with commonly used pipelines and provide a wide range of users, even those with limited resources, with
-computational capability to analyze and visualize data, models, and model outputs. Finally, the fifth aim is
-centered around efficient dissemination, training, and coordination of BBQS research resources. We will
-coordinate data sharing, offer training on relevant topics like neuroinformatics, neuroethics, and ML/AI, and
-maintain a consortium Web portal. Furthermore, center staff will coordinate consortium activities like meetings,
-working groups, and policy and ethics discussions, ensuring smooth and effective operation. In summary,
-BARD.CC aims to catalyze the discovery of valuable insights from intricate relationships between brain activity
-and behavior, which in turn could advance neuroscience and our understanding of the human mind.""" ;
-    bbqs:award_amount 1777333 ;
-    bbqs:description "BBQS AI Resource and Data Coordinating Center (BARD.CC)" ;
-    bbqs:external_url "https://reporter.nih.gov/project-details/U24DA064429"^^xsd:anyURI ;
-    bbqs:fiscal_year 2026 ;
-    bbqs:grant_number "U24DA064429" ;
-    bbqs:keywords "BARD.CC",
-        "BrainKB",
-        "Data Coordinating Center",
-        "Federated ML",
-        "Infrastructure" ;
-    bbqs:mechanism "U24" ;
-    bbqs:name "U24DA064429" ;
-    bbqs:nih_link "https://reporter.nih.gov/project-details/U24DA064429"^^xsd:anyURI ;
-    bbqs:onboarding_status "not_started" ;
-    bbqs:produced bid:276aa727-0539-4f2b-9fa0-c0b86a868876,
-        bid:2a2ae141-5d5c-464a-809f-1e3a19a81293,
-        bid:59585a8a-8f7e-4f02-af19-c40c797d9ddf ;
-    bbqs:reporter_project_num "5U24DA064429-03" ;
-    bbqs:studies_human true ;
-    bbqs:study_scope "All Species" ;
-    bbqs:title "BBQS AI Resource and Data Coordinating Center (BARD.CC)" .
 
 bid:df28e74c-eeb6-40e2-a5e4-a9220ad7c540 a bbqs:Project ;
     bbqs:abstract """PROJECT SUMMARY
@@ -6846,6 +6894,60 @@ objectives of transforming our understanding of the link between brain and behav
         bid:dac56889-e81e-478e-827d-7f08bb15efd3,
         bid:ffee4fa8-d435-43e4-8c3d-9c4570b54ab0 .
 
+bid:4a00b65d-6b1b-4385-86c7-9f72c2724152 a bbqs:Project ;
+    bbqs:abstract """SUMMARY
+Understanding the complex relationship between brain activity and behavior is one of the most exciting and
+challenging pursuits in neuroscience. The proposed BBQS AI Resource and Data Coordinating Center
+(BARD.CC) aims to facilitate innovative research in this area by managing, sharing, and harnessing the power
+of vast amounts of data and machine learning resources generated by various projects within the BBQS
+consortium. We will focus on five interrelated aims: 1) Data Management; 2) Data Standards; 3) Machine
+Learning and Artificial Intelligence (ML/AI) Resources; 4) Data Ecosystem; and 5) Dissemination, Training, and
+Coordination. The first aim is to serve as a hub for efficient data curation, management, and sharing. We will
+collaborate with other BBQS projects and coordinate with existing BRAIN data archives to curate and
+harmonize project data. Data management will be handled by a combination of automated data ingestion and
+human oversight, transitioning to a fully automated system over time. We will work with scientists and relevant
+communities to implement robust quality assurance and control solutions. The second aim focuses on
+establishing data standards for novel sensors and multimodal data integration, as informed by the use of
+existing standards and best practices from similar efforts. We will aggregate relevant standards for data and
+metadata, data processing methods, appropriate ontologies, and common data elements, and adapt as
+needed for evolving methodologies. The third aim involves the development and definition of ML/AI resources
+for BBQS. We will evaluate and curate relevant ML/AI models and platforms, aggregating datasets, models,
+and other ML/AI resources from both within and outside the BBQS consortium. These resources will be made
+available to consortium members, with each resource's origin documented and evaluated for performance and
+ethical generation and use. Moreover, all models will be made available through public repositories, allowing
+for widespread access and utilization. The fourth aim involves creating a cloud-based data ecosystem and
+computational platform. We will collaborate with relevant archives and computing facilities to develop a
+computational platform in the cloud. This platform will enable access to and processing of even very large data
+sets with commonly used pipelines and provide a wide range of users, even those with limited resources, with
+computational capability to analyze and visualize data, models, and model outputs. Finally, the fifth aim is
+centered around efficient dissemination, training, and coordination of BBQS research resources. We will
+coordinate data sharing, offer training on relevant topics like neuroinformatics, neuroethics, and ML/AI, and
+maintain a consortium Web portal. Furthermore, center staff will coordinate consortium activities like meetings,
+working groups, and policy and ethics discussions, ensuring smooth and effective operation. In summary,
+BARD.CC aims to catalyze the discovery of valuable insights from intricate relationships between brain activity
+and behavior, which in turn could advance neuroscience and our understanding of the human mind.""" ;
+    bbqs:award_amount 1777333 ;
+    bbqs:description "BBQS AI Resource and Data Coordinating Center (BARD.CC)" ;
+    bbqs:external_url "https://reporter.nih.gov/project-details/U24DA064429"^^xsd:anyURI ;
+    bbqs:fiscal_year 2026 ;
+    bbqs:grant_number "U24DA064429" ;
+    bbqs:keywords "BARD.CC",
+        "BrainKB",
+        "Data Coordinating Center",
+        "Federated ML",
+        "Infrastructure" ;
+    bbqs:mechanism "U24" ;
+    bbqs:name "U24DA064429" ;
+    bbqs:nih_link "https://reporter.nih.gov/project-details/U24DA064429"^^xsd:anyURI ;
+    bbqs:onboarding_status "not_started" ;
+    bbqs:produced bid:276aa727-0539-4f2b-9fa0-c0b86a868876,
+        bid:2a2ae141-5d5c-464a-809f-1e3a19a81293,
+        bid:59585a8a-8f7e-4f02-af19-c40c797d9ddf ;
+    bbqs:reporter_project_num "5U24DA064429-03" ;
+    bbqs:studies_human true ;
+    bbqs:study_scope "All Species" ;
+    bbqs:title "BBQS AI Resource and Data Coordinating Center (BARD.CC)" .
+
 bid:63464d21-4ef2-4405-a192-4b60e344ff40 a bbqs:Species ;
     bbqs:aliases "Homo sapiens",
         "homo sapiens",
@@ -6855,6 +6957,16 @@ bid:63464d21-4ef2-4405-a192-4b60e344ff40 a bbqs:Species ;
         "humans (pediatric)" ;
     bbqs:common_name "Human" ;
     bbqs:name "Human" ;
+    bbqs:taxonomy_class "Mammalia" .
+
+bid:9f227f88-53ba-4c7c-91e7-334641e4b759 a bbqs:Species ;
+    bbqs:aliases "Mus musculus",
+        "house mouse",
+        "mice",
+        "mouse",
+        "mus musculus" ;
+    bbqs:common_name "House Mouse" ;
+    bbqs:name "House Mouse" ;
     bbqs:taxonomy_class "Mammalia" .
 
 bid:e2c21bfc-1707-4f6d-aa18-c6db03f53c2d a bbqs:DeviceCategory ;

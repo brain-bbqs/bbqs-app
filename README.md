@@ -68,7 +68,7 @@ To serve it on a public URL for a claude.ai connector, see [On a public URL](kg/
 ### Benchmark
 
 <!-- kg-mcp-benchmark:start -->
-Graph: 653 nodes, 973 links, export of 2026-11-18. Server 2.0.0.
+Graph: 654 nodes, 1073 links, export of 2026-12-08. Server 2.0.0.
 
 | | Result |
 |---|---|
@@ -76,12 +76,44 @@ Graph: 653 nodes, 973 links, export of 2026-11-18. Server 2.0.0.
 | Those 34, asked as SPARQL through the server: same rows as the export queried directly | **34 of 34** |
 | Those 34, asked without SPARQL through the graph tools: same rows again | **34 of 34** |
 | The other 8 (3 need the full export, 5 find none in this export): no rows either way | **8 of 8** |
-| Hide a real tie: the hidden end is among the first ten `find_related` lists after the start's direct ties (1,696 cases) | **67%** (68% looking up to 8 links) |
-| The same for `get_neighbors`, which lists by distance alone | 50% (52% walking through hubs) |
-| Strengths equal to a slow second version of the rule, exactly | **581 of 581** starting nodes |
-| A `find_related` call (median; 95th percentile) | 12 ms; 21 ms |
-| A `find_paths` call | 9 ms; 22 ms |
-| A `find_related` reply (median; largest of the 117 timed) | 13.9 kB; 18.4 kB |
+| Hide a real tie: the hidden end is among the first ten `find_related` lists after the start's direct ties (1,868 cases) | **69%** (70% looking up to 8 links) |
+| The same for `get_neighbors`, which lists by distance alone | 54% (56% walking through hubs) |
+| Strengths equal to a slow second version of the rule, exactly | **604 of 604** starting nodes |
+| A `find_related` call (median; 95th percentile) | 9 ms; 11 ms |
+| A `find_paths` call | 5 ms; 12 ms |
+| A `find_related` reply (median; largest of the 121 timed) | 15.9 kB; 19.2 kB |
+
+The same 1,868 cases, rule against rule. Every rule scores the same candidates (the nodes of the hidden end's type that the start is not tied to) and lists the ones it has something to say about, best first; where it cannot tell candidates apart they share the places. ± is 1.96 standard errors, leaving out one tie at a time.
+
+| Rule | Hidden end in its first ten | `find_related`'s rule ahead by | Mean of 1/place |
+|---|---|---|---|
+| **Nearest first, then strongest** (`find_related`) | **70% ± 2.2** | — | 0.563 |
+| Nearest first (`get_neighbors`) | 52% ± 1.9 | 17.8 ± 1.7 points | 0.333 |
+| Resource allocation (Zhou, Lü & Zhang 2009) | 2% ± 0.8 | 68.3 ± 2.3 points | 0.014 |
+| Adamic-Adar (Adamic & Adar 2003) | 2% ± 0.8 | 68.3 ± 2.3 points | 0.014 |
+| Common neighbors (Newman 2001) | 2% ± 0.8 | 68.3 ± 2.3 points | 0.014 |
+| Jaccard (Jaccard 1901) | 2% ± 0.8 | 68.3 ± 2.3 points | 0.014 |
+| Three-link paths (L3) (Kovács et al. 2019) | 68% ± 2.3 | 2.4 ± 0.9 points | 0.553 |
+| Katz (Katz 1953) | 63% ± 2.2 | 7.0 ± 1.3 points | 0.501 |
+| Random walk with restart (Tong, Faloutsos & Pan 2006) | 69% ± 2.2 | 1.0 ± 0.6 points | 0.545 |
+| Most linked first (Barabási & Albert 1999) | 47% ± 2.1 | 23.0 ± 2.4 points | 0.302 |
+| Any order | 37% ± 1.2 | 32.8 ± 2.4 points | 0.186 |
+
+Two links out, `find_related`'s order is the resource allocation index's: in 30 of the 30 cases with the hidden end two links away, both put it in the same place.
+
+<details><summary>The same, by how far away the hidden end is once its tie is hidden</summary>
+
+| Hidden end | Cases | **Nearest first, then strongest** (`find_related`) | Nearest first (`get_neighbors`) | Resource allocation | Adamic-Adar | Common neighbors | Jaccard | Three-link paths (L3) | Katz | Random walk with restart | Most linked first | Any order |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 links away | 30 | 100% | 100% | 100% | 100% | 100% | 100% | 63% | 100% | 100% | 16% | 23% |
+| 3 links away | 1,492 | 84% | 62% | 0% | 0% | 0% | 0% | 83% | 76% | 83% | 54% | 40% |
+| 4 links away | 4 | 76% | 60% | 0% | 0% | 0% | 0% | 0% | 75% | 75% | 50% | 55% |
+| 5 or more links away | 42 | 36% | 33% | 0% | 0% | 0% | 0% | 0% | 31% | 31% | 33% | 31% |
+| no route to it | 300 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 15% | 27% |
+
+What each rule counts: *Nearest first, then strongest (`find_related`)*: find_related's order: fewest links away first, then the strength the first wave of spreading activation brings (each node on the way dividing among its neighbors). *Nearest first (`get_neighbors`)*: get_neighbors' order: fewest links away first, and nothing to tell equals apart. *Resource allocation*: the neighbors the two share, each counting 1 over its number of neighbors. *Adamic-Adar*: the neighbors the two share, each counting 1 over the logarithm of its number of neighbors. *Common neighbors*: how many neighbors the two share. *Jaccard*: the neighbors the two share, as a part of all the neighbors either has. *Three-link paths (L3)*: the routes of three links between the two, each counting 1 over the square root of its two middle nodes' numbers of neighbors, multiplied. *Katz*: every walk between the two, a walk of n links counting 0.005 to the power n (walks of up to 8 links). *Random walk with restart*: where a walker from the start is found in the long run, when at every step it goes back to the start with chance 0.15. *Most linked first*: the candidates with the most links first, whatever the start (preferential attachment). *Any order*: no rule at all: the candidates in any order.
+
+</details>
 
 <details><summary>All 42 questions, both ways</summary>
 
@@ -109,13 +141,13 @@ Graph: 653 nodes, 973 links, export of 2026-11-18. Server 2.0.0.
 | CQ20 | Which investigators are on more than one project, and which projects? | 7 | same | same | from each project, its people; keep those on more than one |
 | CQ21 | Which investigators have no ORCID recorded? | 134 | same | same | list the investigators; keep those with no ORCID |
 | CQ22 | Which organization is each investigator tied to, directly or through a project? | 168 | same | same | from each person, their organization, and their projects' organizations |
-| CQ23 | Who is in each working group, and on which projects are they? | 272 | same | same | from each working group, its members; from each member, their projects |
+| CQ23 | Who is in each working group, and on which projects are they? | 273 | same | same | from each working group, its members; from each member, their projects |
 | CQ24 | Which investigators hold more than one kind of role? *(none in this export)* | 0 | none | none | from each project, its people and the role on each link |
 | CQ25 | Which projects study the house mouse, whichever of its names is used? | 14 | same | same | find the species by any of its names; from it, its projects |
 | CQ26 | How many projects study each species? | 13 | same | same | from each project, its species; count the projects per species |
 | CQ27 | Which projects name a species in free text that is not resolved to a species node? *(none in this export)* | 0 | none | none | list the projects' species claims that no species node matches |
 | CQ28 | How many publications, datasets, tools and models did each project produce? | 33 | same | same | from each project, count what it produced, by type |
-| CQ29 | How many publications came out of each investigator's projects, and which projects? | 83 | same | same | from each project, its people and its publications |
+| CQ29 | How many publications came out of each investigator's projects, and which projects? | 84 | same | same | from each project, its people and its publications |
 | CQ30 | Which produced datasets have no provenance recorded? *(needs the full export)* | 0 | none | none | list the datasets; keep the produced ones no provenance record names |
 | CQ31 | Which benchmarks is each ML model evaluated by, and which project produced it? *(none in this export)* | 0 | none | none | from each model, its benchmarks and the project that produced it |
 | CQ32 | How many members does each organization have? | 59 | same | same | from each organization, count the members one link away |

@@ -16,7 +16,7 @@ This table is the running status of the whole effort, updated as each phase land
 | 0 | Foundations & decisions — consistency-not-enrichment; LinkML master = source of truth; `resources` spine = node backbone; SHACL-first then OWL; Project=Grant; ontology alignments chosen | — | **done** |
 | 1 | Schema authored — `bbqs.linkml.yaml`, DB-grounded, 31 classes, Marr stubbed | — | **done** (v0.3 — keep-list from #397: schema hygiene + `Algorithm`; `title`/DANDI kept, device/SOSA deferred) |
 | 2 | Consistency invariants — the catalogue below; RED/GREEN fixtures; schema↔DB drift guards | — | **done** (21 shapes + the `kg-*` guards; on the anon export 16 shapes have data to check — see [QA](#quality-evaluation)) |
-| 3 | Exporter — `resources` spine → instance TTL; grants⋈projects; ProjectRole; `species_aliases` resolver; `field_provenance`→PROV | **A** | **done**: 5,039 triples, 868 links of ten kinds; 189 of 808 nodes (23%) still isolated, mostly records with nothing to link to (#421) |
+| 3 | Exporter — `resources` spine → instance TTL; grants⋈projects; ProjectRole; `species_aliases` resolver; `field_provenance`→PROV | **A** | **done**: 5,470 triples, 1,151 links of sixteen kinds; 51 of 760 nodes (7%) still isolated, each with what settles it in `20261208120000_link_isolated_nodes_2` (#421) |
 | 4 | Generate OWL + boilerplate SHACL from the LinkML (`gen-owl`/`gen-shacl`) | **B** | **done**, with a gap: generated SHACL uses `slot_uri` IRIs the export doesn't, so it targets nothing (#422); `disjoint_with` → `owl:disjointWith` didn't emit |
 | 5 | Backfill migration — extend `resource_type` + add `resource_id` (species/devices/working-groups/funding/events/orgs/pubs) | **C** | **in progress** (backfill landed via #386; exporter now spine-sources every entity and the `project` double-node is resolved; the orphan spine rows were deleted by `20261116150000`; remaining: `types.ts` regen → promote the 6 enum values; no insert trigger, see [Not yet built](#not-yet-built)) |
 | QA | Quality evaluation — the six [QA steps](#qa-steps): competency questions, structure, conformance, consistency, accuracy, coverage | — | **in progress** (steps 1, 2 and shape coverage live in `quality.py`, #420; 3 → #422; 5 and 6 planned) |
@@ -507,12 +507,12 @@ in the sitemap or navigation), but anyone with the link can open it, so it only 
 anon view. The data is live, but the exporter and quality code come from `main`: a change on `dev`
 shows up after `dev` → `main`.
 
-**Latest run (anon export, 2026-11-18, after `20261116150000_link_isolated_nodes`, `20261117160000_funding_call_expiration_dates` and `20261117170000_public_job_posters`):**
+**Latest run (anon export, 2026-12-08; since 2026-11-18 the exporter also writes a call's funders, a project's software and a dataset's species):**
 
 | Measure | Result |
 |---|---|
-| Structure | 758 nodes, 1,050 links. **73 isolated (10%)**, in 101 connected pieces (largest 575). Links: `member_of_group` 268, `members` 165, `on_project` 128, `uses_device_category` 127, `held_by` 126, `produced` 90, `part_of_org` 36, `device_category` 35, `manufacturer` 35, `studies_species` 32, `funded_datasets` 5, `posted_by` 2, `evaluates` 1 (the last two and one `produced` are new: the job posters, and the two curated `resource_links`). On 2026-11-17 it was 76 isolated; on 2026-11-04 it was 189 of 808 isolated (23%); on 2026-09-30, 453 of 693 (65%), with only the last four kinds. |
-| Competency questions | **36 of 42 answered** as the KG gate counts: 34 return rows and 2 "which ... has no ..." questions (CQ27, CQ42) find none missing. New in this export: CQ37 (who posted each job) and CQ39 (calls expiring in the window, now that their dates are filled). 3 need what anon can't read, provenance (CQ19, CQ30, CQ40); CQ24 and CQ31 find nothing in this export, and CQ36 nothing yet: the live `public_jobs` view gave anon no rows, so no job carries a `job_type` (see [Jobs](#jobs)). |
+| Structure | 760 nodes, 1,151 links. **51 isolated (7%)**, in 75 connected pieces (largest 592). Links: `member_of_group` 269, `members` 165, `on_project` 129, `held_by` 127, `uses_device_category` 127, `produced` 90, `funding_org` 70, `part_of_org` 36, `device_category` 35, `manufacturer` 35, `studies_species` 32, `uses_software` 21, `dataset_species` 7, `funded_datasets` 5, `posted_by` 2, `evaluates` 1 (`funding_org`, `uses_software` and `dataset_species` are new since 2026-11-18: the organizations behind a call, the software a project uses, and the species a dataset's own DANDI record names, which alone took six EMBER datasets off the isolated list). What settles each of the 51 is the last block of `20261208120000_link_isolated_nodes_2` (state-report). On 2026-11-18 it was 73 of 758 isolated; on 2026-11-17, 76; on 2026-11-04, 189 of 808 (23%); on 2026-09-30, 453 of 693 (65%). |
+| Competency questions | **36 of 42 answered** as the KG gate counts: 34 return rows and 2 "which ... has no ..." questions (CQ27, CQ42) find none missing. CQ37 (who posted each job) and CQ39 (calls expiring in the window) have rows since 2026-11-18. 3 need what anon can't read, provenance (CQ19, CQ30, CQ40); CQ24 and CQ31 find nothing in this export, and CQ36 nothing yet: the live `public_jobs` view gave anon no rows, so no job carries a `job_type` (see [Jobs](#jobs)). |
 | Shape coverage | **16 of 21 shapes have data to check** (12 of 16 before #21-#25; 7 on 2026-09-30). Of the other 5, four need what anon can't read, `email` (#15) and provenance (#12, #18, #19), and #25 has no `revision_of` link to check before the export after `20261117181500`. |
 | Possible duplicates | **0** (14 on 2026-11-04, all removed by `20261116150000_link_isolated_nodes`), with a call's FON and a project's grant number now compared too, and a call's notice page as a signal (a shared URL alone is advisory: 0). Not counted, as no key or check sees other wording: the two Stony Brook organization nodes, a known duplicate to merge. 5 preprint + published pairs are not linked yet: `20261117181500_prevent_duplicates` links them (`revision_of`) once applied, and the gate fails if more appear. |
 | Violations | 0. On 2026-11-18 the export had one, #4 `ProjectRoleTokenShape` (issue #283): a curator had chosen `collaborator`, which the roster screens offer but `normalize_grant_role` did not list. It is a project role since `20261118140000_role_vocabulary_collaborator`, and `tests/guards/role-ui-vocabulary` now holds every role menu to the function. Plus 147 warnings from #17 (author ORCIDs outside BBQS), which are reported but don't fail the gate. |
@@ -563,13 +563,21 @@ node, every column a slot, every edge table a set of links, and DB → KG → DB
 `python kg/roundtrip.py <fresh export>` measures it cell by cell, with no mapping spec to trust.
 Run it on a fresh export: an older file makes every value edited since look dropped.
 
-**2026-11-04, anon, fresh export: 4,505 of 6,283 fact cells carried (71.7%)**; 73.6% on 2026-10-21 and 63% on 2026-09-30. The dip is the 20 dandisets rows added 2026-11-03, a table the graph carries at 23%; no table's own rate fell by more than a point. A
+**2026-12-08, anon, fresh export: 4,374 of 5,910 fact cells carried (74.0%)**; 71.7% on 2026-11-04,
+73.6% on 2026-10-21 and 63% on 2026-09-30. A row a curator hid (`dandisets.hidden`, 34 of the 55
+rows since the first isolated-nodes pass) is left out of the site and the graph on purpose, so it is
+counted as hidden, not as cells the graph dropped (`HIDEABLE`); counted as dropped, the figure would
+be 68.9%. `investigators_public` shows `onboarded` to anon again: 248 cells the export does not
+carry, which is why that table reads 75% where it read 99%; no cell it carried before was lost. A
 cell the exporter writes as a link (`working_groups` → `member_of_group`, an ORCID → its orcid.org IRI)
-counts as carried when the linked node's name, or the IRI's id, equals the value.
+counts as carried when the linked node's name, or the IRI's id, equals the value. A DANDI species
+(`dandisets.species`, "Mus musculus - House mouse") counts as carried when its `dataset_species` link
+reaches a species node that answers to the whole value or to one half, without regard to case: the
+forms the exporter tries (`RESOLVED_FORMS`). 7 of its 8 cells are; the eighth is "Unidentified".
 
 | Carried in full | Mostly carried | Largely dropped | Not in the graph at all |
 |---|---|---|---|
-| `grants`, `grant_investigators`, `organizations`; nearly: `investigators_public` 99%, `software_tools` 99% | `device_manufacturers` 95%, `resources` 80% (`metadata`), `projects` 71%, `device_categories` 67%, `funding_opportunities` 66%, `publications` 62% (authors, citations, keywords) | `announcements` 43%, `species` 41% (order/family/genus), `device_models` 27%, `dandisets` 23% | — |
+| `grants`, `grant_investigators`, `organizations`, `device_categories`; nearly: `software_tools` 99% | `device_manufacturers` 95%, `resources` 79% (`metadata`), `projects` 76%, `investigators_public` 75% (`onboarded`), `funding_opportunities` 67%, `publications` 62% (authors, citations, keywords) | `device_models` 56%, `announcements` 43%, `species` 41% (order/family/genus), `dandisets` 22% (of the rows not hidden) | — |
 
 The join tables (`investigator_organizations`, `project_publications`, `grant_dandisets`) are now
 written as links (`members` 95, `produced` 89, `funded_datasets` 2). `roundtrip.py` counts
@@ -892,9 +900,22 @@ wave of spreading activation, because that is the theory that is about networks 
 Whether it earns its place is measured, and the measure runs with the tests: hide one real tie,
 start from one of its ends, ask for nodes of the hidden end's type, and see whether the hidden end
 is among the first ten listed after the ones the start is still linked to directly (those come
-first in either tool, and are not news). `find_related` has it there 62% of the time (65% when
-asked to look up to eight links away). `get_neighbors`, asked for the same type, 45 to 47%. That shows strength is worth
-having over distance alone. It does not defend the details of the rule: the hand-worked tests do.
+first in either tool, and are not news). On the export of 2026-12-08 (1,868 cases) `find_related`
+has it there 69% of the time (70% when asked to look up to eight links away); `get_neighbors`, asked
+for the same type, 54% (56% walking through hubs). That shows strength is worth having over distance
+alone. It does not defend the details of the rule: the hand-worked tests do.
+
+The same cases also score the rules link prediction is usually measured with
+(`kg/bench_mcp_server.py`, the table in the [README](../README.md#benchmark); the Inspector's
+Traversals tab draws them). Resource allocation, Adamic-Adar, common neighbors and Jaccard count
+shared neighbors, so they place the hidden end only when it is two links away once its tie is
+hidden: 30 of the 1,868 cases. There they do as well as `find_related`, which orders those 30
+exactly as resource allocation does, and the test suite checks the two equal, fraction for fraction,
+at every node two links out of each start the measure tries (31,664 nodes). Three links out, where 1,492 of the cases are, they have
+nothing to count. The rules that walk farther come close: a random walk with restart (Tong,
+Faloutsos & Pan 2006) 69%, three-link paths (L3, Kovács et al. 2019) 68%, Katz (1953) 63%, against
+`find_related`'s 70%: behind it by 1.0, 2.4 and 7.0 points, each more than its margin (0.6, 0.9 and
+1.3, jackknife over the ties). Listing the most linked first scores 47%, any order 37%.
 
 Sources: Quillian (1967), *Behavioral Science* 12, 410-430, where a connection between two
 concepts is found where the waves from each meet. Collins & Quillian (1969), *J. Verbal Learning

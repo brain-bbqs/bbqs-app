@@ -195,6 +195,38 @@ FUNDER_TABLES = {
 }
 
 
+# dandisets.species: the species a dataset's own DANDI record names, written the way DANDI writes it
+# ("<scientific name> - <common name>"), which is no species row's name as a whole.
+MOUSE, FLY, DS_MOUSE, DS_TWO, DS_UNKNOWN, DS_PLAIN = (uid(n) for n in range(101, 107))
+DATASET_SPECIES_TABLES = {
+    "resources": RESOURCES + [
+        {"id": MOUSE, "resource_type": "species", "name": "House Mouse"},
+        {"id": FLY, "resource_type": "species", "name": "Fruit Fly"},
+        {"id": DS_MOUSE, "resource_type": "dataset", "name": "Open field videos"},
+        {"id": DS_TWO, "resource_type": "dataset", "name": "Two species, one of them twice"},
+        {"id": DS_UNKNOWN, "resource_type": "dataset", "name": "A species the record does not identify"},
+        {"id": DS_PLAIN, "resource_type": "dataset", "name": "A record with no species"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "species": [{"id": uid(111), "resource_id": MOUSE, "name": "Mouse", "common_name": "House Mouse"},
+                {"id": uid(112), "resource_id": FLY, "name": "Drosophila", "common_name": "Fruit Fly"}],
+    "species_aliases": [{"alias": "mus musculus", "canonical": "Mus musculus", "kind": "taxon", "common_name": "house mouse"},
+                        {"alias": "mouse", "canonical": "Mus musculus", "kind": "taxon", "common_name": "house mouse"}],
+    "dandisets": [
+        {"id": uid(121), "resource_id": DS_MOUSE, "dandiset_id": "000901", "name": "Open field videos",
+         "species": ["Mus musculus - House mouse"]},
+        {"id": uid(122), "resource_id": DS_TWO, "dandiset_id": "000902", "name": "Two species, one of them twice",
+         "species": ["Drosophila melanogaster - Fruit fly", "House mouse", "Mus musculus - House mouse"]},
+        {"id": uid(123), "resource_id": DS_UNKNOWN, "dandiset_id": "000903", "name": "A species the record does not identify",
+         "species": ["Unidentified"]},
+        {"id": uid(124), "resource_id": DS_PLAIN, "dandiset_id": "000904", "name": "A record with no species", "species": None},
+        {"id": uid(125), "resource_id": None, "dandiset_id": "000905", "name": "A hidden upload (no node)",
+         "species": ["Mus musculus - House mouse"], "hidden": True},
+    ],
+}
+
+
 class FakePostgrest:
     """GET <url>/rest/v1/<table>?select=... -> the rows given for that table, [] for any other.
     A table in `missing` answers as PostgREST does for one that does not exist (`code` 42P01, or
@@ -589,6 +621,54 @@ class FundersAndSoftware(unittest.TestCase):
         for slot in ("funding_org", "uses_software"):
             self.assertRegex(schema, rf"(?m)^  {slot}:\s")
             self.assertIn(f"bbqs:{slot} a owl:ObjectProperty", owl)
+
+
+class WhatADatasetIsAbout(unittest.TestCase):
+    """dandisets.species: the species a dataset's own DANDI record names. Six EMBER datasets carried
+    nothing else, so they had no link at all although the mirror row said what they are about."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=DATASET_SPECIES_TABLES)
+
+    def test_the_species_on_the_record_is_a_link_to_the_species_node(self):
+        self.assertEqual(objects(self.g, DS_MOUSE, "dataset_species"), {BID[MOUSE]})
+        self.assertIn((BID[MOUSE], RDF.type, BBQS.Species), self.g)
+
+    def test_each_half_of_the_way_dandi_writes_it_is_tried(self):
+        # "Drosophila melanogaster - Fruit fly": no alias knows the scientific name here, the common name is a row's
+        self.assertEqual(objects(self.g, DS_TWO, "dataset_species"), {BID[FLY], BID[MOUSE]})
+
+    def test_a_value_that_names_no_species_is_not_written_and_is_counted(self):
+        self.assertEqual(objects(self.g, DS_UNKNOWN, "dataset_species"), set())
+        self.assertEqual(set(self.g.predicate_objects(BID[DS_UNKNOWN])) & {(BBQS.dataset_species, Literal("Unidentified"))}, set())
+        self.assertIn("dataset_species links (dandisets.species): 3", self.said)
+        self.assertIn("1 value(s) that name no species node (not written): 000903 'Unidentified'", self.said)
+
+    def test_a_record_with_no_species_and_a_hidden_upload_write_nothing(self):
+        self.assertEqual(objects(self.g, DS_PLAIN, "dataset_species"), set())
+        self.assertEqual(len(set(self.g.subject_objects(BBQS.dataset_species))), 3)
+
+    def test_the_round_trip_counts_a_linked_species_as_carried(self):
+        # The same forms the exporter tries, so the measure agrees with what was written: 000901 and
+        # 000902 are carried (every value of 000902 resolves), 000903 names no species. 000905 is
+        # hidden, so it has no node on purpose: counted as hidden, not as cells the graph dropped.
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bbqs.ttl"
+            self.g.serialize(destination=str(path), format="turtle")
+            env = {"SUPABASE_URL": "https://stand-in.invalid", "SUPABASE_KEY": "anon-key"}
+            with mock.patch("urllib.request.urlopen", FakePostgrest(DATASET_SPECIES_TABLES)), \
+                    mock.patch.dict(os.environ, env), contextlib.redirect_stderr(io.StringIO()):
+                table = RoundTrip(path).table("dandisets")
+        species = table["columns"]["species"]
+        self.assertEqual((table["rows"], table["hidden"], table["noded"]), (5, 1, 4))
+        self.assertEqual((species["cells"], species["carried"], species["examples"]), (3, 2, ["['Unidentified']"]))
+
+    def test_the_schema_declares_the_link(self):
+        schema = (Path(__file__).resolve().parent / "bbqs.linkml.yaml").read_text(encoding="utf8")
+        owl = (Path(__file__).resolve().parent / "bbqs.owl.ttl").read_text(encoding="utf8")
+        self.assertRegex(schema, r"(?m)^  dataset_species:\s.*range: Species")
+        self.assertIn("bbqs:dataset_species a owl:ObjectProperty", owl)
 
 
 class TheQuestionsReadWhatTheExporterWrites(unittest.TestCase):

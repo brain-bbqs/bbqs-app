@@ -49,6 +49,17 @@ TABLES = ["resources", "grants", "projects", "grant_investigators", "investigato
 LINKS = {
     "resource_links": lambda r: (BID[r["subject_id"]], BBQS[r["predicate"]], BID[r["object_id"]]),
 }
+# Tables whose rows a curator can hide (`hidden`, with a reason): a hidden row is left out of the site
+# and the graph on purpose, so it is counted as hidden, not as a row whose cells the graph dropped.
+HIDEABLE = {"dandisets"}
+# (table, column) -> (the predicate the exporter links the value by, the forms it tries). DANDI writes
+# a species as "<scientific name> - <common name>" ("Mus musculus - House mouse"), no species row's
+# name as a whole, so the exporter tries the whole value and then each half, without regard to case.
+# The cell is carried when a node linked by that predicate answers to one of those forms.
+RESOLVED_FORMS = {
+    ("dandisets", "species"): (BBQS.dataset_species,
+                               lambda v: [v] + [half.strip() for half in v.split(" - ") if half.strip()]),
+}
 
 
 def cell_values(v):
@@ -115,8 +126,11 @@ class RoundTrip:
                     "pct": round(100 * carried / len(links), 1),
                     "examples": [str(r)[:120] for r, t in zip(rows, links) if t not in self.g][:2]}
         cols = defaultdict(lambda: {"cells": 0, "carried": 0, "examples": []})
-        noded = 0
+        noded = hidden = 0
         for r in rows:
+            if name in HIDEABLE and r.get("hidden") is True:
+                hidden += 1
+                continue
             n = self.node_for(name, r)
             has = n is not None and n in self.nodes
             noded += has
@@ -131,7 +145,14 @@ class RoundTrip:
                     continue
                 col = cols[c]
                 col["cells"] += 1
-                if has and all(x in have for x in vals):
+                if (name, c) in RESOLVED_FORMS and has:
+                    pred, forms = RESOLVED_FORMS[(name, c)]
+                    answers = {str(label).strip().casefold() for o in self.g.objects(n, pred)
+                               for p2 in (BBQS.name, BBQS.common_name, BBQS.aliases) for label in self.g.objects(o, p2)}
+                    is_carried = all(any(f.casefold() in answers for f in forms(x)) for x in vals)
+                else:
+                    is_carried = has and all(x in have for x in vals)
+                if is_carried:
                     col["carried"] += 1
                 elif len(col["examples"]) < 2:
                     col["examples"].append(str(v)[:80])
@@ -140,8 +161,8 @@ class RoundTrip:
                    for c, d in sorted(cols.items())}
         cells = sum(d["cells"] for d in columns.values())
         carried = sum(d["carried"] for d in columns.values())
-        return {"table": name, "readable": True, "rows": len(rows), "noded": noded,
-                "cells": cells, "carried": carried, "pct": round(100 * carried / cells, 1) if cells else None,
+        return {"table": name, "readable": True, "rows": len(rows), **({"hidden": hidden} if name in HIDEABLE else {}),
+                "noded": noded, "cells": cells, "carried": carried, "pct": round(100 * carried / cells, 1) if cells else None,
                 "columns": columns}
 
     def report(self) -> dict:
@@ -178,7 +199,8 @@ def main(data_file, json_path):
                        f"{str(t['pct']) + '%':>6}  carried as links")
             continue
         dropped = [c for c, d in t["columns"].items() if d["pct"] < 100]
-        click.echo(f"{t['table']:28} rows {t['rows']:>4}  noded {t['noded']:>4}  cells {t['carried']:>5}/{t['cells']:<5} "
+        hid = f"  hidden {t['hidden']:>3}" if t.get("hidden") else ""
+        click.echo(f"{t['table']:28} rows {t['rows']:>4}{hid}  noded {t['noded']:>4}  cells {t['carried']:>5}/{t['cells']:<5} "
                    f"{str(t['pct']) + '%':>6}  dropped/partial: {', '.join(dropped) if dropped else '-'}")
 
 
