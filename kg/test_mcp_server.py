@@ -3240,6 +3240,49 @@ class TheBenchmark(unittest.TestCase):
         self.assertIn("REPORT.traversals", template)
         self.assertIn("traversals: renderTraversals", template)
 
+    def test_the_isolated_list_says_what_settles_each_node(self):
+        # kg/isolated_plan.json says who settles each isolated node; kg/quality.py pairs it with the
+        # nodes isolated in the export it measures. A node that has gained a link is not listed, and
+        # an isolated node the file does not name is listed as having no plan.
+        import quality
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        source = self.graph(MINIATURE + 'bid:lone1 a bbqs:Species ; bbqs:name "Lone one" .\n'
+                                        'bid:lone2 a bbqs:Species ; bbqs:name "Lone two" .\n')
+        plan = Path(folder.name) / "plan.json"
+        plan.write_text(json.dumps({"as_of": "2026-12-08", "script": "supabase/migrations/x.sql", "nodes": {
+            "lone1": {"by": "curator", "plan": "block a-01 (answer b)"},
+            "p1": {"by": "script", "plan": "written by the script"}}}), encoding="utf8")
+        kg = quality.KGQuality(source, plan_file=plan)
+        structure = kg.structure()
+        got = kg.isolation_plan(structure["_degree"])
+        rows = {row["id"].rsplit("/", 1)[-1]: row for row in got["rows"]}
+        self.assertEqual(len(rows), structure["isolated"])                    # one row per isolated node
+        self.assertEqual((rows["lone1"]["by"], rows["lone1"]["plan"], rows["lone1"]["label"]),
+                         ("curator", "block a-01 (answer b)", "Lone one"))
+        self.assertEqual((rows["lone2"]["by"], rows["lone2"]["plan"]), (None, None))
+        self.assertNotIn("p1", rows)                                          # linked: off the list
+        self.assertEqual(got["off_the_list"], 1)
+        self.assertEqual(got["unplanned"], len(rows) - 1)
+        self.assertEqual(got["by"]["curator"], 1)
+        self.assertEqual((got["as_of"], got["script"]), ("2026-12-08", "supabase/migrations/x.sql"))
+        self.assertIn("isolated_plan", kg.report())
+        # no plan file, or one that is not a plan: the page builds without the panel
+        self.assertIsNone(kg.isolation_plan(structure["_degree"], Path(folder.name) / "none.json"))
+        (Path(folder.name) / "odd.json").write_text("[1, 2]", encoding="utf8")
+        self.assertIsNone(kg.isolation_plan(structure["_degree"], Path(folder.name) / "odd.json"))
+        template = (HERE / "browser" / "template.html").read_text(encoding="utf8")
+        self.assertIn("REPORT.isolated_plan", template)
+        self.assertIn("${planPanelHTML()}", template)
+        # The committed plan names every node the committed export leaves isolated, with one of the
+        # kinds the page knows: whoever refreshes the export says who settles each new one.
+        committed = quality.KGQuality()
+        mine = committed.isolation_plan(committed.structure()["_degree"])
+        self.assertEqual([row["label"] for row in mine["rows"] if not row["plan"]], [])
+        self.assertLessEqual(set(mine["by"]), {"script", "prefilled", "curator", "developer", "owner", "none"})
+        for kind in mine["by"]:
+            self.assertIn(f"  {kind}: [", template)
+
     @staticmethod
     def drawn(example: dict, without=()) -> m.KG:
         """One of the two small graphs the Inspector's Traversals tab draws, built as the page describes it:

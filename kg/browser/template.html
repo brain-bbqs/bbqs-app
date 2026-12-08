@@ -404,6 +404,19 @@ if (!REPORT) { noData(); throw new Error("no report"); }
 const S = REPORT.structure;
 const ENT = REPORT.entities;
 const BY_ID = new Map(ENT.map(e => [e.id, e]));
+// What settles each isolated node: kg/isolated_plan.json, paired with this export by kg/quality.py
+// (isolation_plan), so a node that has gained a link is not listed.
+const PLAN = REPORT.isolated_plan || null;
+const PLAN_OF = new Map(((PLAN && PLAN.rows) || []).map(r => [r.id, r]));
+const PLAN_BY = {
+  script: ["the curator script writes it", "ok"],
+  prefilled: ["the curator script, from an answer already filled in", "ok"],
+  curator: ["the curator script, once a curator answers", "warn"],
+  developer: ["a developer: a schema or exporter change", "na"],
+  owner: ["an owner decision, then a developer", "na"],
+  none: ["left as is until a record ties it to something", "na"],
+};
+const PLAN_ORDER = ["script", "prefilled", "curator", "developer", "owner", "none"];
 const CLASSES = Object.keys(S.per_class).sort((a, b) =>
   Object.keys(AREA_NAME).indexOf(areaOf(a)) - Object.keys(AREA_NAME).indexOf(areaOf(b)) || a.localeCompare(b));
 const shapeViol = {};
@@ -753,7 +766,10 @@ function turtle(e) {
 function detailHTML(e) {
   if (!e) return `<div class="detail"><p class="empty">Select an entity to see its facts, its links in both directions, and any check that fired on it.</p></div>`;
   const facts = Object.entries(e.facts);
-  const why = e.flags.includes("isolated")
+  const settles = PLAN_OF.get(e.id);
+  const why = e.flags.includes("isolated") && settles && settles.plan
+    ? `<p class="note">Nothing links to or from this node. <b>What settles it:</b> ${esc(settles.plan)} (${esc((PLAN_BY[settles.by] || [settles.by || ""])[0])}). See the Structure tab for every isolated node.</p>`
+    : e.flags.includes("isolated")
     ? `<p class="note">Nothing links to or from this node. Its class has ${S.per_class[e.class].isolated} of ${S.per_class[e.class].nodes} nodes isolated, so the cause is usually an edge the exporter doesn't write yet, not this record.</p>` : "";
   return `<div class="detail" aria-live="polite">
     <div style="display:grid;gap:6px">
@@ -978,7 +994,26 @@ function renderStructure() {
       <div class="tbl"><table><thead><tr><th>From</th><th>Predicate</th><th>To</th><th class="num">Count</th></tr></thead><tbody>${matrix}</tbody></table></div>
       <h2 style="margin-top:8px">Dangling links</h2>${dang}
       <p class="note" style="margin:0">${fmt(S.components)} connected pieces; the largest holds ${fmt(S.largest_component)} of ${fmt(S.nodes)} nodes.</p></div>
-  </div>`;
+  </div>${planPanelHTML()}`;
+}
+
+// Every isolated node with what settles it, grouped by who: the curator script (supabase/migrations),
+// a developer, an owner, or nothing yet. The rows are this export's isolated nodes, so the list
+// shrinks as links are written; a node the plan file does not name says so.
+function planPanelHTML() {
+  if (!PLAN || !PLAN.rows.length) return "";
+  const rank = r => r.plan && PLAN_ORDER.includes(r.by) ? PLAN_ORDER.indexOf(r.by) : PLAN_ORDER.length;
+  const rows = [...PLAN.rows].sort((a, b) => rank(a) - rank(b) || a.class.localeCompare(b.class) || a.label.localeCompare(b.label));
+  const chips = [...PLAN_ORDER, "unplanned"].filter(k => PLAN.by[k]).map(k => k === "unplanned"
+    ? `<span class="pill bad">no plan yet: ${PLAN.by[k]}</span>`
+    : `<span class="pill ${PLAN_BY[k][1]}">${esc(PLAN_BY[k][0])}: ${PLAN.by[k]}</span>`).join("");
+  const body = rows.map(r => `<tr><td>${refLink(r.id)}</td><td>${r.plan
+    ? `${esc(r.plan)} <span class="pill ${(PLAN_BY[r.by] || ["", "na"])[1]}">${esc(r.by || "")}</span>`
+    : `<span class="pill bad">no plan yet</span>`}</td></tr>`).join("");
+  return `<div class="panel" style="margin-top:12px"><h2>Isolated nodes: what settles each</h2>
+    <p class="note" style="margin:0;max-width:90ch">${fmt(PLAN.rows.length)} nodes have no link to or from any other node in this export. Each says who settles it, from <code>kg/isolated_plan.json</code> (${esc(PLAN.as_of || "undated")}), written with the curator script <code>${esc(PLAN.script || "")}</code>. A curator runs that script in the Supabase SQL editor: as it comes it is a dry run, its answers are filled in at the top, and its last block prints the same for every node from the live database. A node that gains a link drops off this list at the next export.${PLAN.off_the_list ? ` ${fmt(PLAN.off_the_list)} of the nodes the file names are linked now, or gone.` : ""}</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${chips}</div>
+    <div class="tbl"><table><thead><tr><th>Node</th><th>What settles it</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 
 // ---- publications ------------------------------------------------------------------------------

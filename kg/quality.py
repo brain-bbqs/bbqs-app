@@ -188,12 +188,14 @@ class KGQuality:
     DEFAULT_HTML = HERE / "browser" / "index.html"
     TEMPLATE = HERE / "browser" / "template.html"
     DEFAULT_BENCHMARK = HERE / "export" / "benchmark.json"    # written by kg/bench_mcp_server.py --json
+    DEFAULT_PLAN = HERE / "isolated_plan.json"                 # what settles each isolated node, and who
     MCP_TESTS = HERE / "test_mcp_server.py"
 
     def __init__(self, data_file=None, access="anon", tbox_file=None, cq_file=None, shape_files=None,
-                 source=None, cq_proposed_file=None, benchmark_file=None):
+                 source=None, cq_proposed_file=None, benchmark_file=None, plan_file=None):
         self.data_file = Path(data_file) if data_file else self.DEFAULT_DATA
         self.benchmark_file = Path(benchmark_file) if benchmark_file else self.DEFAULT_BENCHMARK
+        self.plan_file = Path(plan_file) if plan_file else self.DEFAULT_PLAN
         self.access = access
         self.source = source or shown(self.data_file)
         self.graph = Graph().parse(str(self.data_file), format="turtle")
@@ -883,6 +885,33 @@ class KGQuality:
             "tests": tests,
         }
 
+    def isolation_plan(self, degree: Counter, plan_file=None) -> dict | None:
+        """What settles each node this export leaves with no link, read from kg/isolated_plan.json. Nothing
+        is decided here: the file says who settles a node (`by`) and how (`plan`), and this pairs it with
+        the nodes that are isolated in THIS export, so a node that has gained a link drops off the list.
+        `unplanned` counts isolated nodes the file does not name; `off_the_list` the nodes it names that
+        are not isolated here (linked since, or gone). None when there is no such file, or it is not one."""
+        path = Path(plan_file) if plan_file else self.plan_file
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        planned = doc.get("nodes") if isinstance(doc, dict) else None
+        if not isinstance(planned, dict):
+            return None
+        isolated = sorted((n for n in self.types if not degree[n]), key=lambda n: (self.types[n], self.label(n).lower()))
+        rows = []
+        for n in isolated:
+            entry = planned.get(local(n))
+            entry = entry if isinstance(entry, dict) else {}
+            rows.append({"id": str(n), "class": self.types[n], "label": self.label(n),
+                         "by": entry.get("by"), "plan": entry.get("plan")})
+        here = {local(n) for n in isolated}
+        return {"as_of": doc.get("as_of"), "script": doc.get("script"), "rows": rows,
+                "by": dict(Counter(r["by"] or "unplanned" for r in rows)),
+                "unplanned": sum(1 for r in rows if not r["plan"]),
+                "off_the_list": sum(1 for key in planned if key not in here)}
+
     # ---- report ------------------------------------------------------------------------------------
 
     def report(self) -> dict:
@@ -906,6 +935,7 @@ class KGQuality:
             "violation_count": sum(v["severity"] == "violation" for vs in violations.values() for v in vs),
             "warning_count": sum(v["severity"] == "warning" for vs in violations.values() for v in vs),
             "entities": self.entities(degree, violations),
+            "isolated_plan": self.isolation_plan(degree),
             "publications": self.publications(),
             "duplicates": self.duplicates(),
             "revision_links": self.revision_links(),
