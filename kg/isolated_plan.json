@@ -21,7 +21,7 @@
   },
   "17b63cd3-e0b6-47c0-97ca-58ef6197e8e4": {
    "by": "curator",
-   "plan": "block people-01: from the record itself, else answer org_17b63cd3"
+   "plan": "block people-01: an answer org_17b63cd3, else what the record itself states"
   },
   "18d4c4a6-7d69-4425-8792-de1e60d0b35f": {
    "by": "owner",
@@ -41,7 +41,7 @@
   },
   "2a03a500-1fba-4367-85bb-25ce04eaba0e": {
    "by": "curator",
-   "plan": "block people-01: from the record itself, else answer org_2a03a500"
+   "plan": "block people-01: an answer org_2a03a500, else what the record itself states"
   },
   "2e4c95a3-a0bb-4a43-a647-7077547dedf0": {
    "by": "curator",
@@ -73,7 +73,7 @@
   },
   "58c31e98-4899-43df-a516-2ee6781b289e": {
    "by": "curator",
-   "plan": "block people-01: from the record itself, else answer org_58c31e98"
+   "plan": "block people-01: an answer org_58c31e98, else what the record itself states"
   },
   "5d041fa1-d9fa-416b-a937-3844a9df5f0b": {
    "by": "none",
@@ -197,7 +197,7 @@
   },
   "e7f5f7e5-8074-41a9-b866-bfd7112d37c2": {
    "by": "curator",
-   "plan": "block people-01: from the record itself, else answer org_e7f5f7e5"
+   "plan": "block people-01: an answer org_e7f5f7e5, else what the record itself states"
   },
   "f55eaf7c-d38c-46a6-a6ce-1d78c826ff59": {
    "by": "owner",

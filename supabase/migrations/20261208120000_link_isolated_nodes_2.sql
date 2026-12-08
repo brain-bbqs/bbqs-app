@@ -447,9 +447,10 @@ $fn$;
 -- and resource_id = NULL on the mirror row, then DELETE the resources row (audited by
 -- trg_audit_resources). Plus the chat-index copy of the spine row, as 20261106130000 step 2 does,
 -- because embed-knowledge only ever upserts. A dataset a curator already hid, whose node the old
--- ember sync re-created, is RE-hidden: its hidden_reason, hidden_by and hidden_at are who decided
--- and why (20261105120000:17-18), so they are kept; only resource_id is cleared and the re-created
--- resources row deleted. Every guard failure is a 'skipped' report row, never an exception, and
+-- ember sync re-created, is RE-hidden when that node is the one the export named: its hidden_reason,
+-- hidden_by and hidden_at are who decided and why (20261105120000:17-18), so they are kept; only
+-- resource_id is cleared and the re-created resources row deleted. A node re-created under another
+-- id is skipped, and a curator decides. Every guard failure is a 'skipped' report row, never an exception, and
 -- any error rolls back this one dandiset only (the EXCEPTION block's savepoint).
 CREATE OR REPLACE FUNCTION pg_temp.kg_ds_hide(
   _item text, _dandiset_id text, _export_rid uuid, _name_re text, _reason text,
@@ -532,7 +533,9 @@ BEGIN
        WHERE r.id = _d.resource_id;
       INSERT INTO kg_fix_report (item, target, outcome, detail)
       VALUES (_item, _tgt, 'skipped',
-              format('it is part of %s now (resources.organization_id); not hiding a linked dataset', coalesce(_orgnm, 'an organization')));
+              format('%sit is part of %s now (resources.organization_id); not hiding a linked dataset',
+                     CASE WHEN _rehide THEN 'hidden by a curator, but its node was re-created and ' ELSE '' END,
+                     coalesce(_orgnm, 'an organization')));
       RETURN;
     END IF;
     -- Anything else pointing at the spine row (entity_comments = someone's words, a detail table,
@@ -851,13 +854,21 @@ RETURNS void LANGUAGE plpgsql AS
 $fn$
 DECLARE _a text := pg_temp.kg_ans(_key);
 BEGIN
+  PERFORM pg_temp.kg_question_as(_item, _target, _key,
+    CASE WHEN _a = 'ask' THEN '' ELSE format('The answer %L is not one this block knows. ', _a) END,
+    _question, _options);
+END
+$fn$;
+
+-- The same row, for an answer the block did read but cannot act on: _lead says what it found.
+CREATE OR REPLACE FUNCTION pg_temp.kg_question_as(_item text, _target text, _key text, _lead text, _question text, _options text)
+RETURNS void LANGUAGE sql AS
+$fn$
   INSERT INTO kg_fix_report (item, target, outcome, detail)
   VALUES (_item, _target, 'question',
-          CASE WHEN _a = 'ask' THEN '' ELSE format('The answer %L is not one this block knows. ', _a) END
-          || _question
+          coalesce(_lead, '') || _question
           || format(' ANSWER: in the ANSWERS section near the top, the line that sets bbqs.ans_%s takes one of: ', _key)
-          || _options);
-END
+          || _options)
 $fn$;
 
 -- The answer was 'no' (or 'keep'): say so once, write nothing.
@@ -920,15 +931,116 @@ $fn$;
 -- stops the removal. Member comments are someone's words: with any attached, the removal waits for
 -- the explicit '..._and_drop_comments' answer, and each comment is then printed into this report
 -- before it goes with the entry. The search-index copy is deleted first, as 20261106130000 does.
-CREATE OR REPLACE FUNCTION pg_temp.kg_retire(
-  _item text, _rid uuid, _label text, _type text, _drop_comments boolean, _key text, _why text, _followup text)
-RETURNS void LANGUAGE plpgsql AS
+-- A reply under one of its comments (at any depth: a reply to a reply) goes with them, through
+-- entity_comments_parent_id_fkey ON DELETE CASCADE, wherever it is filed. One filed on another
+-- entry is not this entry's to remove, so it stops the removal, unless that other entry is retired
+-- with its comments in this same run (_together, from kg_retire_together): then it goes either
+-- way, and it is printed here, with the comment it replies to.
+
+-- What kg_retire checks first, as the reason it would give; NULL when the entry may go.
+CREATE OR REPLACE FUNCTION pg_temp.kg_retire_check(_rid uuid, _label text, _type text) RETURNS text
+LANGUAGE plpgsql AS
 $fn$
 DECLARE
   _r    public.resources%ROWTYPE;
   _refs text;
+BEGIN
+  SELECT * INTO _r FROM public.resources WHERE id = _rid;
+  IF NOT FOUND THEN
+    RETURN 'already gone';
+  END IF;
+  IF _r.resource_type::text <> _type OR pg_temp.kg_norm(_r.name) <> pg_temp.kg_norm(_label) THEN
+    RETURN format('spine row %s was retyped or renamed (now %s %L); a curator decides', _rid, _r.resource_type, _r.name);
+  END IF;
+  IF _r.organization_id IS NOT NULL
+     OR (to_regclass('public.resource_links') IS NOT NULL
+         AND EXISTS (SELECT 1 FROM public.resource_links l WHERE _rid IN (l.subject_id, l.object_id))) THEN
+    RETURN 'it is linked now (an organization or a curated link); not removing a linked node';
+  END IF;
+  _refs := pg_temp.kg_fk_refs('public.resources'::regclass, _rid,
+             ARRAY['public.knowledge_embeddings.resource_id', 'public.entity_comments.resource_id',
+                   'public.resource_links.subject_id', 'public.resource_links.object_id']);
+  IF _refs <> '' THEN
+    RETURN format('still referenced (%s); not deleting it', _refs);
+  END IF;
+  RETURN NULL;
+END
+$fn$;
+
+-- Every comment under one of this entry's comments (a reply, a reply to that, and so on), wherever
+-- it is filed: what ON DELETE CASCADE takes with them. None where entity_comments has no parent_id
+-- (a migration not applied here yet), and then there is nothing to cascade either.
+CREATE OR REPLACE FUNCTION pg_temp.kg_comment_descendants(_rid uuid)
+RETURNS TABLE (comment_id uuid, on_entry uuid, created date, content text)
+LANGUAGE plpgsql AS
+$fn$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                  WHERE table_schema = 'public' AND table_name = 'entity_comments' AND column_name = 'parent_id') THEN
+    RETURN;
+  END IF;
+  RETURN QUERY EXECUTE $q$
+    WITH RECURSIVE d AS (
+      SELECT x.id, x.resource_id, x.created_at, x.content
+        FROM public.entity_comments x
+       WHERE x.parent_id IN (SELECT ec.id FROM public.entity_comments ec WHERE ec.resource_id = $1)
+      UNION
+      SELECT x.id, x.resource_id, x.created_at, x.content
+        FROM public.entity_comments x JOIN d ON x.parent_id = d.id
+    )
+    SELECT d.id::uuid, d.resource_id::uuid, d.created_at::date, d.content::text FROM d$q$
+  USING _rid;
+END
+$fn$;
+
+-- The catalog entries this run retires WITH their comments: answered with the '..._and_drop_comments'
+-- form, the row still where its block expects it, and kg_retire_check passed. An entry stays in the
+-- set only while every comment under its own is filed on itself or on another entry of the set,
+-- checked again until nothing changes. So the set does not depend on which block runs first, and a
+-- second run, with these entries gone, finds the same and nothing left to do.
+CREATE OR REPLACE FUNCTION pg_temp.kg_retire_together() RETURNS uuid[]
+LANGUAGE plpgsql AS
+$fn$
+DECLARE
+  _set  uuid[] := '{}';
+  _prev uuid[];
+BEGIN
+  IF pg_temp.kg_ans('dlc_organization') = 'remove_and_drop_comments'
+     AND EXISTS (SELECT 1 FROM public.resources r WHERE r.id = '0a91143c-35e4-4cf1-a1d5-301b6a8651ae'
+                    AND coalesce(r.external_url, '') ILIKE '%huggingface.co/DeepLabCut%')
+     AND pg_temp.kg_retire_check('0a91143c-35e4-4cf1-a1d5-301b6a8651ae', 'DLC Organization', 'ml_model') IS NULL THEN
+    _set := _set || '0a91143c-35e4-4cf1-a1d5-301b6a8651ae'::uuid;
+  END IF;
+  IF pg_temp.kg_ans('animal_pose_leaderboard') = 'retire_and_drop_comments'
+     AND EXISTS (SELECT 1 FROM public.resources r WHERE r.id = '83f2b36c-b0c8-4d4e-a1aa-08639a4068ae'
+                    AND coalesce(r.external_url, '') ILIKE '%paperswithcode.com%')
+     AND pg_temp.kg_retire_check('83f2b36c-b0c8-4d4e-a1aa-08639a4068ae', 'Animal Pose Leaderboard', 'benchmark') IS NULL THEN
+    _set := _set || '83f2b36c-b0c8-4d4e-a1aa-08639a4068ae'::uuid;
+  END IF;
+  LOOP
+    _prev := _set;
+    SELECT coalesce(array_agg(e), '{}') INTO _set
+      FROM unnest(_prev) AS e
+     WHERE NOT EXISTS (SELECT 1 FROM pg_temp.kg_comment_descendants(e) d
+                        WHERE d.on_entry IS DISTINCT FROM e
+                          AND NOT coalesce(d.on_entry = ANY (_prev), false));
+    EXIT WHEN cardinality(_set) = cardinality(_prev);
+  END LOOP;
+  RETURN _set;
+END
+$fn$;
+
+CREATE OR REPLACE FUNCTION pg_temp.kg_retire(
+  _item text, _rid uuid, _label text, _type text, _drop_comments boolean, _key text, _why text, _followup text,
+  _together uuid[])
+RETURNS void LANGUAGE plpgsql AS
+$fn$
+DECLARE
+  _r    public.resources%ROWTYPE;
+  _no   text;
   _nc   int;
   _nx   int;
+  _ncas int := 0;
   _ke   int := 0;
   _txt  text;
   _othr text;
@@ -941,41 +1053,22 @@ BEGIN
     INSERT INTO kg_fix_report (item, target, outcome, detail) VALUES (_item, _label, 'noop', 'already gone');
     RETURN;
   END IF;
-  IF _r.resource_type::text <> _type OR pg_temp.kg_norm(_r.name) <> pg_temp.kg_norm(_label) THEN
-    INSERT INTO kg_fix_report (item, target, outcome, detail)
-    VALUES (_item, _label, 'skipped', format('spine row %s was retyped or renamed (now %s %L); a curator decides', _rid, _r.resource_type, _r.name));
+  _no := pg_temp.kg_retire_check(_rid, _label, _type);
+  IF _no IS NOT NULL THEN
+    INSERT INTO kg_fix_report (item, target, outcome, detail) VALUES (_item, _label, 'skipped', _no);
     RETURN;
   END IF;
-  IF _r.organization_id IS NOT NULL
-     OR (to_regclass('public.resource_links') IS NOT NULL
-         AND EXISTS (SELECT 1 FROM public.resource_links l WHERE _rid IN (l.subject_id, l.object_id))) THEN
+  -- A comment under this entry's comments, filed on another entry that stays, would go with them.
+  SELECT count(*), string_agg(DISTINCT coalesce(pg_temp.kg_name(d.on_entry), d.on_entry::text, 'no entry'), ', ')
+    INTO _nx, _othr
+    FROM pg_temp.kg_comment_descendants(_rid) d
+   WHERE d.on_entry IS DISTINCT FROM _rid
+     AND NOT coalesce(d.on_entry = ANY (_together), false);
+  IF _nx > 0 THEN
     INSERT INTO kg_fix_report (item, target, outcome, detail)
-    VALUES (_item, _label, 'skipped', 'it is linked now (an organization or a curated link); not removing a linked node');
+    VALUES (_item, _label, 'skipped',
+            format('%s comment(s) filed on another entry (%s) are replies under this entry''s comments, directly or through other replies, and removing the entry would remove them too; not removing it, a curator decides', _nx, _othr));
     RETURN;
-  END IF;
-  _refs := pg_temp.kg_fk_refs('public.resources'::regclass, _rid,
-             ARRAY['public.knowledge_embeddings.resource_id', 'public.entity_comments.resource_id',
-                   'public.resource_links.subject_id', 'public.resource_links.object_id']);
-  IF _refs <> '' THEN
-    INSERT INTO kg_fix_report (item, target, outcome, detail)
-    VALUES (_item, _label, 'skipped', format('still referenced (%s); not deleting it', _refs));
-    RETURN;
-  END IF;
-  -- A reply filed on ANOTHER entry to one of this entry's comments would go with them
-  -- (entity_comments_parent_id_fkey ON DELETE CASCADE), and it is not this entry's to remove.
-  IF EXISTS (SELECT 1 FROM information_schema.columns
-              WHERE table_schema = 'public' AND table_name = 'entity_comments' AND column_name = 'parent_id') THEN
-    SELECT count(*), string_agg(DISTINCT coalesce(pg_temp.kg_name(x.resource_id), x.resource_id::text), ', ')
-      INTO _nx, _othr
-      FROM public.entity_comments x
-     WHERE x.resource_id IS DISTINCT FROM _rid
-       AND x.parent_id IN (SELECT ec.id FROM public.entity_comments ec WHERE ec.resource_id = _rid);
-    IF _nx > 0 THEN
-      INSERT INTO kg_fix_report (item, target, outcome, detail)
-      VALUES (_item, _label, 'skipped',
-              format('%s comment(s) filed on another entry (%s) reply to this entry''s comments, and removing the entry would remove them too; not removing it, a curator decides', _nx, _othr));
-      RETURN;
-    END IF;
   END IF;
 
   SELECT count(*),
@@ -995,6 +1088,15 @@ BEGIN
       VALUES (_item, _label, 'report',
               format('comment %s of %s, removed with the entry. Its text, also kept as old_data in data_audit_log by the audit trigger: %s', c.id, c.created_at::date, c.content));
     END LOOP;
+    -- Replies under them filed on an entry this run retires too: they go now, with what they answer.
+    FOR c IN SELECT d.comment_id, d.on_entry, d.created, d.content FROM pg_temp.kg_comment_descendants(_rid) d
+              WHERE d.on_entry IS DISTINCT FROM _rid ORDER BY d.created, d.comment_id LOOP
+      _ncas := _ncas + 1;
+      INSERT INTO kg_fix_report (item, target, outcome, detail)
+      VALUES (_item, _label, 'report',
+              format('comment %s of %s, filed on %s, which this run retires too: removed now, with the comment it replies to. Its text, also kept as old_data in data_audit_log by the audit trigger: %s',
+                     c.comment_id, c.created, coalesce(pg_temp.kg_name(c.on_entry), c.on_entry::text), c.content));
+    END LOOP;
     DELETE FROM public.entity_comments WHERE resource_id = _rid;
   END IF;
   DELETE FROM public.knowledge_embeddings WHERE resource_id = _rid OR source_id = _rid::text;
@@ -1002,7 +1104,9 @@ BEGIN
   DELETE FROM public.resources WHERE id = _rid;
   INSERT INTO kg_fix_report (item, target, outcome, detail)
   VALUES (_item, _label, 'done',
-          format('%s; resources row %s deleted, %s search-index row(s) and %s comment(s) removed. %s', _why, _rid, _ke, _nc, _followup));
+          format('%s; resources row %s deleted, %s search-index row(s) and %s comment(s) removed%s. %s', _why, _rid, _ke, _nc,
+                 CASE WHEN _ncas > 0 THEN format(' (and %s reply(ies) under them, filed on an entry this run retires too)', _ncas) ELSE '' END,
+                 _followup));
 EXCEPTION WHEN OTHERS THEN
   INSERT INTO kg_fix_report (item, target, outcome, detail)
   VALUES (_item, _label, 'error', SQLSTATE || ': ' || SQLERRM);
@@ -1373,7 +1477,7 @@ BEGIN
       IF _org IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.investigator_organizations io
                                            WHERE io.investigator_id = _i.id AND io.organization_id = _org) THEN
         PERFORM pg_temp.kg_person_org(_item, _i.id, _org, NULL,
-          format('a curator''s answer (bbqs.ans_%s). Linked before (organization: %s; project roles: %s), which stays: this script removes no link, so a wrong one is removed on the person''s page',
+          format('a curator''s answer (bbqs.ans_%s). Linked before (organization: %s; project roles: %s), which stays: this script removes no link, so a wrong one is removed by hand',
                  v.ans_key, coalesce(_have, 'none'), coalesce(_roles, 'none')));
       ELSE
         INSERT INTO kg_fix_report (item, target, outcome, detail)
@@ -1783,6 +1887,8 @@ DECLARE
   v     record;
   _st   text;
   _open text[] := '{}';
+  _num  text;
+  _lead text;
   _q    text := 'Which BBQS award, if any, produced these? One lab deposited them (the same DANDI contact, who is not in the member list) and none names an award. Issue #444 suggested R34DA059509 by topic only. Without an answer each keeps the species link the exporter writes.';
 BEGIN
   IF _a = 'no' THEN
@@ -1790,17 +1896,29 @@ BEGIN
     RETURN;
   END IF;
   IF _a <> 'ask' THEN
-    -- One grant number and nothing else ('1R34DA059718-01A1', 'r34da059718' and 'R34 DA 059718' each
-    -- name one grant). Two numbers, a sentence or a 'not' name none, and nothing is written for them.
-    IF regexp_replace(_a, '\s+', '', 'g') ~ '^[0-9]?[a-z][a-z0-9]{2}[a-z]{2}[0-9]{6}(-[0-9a-z]+)?$' THEN
-      _core := pg_temp.kg_core_award(regexp_replace(_a, '\s+', '', 'g'));
+    -- One grant number and nothing else, case and spaces apart: the core number ('R34DA059718') or
+    -- the full one, with its type and support year ('1R34DA059718-01', '5R34DA059718-02A1'). Two
+    -- numbers, a sentence or a 'not' ('R34DA059718-R34DA059723', 'R34DA059509 - no') name none, and
+    -- nothing is written for them.
+    _num := regexp_replace(_a, '\s+', '', 'g');
+    IF _num ~ '^[0-9]?[a-z][a-z0-9]{2}[a-z]{2}[0-9]{6}(-[0-9]{2}([a-z][0-9]+)*)?$' THEN
+      _core := pg_temp.kg_core_award(_num);
     END IF;
     IF _core IS NOT NULL THEN
+      -- A grant recorded under exactly this number is the one meant; failing that, every grant with
+      -- this core number is a candidate.
       SELECT array_agg(g.grant_number ORDER BY g.grant_number) FILTER (WHERE g.resource_id IS NOT NULL),
              array_agg(g.grant_number ORDER BY g.grant_number) FILTER (WHERE g.resource_id IS NULL)
         INTO _gn, _bare
         FROM public.grants g
-       WHERE pg_temp.kg_core_award(g.grant_number) = _core;
+       WHERE lower(regexp_replace(g.grant_number, '\s+', '', 'g')) = _num;
+      IF coalesce(cardinality(_gn), 0) + coalesce(cardinality(_bare), 0) = 0 THEN
+        SELECT array_agg(g.grant_number ORDER BY g.grant_number) FILTER (WHERE g.resource_id IS NOT NULL),
+               array_agg(g.grant_number ORDER BY g.grant_number) FILTER (WHERE g.resource_id IS NULL)
+          INTO _gn, _bare
+          FROM public.grants g
+         WHERE pg_temp.kg_core_award(g.grant_number) = _core;
+      END IF;
     END IF;
     IF _core IS NULL THEN
       _q := 'The answer is one grant number and nothing else, for example ''R34DA059509''. ' || _q;
@@ -1810,9 +1928,9 @@ BEGIN
               format('the answer names grant %s, which has no project node yet (grants.resource_id is empty), so there is nothing to link the datasets to; give the grant its node, then run again', _bare[1]));
       RETURN;
     ELSIF coalesce(cardinality(_gn), 0) = 0 THEN
-      _q := format('No BBQS grant has the number %s. ', upper(_core)) || _q;
+      _lead := format('The answer %L names no BBQS grant: none has the number %s. ', _a, upper(_core));
     ELSIF cardinality(_gn) > 1 THEN
-      _q := format('%s is the number of more than one grant (%s); answer with the full number of one. ', upper(_core), array_to_string(_gn, ', ')) || _q;
+      _lead := format('The answer %L matches more than one BBQS grant (%s); answer with the full number of one, as the grants table has it. ', _a, array_to_string(_gn, ', '));
     END IF;
   END IF;
   FOR v IN
@@ -1835,7 +1953,10 @@ BEGIN
       END IF;
     END IF;
   END LOOP;
-  IF cardinality(_open) > 0 THEN
+  IF cardinality(_open) > 0 AND _lead IS NOT NULL THEN
+    PERFORM pg_temp.kg_question_as('EMBER lab datasets', array_to_string(_open, ', '), 'lab_trio_award', _lead, _q,
+      'a BBQS grant number that has a project node, for example ''R34DA059509'' | ''no''');
+  ELSIF cardinality(_open) > 0 THEN
     PERFORM pg_temp.kg_question('EMBER lab datasets', array_to_string(_open, ', '), 'lab_trio_award', _q,
       'a BBQS grant number that has a project node, for example ''R34DA059509'' | ''no''');
   END IF;
@@ -2068,7 +2189,8 @@ BEGIN
     PERFORM pg_temp.kg_retire('remove catalog entry', _rid, 'DLC Organization', 'ml_model',
       _a = 'remove_and_drop_comments', 'dlc_organization',
       'removed on a curator''s answer: huggingface.co/DeepLabCut is a hosting account, not a model',
-      'Follow-up for a developer: drop the seed entries (supabase/functions/seed-resources/index.ts:24 and src/data/resources.ts:171), or a re-run of seed-resources re-creates the row.');
+      'Follow-up for a developer: drop the seed entries (supabase/functions/seed-resources/index.ts:24 and src/data/resources.ts:171), or a re-run of seed-resources re-creates the row.',
+      pg_temp.kg_retire_together());
   ELSIF _a IN ('keep', 'no') THEN
     PERFORM pg_temp.kg_declined('remove catalog entry', 'DLC Organization', 'dlc_organization');
   ELSE
@@ -2112,7 +2234,8 @@ BEGIN
     PERFORM pg_temp.kg_retire('retire catalog entry', _rid, 'Animal Pose Leaderboard', 'benchmark',
       _a = 'retire_and_drop_comments', 'animal_pose_leaderboard',
       'retired on a curator''s answer: the page it names no longer shows a leaderboard',
-      'Follow-up for a developer: drop the seed entries (supabase/functions/seed-resources/index.ts:31 and src/data/resources.ts:214), or a re-run of seed-resources re-creates the row.');
+      'Follow-up for a developer: drop the seed entries (supabase/functions/seed-resources/index.ts:31 and src/data/resources.ts:214), or a re-run of seed-resources re-creates the row.',
+      pg_temp.kg_retire_together());
   ELSIF _a IN ('keep', 'no') THEN
     PERFORM pg_temp.kg_declined('retire catalog entry', 'Animal Pose Leaderboard', 'animal_pose_leaderboard');
   ELSE
@@ -2391,13 +2514,13 @@ BEGIN
       (39, '9e20b70e-9f64-4e32-bc64-18efbf8293bd'::uuid, 'device category', 'the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)'),
       (40, '5d5d31be-c34b-4cf6-a08f-273856add625'::uuid, 'device category', 'the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)'),
       (41, '4d4eeeec-1126-4407-b7e9-80ad309522b4'::uuid, 'device category', 'the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)'),
-      (42, '58c31e98-4899-43df-a516-2ee6781b289e'::uuid, 'person', 'block people-01: from the record itself, else answer org_58c31e98'),
-      (43, 'e7f5f7e5-8074-41a9-b866-bfd7112d37c2'::uuid, 'person', 'block people-01: from the record itself, else answer org_e7f5f7e5'),
+      (42, '58c31e98-4899-43df-a516-2ee6781b289e'::uuid, 'person', 'block people-01: an answer org_58c31e98, else what the record itself states'),
+      (43, 'e7f5f7e5-8074-41a9-b866-bfd7112d37c2'::uuid, 'person', 'block people-01: an answer org_e7f5f7e5, else what the record itself states'),
       (44, 'e1424ffb-1cc6-4d9a-932e-464c967a68f9'::uuid, 'person', 'blocks people-01 and people-03: a possible second record of the Yale member; merged, or answer org_e1424ffb'),
       (45, 'e055175b-7bfb-471e-8e80-d8697b484b9d'::uuid, 'person', 'block people-02 (answer kim_org)'),
-      (46, '2a03a500-1fba-4367-85bb-25ce04eaba0e'::uuid, 'person', 'block people-01: from the record itself, else answer org_2a03a500'),
+      (46, '2a03a500-1fba-4367-85bb-25ce04eaba0e'::uuid, 'person', 'block people-01: an answer org_2a03a500, else what the record itself states'),
       (47, '83e96042-a116-4e27-ab65-787db78d29f2'::uuid, 'person', 'block people-03: a second record of one person; merged by block people-03 of 20261116150000, not linked'),
-      (48, '17b63cd3-e0b6-47c0-97ca-58ef6197e8e4'::uuid, 'person', 'block people-01: from the record itself, else answer org_17b63cd3'),
+      (48, '17b63cd3-e0b6-47c0-97ca-58ef6197e8e4'::uuid, 'person', 'block people-01: an answer org_17b63cd3, else what the record itself states'),
       (49, '9a8ccd3e-8d5a-4169-8ee9-6c64bc650803'::uuid, 'ML model', 'left as is: no record ties it to a project, person or organization; it links when a project names it'),
       (50, 'de29b286-d343-4108-90d9-3d11f8adc030'::uuid, 'ML model', 'block links-02, written without asking'),
       (51, '0a91143c-35e4-4cf1-a1d5-301b6a8651ae'::uuid, 'ML model', 'block catalog-01 (answer dlc_organization): remove, or keep'),
