@@ -1,20 +1,9 @@
 {
  "kind": "bbqs-guard-run",
  "version": 1,
- "recorded_at": "2026-12-08T15:35:52+00:00",
- "commit": "be95faf1",
- "clean": false,
- "uncommitted": [
-  "tests/guards/cors-header-parity.test.mjs",
-  "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
-  "tests/guards/questionnaire-keys-parity.test.mjs",
-  "tests/guards/sandbox-schema-grants.test.mjs",
-  "tests/guards/slack-lookup-aliases.test.mjs",
-  "tests/guards/wg-group-routing.test.mjs",
-  "tests/guards/working-group-vocabulary.test.mjs",
-  "kg/guards.py",
-  "tests/guards/guard-headers.test.mjs"
- ],
+ "recorded_at": "2026-12-08T17:19:33+00:00",
+ "commit": "bd5715bc",
+ "clean": true,
  "runner": {
   "node": "v22.23.5",
   "python": "3.10.20",
@@ -23,20 +12,9 @@
  "suites": {
   "guards": {
    "run": "npm run test:guards",
-   "recorded_at": "2026-12-08T15:35:52+00:00",
-   "commit": "be95faf1",
-   "clean": false,
-   "uncommitted": [
-    "tests/guards/cors-header-parity.test.mjs",
-    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
-    "tests/guards/questionnaire-keys-parity.test.mjs",
-    "tests/guards/sandbox-schema-grants.test.mjs",
-    "tests/guards/slack-lookup-aliases.test.mjs",
-    "tests/guards/wg-group-routing.test.mjs",
-    "tests/guards/working-group-vocabulary.test.mjs",
-    "kg/guards.py",
-    "tests/guards/guard-headers.test.mjs"
-   ],
+   "recorded_at": "2026-12-08T17:19:33+00:00",
+   "commit": "bd5715bc",
+   "clean": true,
    "runner": {
     "node": "v22.23.5",
     "python": "3.10.20",
@@ -286,11 +264,21 @@
     },
     {
      "path": "tests/guards/guard-headers.test.mjs",
-     "sha256": "0f6a5f0d454833b900773ff22b80439cd8e0f7323ff94074160add4e1e2cbe7c",
+     "sha256": "80a1e7d9451fe8008c372f6cb485e6d675410f15a01bcb2ddec5b8642fa296da",
      "exit_code": 0,
      "tests": [
       {
        "name": "the header reader stops at the first line of code",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the decoder refuses a byte that is not UTF-8 and keeps a byte-order mark",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every guard is UTF-8, without a byte-order mark",
        "status": "pass",
        "depth": 0
       },
@@ -303,12 +291,17 @@
        "name": "every guard says why it exists, under that line",
        "status": "pass",
        "depth": 0
+      },
+      {
+       "name": "every guard the tab files under an area exists, and so does the area",
+       "status": "pass",
+       "depth": 0
       }
      ],
      "counts": {
-      "tests": 3,
+      "tests": 6,
       "suites": 0,
-      "pass": 3,
+      "pass": 6,
       "fail": 0,
       "cancelled": 0,
       "skipped": 0,
@@ -1647,20 +1640,9 @@
   },
   "triage": {
    "run": "npm run test:triage",
-   "recorded_at": "2026-12-08T15:35:52+00:00",
-   "commit": "be95faf1",
-   "clean": false,
-   "uncommitted": [
-    "tests/guards/cors-header-parity.test.mjs",
-    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
-    "tests/guards/questionnaire-keys-parity.test.mjs",
-    "tests/guards/sandbox-schema-grants.test.mjs",
-    "tests/guards/slack-lookup-aliases.test.mjs",
-    "tests/guards/wg-group-routing.test.mjs",
-    "tests/guards/working-group-vocabulary.test.mjs",
-    "kg/guards.py",
-    "tests/guards/guard-headers.test.mjs"
-   ],
+   "recorded_at": "2026-12-08T17:19:33+00:00",
+   "commit": "bd5715bc",
+   "clean": true,
    "runner": {
     "node": "v22.23.5",
     "python": "3.10.20",
@@ -1777,20 +1759,9 @@
   },
   "kg-gate": {
    "run": "python kg/ci_check.py --check-generated",
-   "recorded_at": "2026-12-08T15:35:52+00:00",
-   "commit": "be95faf1",
-   "clean": false,
-   "uncommitted": [
-    "tests/guards/cors-header-parity.test.mjs",
-    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
-    "tests/guards/questionnaire-keys-parity.test.mjs",
-    "tests/guards/sandbox-schema-grants.test.mjs",
-    "tests/guards/slack-lookup-aliases.test.mjs",
-    "tests/guards/wg-group-routing.test.mjs",
-    "tests/guards/working-group-vocabulary.test.mjs",
-    "kg/guards.py",
-    "tests/guards/guard-headers.test.mjs"
-   ],
+   "recorded_at": "2026-12-08T17:19:33+00:00",
+   "commit": "bd5715bc",
+   "clean": true,
    "runner": {
     "node": "v22.23.5",
     "python": "3.10.20",
@@ -1873,20 +1844,9 @@
   },
   "kg-exporter": {
    "run": "python kg/test_exporter.py",
-   "recorded_at": "2026-12-08T15:35:52+00:00",
-   "commit": "be95faf1",
-   "clean": false,
-   "uncommitted": [
-    "tests/guards/cors-header-parity.test.mjs",
-    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
-    "tests/guards/questionnaire-keys-parity.test.mjs",
-    "tests/guards/sandbox-schema-grants.test.mjs",
-    "tests/guards/slack-lookup-aliases.test.mjs",
-    "tests/guards/wg-group-routing.test.mjs",
-    "tests/guards/working-group-vocabulary.test.mjs",
-    "kg/guards.py",
-    "tests/guards/guard-headers.test.mjs"
-   ],
+   "recorded_at": "2026-12-08T17:19:33+00:00",
+   "commit": "bd5715bc",
+   "clean": true,
    "runner": {
     "node": "v22.23.5",
     "python": "3.10.20",
@@ -1931,66 +1891,6 @@
       {
        "class": "AViewThatIsNotThere",
        "name": "test_public_jobs_missing",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "ContactDataStaysOut",
-       "name": "test_line_counts_never_change",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "ContactDataStaysOut",
-       "name": "test_links_addresses_and_assignees_are_replaced",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "ContactDataStaysOut",
-       "name": "test_the_package_is_redacted_as_it_is_read",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "ContactDataStaysOut",
-       "name": "test_what_is_not_contact_data_is_left_as_written",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "DeviceTerms",
-       "name": "test_a_list_is_split_at_commas_outside_brackets",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "DeviceTerms",
-       "name": "test_a_term_matches_whole_words_in_any_case_and_a_plural",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "DeviceTerms",
-       "name": "test_an_ai_summary_is_never_a_mention",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "DeviceTerms",
-       "name": "test_the_mentions_are_the_lines_that_name_the_term",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "DeviceTerms",
-       "name": "test_the_names_a_sensor_goes_by",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "DeviceTerms",
-       "name": "test_the_observable_properties_of_a_row",
        "status": "pass",
        "depth": 0
       },
@@ -2085,132 +1985,6 @@
        "depth": 0
       },
       {
-       "class": "NamesAreReplaced",
-       "name": "test_a_full_name_goes_wherever_it_stands_in_any_case",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NamesAreReplaced",
-       "name": "test_a_group_written_where_an_author_would_be_is_not_a_person",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NamesAreReplaced",
-       "name": "test_a_single_word_of_a_name_goes_where_it_is_written_as_the_name",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NamesAreReplaced",
-       "name": "test_a_two_letter_name_is_a_name_unless_it_is_a_common_word",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NamesAreReplaced",
-       "name": "test_an_ordinary_word_that_is_also_a_name_goes_only_where_it_is_used_as_one",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NamesAreReplaced",
-       "name": "test_it_counts_what_it_replaced_and_finds_a_full_name_left_in_a_record",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NamesAreReplaced",
-       "name": "test_what_is_not_a_person_keeps_its_name",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NobodyIsNamed",
-       "name": "test_a_name_inside_a_text_is_replaced_and_the_rest_of_the_text_is_kept",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NobodyIsNamed",
-       "name": "test_a_record_with_a_full_name_left_in_it_is_refused",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NobodyIsNamed",
-       "name": "test_a_statement_is_attributed_to_its_working_group_or_to_the_consortium",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NobodyIsNamed",
-       "name": "test_a_turn_is_marked_where_the_speaker_changes_and_not_who_speaks",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NobodyIsNamed",
-       "name": "test_no_name_of_anyone_in_the_package_is_anywhere_in_the_records",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NobodyIsNamed",
-       "name": "test_the_questions_count_and_do_not_name",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NobodyIsNamed",
-       "name": "test_what_stays_is_a_count_and_never_who",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NotesBlocks",
-       "name": "test_a_block_is_never_given_to_one_of_two_meetings_of_a_group_and_date",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NotesBlocks",
-       "name": "test_a_block_no_meeting_has_is_listed_and_not_given_away",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NotesBlocks",
-       "name": "test_a_meeting_with_no_block_anywhere_has_none",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NotesBlocks",
-       "name": "test_a_meeting_written_inside_another_block_is_found_by_its_dated_heading",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NotesBlocks",
-       "name": "test_an_uncited_block_of_the_same_group_and_date_joins_its_meeting",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NotesBlocks",
-       "name": "test_the_block_the_package_cites_is_kept",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "NotesBlocks",
-       "name": "test_the_ways_a_date_is_written",
-       "status": "pass",
-       "depth": 0
-      },
-      {
        "class": "NothingPrivate",
        "name": "test_no_contact_slot_and_no_poster_but_the_link",
        "status": "pass",
@@ -2289,180 +2063,6 @@
        "depth": 0
       },
       {
-       "class": "TheGraphsNamesAreReplacedToo",
-       "name": "test_a_record_that_names_people_is_not_put_on_a_page",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheGraphsNamesAreReplacedToo",
-       "name": "test_the_names_of_the_graphs_investigators_are_replaced_too",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_a_guess_stays_a_guess_and_a_placeholder_is_not_one",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_a_meeting_carries_the_notes_its_points_summarize_and_says_how_they_were_found",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_a_method_is_a_procedure_and_not_a_sensor",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_a_sensor_is_kept_apart_from_what_it_observes",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_a_shared_account_is_not_a_person_so_its_label_stays_and_nobody_is_listed",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_computed_edges_and_terms_never_become_records",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_d1_what_each_award_deploys_and_what_it_observes",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_d2_claims_that_rest_on_a_guess",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_d3_properties_observed_across_the_most_awards",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_d4_devices_named_in_the_notes_and_transcripts",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_d5_awards_that_report_a_procedure",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_every_point_is_marked_an_ai_summary_and_never_a_quote",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_evidence_says_its_tier_kind_meeting_and_time",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_m10_sources_nothing_cites",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_m1_decisions_and_whether_the_notes_back_them",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_m2_the_meetings_with_a_transcript",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_m4_meetings_whose_points_have_no_evidence",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_m5_how_many_spoke_in_each_group_and_whether_a_transcript_says_so",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_m6_how_many_attributions_rest_on_a_guess",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_m7_disagreements_and_the_next_decision",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_m8_actions_and_whether_the_notes_name_an_owner",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_no_contact_data_is_in_a_carried_text",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_one_property_however_it_is_spelled_and_the_awards_that_observe_it",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_the_mentions_are_verbatim_lines_that_name_the_sensor_or_the_property",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_the_records_are_the_kinds_the_inspector_reads_and_count_what_the_package_holds",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_the_records_carry_no_attribution_to_a_person",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheInspectorRecords",
-       "name": "test_whether_someone_spoke_to_a_device_is_kept_and_who_is_not",
-       "status": "pass",
-       "depth": 0
-      },
-      {
        "class": "TheInstitution",
        "name": "test_an_institution_that_says_nothing_is_not_written",
        "status": "pass",
@@ -2493,36 +2093,6 @@
        "depth": 0
       },
       {
-       "class": "ThePackageIsRead",
-       "name": "test_a_count_that_differs_from_stats_json_is_reported",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "ThePackageIsRead",
-       "name": "test_a_folder_with_the_layout_is_a_package_and_any_other_is_not",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "ThePackageIsRead",
-       "name": "test_an_item_is_its_meetings_nth_entry_of_a_kind",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "ThePackageIsRead",
-       "name": "test_computed_edges_and_terms_are_named_as_such",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "ThePackageIsRead",
-       "name": "test_what_is_read_is_what_the_package_counts",
-       "status": "pass",
-       "depth": 0
-      },
-      {
        "class": "TheQuestionsReadWhatTheExporterWrites",
        "name": "test_cq18_names_the_linked_organization_or_else_the_institution_as_written",
        "status": "pass",
@@ -2549,42 +2119,6 @@
       {
        "class": "TheQuestionsReadWhatTheExporterWrites",
        "name": "test_the_four_need_only_what_anon_may_read",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheRecordsStayOutOfTheRepository",
-       "name": "test_a_folder_that_is_not_the_package_is_refused",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheRecordsStayOutOfTheRepository",
-       "name": "test_an_output_folder_or_a_package_inside_the_repository_is_refused",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheRecordsStayOutOfTheRepository",
-       "name": "test_it_does_not_run_on_ci",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheRecordsStayOutOfTheRepository",
-       "name": "test_it_writes_both_records_to_a_folder_outside_the_repository",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheRecordsStayOutOfTheRepository",
-       "name": "test_no_file_of_the_repository_holds_a_record_built_from_a_package",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "TheRecordsStayOutOfTheRepository",
-       "name": "test_the_builder_writes_nothing_when_a_full_name_is_left",
        "status": "pass",
        "depth": 0
       },
@@ -2635,59 +2169,11 @@
        "name": "test_the_poster_is_a_link_to_the_investigator_node",
        "status": "pass",
        "depth": 0
-      },
-      {
-       "class": "WhoSaidIt",
-       "name": "test_a_full_name_needs_no_alias",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "WhoSaidIt",
-       "name": "test_a_name_the_alias_table_does_not_explain_says_so",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "WhoSaidIt",
-       "name": "test_a_note_line_is_placed_in_the_meeting_whose_block_holds_it",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "WhoSaidIt",
-       "name": "test_a_record_with_no_person_keeps_the_name_as_written",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "WhoSaidIt",
-       "name": "test_a_shared_account_carries_its_note",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "WhoSaidIt",
-       "name": "test_a_verify_alias_is_flagged",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "WhoSaidIt",
-       "name": "test_an_alias_that_is_not_a_guess_is_not_flagged",
-       "status": "pass",
-       "depth": 0
-      },
-      {
-       "class": "WhoSaidIt",
-       "name": "test_an_item_is_attributed_to_whom_the_package_says_with_how_each_name_was_read",
-       "status": "pass",
-       "depth": 0
       }
      ],
      "counts": {
-      "tests": 131,
-      "pass": 131,
+      "tests": 52,
+      "pass": 52,
       "fail": 0,
       "skipped": 0
      }
@@ -2696,20 +2182,9 @@
   },
   "kg-anon-columns": {
    "run": "python kg/test_anon_columns.py",
-   "recorded_at": "2026-12-08T15:35:52+00:00",
-   "commit": "be95faf1",
-   "clean": false,
-   "uncommitted": [
-    "tests/guards/cors-header-parity.test.mjs",
-    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
-    "tests/guards/questionnaire-keys-parity.test.mjs",
-    "tests/guards/sandbox-schema-grants.test.mjs",
-    "tests/guards/slack-lookup-aliases.test.mjs",
-    "tests/guards/wg-group-routing.test.mjs",
-    "tests/guards/working-group-vocabulary.test.mjs",
-    "kg/guards.py",
-    "tests/guards/guard-headers.test.mjs"
-   ],
+   "recorded_at": "2026-12-08T17:19:33+00:00",
+   "commit": "bd5715bc",
+   "clean": true,
    "runner": {
     "node": "v22.23.5",
     "python": "3.10.20",
@@ -2769,20 +2244,9 @@
   },
   "kg-mcp-server": {
    "run": "python kg/test_mcp_server.py",
-   "recorded_at": "2026-12-08T15:35:52+00:00",
-   "commit": "be95faf1",
-   "clean": false,
-   "uncommitted": [
-    "tests/guards/cors-header-parity.test.mjs",
-    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
-    "tests/guards/questionnaire-keys-parity.test.mjs",
-    "tests/guards/sandbox-schema-grants.test.mjs",
-    "tests/guards/slack-lookup-aliases.test.mjs",
-    "tests/guards/wg-group-routing.test.mjs",
-    "tests/guards/working-group-vocabulary.test.mjs",
-    "kg/guards.py",
-    "tests/guards/guard-headers.test.mjs"
-   ],
+   "recorded_at": "2026-12-08T17:19:33+00:00",
+   "commit": "bd5715bc",
+   "clean": true,
    "runner": {
     "node": "v22.23.5",
     "python": "3.10.20",
@@ -2791,7 +2255,7 @@
    "files": [
     {
      "path": "kg/test_mcp_server.py",
-     "sha256": "0aa4aa09e3c2ded77215f9e92669bb225a0a113a5f9462ef4ddf6bf44eaa2b51",
+     "sha256": "66477a415588e72fac5c3ad366095a91e51f914e487779b5b6fa60d61a74adb7",
      "exit_code": 0,
      "tests": [
       {
@@ -3241,6 +2705,90 @@
       {
        "class": "TheExport",
        "name": "test_walking_agrees_with_sparql_two_hops_out",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_a_file_hashes_and_reads_the_same_however_it_was_saved",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_a_guard_says_what_it_reads",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_a_header_reads_as_paragraphs_lists_and_code",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_a_python_suite_is_recorded_once_with_its_subtests",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_a_suite_that_hangs_is_recorded_as_failing_and_stopped",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_node_tap_output_becomes_one_row_per_check",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_the_catalog_lists_every_guard_in_its_own_words",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_the_committed_record_is_a_run_of_these_suites",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_the_gate_s_failures_keep_their_detail",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_the_record_is_paired_by_path_and_sha",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_the_report_and_the_page_carry_the_guards",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_the_stamp_counts_untracked_files_and_never_names_them",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGuardsTab",
+       "name": "test_the_tab_says_when_each_workflow_runs",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorReport",
+       "name": "test_the_report_does_not_depend_on_how_the_process_happens_to_hash",
        "status": "pass",
        "depth": 0
       },
@@ -3804,8 +3352,8 @@
       }
      ],
      "counts": {
-      "tests": 168,
-      "pass": 168,
+      "tests": 182,
+      "pass": 182,
       "fail": 0,
       "skipped": 0
      }
@@ -3814,20 +3362,9 @@
   },
   "kg-internal": {
    "run": "python kg/test_internal.py",
-   "recorded_at": "2026-12-08T15:35:52+00:00",
-   "commit": "be95faf1",
-   "clean": false,
-   "uncommitted": [
-    "tests/guards/cors-header-parity.test.mjs",
-    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
-    "tests/guards/questionnaire-keys-parity.test.mjs",
-    "tests/guards/sandbox-schema-grants.test.mjs",
-    "tests/guards/slack-lookup-aliases.test.mjs",
-    "tests/guards/wg-group-routing.test.mjs",
-    "tests/guards/working-group-vocabulary.test.mjs",
-    "kg/guards.py",
-    "tests/guards/guard-headers.test.mjs"
-   ],
+   "recorded_at": "2026-12-08T17:19:33+00:00",
+   "commit": "bd5715bc",
+   "clean": true,
    "runner": {
     "node": "v22.23.5",
     "python": "3.10.20",
