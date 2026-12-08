@@ -181,6 +181,13 @@ def fold_name(name) -> str:
 NAME_FORMS = {"joe": "joseph", "liz": "elizabeth", "lizzy": "elizabeth"}
 
 
+def _by_count(counts: Counter) -> list:
+    """A Counter's items, most common first, ties in key order. most_common() leaves ties in the
+    order they were counted, which follows the graph's iteration order and so the process's hash
+    seed: the same export built twice would not read the same."""
+    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
+
 class KGQuality:
     DEFAULT_DATA = HERE / "export" / "bbqs.ttl"
     DEFAULT_TBOX = HERE / "bbqs.owl.ttl"
@@ -296,10 +303,10 @@ class KGQuality:
             "largest_component": sizes[0] if sizes else 0,
             "isolated": sum(1 for n in types if not degree[n]),
             "dangling_refs": [{"from_class": c, "predicate": p, "count": n}
-                              for (c, p), n in dangling.most_common()],
+                              for (c, p), n in _by_count(dangling)],
             "per_class": per_class,
             "edge_matrix": [{"from": a, "predicate": p, "to": b, "count": n}
-                            for (a, p, b), n in matrix.most_common()],
+                            for (a, p, b), n in _by_count(matrix)],
             "_degree": degree,
         }
 
@@ -408,7 +415,8 @@ class KGQuality:
                 "value": str(results.value(r, SH.value) or ""),
                 "severity": "warning" if results.value(r, SH.resultSeverity) != SH.Violation else "violation",
             })
-        return dict(by_node)
+        return {node: sorted(found, key=lambda v: (v["severity"], v["shape"], v["message"], v["value"]))
+                for node, found in by_node.items()}
 
     # ---- entity cards ------------------------------------------------------------------------------
 
@@ -453,11 +461,11 @@ class KGQuality:
                 "id": str(node),
                 "class": cls,
                 "label": self.label(node),
-                "facts": dict(sorted(facts.items())),
-                "out": sorted(links, key=lambda l: l["predicate"]),
+                "facts": {k: sorted(v) for k, v in sorted(facts.items())},
+                "out": sorted(links, key=lambda l: (l["predicate"], l["target"])),
                 "in": sorted(({"predicate": p, "source": str(s)} for p, s in incoming[node]),
-                             key=lambda l: l["predicate"]),
-                "dangling": dangling_out[node],
+                             key=lambda l: (l["predicate"], l["source"])),
+                "dangling": sorted(dangling_out[node], key=lambda l: (l["predicate"], l["target"])),
                 "degree": degree[node],
                 "flags": flags,
                 "violations": violations.get(str(node), []),

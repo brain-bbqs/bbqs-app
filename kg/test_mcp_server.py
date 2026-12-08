@@ -3723,6 +3723,29 @@ not ok 6 - late.test.mjs
 """
 
 
+class TheInspectorReport(unittest.TestCase):
+    """kg/quality.py's report: what the Inspector page shows, and kg/export/quality.json is."""
+
+    def test_the_report_does_not_depend_on_how_the_process_happens_to_hash(self):
+        # Sets and dicts of strings order differently from one process to the next, and a graph
+        # iterates in that order. A report that followed it would read differently every time it was
+        # built from the same export, and so would the committed page: a diff with nothing in it.
+        # The SHACL run is left out for time (about half a minute a build); violations() sorts what
+        # it finds, as every list here is sorted. Written as the file is, so dict order counts too.
+        build = ("import json, sys; sys.path.insert(0, sys.argv[1]); import quality; "
+                 "q = quality.KGQuality(); s = q.structure(); d = s.pop('_degree'); "
+                 "print(json.dumps([s, q.entities(d, {}), q.competency(), q.competency_proposed(), q.duplicates(), "
+                 "q.publications(), q.revision_links(), q.isolation_plan(d), q.shape_exercise()], ensure_ascii=False))")
+        said = set()
+        for seed in ("0", "1", "4242"):
+            done = subprocess.run([sys.executable, "-c", build, str(HERE)], capture_output=True, text=True,
+                                  encoding="utf-8", timeout=120, env={**os.environ, "PYTHONHASHSEED": seed})
+            self.assertEqual(done.returncode, 0, done.stderr)
+            said.add(done.stdout)
+        self.assertEqual(len(said), 1)
+        self.assertGreater(len(said.pop()), 100_000)
+
+
 class TheGuardsTab(unittest.TestCase):
     """The Inspector's Guards tab: kg/guards.py reads what each guard says it guards and why from the
     guard itself, records what each check did, and pairs the two by file and sha256."""
