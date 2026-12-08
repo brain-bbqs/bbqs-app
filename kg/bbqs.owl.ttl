@@ -45,20 +45,17 @@ bbqs:Announcement a owl:Class ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:posted_by ],
         [ a owl:Restriction ;
+            owl:allValuesFrom xsd:boolean ;
+            owl:onProperty bbqs:is_external_link ],
+        [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:is_external_link ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:is_external_link ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:Investigator ;
-            owl:onProperty bbqs:posted_by ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:link_text ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:content ],
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:link ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:link_text ],
@@ -69,23 +66,26 @@ bbqs:Announcement a owl:Class ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:link ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:boolean ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:content ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:is_external_link ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:Investigator ;
+            owl:onProperty bbqs:posted_by ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:content ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:posted_by ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:link_text ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:content ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:posted_by ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:content ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:link ],
         bbqs:CreativeWork,
         bbqs:Entity ;
     skos:definition "A consortium news post or announcement. `news`, funding blurbs, etc." ;
@@ -95,19 +95,19 @@ bbqs:Announcement a owl:Class ;
 bbqs:Consortium a owl:Class ;
     rdfs:label "Consortium" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:members ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:funder ],
-        [ a owl:Restriction ;
             owl:allValuesFrom bbqs:FundingAgency ;
             owl:onProperty bbqs:funder ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:funder ],
         [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:funder ],
+        [ a owl:Restriction ;
             owl:allValuesFrom bbqs:Investigator ;
+            owl:onProperty bbqs:members ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:members ],
         bbqs:Entity,
         bbqs:Organization ;
@@ -118,20 +118,11 @@ bbqs:Consortium a owl:Class ;
 bbqs:Event a owl:Class ;
     rdfs:label "Event" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:start_date ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:date ;
-            owl:onProperty bbqs:start_date ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:Investigator ;
-            owl:onProperty bbqs:attendees ],
-        [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:end_date ],
+            owl:onProperty bbqs:venue ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:end_date ],
+            owl:onProperty bbqs:start_date ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:venue ],
@@ -139,14 +130,23 @@ bbqs:Event a owl:Class ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:venue ],
         [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:end_date ],
+        [ a owl:Restriction ;
             owl:allValuesFrom xsd:date ;
             owl:onProperty bbqs:end_date ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:venue ],
+            owl:onProperty bbqs:attendees ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
+            owl:onProperty bbqs:end_date ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:Investigator ;
             owl:onProperty bbqs:attendees ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:date ;
+            owl:onProperty bbqs:start_date ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:start_date ],
@@ -160,13 +160,13 @@ bbqs:FundingOpportunity a owl:Class ;
     rdfs:label "FundingOpportunity" ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:participating_orgs ],
+            owl:onProperty bbqs:eligible_activity_codes ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:opportunity_type ],
+            owl:allValuesFrom xsd:float ;
+            owl:onProperty bbqs:budget_ceiling ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:opportunity_type ],
+            owl:allValuesFrom xsd:date ;
+            owl:onProperty bbqs:expiration_date ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:fon ],
@@ -175,115 +175,115 @@ bbqs:FundingOpportunity a owl:Class ;
             owl:onProperty bbqs:activity_code ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:fon ],
+            owl:onProperty bbqs:purpose ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:opportunity_type ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:date ;
+            owl:onProperty bbqs:open_date ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:date ;
+            owl:onProperty bbqs:posted_date ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:budget_ceiling ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:status ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:fon ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:due_dates ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:expiration_date ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:due_dates ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:status ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:opportunity_type ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:url ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:url ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:budget_ceiling ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:open_date ],
-        [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:purpose ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:posted_date ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:date ;
-            owl:onProperty bbqs:expiration_date ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:date ;
-            owl:onProperty bbqs:open_date ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:url ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:expiration_date ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:status ],
+            owl:onProperty bbqs:budget_floor ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:purpose ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:opportunity_type ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:status ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:float ;
-            owl:onProperty bbqs:budget_ceiling ],
+            owl:onProperty bbqs:open_date ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:posted_date ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:open_date ],
+            owl:onProperty bbqs:url ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:budget_floor ],
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:status ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:budget_ceiling ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:participating_orgs ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:purpose ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:due_dates ],
+            owl:onProperty bbqs:activity_code ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:eligible_activity_codes ],
+            owl:onProperty bbqs:due_dates ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:purpose ],
+            owl:onProperty bbqs:budget_floor ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:due_dates ],
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:activity_code ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:fon ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:posted_date ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:url ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:relevance_tags ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:status ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:budget_floor ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:activity_code ],
+            owl:onProperty bbqs:eligible_activity_codes ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:float ;
             owl:onProperty bbqs:budget_floor ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:due_dates ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:eligible_activity_codes ],
+            owl:onProperty bbqs:expiration_date ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:relevance_tags ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:expiration_date ],
+            owl:onProperty bbqs:purpose ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:date ;
-            owl:onProperty bbqs:posted_date ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:activity_code ],
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:open_date ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:budget_ceiling ],
+            owl:onProperty bbqs:participating_orgs ],
         bbqs:Entity ;
     skos:definition "An NIH (or other) funding call — the \"funding calls\" surface (funding_opportunities: fon/activity_code/due_dates…). resource_type=funding. NB: table needs resource_id backfill to enter the spine." ;
     skos:exactMatch <http://schema.org/CreativeWork> ;
@@ -292,104 +292,104 @@ bbqs:FundingOpportunity a owl:Class ;
 bbqs:Job a owl:Class ;
     rdfs:label "Job" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:job_type ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:contact_name ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:department ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:description_text ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:application_url ],
-        [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:expires_at ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:department ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:posted_by ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:contact_name ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:job_type ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:expires_at ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:posted_by ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:job_institution ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:location ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:department ],
-        [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:location ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:boolean ;
-            owl:onProperty bbqs:is_active ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:job_type ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:contact_email ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:contact_email ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:job_institution ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:is_active ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:application_url ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:description_text ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:is_active ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:job_institution ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:application_url ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:contact_email ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:location ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:dateTime ;
-            owl:onProperty bbqs:expires_at ],
+            owl:onProperty bbqs:contact_name ],
         [ a owl:Restriction ;
             owl:allValuesFrom bbqs:Investigator ;
             owl:onProperty bbqs:posted_by ],
         [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:job_type ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:description_text ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:contact_email ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:location ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:application_url ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:expires_at ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:job_type ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:description_text ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:contact_email ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:contact_email ],
+        [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:contact_name ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:description_text ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:location ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:department ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:posted_by ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:job_type ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:location ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:is_active ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:boolean ;
+            owl:onProperty bbqs:is_active ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:job_institution ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:job_institution ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:job_institution ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:posted_by ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:dateTime ;
+            owl:onProperty bbqs:expires_at ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:department ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:is_active ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:department ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:application_url ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty bbqs:application_url ],
         bbqs:Entity,
         bbqs:JobPosting ;
     skos:definition "A postdoc, staff, or trainee position posted by a BBQS lab." ;
@@ -399,17 +399,8 @@ bbqs:Job a owl:Class ;
 bbqs:MLModel a owl:Class ;
     rdfs:label "MLModel" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:evaluated_by ],
-        [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:repo_url ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:trained_on ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:Benchmark ;
-            owl:onProperty bbqs:evaluated_by ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:repo_url ],
@@ -419,6 +410,15 @@ bbqs:MLModel a owl:Class ;
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:repo_url ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:evaluated_by ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:Benchmark ;
+            owl:onProperty bbqs:evaluated_by ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:trained_on ],
         bbqs:CreativeWork,
         bbqs:Entity ;
     skos:definition "A trained/released machine-learning model (resource_type ml_model)." ;
@@ -450,91 +450,91 @@ bbqs:Publication a owl:Class ;
     rdfs:label "Publication" ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:authors ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:author_orcids ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:journal ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:authors ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:integer ;
-            owl:onProperty bbqs:year ],
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:pmid ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:anyURI ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:pubmed_link ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:year ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:rcr ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:integer ;
+            owl:onProperty bbqs:citations ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:pmid ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:keywords ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:pubmed_link ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:citations ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:author_orcids ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty bbqs:doi ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:author_orcids ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:citations ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:authors ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:float ;
             owl:onProperty bbqs:rcr ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:journal ],
-        [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:rcr ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:citations ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:author_orcids ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:journal ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:pmid ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:citations ],
+            owl:onProperty bbqs:doi ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:pmid ],
+            owl:onProperty bbqs:journal ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:authors ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:rcr ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
+            owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:pubmed_link ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:pmid ],
+            owl:onProperty bbqs:author_orcids ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:doi ],
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:keywords ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:year ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:keywords ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:keywords ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:pubmed_link ],
+            owl:onProperty bbqs:doi ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:integer ;
-            owl:onProperty bbqs:citations ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:doi ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:author_orcids ],
+            owl:onProperty bbqs:year ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:doi ],
+            owl:onProperty bbqs:pmid ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:rcr ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:journal ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:authors ],
         bbqs:CreativeWork,
         bbqs:Entity ;
     skos:exactMatch <http://schema.org/ScholarlyArticle> ;
@@ -543,26 +543,8 @@ bbqs:Publication a owl:Class ;
 bbqs:SoftwareTool a owl:Class ;
     rdfs:label "SoftwareTool" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:language ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:software_license ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:repo_url ],
-        [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:version ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:docs_url ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:software_license ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:software_license ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:repo_url ],
@@ -570,23 +552,41 @@ bbqs:SoftwareTool a owl:Class ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:version ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:language ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:language ],
-        [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:version ],
+            owl:onProperty bbqs:language ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:docs_url ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:language ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:software_license ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:version ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:software_license ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:repo_url ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:repo_url ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:docs_url ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:language ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:docs_url ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:software_license ],
         bbqs:CreativeWork,
         bbqs:Entity ;
     skos:definition "A software package, pipeline, or analysis library released by BBQS." ;
@@ -598,46 +598,46 @@ bbqs:Standard a owl:Class ;
     rdfs:label "Standard" ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:award_numbers ],
+            owl:onProperty bbqs:license ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:docs_url ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:award_numbers ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:license ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:repo_url ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:docs_url ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:repo_url ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:version ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:docs_url ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:license ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:version ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:license ],
+            owl:onProperty bbqs:repo_url ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:docs_url ],
+            owl:onProperty bbqs:version ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:repo_url ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
+            owl:onProperty bbqs:repo_url ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:license ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:license ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:docs_url ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:version ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:award_numbers ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty bbqs:docs_url ],
         bbqs:CreativeWork,
         bbqs:Entity ;
     skos:definition "A data or metadata standard (resource_type standard), e.g. Psych-DS for behavioral datasets. Not a BBQS award: an award that funds it is recorded in award_numbers, never as a Project." ;
@@ -669,74 +669,74 @@ bbqs:Benchmark a owl:Class ;
 bbqs:Dandiset a owl:Class ;
     rdfs:label "Dandiset" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:draft_url ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:size_bytes ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:neurosift_url ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:dandi_instance ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
+            owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:dandiset_id ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:api_url ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:dandi_instance ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
+            owl:onProperty bbqs:size_bytes ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:file_count ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:dandiset_id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:api_url ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:neurosift_url ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty bbqs:draft_url ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:integer ;
+            owl:onProperty bbqs:file_count ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:api_url ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:dandi_instance ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:draft_url ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:award_numbers ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:file_count ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:size_bytes ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:dandiset_id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:draft_url ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:award_numbers ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty bbqs:api_url ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:dandi_instance ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:neurosift_url ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:integer ;
             owl:onProperty bbqs:size_bytes ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:api_url ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:award_numbers ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:integer ;
-            owl:onProperty bbqs:file_count ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:size_bytes ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:draft_url ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:api_url ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:dandiset_id ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:file_count ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:dandi_instance ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
             owl:onProperty bbqs:neurosift_url ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:dandiset_id ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:draft_url ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:file_count ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:award_numbers ],
         bbqs:Dataset ;
     skos:definition "A DANDI-archived dataset (NWB). Linked to grants via award_numbers[]." ;
     skos:exactMatch <http://schema.org/Dataset>,
@@ -832,139 +832,139 @@ bbqs:ProvenanceRecord a owl:Class ;
     rdfs:label "ProvenanceRecord" ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:prov_entity_id ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:prov_entity_column ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:prov_evidence ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_authored_at ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:prov_value_text ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_model_id ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_evidence ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_value_text ],
+            owl:onProperty bbqs:prov_activity ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:prov_recorded_by ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_entity_id ],
-        [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_activity ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_model_id ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_evidence ],
+            owl:onProperty bbqs:prov_agent_id ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:prov_agent_id ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_agent_label ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_recorded_by ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_source_class ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:prov_model_id ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_authored_at ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_agent_label ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_recorded_at ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_recorded_at ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_entity_column ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:prov_source_ref ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
             owl:onProperty bbqs:prov_entity_table ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_source_class ],
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:prov_entity_id ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_confidence ],
+            owl:onProperty bbqs:prov_evidence ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:dateTime ;
-            owl:onProperty bbqs:prov_authored_at ],
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:prov_value_text ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:prov_agent_label ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:dateTime ;
+            owl:onProperty bbqs:prov_authored_at ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:prov_recorded_at ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:prov_model_id ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:prov_source_ref ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_source_ref ],
+            owl:onProperty bbqs:prov_confidence ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:prov_activity ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_activity ],
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:prov_source_class ],
         [ a owl:Restriction ;
             owl:allValuesFrom bbqs:SourceClass ;
             owl:onProperty bbqs:prov_source_class ],
         [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:prov_recorded_at ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:prov_activity ],
+        [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_confidence ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_entity_table ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_recorded_by ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:prov_agent_id ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:float ;
-            owl:onProperty bbqs:prov_confidence ],
+            owl:onProperty bbqs:prov_authored_at ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:prov_value_text ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:prov_agent_id ],
+            owl:onProperty bbqs:prov_value_text ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:prov_recorded_by ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:prov_entity_column ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
+            owl:onProperty bbqs:prov_entity_column ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:prov_model_id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:prov_source_ref ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:prov_recorded_by ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:prov_entity_table ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:dateTime ;
+            owl:onProperty bbqs:prov_recorded_at ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:prov_activity ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:prov_authored_at ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:prov_entity_table ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:prov_confidence ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:float ;
+            owl:onProperty bbqs:prov_confidence ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:prov_entity_column ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:prov_source_ref ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:prov_model_id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:prov_agent_id ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:prov_entity_id ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:prov_entity_table ] ;
+            owl:onProperty bbqs:prov_evidence ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:prov_source_class ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:prov_evidence ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:prov_agent_label ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:prov_agent_label ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:prov_entity_id ] ;
     skos:definition "Field-level provenance (field_provenance): one assertion that a given (entity_table, entity_column, entity_id) value was generated by an activity, attributed to an agent, from a graded source_class, with confidence/evidence. Reifies PROV onto individual cell writes." ;
     skos:exactMatch prov:Activity ;
     skos:inScheme <https://brain-bbqs.org/schema/bbqs> .
@@ -1077,58 +1077,58 @@ bbqs:ProvenanceRecord a owl:Class ;
 bbqs:SourceClass a owl:Class ;
     rdfs:label "SourceClass" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom xsd:integer ;
-            owl:onProperty bbqs:grade ],
-        [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:label ],
+            owl:onProperty bbqs:agent_kind ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:description ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:agent_kind ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:grade ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:boolean ;
             owl:onProperty bbqs:is_verified ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:agent_kind ],
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:label ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:source_code ],
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:is_verified ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:label ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:is_verified ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:source_code ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:description ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:is_verified ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
             owl:onProperty bbqs:grade ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
+            owl:onProperty bbqs:agent_kind ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:is_verified ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:description ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:label ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:agent_kind ],
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:source_code ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:grade ],
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:source_code ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:source_code ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:agent_kind ],
+            owl:allValuesFrom xsd:integer ;
+            owl:onProperty bbqs:grade ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:description ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
             owl:onProperty bbqs:description ] ;
     skos:definition "A provenance source category (source_classes) graded by reliability — whether the who/what behind a value is human, agent, harvester, RePORTER, etc., and how much it is trusted." ;
     skos:exactMatch skos:Concept ;
@@ -1309,44 +1309,44 @@ bbqs:CognitiveTask a owl:Class ;
 bbqs:DeviceCategory a owl:Class ;
     rdfs:label "DeviceCategory" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:category_key ],
-        [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:measures ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:label ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:measures ],
-        [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:typical_use_cases ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:category_key ],
+            owl:onProperty bbqs:label ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:schema_org_type ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:label ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:measures ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:schema_org_type ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:schema_org_type ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:schema_org_type ],
+            owl:onProperty bbqs:category_key ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:schema_org_type ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:typical_use_cases ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:label ],
+            owl:onProperty bbqs:category_key ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:category_key ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:label ],
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:typical_use_cases ],
         bbqs:Entity ;
     skos:definition "One of the ~32 canonical BBQS device categories (device_categories: key/label/measures[]/typical_use_cases[]). A SKOS concept scheme; each maps to a schema.org type and (via device_class_crosswalk) to external classes." ;
     skos:exactMatch skos:Concept ;
@@ -1355,29 +1355,29 @@ bbqs:DeviceCategory a owl:Class ;
 bbqs:DeviceManufacturer a owl:Class ;
     rdfs:label "DeviceManufacturer" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:country ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:country ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:homepage_url ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:homepage_url ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:aliases ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:aliases ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:country ],
-        [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:homepage_url ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:homepage_url ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:country ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:aliases ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:country ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:country ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:homepage_url ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:aliases ],
         bbqs:Entity,
         bbqs:Organization ;
     skos:definition "A maker of neural/behavioral/physiological instruments. Sourced from device_manufacturers (NB: needs resource_id backfill to enter the spine)." ;
@@ -1400,16 +1400,16 @@ bbqs:Product a owl:Class ;
 bbqs:ResearchOrganization a owl:Class ;
     rdfs:label "ResearchOrganization" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:ror_id ],
-        [ a owl:Restriction ;
             owl:allValuesFrom bbqs:Investigator ;
             owl:onProperty bbqs:members ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:ror_id ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty bbqs:ror_id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:ror_id ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
@@ -1611,6 +1611,11 @@ bbqs:fiscal_year a owl:DatatypeProperty ;
 bbqs:fon a owl:DatatypeProperty ;
     rdfs:label "fon" ;
     skos:definition "Funding Opportunity Number." ;
+    skos:inScheme <https://brain-bbqs.org/schema/bbqs> .
+
+bbqs:funded_by a owl:DatatypeProperty ;
+    rdfs:label "funded_by" ;
+    skos:definition "grants.funded_by — the NIH institute funding the award (NIMH, NIDA, ...), backfilled from the institute letters of grant_number. A fact, not a link: `funder` is the link slot, reserved until FundingAgency nodes are in the resources spine." ;
     skos:inScheme <https://brain-bbqs.org/schema/bbqs> .
 
 bbqs:grade a owl:DatatypeProperty ;
@@ -2026,64 +2031,64 @@ bbqs:MarrModel a owl:Class ;
     rdfs:label "MarrModel" ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:implementational_level ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:implementational_level ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:algorithmic_level ],
         [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:AnatomicalSite ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:about_anatomy ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:ExperimentalData ;
-            owl:onProperty bbqs:has_experimental_data ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:has_experimental_data ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:computational_level ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:describes_project ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:about_task ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:algorithmic_level ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:computational_level ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:implementational_level ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:algorithmic_level ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:Project ;
-            owl:onProperty bbqs:describes_project ],
         [ a owl:Restriction ;
             owl:allValuesFrom bbqs:CognitiveTask ;
             owl:onProperty bbqs:about_task ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:about_anatomy ],
+            owl:onProperty bbqs:describes_project ],
         [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:BehavioralConstruct ;
-            owl:onProperty bbqs:about_construct ],
+            owl:allValuesFrom bbqs:ExperimentalData ;
+            owl:onProperty bbqs:has_experimental_data ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:Project ;
+            owl:onProperty bbqs:describes_project ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:about_construct ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:implementational_level ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:computational_level ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:about_task ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:implementational_level ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:algorithmic_level ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:describes_project ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:has_experimental_data ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:computational_level ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:implementational_level ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:AnatomicalSite ;
+            owl:onProperty bbqs:about_anatomy ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:algorithmic_level ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:computational_level ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:BehavioralConstruct ;
+            owl:onProperty bbqs:about_construct ],
         bbqs:Entity ;
     skos:definition "RESERVED STUB. The BBQS-Marr object: the causal / conceptual-neuroscience graph for a project, spanning Marr's computational, algorithmic, and implementational levels. Developed separately (Nader's causal-KG) and NOT ready — modeled here only as a node Project.has_model can point at, plus the hooks below. Do not flesh out until the causal-KG lands." ;
     skos:exactMatch bbqs:MarrModel ;
@@ -2092,41 +2097,41 @@ bbqs:MarrModel a owl:Class ;
 bbqs:ProjectRole a owl:Class ;
     rdfs:label "ProjectRole" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:held_by ],
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:on_project ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:role_source ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
+            owl:allValuesFrom bbqs:ProjectRoleEnum ;
             owl:onProperty bbqs:project_role ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:Project ;
+            owl:onProperty bbqs:on_project ],
         [ a owl:Restriction ;
             owl:allValuesFrom bbqs:RoleSourceEnum ;
             owl:onProperty bbqs:role_source ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:on_project ],
+            owl:onProperty bbqs:role_source ],
         [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:Investigator ;
-            owl:onProperty bbqs:held_by ],
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:role_source ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:project_role ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:on_project ],
+            owl:onProperty bbqs:held_by ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:role_source ],
+            owl:allValuesFrom bbqs:Investigator ;
+            owl:onProperty bbqs:held_by ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:held_by ],
         [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:Project ;
-            owl:onProperty bbqs:on_project ],
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:project_role ],
         [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:ProjectRoleEnum ;
-            owl:onProperty bbqs:project_role ] ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:on_project ] ;
     skos:definition "Reified project↔investigator role (grant_investigators). THE authority for \"role on this project\" — canonical tokens only (trg_normalize_grant_role), with role_source provenance. A scalar on Investigator cannot express a role that varies per project (issue #283)." ;
     skos:exactMatch prov:Association ;
     skos:inScheme <https://brain-bbqs.org/schema/bbqs> .
@@ -2180,32 +2185,32 @@ bbqs:Dataset a owl:Class ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:access ],
         [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:access ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:measurement_technique ],
+        [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:license ],
         [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:Device ;
-            owl:onProperty bbqs:measurement_technique ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:license ],
         [ a owl:Restriction ;
             owl:allValuesFrom bbqs:Species ;
             owl:onProperty bbqs:dataset_species ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
+            owl:allValuesFrom bbqs:Device ;
             owl:onProperty bbqs:measurement_technique ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:license ],
+            owl:onProperty bbqs:dataset_species ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:access ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:access ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:dataset_species ],
+            owl:onProperty bbqs:license ],
         bbqs:CreativeWork,
         bbqs:Entity ;
     skos:definition "A released dataset. Distinct from a project's Marr-layer ExperimentalData." ;
@@ -2217,92 +2222,92 @@ bbqs:Dataset a owl:Class ;
 bbqs:Device a owl:Class ;
     rdfs:label "Device" ;
     rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:aliases ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:sampling_rate_hz ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:price_tier ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:DeviceCategory ;
+            owl:onProperty bbqs:device_category ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:regulatory_class ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:device_category ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:price_tier ],
+        [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:device_category ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:manual_urls ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:model_name ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:output_signals ],
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:manufacturer ],
         [ a owl:Restriction ;
             owl:allValuesFrom bbqs:DeviceManufacturer ;
             owl:onProperty bbqs:manufacturer ],
         [ a owl:Restriction ;
+            owl:allValuesFrom xsd:float ;
+            owl:onProperty bbqs:sampling_rate_hz ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:price_tier ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:aliases ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty bbqs:sdk_urls ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:product_url ],
+        [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:sdk_urls ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:manufacturer ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:device_category ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:regulatory_class ],
-        [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:product_url ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:regulatory_class ],
+            owl:onProperty bbqs:model_name ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:float ;
-            owl:onProperty bbqs:sampling_rate_hz ],
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:model_name ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:sdk_urls ],
+            owl:onProperty bbqs:manual_urls ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:output_signals ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:manual_urls ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:price_tier ],
+            owl:onProperty bbqs:product_url ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:sampling_rate_hz ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:product_url ],
+            owl:onProperty bbqs:regulatory_class ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:output_signals ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:aliases ],
-        [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:price_tier ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:aliases ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:price_tier ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:product_url ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:manufacturer ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:model_name ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:sampling_rate_hz ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:model_name ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:sampling_rate_hz ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:regulatory_class ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:DeviceCategory ;
-            owl:onProperty bbqs:device_category ],
         bbqs:Entity,
         bbqs:Product ;
     skos:definition "A physical instrument model used in BBQS data collection (device_models). Its kind is a DeviceCategory (the ~32 canonical categories), NOT a subclass tree. NB: device_models needs resource_id backfill to enter the spine." ;
@@ -2318,173 +2323,182 @@ bbqs:Organization a owl:Class ;
 bbqs:Project a owl:Class ;
     rdfs:label "Project" ;
     rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:grant_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:award_amount ],
+        [ a owl:Restriction ;
             owl:allValuesFrom bbqs:Entity ;
             owl:onProperty bbqs:produced ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:has_project_role ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:float ;
-            owl:onProperty bbqs:metadata_completeness ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:keywords ],
-        [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:has_model ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:study_scope ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:studies_species ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:MarrModel ;
-            owl:onProperty bbqs:has_model ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:nih_link ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:website ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:reporter_project_num ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:keywords ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:reporter_project_num ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:onboarding_status ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:Species ;
-            owl:onProperty bbqs:studies_species ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:onboarding_status ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:has_model ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:fiscal_year ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:study_scope ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:FundingAgency ;
-            owl:onProperty bbqs:funder ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:mechanism ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:title ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:grant_number ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:metadata_completeness ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:studies_species_name ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:boolean ;
             owl:onProperty bbqs:studies_human ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:grant_number ],
-        [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:abstract ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:mechanism ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:float ;
-            owl:onProperty bbqs:award_amount ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:funder ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:award_amount ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:nih_link ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:funded_datasets ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:mechanism ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:abstract ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:integer ;
-            owl:onProperty bbqs:fiscal_year ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:Dandiset ;
-            owl:onProperty bbqs:funded_datasets ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:fiscal_year ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:onboarding_status ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:title ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:studies_human ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:studies_human ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:grant_number ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:reporter_project_num ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:nih_link ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:funder ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:abstract ],
+            owl:onProperty bbqs:website ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:produced ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:metadata_completeness ],
+            owl:onProperty bbqs:studies_human ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:abstract ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:website ],
+            owl:onProperty bbqs:title ],
         [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:ProjectRole ;
-            owl:onProperty bbqs:has_project_role ],
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:mechanism ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:funded_by ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:FundingAgency ;
+            owl:onProperty bbqs:funder ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:has_model ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:funder ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:integer ;
+            owl:onProperty bbqs:fiscal_year ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:float ;
+            owl:onProperty bbqs:metadata_completeness ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:float ;
+            owl:onProperty bbqs:award_amount ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:reporter_project_num ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:title ],
         [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:MarrModel ;
+            owl:onProperty bbqs:has_model ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:abstract ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:mechanism ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty bbqs:nih_link ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:title ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:keywords ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:reporter_project_num ],
+        [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:studies_species_name ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:studies_human ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:Dandiset ;
+            owl:onProperty bbqs:funded_datasets ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:reporter_project_num ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:website ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:onboarding_status ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:fiscal_year ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:metadata_completeness ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:Species ;
+            owl:onProperty bbqs:studies_species ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:ProjectRole ;
+            owl:onProperty bbqs:has_project_role ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:metadata_completeness ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:fiscal_year ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:funded_by ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:grant_number ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:onboarding_status ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:onboarding_status ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:funded_by ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:nih_link ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:studies_species ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:funded_datasets ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:website ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
+            owl:onProperty bbqs:study_scope ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:nih_link ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:award_amount ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:grant_number ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:has_project_role ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:funder ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:mechanism ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:study_scope ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:studies_species_name ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:abstract ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:keywords ],
         bbqs:Entity,
         bbqs:ProjectAnchor ;
     skos:definition "A BBQS project — the funded scientific work and its NIH award as one node, keyed by grant_number. The Marr/causal model plugs in via has_model." ;
@@ -2504,20 +2518,20 @@ bbqs:RoleSourceEnum a owl:Class ;
 bbqs:WorkingGroup a owl:Class ;
     rdfs:label "WorkingGroup" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:dashboard_widgets ],
-        [ a owl:Restriction ;
             owl:allValuesFrom bbqs:Investigator ;
             owl:onProperty bbqs:members ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:dashboard_widgets ],
         [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:members ],
+        [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:dashboard_widgets ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:members ],
+            owl:onProperty bbqs:dashboard_widgets ],
         bbqs:Entity ;
     skos:definition "A BBQS working group. Currently stored as a controlled tag on investigators.working_groups[] + canonical_working_group(); promoted here to a first-class node. Membership is the inverse of Investigator.member_of_group." ;
     skos:exactMatch <http://schema.org/Organization> ;
@@ -2527,64 +2541,64 @@ bbqs:Species a owl:Class ;
     rdfs:label "Species" ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:aliases ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:taxonomy_family ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
             owl:onProperty bbqs:common_name ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:taxonomy_order ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:ncbi_taxon_id ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:taxonomy_class ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:taxonomy_order ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:taxonomy_family ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:taxonomy_class ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:taxonomy_family ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:taxonomy_family ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:ncbi_taxon_id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:taxonomy_order ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:aliases ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:common_name ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:common_name ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:taxonomy_genus ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:aliases ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
+            owl:onProperty bbqs:taxonomy_class ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:ncbi_taxon_id ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
+            owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:taxonomy_order ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:taxonomy_genus ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:taxonomy_class ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:taxonomy_genus ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:taxonomy_family ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:taxonomy_order ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:taxonomy_family ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:taxonomy_class ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:common_name ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:common_name ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:taxonomy_genus ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:ncbi_taxon_id ],
         bbqs:Entity,
         bbqs:Taxon ;
     skos:definition "A species studied in a BBQS project. Align identifiers to NCBITaxon." ;
@@ -2653,91 +2667,91 @@ bbqs:Investigator a owl:Class ;
     rdfs:label "Investigator" ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:minCardinality 0 ;
+            owl:onProperty bbqs:institution ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:reporter_profile_id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
             owl:onProperty bbqs:secondary_emails ],
         [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:consortium_role ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:orcid ],
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:scholar_id ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:institution ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:skills ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:integer ;
-            owl:onProperty bbqs:reporter_profile_id ],
-        [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:member_of_group ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:held_project_roles ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:ProjectRole ;
-            owl:onProperty bbqs:held_project_roles ],
+            owl:onProperty bbqs:email ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:requested_groups ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:reporter_profile_id ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:email ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:scholar_id ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:orcid ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:orcid ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:scholar_id ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:secondary_emails ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:consortium_role ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:research_areas ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:orcid ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:email ],
-        [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:scholar_id ],
+            owl:onProperty bbqs:held_project_roles ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:institution ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
             owl:onProperty bbqs:research_areas ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:scholar_id ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:institution ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:orcid ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:skills ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:WorkingGroup ;
-            owl:onProperty bbqs:member_of_group ],
+            owl:allValuesFrom xsd:integer ;
+            owl:onProperty bbqs:reporter_profile_id ],
         [ a owl:Restriction ;
             owl:allValuesFrom bbqs:WorkingGroup ;
             owl:onProperty bbqs:requested_groups ],
         [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:ProjectRole ;
+            owl:onProperty bbqs:held_project_roles ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:skills ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:institution ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:skills ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:consortium_role ],
+        [ a owl:Restriction ;
             owl:allValuesFrom xsd:string ;
             owl:onProperty bbqs:consortium_role ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:email ],
+            owl:onProperty bbqs:member_of_group ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:research_areas ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:secondary_emails ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:consortium_role ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:reporter_profile_id ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:reporter_profile_id ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:scholar_id ],
+            owl:allValuesFrom bbqs:WorkingGroup ;
+            owl:onProperty bbqs:member_of_group ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:email ],
@@ -2798,108 +2812,108 @@ bbqs:ResourceTypeEnum a owl:Class ;
 bbqs:Entity a owl:Class ;
     rdfs:label "Entity" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:metadata ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:ResearchOrganization ;
-            owl:onProperty bbqs:part_of_org ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:resource_type ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:metadata ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:was_attributed_to ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:updated_at ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:created_at ],
-        [ a owl:Restriction ;
-            owl:minCardinality 1 ;
-            owl:onProperty bbqs:id ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:resource_type ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:description ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:ProvenanceRecord ;
-            owl:onProperty bbqs:was_generated_by ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:was_generated_by ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:created_at ],
-        [ a owl:Restriction ;
             owl:allValuesFrom xsd:dateTime ;
+            owl:onProperty bbqs:created_at ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
             owl:onProperty bbqs:updated_at ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:id ],
         [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:ResourceTypeEnum ;
-            owl:onProperty bbqs:resource_type ],
-        [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:part_of_org ],
         [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:metadata ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:name ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom bbqs:Agent ;
-            owl:onProperty bbqs:was_attributed_to ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:dateTime ;
-            owl:onProperty bbqs:created_at ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:external_url ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom xsd:anyURI ;
-            owl:onProperty bbqs:dc_source ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:id ],
-        [ a owl:Restriction ;
-            owl:maxCardinality 1 ;
-            owl:onProperty bbqs:name ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:was_attributed_to ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:description ],
-        [ a owl:Restriction ;
             owl:maxCardinality 1 ;
             owl:onProperty bbqs:description ],
-        [ a owl:Restriction ;
-            owl:minCardinality 0 ;
-            owl:onProperty bbqs:external_url ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:dc_source ],
         [ owl:unionOf ( bbqs:Algorithm bbqs:Announcement bbqs:Consortium bbqs:Dataset bbqs:Device bbqs:DeviceCategory bbqs:DeviceManufacturer bbqs:Event bbqs:ExperimentalData bbqs:FundingAgency bbqs:FundingOpportunity bbqs:Investigator bbqs:Job bbqs:MLModel bbqs:MarrModel bbqs:Project bbqs:Protocol bbqs:Publication bbqs:ResearchOrganization bbqs:SoftwareTool bbqs:Species bbqs:Standard bbqs:Tool bbqs:WorkingGroup ) ],
         [ a owl:Restriction ;
-            owl:allValuesFrom xsd:string ;
-            owl:onProperty bbqs:name ],
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:was_generated_by ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:dateTime ;
+            owl:onProperty bbqs:updated_at ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty bbqs:dc_source ],
         [ a owl:Restriction ;
             owl:maxCardinality 1 ;
-            owl:onProperty bbqs:part_of_org ],
+            owl:onProperty bbqs:created_at ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:description ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:updated_at ],
+        [ a owl:Restriction ;
+            owl:minCardinality 1 ;
+            owl:onProperty bbqs:id ],
         [ a owl:Restriction ;
             owl:allValuesFrom xsd:anyURI ;
             owl:onProperty bbqs:external_url ],
         [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:ResearchOrganization ;
+            owl:onProperty bbqs:part_of_org ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:ProvenanceRecord ;
+            owl:onProperty bbqs:was_generated_by ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:external_url ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:metadata ],
+        [ a owl:Restriction ;
             owl:minCardinality 0 ;
-            owl:onProperty bbqs:updated_at ] ;
+            owl:onProperty bbqs:resource_type ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:created_at ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:metadata ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:was_attributed_to ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:description ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:resource_type ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:name ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:metadata ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:ResourceTypeEnum ;
+            owl:onProperty bbqs:resource_type ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:name ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:id ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:was_attributed_to ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:external_url ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:Agent ;
+            owl:onProperty bbqs:was_attributed_to ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:name ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty bbqs:part_of_org ] ;
     skos:definition "Anything with a row in the `resources` spine — the abstract base of every first-class BBQS node. IRI = resources.id; class = resources.resource_type." ;
     skos:exactMatch <http://schema.org/Thing> ;
     skos:inScheme <https://brain-bbqs.org/schema/bbqs> .

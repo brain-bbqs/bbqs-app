@@ -24,17 +24,23 @@
   "exercised": [
     "AuthorOrcidResolvesShape",
     "ConsortiumRoleNotAProjectRoleShape",
+    "DeviceCategoryCanonicalShape",
+    "EdgeEndpointResolvesShape",
+    "FundingWindowShape",
     "HeldByResolvesShape",
     "MechanismMatchesGrantNumberShape",
     "OneClassPerNodeShape",
     "OneRolePerPersonPerGrantShape",
     "OrcidUniquePerPersonShape",
+    "OrganizationVariantsCollapseShape",
     "ProjectIdentifiersAgreeShape",
     "ProjectIsAnAwardShape",
     "ProjectRoleTokenShape",
     "StudiesSpeciesResolvesShape",
-    "UrlFieldsAreUrlsShape"
+    "UrlFieldsAreUrlsShape",
+    "WorkingGroupCanonicalShape"
   ],
   "isolated": 189,
+  "isolated_unexplained": 144,
   "nodes": 808
 }
