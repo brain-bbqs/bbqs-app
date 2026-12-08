@@ -13,7 +13,9 @@ Four measurements, one report:
                  the terms it checks (a shape whose inputs are absent passes vacuously)
   violations  -- the SHACL results, keyed by focus node, so each entity card can show its own
 
-and, for the Publications tab, each paper's tie to the grant it came from (publications()).
+and, for the Publications tab, each paper's tie to the grant it came from (publications()), and for
+the Traversals tab what kg/bench_mcp_server.py measured about the ways the MCP server walks the graph
+(traversals(): read from kg/export/benchmark.json, never measured again here).
 
     python kg/quality.py                        # kg/export/bbqs.ttl, anon
     python kg/quality.py data.ttl --access full
@@ -27,6 +29,7 @@ never in --html or --json, which the public site and the repo carry.
 
 Requires rdflib, pyshacl, PyYAML, click (all in kg/.venv).
 """
+import hashlib
 import json
 import os
 import re
@@ -112,6 +115,11 @@ def is_preprint(g, node) -> bool:
 ROW_LIMIT = 25
 
 
+def file_sha256(path) -> str:
+    """A file by its content, however its lines end (kg/bench_mcp_server.py names a file the same way)."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def shown(path: Path) -> str:
     try:
         return path.resolve().relative_to(HERE.parent).as_posix()
@@ -179,10 +187,13 @@ class KGQuality:
     DEFAULT_JSON = HERE / "export" / "quality.json"
     DEFAULT_HTML = HERE / "browser" / "index.html"
     TEMPLATE = HERE / "browser" / "template.html"
+    DEFAULT_BENCHMARK = HERE / "export" / "benchmark.json"    # written by kg/bench_mcp_server.py --json
+    MCP_TESTS = HERE / "test_mcp_server.py"
 
     def __init__(self, data_file=None, access="anon", tbox_file=None, cq_file=None, shape_files=None,
-                 source=None, cq_proposed_file=None):
+                 source=None, cq_proposed_file=None, benchmark_file=None):
         self.data_file = Path(data_file) if data_file else self.DEFAULT_DATA
+        self.benchmark_file = Path(benchmark_file) if benchmark_file else self.DEFAULT_BENCHMARK
         self.access = access
         self.source = source or shown(self.data_file)
         self.graph = Graph().parse(str(self.data_file), format="turtle")
@@ -841,6 +852,37 @@ class KGQuality:
             }
         return doc
 
+    # ---- traversals --------------------------------------------------------------------------------
+
+    def traversals(self, benchmark_file=None) -> dict | None:
+        """What kg/bench_mcp_server.py measured about the ways kg/mcp_server.py walks the graph, for the
+        Traversals tab. Nothing is measured again here: the figures are read from the file the benchmark
+        wrote, with the graph they were measured on, and `same_export` says whether that is the graph
+        this report describes (a page built from a newer export shows older figures, and says so).
+        None when there is no such file, or it is not a benchmark: the tab then says nothing was measured."""
+        path = Path(benchmark_file) if benchmark_file else self.benchmark_file
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(doc, dict) or not isinstance(doc.get("ranking"), dict):
+            return None
+        snapshot = doc.get("snapshot") if isinstance(doc.get("snapshot"), dict) else {}
+        questions = doc.get("questions") if isinstance(doc.get("questions"), dict) else {}
+        try:
+            tests = len(re.findall(r"^    def test_", self.MCP_TESTS.read_text(encoding="utf-8"), re.M))
+        except OSError:
+            tests = None
+        return {
+            "measured_on": {"nodes": doc.get("nodes"), "links": doc.get("links"), "server": doc.get("server"),
+                            **({"dated": snapshot["dated"]} if snapshot.get("dated") else {})},
+            "same_export": bool(snapshot.get("sha256")) and snapshot["sha256"] == file_sha256(self.data_file),
+            "ranking": doc["ranking"],
+            "questions": {k: v for k, v in questions.items() if k != "questions"},   # the Questions tab lists them
+            "speed": doc.get("speed") if isinstance(doc.get("speed"), dict) else None,
+            "tests": tests,
+        }
+
     # ---- report ------------------------------------------------------------------------------------
 
     def report(self) -> dict:
@@ -867,6 +909,7 @@ class KGQuality:
             "publications": self.publications(),
             "duplicates": self.duplicates(),
             "revision_links": self.revision_links(),
+            "traversals": self.traversals(),
         }
 
     @staticmethod
@@ -945,12 +988,15 @@ class KGQuality:
               help="Also write the page without doctype/head, for publishing as an Artifact.")
 @click.option("--source", default=None,
               help="How the data was produced, shown in the page's build stamp (default: the file path).")
+@click.option("--benchmark", "benchmark_path", type=click.Path(dir_okay=False, path_type=Path), default=None,
+              help="What kg/bench_mcp_server.py --json wrote, for the Traversals tab "
+                   "(default: kg/export/benchmark.json; the tab says so when there is none).")
 @click.option("--internal", "internal_paths", type=click.Path(exists=True, dir_okay=False, path_type=Path),
               multiple=True,
               help="Internal records for the artifact copy: the meeting notes (kg/meetings.py, the Meetings "
                    "tab) and the device list (kg/devices.py, the Devices tab). May be given once for each. "
                    "Embedded in the --fragment only, which must be written outside the repository.")
-def main(data_file, access, json_path, html_path, fragment_path, source, internal_paths):
+def main(data_file, access, json_path, html_path, fragment_path, source, benchmark_path, internal_paths):
     """Measure DATA_FILE (default kg/export/bbqs.ttl) and build the entity browser from it."""
     internal = None
     if internal_paths:
@@ -962,7 +1008,7 @@ def main(data_file, access, json_path, html_path, fragment_path, source, interna
             if inside_repo(path):
                 raise click.UsageError(f"{what} {path} is inside the repository. These records are internal: "
                                        "keep them, and any page built with them, outside it.")
-    kg = KGQuality(data_file, access=access, source=source)
+    kg = KGQuality(data_file, access=access, source=source, benchmark_file=benchmark_path)
     report = kg.report()
     if internal_paths:
         linkers = {"bbqs-meetings": kg.link_people, "bbqs-devices": kg.link_devices}

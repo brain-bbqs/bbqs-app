@@ -236,6 +236,82 @@
   .gsr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
   @media (max-width: 560px) { .ghint { display: none; } .gsearch { flex-basis: 100%; } }
 
+  /* Traversals */
+  .tv { display: grid; gap: 30px; }
+  .tv > section { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 12px; }
+  .tv .lede { margin: 0; max-width: 78ch; }
+  .tvgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; align-items: start; }
+  .tvcard { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+  .tvcard > header { display: grid; gap: 2px; }
+  .tvcard > header .call { font-family: var(--f-mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .tvcard .use { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .tvfig { margin: 0; display: grid; gap: 8px; min-width: 0; }
+  .tvfig svg { display: block; width: 100%; max-width: 540px; height: auto; margin-inline: auto; overflow: visible; }
+  .tve { stroke: var(--muted); stroke-width: 1.25; opacity: .5; }
+  .tve.stub { stroke-dasharray: 2 3; }
+  .tve[data-s="on"] { stroke: var(--fg); stroke-width: 2.25; opacity: 1; }
+  .tve[data-s="dim"] { opacity: .16; }
+  .tve[data-s="no"] { stroke: var(--warn); stroke-dasharray: 3 4; stroke-width: 1.5; opacity: 1; }
+  .tve[data-s="hid"] { stroke: var(--accent); stroke-dasharray: 6 5; stroke-width: 1.75; opacity: 1; }
+  .tvn .sh { fill: var(--surface); stroke: var(--k); stroke-width: 2; }
+  .tvn .in { fill: none; stroke: var(--k); stroke-width: 1.5; }
+  .tvn .halo { fill: none; stroke: none; }
+  .tvn[data-s="on"] .sh, .tvn[data-s="start"] .sh, .tvn[data-s="goal"] .sh { fill: var(--k); }
+  .tvn[data-s="on"] .in, .tvn[data-s="start"] .in, .tvn[data-s="goal"] .in { stroke: var(--surface); }
+  .tvn[data-s="start"] .halo { stroke: var(--fg); stroke-width: 1.5; }
+  .tvn[data-s="goal"] .halo, .tvn[data-s="cand"] .halo { stroke: var(--accent); stroke-width: 1.75; stroke-dasharray: 3 3; }
+  .tvn[data-s="dim"] { opacity: .28; }
+  .tvl, .tvt { paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+  .tvl { font: 500 12px var(--f-body); fill: var(--fg); }
+  .tvl.sub { font-weight: 400; font-size: 11px; fill: var(--muted); }
+  .tvt { font: 500 11px var(--f-mono); fill: var(--fg); }
+  .tvtok { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+  .tvsay { margin: 0; min-height: 5.9em; font-size: 13.5px; max-width: 68ch; }
+  .tvsay b { font-weight: 600; }
+  .tvctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tvctl .play { min-width: 68px; padding: 4px 10px; }
+  .tvctl .dot { width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font: 500 11.5px var(--f-mono); color: var(--muted); padding: 0; }
+  .tvctl .dot:hover { border-color: var(--muted); }
+  .tvctl .dot[aria-current="step"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .tvkey { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); align-items: center; }
+  .tvkey span { display: inline-flex; gap: 6px; align-items: center; }
+  .tvkey svg { width: 18px; height: 18px; overflow: visible; }
+  .tvkey .tvn .sh { stroke-width: 2; }
+  .tvsteps { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 78ch; }
+  .tvsplit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .tvbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .tvrow { width: 100%; display: grid; grid-template-columns: minmax(140px, 1.1fr) minmax(90px, 1.4fr) 88px; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+  .tvrow:hover { border-color: var(--muted); }
+  .tvrow[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+  .tvrow .nm { display: grid; gap: 1px; min-width: 0; font-weight: 500; }
+  .tvrow .nm small { font-weight: 400; font-size: 11.5px; color: var(--muted); }
+  .tvrow .trk { position: relative; height: 14px; background: var(--sunk); border-radius: 0 4px 4px 0; }
+  .tvrow .fill { position: absolute; inset: 0 auto 0 0; background: var(--muted); opacity: .45; border-radius: 0 4px 4px 0; min-width: 2px; }
+  .tvrow.ours .fill { background: var(--accent); opacity: 1; }
+  .tvrow .wh { position: absolute; top: 2px; bottom: 2px; border-inline: 1.5px solid var(--fg); }
+  .tvrow .wh::after { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 1.5px; margin-top: -.75px; background: var(--fg); }
+  .tvrow .val { font: 500 13px var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .tvrow .val small { font-weight: 400; font-size: 11.5px; color: var(--muted); margin-left: 5px; }
+  .tvaxis { display: grid; grid-template-columns: minmax(140px, 1.1fr) minmax(90px, 1.4fr) 88px; gap: 4px 12px; padding: 0 11px; font: 11px var(--f-mono); color: var(--muted); }
+  .tvaxis div { display: flex; justify-content: space-between; grid-column: 2; }
+  .tvnums { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0; }
+  .tvnums div { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; display: grid; gap: 1px; }
+  .tvnums dt { font-size: 11.5px; color: var(--muted); }
+  .tvnums dd { margin: 0; font: 600 17px/1.2 var(--f-display); font-variant-numeric: tabular-nums; }
+  .tvnums dd small { font: 400 12px var(--f-mono); color: var(--muted); margin-left: 4px; }
+  .tv details.more > summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+  .tv details.more[open] > summary { margin-bottom: 8px; }
+  .tv td.ours, .tv tr.ours td { font-weight: 600; }
+  .tv td.z { color: var(--muted); }
+  @media (max-width: 900px) { .tvsplit { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .tvrow { grid-template-columns: minmax(0, 1fr) 84px; }
+    .tvrow .nm { grid-column: 1 / -1; }
+    .tvaxis { grid-template-columns: minmax(0, 1fr) 84px; }
+    .tvaxis div { grid-column: 1; }
+    .tvsay { min-height: 8.8em; }
+  }
+
   @media (max-width: 1100px) {
     .gmain { grid-template-columns: minmax(0, 1fr); }
     .gcard { position: static; max-height: none; }
@@ -378,6 +454,7 @@ for (const e of ENT) for (const v of e.violations) { const m = isWarn(v) ? shape
 const TABS = [
   ["entities", "Entities", ENT.length],
   ["graph", "Graph", ENT.filter(e => e.class !== "ProjectRole").length],
+  ["traversals", "Traversals", 4],
   ...(PUBS ? [["publications", "Publications", PUBS.count]] : []),
   ...(MT ? [["meetings", "Meetings", MT.meetings.length]] : []),
   ...(DV ? [["devices", "Devices", DV.devices.length]] : []),
@@ -2561,6 +2638,536 @@ try {
   new MutationObserver(reset).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class", "style"] });
 } catch {}
 
+// ---- traversals --------------------------------------------------------------------------------
+// The ways kg/mcp_server.py reads the graph, each drawn on a graph small enough to follow by eye,
+// and what kg/bench_mcp_server.py measured about them (REPORT.traversals: null when the page was
+// built without the benchmark's file; the drawings stand, and the tab says the figures are missing).
+// TV_X holds the two small graphs and what the server answers on them. It is strict JSON between
+// its two markers: kg/test_mcp_server.py reads it, builds both graphs, runs them through the real
+// server and the benchmark's rules, and fails when a figure here is not the one they give.
+const TV = REPORT.traversals && REPORT.traversals.ranking && REPORT.traversals.ranking.rules ? REPORT.traversals : null;
+const TV_X = /*tv-examples:start*/{
+ "limits": {"depth": 4, "hub_links": 30, "hops": 8, "related_hops": 4, "path_hops": 6, "seeds": 5, "path_steps": 50000,
+            "sparql_seconds": 10, "rows": 1000, "listed": 10},
+ "ada": {
+  "nodes": [
+   {"id": "ada", "type": "Investigator", "label": "Ada", "x": 40, "y": 108, "l": [40, 134, "middle"], "t": [40, 90, "middle"]},
+   {"id": "pa", "type": "Project", "label": "Project A", "x": 122, "y": 56, "l": [122, 36, "middle"], "t": [122, 84, "middle"]},
+   {"id": "wg", "type": "WorkingGroup", "label": "Working group", "sub": "114 members", "more": 111,
+    "more_type": "Investigator", "more_edge": "member_of_group", "x": 122, "y": 164, "l": [122, 207, "middle"], "t": [122, 146, "middle"]},
+   {"id": "bo", "type": "Investigator", "label": "Bo", "x": 208, "y": 28, "l": [208, 12, "middle"], "t": [223, 26, "start"]},
+   {"id": "mouse", "type": "Species", "label": "Mouse", "x": 208, "y": 88, "l": [208, 115, "middle"], "t": [208, 72, "middle"]},
+   {"id": "cy", "type": "Investigator", "label": "Cy", "x": 208, "y": 142, "l": [208, 170, "middle"], "t": [224, 139, "start"]},
+   {"id": "dee", "type": "Investigator", "label": "Dee", "x": 208, "y": 198, "l": [208, 223, "middle"], "t": [224, 202, "start"]},
+   {"id": "pb", "type": "Project", "label": "Project B", "x": 286, "y": 88, "l": [300, 85, "start"], "t": [300, 101, "start"]}
+  ],
+  "links": [["ada", "has_role", "pa"], ["bo", "has_role", "pa"], ["bo", "has_role", "pb"], ["cy", "has_role", "pb"],
+            ["pa", "studies_species", "mouse"], ["pb", "studies_species", "mouse"],
+            ["ada", "member_of_group", "wg"], ["cy", "member_of_group", "wg"], ["dee", "member_of_group", "wg"]],
+  "query": "SELECT ?who ?project WHERE {\n  ?role bbqs:held_by ?person ; bbqs:on_project ?p .\n  ?p bbqs:studies_species ?species ; bbqs:name ?project .\n  ?species bbqs:name \"Mouse\" .\n  ?person bbqs:name ?who\n} ORDER BY ?project ?who",
+  "expect": {
+   "hops": {"pa": 1, "wg": 1, "bo": 2, "mouse": 2, "pb": 3, "cy": 4},
+   "hubs": ["wg"],
+   "wave": {"pa": [1, "1"], "wg": [1, "1"], "bo": [2, "1/3"], "mouse": [2, "1/3"], "cy": [2, "1/114"], "dee": [2, "1/114"],
+            "pb": [3, "77/228"]},
+   "splits": {"pa": 3, "wg": 114, "bo": 2, "mouse": 2, "cy": 2, "pb": 3},
+   "people": {"first": "bo", "tied": {"hops": 2, "count": 113}},
+   "paths": [{"nodes": ["ada", "wg", "cy"], "strength": "1/114"},
+             {"nodes": ["ada", "pa", "bo", "pb", "cy"], "strength": "1/18"},
+             {"nodes": ["ada", "pa", "mouse", "pb", "cy"], "strength": "1/18"}],
+   "rows": [["Ada", "Project A"], ["Bo", "Project A"], ["Bo", "Project B"], ["Cy", "Project B"]]
+  }
+ },
+ "eve": {
+  "nodes": [
+   {"id": "eve", "type": "Investigator", "label": "Eve", "x": 44, "y": 56, "l": [44, 36, "middle"], "t": [44, 82, "middle"]},
+   {"id": "c", "type": "Project", "label": "Project C", "x": 292, "y": 56, "l": [292, 36, "middle"], "t": [292, 82, "middle"]},
+   {"id": "lab", "type": "ResearchOrganization", "label": "Institute", "x": 120, "y": 128, "l": [103, 132, "end"], "t": [120, 154, "middle"]},
+   {"id": "flo", "type": "Investigator", "label": "Flo", "x": 204, "y": 84, "l": [204, 109, "middle"], "t": [204, 68, "middle"]},
+   {"id": "gil", "type": "Investigator", "label": "Gil", "x": 204, "y": 136, "l": [204, 161, "middle"], "t": [220, 140, "start"]},
+   {"id": "hal", "type": "Investigator", "label": "Hal", "x": 204, "y": 196, "l": [204, 221, "middle"], "t": [204, 180, "middle"]},
+   {"id": "d", "type": "Project", "label": "Project D", "x": 292, "y": 196, "l": [292, 221, "middle"], "t": [292, 178, "middle"]},
+   {"id": "ivy", "type": "Investigator", "label": "Ivy", "x": 36, "y": 196, "l": [36, 221, "middle"], "t": [36, 180, "middle"]},
+   {"id": "e", "type": "Project", "label": "Project E", "x": 104, "y": 196, "l": [104, 221, "middle"], "t": [104, 178, "middle"]}
+  ],
+  "links": [["eve", "has_role", "c"], ["flo", "has_role", "c"], ["gil", "has_role", "c"], ["hal", "has_role", "d"],
+            ["ivy", "has_role", "e"], ["lab", "members", "eve"], ["lab", "members", "flo"], ["lab", "members", "gil"],
+            ["lab", "members", "hal"]],
+  "hidden": ["eve", "c"],
+  "expect": {
+   "candidates": ["c", "d", "e"],
+   "hops": 3,
+   "wave": {"lab": [1, "1"], "flo": [2, "1/4"], "gil": [2, "1/4"], "hal": [2, "1/4"], "c": [3, "1/4"], "d": [3, "1/8"]},
+   "splits": {"lab": 4, "flo": 2, "gil": 2, "hal": 2},
+   "places": {"nearest first, then strongest": [0, 1], "nearest first": [0, 2], "resource allocation": null,
+              "Adamic-Adar": null, "common neighbors": null, "Jaccard": null, "three-link paths (L3)": [0, 1],
+              "Katz": [0, 1], "random walk with restart": [0, 1], "most linked first": [0, 1], "any order": [0, 3]},
+   "l3": {"c": 0.7071, "d": 0.3536},
+   "walks3": {"c": 2, "d": 1},
+   "rwr": {"c": 0.0912, "d": 0.0456},
+   "links": {"c": 2, "d": 1, "e": 1},
+   "katz_base": 200,
+   "restart": 0.15
+  }
+ }
+}/*tv-examples:end*/;
+const TV_OURS = "nearest first, then strongest";
+const TV_KIND = { [TV_OURS]: "wave", "nearest first": "bfs", "resource allocation": "shared", "Adamic-Adar": "shared",
+  "common neighbors": "shared", "Jaccard": "shared", "three-link paths (L3)": "l3", "Katz": "katz",
+  "random walk with restart": "rwr", "most linked first": "degree", "any order": "any" };
+const TV_FROM = { [TV_OURS]: "find_related", "nearest first": "get_neighbors: breadth-first search" };
+// A node's shape says what it is, so that its color does not have to.
+const TV_SHAPE = {
+  Investigator: `<circle class="sh" r="8.5"/>`,
+  Project: `<rect class="sh" x="-8.5" y="-8.5" width="17" height="17" rx="3"/>`,
+  WorkingGroup: `<circle class="sh" r="11"/><circle class="in" r="6"/>`,
+  Species: `<path class="sh" d="M0-10.5 10.5 0 0 10.5-10.5 0Z"/>`,
+  ResearchOrganization: `<path class="sh" d="M-10 0-5-8.7h10L10 0 5 8.7h-10Z"/>`,
+};
+const TV_SHAPE_NAME = { Investigator: "person", Project: "project", WorkingGroup: "working group", Species: "species",
+  ResearchOrganization: "organization" };
+const TVS = { rule: TV_OURS, step: {}, played: new Set(), figs: new Map(), queue: [], io: null, manual: false };
+
+const tvGcd = (a, b) => b ? tvGcd(b, a % b) : Math.abs(a);
+const tvF = s => { const [n, d = 1] = String(s).split("/").map(Number); return [n, d]; };       // "1/3" -> [1, 3]
+const tvOver = (f, k) => { const g = tvGcd(f[0], f[1] * k); return [f[0] / g, f[1] * k / g]; };
+const tvTxt = f => f[1] === 1 ? String(f[0]) : `${f[0]}/${f[1]}`;
+const tvNum = v => String(Number(Number(v).toPrecision(3)));
+const tvDec = f => tvNum(f[0] / f[1]);
+const tvHop = n => `${n} link${n === 1 ? "" : "s"}`;
+const tvPct = v => `${(100 * v).toFixed(1)}%`;
+const tvEk = (a, b) => [a, b].sort().join("~");
+const tvLinks = path => path.slice(1).map((b, i) => [path[i], b]);
+const tvTitle = name => name === TV_OURS ? "Nearest first, then strongest" : name[0].toUpperCase() + name.slice(1);
+
+// Steps are written as what each one adds; a figure shows everything added so far.
+function tvSteps(deltas) {
+  let n = {}, t = {}, e = {};
+  return deltas.map(d => {
+    n = { ...n, ...(d.n || {}) }; t = { ...t, ...(d.t || {}) }; e = { ...e };
+    for (const [state, pairs] of Object.entries(d.e || {})) for (const [a, b] of pairs) e[tvEk(a, b)] = state;
+    return { say: d.say, n, t, e, send: d.send || null };
+  });
+}
+
+function tvWays() {
+  const X = TV_X.ada, E = X.expect, LIM = TV_X.limits, w = id => tvF(E.wave[id][1]), P = E.paths;
+  const mids = p => p.nodes.slice(1, -1), over = p => Object.fromEntries(mids(p).map(id => [id, "÷" + E.splits[id]]));
+  const product = p => mids(p).map(id => `1/${E.splits[id]}`).join(" × ");
+  const hopTag = id => tvHop(E.hops[id]);
+  const bfs = tvSteps([
+    { say: `Start at <b>Ada</b>. The walk moves one link at a time, so what is nearer is listed first.`, n: { ada: "start" } },
+    { say: `One link away: Project A and the working group. With the default depth of 1 the walk stops here.`,
+      send: [[["ada", "pa"], ["ada", "wg"]]], e: { on: [["ada", "pa"], ["ada", "wg"]] }, n: { pa: "on", wg: "on" }, t: { pa: hopTag("pa"), wg: hopTag("wg") } },
+    { say: `Two links away: Bo and Mouse, through Project A. The working group has ${E.splits.wg} links, more than ${LIM.hub_links}, so it is reached but <b>not walked through</b>: two links from anyone would otherwise be everyone in their group.`,
+      send: [[["pa", "bo"], ["pa", "mouse"]]], e: { on: [["pa", "bo"], ["pa", "mouse"]], no: [["wg", "cy"], ["wg", "dee"], ["wg", "more"]] },
+      n: { bo: "on", mouse: "on" }, t: { bo: hopTag("bo"), mouse: hopTag("mouse") } },
+    { say: `Three links away: Project B, by way of Bo.`, send: [[["bo", "pb"]]], e: { on: [["bo", "pb"]] }, n: { pb: "on" }, t: { pb: hopTag("pb") } },
+    { say: `Four links away, as far as it goes: Cy, by way of Project B, though the group puts Cy two links from Ada. Dee is never listed. The reply names the group it did not walk through; asking for <code>through_hubs</code>, or naming the link type to follow, opens it.`,
+      send: [[["pb", "cy"]]], e: { on: [["pb", "cy"]] }, n: { cy: "on", dee: "dim" }, t: { cy: hopTag("cy") } },
+  ]);
+  const wave = tvSteps([
+    { say: `<b>Ada</b> sends one whole unit down each of her links.`, n: { ada: "start" } },
+    { say: `One link away, Project A and the working group each hold 1. A direct tie is always 1.`,
+      send: [[["ada", "pa"], ["ada", "wg"]]], e: { on: [["ada", "pa"], ["ada", "wg"]] }, n: { pa: "on", wg: "on" }, t: { pa: tvTxt(w("pa")), wg: tvTxt(w("wg")) } },
+    { say: `Each node splits what it holds equally among all its neighbors. Project A has ${E.splits.pa}, so Bo and Mouse get ${tvTxt(w("bo"))} each. The working group has ${E.splits.wg}, so each member gets ${tvTxt(w("cy"))}: belonging to a big group says little about any two of its members.`,
+      send: [[["pa", "bo"], ["pa", "mouse"], ["wg", "cy"], ["wg", "dee"]]],
+      e: { on: [["pa", "bo"], ["pa", "mouse"], ["wg", "cy"], ["wg", "dee"], ["wg", "more"]] },
+      n: { bo: "on", mouse: "on", cy: "on", dee: "on" }, t: { bo: tvTxt(w("bo")), mouse: tvTxt(w("mouse")), cy: tvTxt(w("cy")), dee: tvTxt(w("dee")) } },
+    { say: `What arrives together adds up: Project B gets ${tvTxt(tvOver(w("bo"), E.splits.bo))} from Bo, ${tvTxt(tvOver(w("mouse"), E.splits.mouse))} from Mouse and ${tvTxt(tvOver(w("cy"), E.splits.cy))} from Cy, ${tvDec(w("pb"))} in all. A node is read once, when the wave first reaches it, so only the shortest routes count.`,
+      send: [[["bo", "pb"], ["mouse", "pb"], ["cy", "pb"]]], e: { on: [["bo", "pb"], ["mouse", "pb"], ["cy", "pb"]] }, n: { pb: "on" }, t: { pb: tvDec(w("pb")) } },
+    { say: `The answer is one list per type, <b>nearest first, then strongest</b>. People: Bo (${tvHop(E.wave.bo[0])}, ${tvDec(w("bo"))}), then Cy, Dee and ${E.people.tied.count - 2} other members tied at ${tvDec(w("cy"))}; the reply says the list was cut among ${E.people.tied.count} equals. Projects: Project A, then Project B (${tvHop(E.wave.pb[0])}, ${tvDec(w("pb"))}).` },
+  ]);
+  const paths = tvSteps([
+    { say: `From <b>Ada</b> to <b>Cy</b>. The shortest paths come first, and among paths of one length the strongest.`, n: { ada: "start", cy: "goal" } },
+    { say: `Path 1, ${tvHop(P[0].nodes.length - 1)}: both are in the working group. A path's strength is what is left of one unit after each node in between has split it among its neighbors: ${tvTxt(tvF(P[0].strength))}, or ${tvDec(tvF(P[0].strength))}.`,
+      send: [[P[0].nodes]], e: { on: tvLinks(P[0].nodes) }, n: { wg: "on" }, t: over(P[0]) },
+    { say: `Then longer paths, one length at a time, as long as they take no detour. Path 2, ${tvHop(P[1].nodes.length - 1)}, through Project A, Bo and Project B: ${product(P[1])} = ${tvDec(tvF(P[1].strength))}.`,
+      send: [[P[1].nodes]], e: { idle: tvLinks(P[0].nodes), on: tvLinks(P[1].nodes) }, n: { wg: "idle", pa: "on", bo: "on", pb: "on" }, t: { wg: "", ...over(P[1]) } },
+    { say: `Path 3, ${tvHop(P[2].nodes.length - 1)}, through the species both projects study: ${tvDec(tvF(P[2].strength))} as well. Either says more than the shortest path, which runs through a group of ${E.splits.wg}.`,
+      send: [[P[2].nodes]], e: { idle: tvLinks(P[1].nodes), on: tvLinks(P[2].nodes) }, n: { bo: "idle", mouse: "on" }, t: { bo: "", ...over(P[2]) } },
+    { say: `${P.length} paths, in this order. The list is the same whichever of the two the question starts from, and the strengths of the shortest paths add up to the strength <code>find_related</code> reports.`,
+      e: { on: P.flatMap(p => tvLinks(p.nodes)) }, n: { wg: "on", bo: "on" }, t: { ...over(P[0]), ...over(P[1]) } },
+  ]);
+  const sparql = tvSteps([
+    { say: `A query is a pattern with blanks. This one asks: <b>who works on a project that studies the mouse?</b> Nothing is ranked; every way of filling the blanks is a row of the answer.` },
+    { say: `Start from what the pattern fixes: Mouse.`, n: { mouse: "start" } },
+    { say: `<code>?project</code>: the two projects recorded as studying it.`, send: [[["mouse", "pa"], ["mouse", "pb"]]],
+      e: { on: [["pa", "mouse"], ["pb", "mouse"]] }, n: { pa: "on", pb: "on" } },
+    { say: `<code>?who</code>: Ada and Bo on Project A, Bo and Cy on Project B. ${E.rows.length} rows.`,
+      send: [[["pa", "ada"], ["pa", "bo"], ["pb", "bo"], ["pb", "cy"]]], e: { on: [["ada", "pa"], ["bo", "pa"], ["bo", "pb"], ["cy", "pb"]] },
+      n: { ada: "on", bo: "on", cy: "on" } },
+    { say: `The working group and Dee fit no blank, so they are not in the answer. A query is exact and complete, but it finds only what it asks for; the other three are for the question "what is near this?"`,
+      n: { wg: "dim", dee: "dim" }, e: { dim: [["ada", "wg"], ["wg", "cy"], ["wg", "dee"], ["wg", "more"]] } },
+  ]);
+  const about = "A small graph. Ada is on Project A and in a working group of 114 members. Bo is on Projects A and B. Cy is on Project B and in the group. Dee is in the group. Both projects study the mouse.";
+  return [
+    { key: "bfs", tool: "get_neighbors", name: "Breadth-first search: everything within a few links", call: `get_neighbors(node="Ada", depth=${LIM.depth})`,
+      use: `For "what is linked to this?". Lists by distance and does not rank; up to ${LIM.depth} links away.`, steps: bfs, label: `${about} Shown: the order get_neighbors reaches them in.` },
+    { key: "wave", tool: "find_related", name: "Spreading activation: what is tied most strongly", call: `find_related(nodes="Ada")`,
+      use: `For "what is this most tied to?". One list per type; up to ${LIM.seeds} starting nodes at once, each result judged by its weakest tie.`, steps: wave, label: `${about} Shown: the strength each node receives from Ada.` },
+    { key: "paths", tool: "find_paths", name: "Paths: how two things are connected", call: `find_paths(source_node="Ada", target_node="Cy")`,
+      use: `For "how are these two connected?". Chains of up to ${LIM.hops} links (${LIM.path_hops} unless asked).`, steps: paths, label: `${about} Shown: the three paths from Ada to Cy.` },
+    { key: "sparql", tool: "sparql_query", name: "Pattern matching: any question the schema can phrase", call: `?who → has a role on → ?project → studies → Mouse`,
+      use: `For counts, filters and anything exact. Read-only (SELECT and ASK); ${LIM.sparql_seconds} seconds and ${fmt(LIM.rows)} rows at most.`, steps: sparql, label: `${about} Shown: the nodes that fill the blanks of one query.` },
+  ];
+}
+
+function tvRuleSteps(name) {
+  const X = TV_X.eve, E = X.expect, w = id => tvF(E.wave[id][1]), [a, b] = X.hidden;
+  const R = TV ? TV.ranking : null, near = R && (R.by_distance || []).find(d => d.hidden_end === "2 links away");
+  const routes = { c: [["eve", "lab", "flo", "c"], ["eve", "lab", "gil", "c"]], d: [["eve", "lab", "hal", "d"]] };
+  const spokes = [["lab", "flo"], ["lab", "gil"], ["lab", "hal"]], last = [["flo", "c"], ["gil", "c"], ["hal", "d"]];
+  const apart = { n: { e: "dim", ivy: "dim" }, e: { dim: [["ivy", "e"]] } };
+  const head = [
+    { say: `The graph records that <b>Eve</b> works on <b>Project C</b>.`, n: { eve: "start" }, e: { on: [[a, b]] } },
+    { say: `Hide that tie, then ask the rule which projects Eve is most likely tied to. The candidates are the projects she is not tied to now: C, D and E.`,
+      e: { hid: [[a, b]] }, n: Object.fromEntries(E.candidates.map(id => [id, "cand"])) },
+  ];
+  const body = {
+    wave: [
+      { say: `Eve sends 1 to her one neighbor, the institute.`, send: [[["eve", "lab"]]], e: { on: [["eve", "lab"]] }, n: { lab: "on" }, t: { lab: tvTxt(w("lab")) } },
+      { say: `The institute splits it among its ${E.splits.lab} neighbors: Flo, Gil and Hal get ${tvTxt(w("flo"))} each.`, send: [spokes], e: { on: spokes },
+        n: { flo: "on", gil: "on", hal: "on" }, t: { flo: tvTxt(w("flo")), gil: tvTxt(w("gil")), hal: tvTxt(w("hal")) } },
+      { say: `Flo and Gil each pass half of theirs to Project C, and Hal half to Project D: C holds ${tvTxt(w("c"))}, D ${tvTxt(w("d"))}. Nothing leads to Project E.`,
+        send: [last], e: { on: last }, n: { c: "goal", d: "on" }, t: { c: tvTxt(w("c")), d: tvTxt(w("d")) } },
+      { say: `Both are ${tvHop(E.hops)} away, so strength decides: Project C first, Project D second. Project E is not listed. <b>The hidden end is in first place.</b>`, ...apart },
+    ],
+    bfs: [
+      { say: `One link away: the institute.`, send: [[["eve", "lab"]]], e: { on: [["eve", "lab"]] }, n: { lab: "on" }, t: { lab: tvHop(1) } },
+      { say: `Two links away: Flo, Gil and Hal.`, send: [spokes], e: { on: spokes }, n: { flo: "on", gil: "on", hal: "on" }, t: { flo: tvHop(2), gil: tvHop(2), hal: tvHop(2) } },
+      { say: `Three links away: Projects C and D, both. Distance has nothing more to go on, so the two tie, and <b>the hidden end is first or second by chance</b>. This is the order <code>get_neighbors</code> lists in.`,
+        send: [last], e: { on: last, dim: [["ivy", "e"]] }, n: { c: "goal", d: "on", e: "dim", ivy: "dim" }, t: { c: tvHop(3), d: tvHop(3) } },
+    ],
+    shared: [
+      { say: `These rules count the neighbors the two ends share. Eve's only neighbor now is the institute; Project C's are Flo and Gil.`,
+        e: { on: [["eve", "lab"], ["flo", "c"], ["gil", "c"]] }, n: { lab: "on", flo: "on", gil: "on" } },
+      { say: `They share none, so the rules have nothing to say about Project C, or about any project here: <b>nothing is listed</b>.`, n: { c: "dim", d: "dim", e: "dim" } },
+      { say: `Where the two ends are two links apart these rules do work, and resource allocation is then exactly the strength <code>find_related</code> uses.${near ? ` In this graph that is rare: the hidden end is two links away in ${fmt(near.cases)} of the ${fmt(R.cases)} cases.` : ""}` },
+    ],
+    l3: [
+      { say: `Count the routes of exactly three links. Two lead to Project C: by Flo and by Gil.`, send: routes.c.map(r => [r]), e: { on: routes.c.flatMap(tvLinks) },
+        n: { lab: "on", flo: "on", gil: "on", c: "goal" }, t: { c: `${routes.c.length} routes` } },
+      { say: `One leads to Project D, by Hal.`, send: [routes.d], e: { on: routes.d.flatMap(tvLinks) }, n: { hal: "on", d: "on" }, t: { d: `${routes.d.length} route` } },
+      { say: `Each route counts 1 over the square root of its two middle nodes' numbers of neighbors, multiplied: 1/√(${E.splits.lab} × ${E.splits.flo}) = ${tvNum(1 / Math.sqrt(E.splits.lab * E.splits.flo))}. Project C scores ${tvNum(E.l3.c)}, Project D ${tvNum(E.l3.d)}: <b>C first</b>. A project that no route of three links reaches is not listed.`,
+        t: { c: tvNum(E.l3.c), d: tvNum(E.l3.d) }, ...apart },
+    ],
+    katz: [
+      { say: `Count every walk from Eve to a project, of any length. A walk of n links counts ${1 / E.katz_base} to the power n, so long walks count for little.`, e: { on: [["eve", "lab"]] }, n: { lab: "on" } },
+      { say: `${E.walks3.c} walks of three links reach Project C, ${E.walks3.d} reaches Project D.`, send: [...routes.c, ...routes.d].map(r => [r]),
+        e: { on: [...spokes, ...last] }, n: { flo: "on", gil: "on", hal: "on", c: "goal", d: "on" }, t: { c: `${E.walks3.c} walks`, d: `${E.walks3.d} walk` } },
+      { say: `Longer walks, back and forth along the same links, add a little to each. <b>Project C first</b>, Project D second; Project E, which no walk reaches, is not listed.`, ...apart },
+    ],
+    rwr: [
+      { say: `A walker leaves Eve and follows links at random. At every step it jumps back to Eve with chance ${E.restart}.`,
+        send: [[["eve", "lab", "flo", "c"]], [["eve", "lab", "hal", "d", "hal", "lab", "gil", "c"]]], e: { on: [["eve", "lab"], ...spokes, ...last] },
+        n: { lab: "on", flo: "on", gil: "on", hal: "on", c: "goal", d: "on" } },
+      { say: `In the long run it is found on Project C ${tvPct(E.rwr.c)} of the time and on Project D ${tvPct(E.rwr.d)}: <b>C first</b>. It counts every route, as <code>find_related</code> does, but it has to go round the whole graph many times to settle, where the wave passes once.`,
+        t: { c: tvPct(E.rwr.c), d: tvPct(E.rwr.d) }, ...apart },
+    ],
+    degree: [
+      { say: `Leave Eve out of it: list the projects with the most links first.`, e: { on: [...last, ["ivy", "e"]] } },
+      { say: `Project C has ${E.links.c}; Projects D and E have ${E.links.d} each. <b>C first</b>, here: a busy project is a fair guess for anyone, and no better a guess for Eve than for Ivy.`,
+        n: { c: "goal", d: "on", e: "on" }, t: { c: tvHop(E.links.c), d: tvHop(E.links.d), e: tvHop(E.links.e) } },
+    ],
+    any: [
+      { say: `No rule at all: the ${E.candidates.length} candidates in any order. Project C is first one time in ${E.candidates.length}. Every rule should beat this.`, t: { c: "?", d: "?", e: "?" } },
+    ],
+  }[TV_KIND[name]] || [{ say: `This page has no drawing for this rule.` }];
+  return tvSteps([...head, ...body]);
+}
+
+function tvSvg(ex, label) {
+  const at = Object.fromEntries(ex.nodes.map(n => [n.id, n]));
+  const edges = ex.links.map(([a, , b]) => `<line class="tve" data-e="${tvEk(a, b)}" x1="${at[a].x}" y1="${at[a].y}" x2="${at[b].x}" y2="${at[b].y}"/>`).join("");
+  const stubs = ex.nodes.filter(n => n.more).map(n => [-22, 0, 22].map(dx =>
+    `<line class="tve stub" data-e="${tvEk(n.id, "more")}" x1="${n.x}" y1="${n.y}" x2="${n.x + dx}" y2="${n.y + (dx ? 23 : 27)}"/>`).join("")).join("");
+  const nodes = ex.nodes.map(n => `<g class="tvn" data-n="${n.id}" style="--k:${colorOf(n.type)}"><g transform="translate(${n.x} ${n.y})"><circle class="halo" r="15"/>${TV_SHAPE[n.type] || TV_SHAPE.Investigator}</g>` +
+    `<text class="tvl" x="${n.l[0]}" y="${n.l[1]}" text-anchor="${n.l[2]}">${esc(n.label)}</text>` +
+    (n.sub ? `<text class="tvl sub" x="${n.l[0]}" y="${n.l[1] + 13}" text-anchor="${n.l[2]}">${esc(n.sub)}</text>` : "") + `</g>`).join("");
+  const tags = ex.nodes.map(n => `<text class="tvt" data-t="${n.id}" x="${n.t[0]}" y="${n.t[1]}" text-anchor="${n.t[2]}"></text>`).join("");
+  return `<svg viewBox="0 0 356 236" role="img" aria-label="${esc(label)}">${edges}${stubs}${nodes}${tags}<g class="tvtoks"></g></svg>`;
+}
+function tvFigHTML(key, ex, steps, label) {
+  return `<figure class="tvfig" data-fig="${key}">${tvSvg(ex, label)}<figcaption style="display:grid;gap:8px">
+    <p class="tvsay"></p>
+    <div class="tvctl" role="group" aria-label="Steps of this drawing"><button class="copy play" data-tvplay="${key}">Play</button>${steps.map((_, i) =>
+      `<button class="dot" data-tvstep="${key}:${i}" aria-label="Step ${i + 1} of ${steps.length}">${i + 1}</button>`).join("")}</div></figcaption></figure>`;
+}
+function tvKeyHTML(types) {
+  return `<div class="tvkey" aria-label="What each shape stands for">${types.map(t =>
+    `<span><svg viewBox="-14 -14 28 28" aria-hidden="true"><g class="tvn" data-s="on" style="--k:${colorOf(t)}">${TV_SHAPE[t]}</g></svg>${TV_SHAPE_NAME[t]}</span>`).join("")}
+    <span><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle r="5" class="tvtok"/></svg>what is passed along a link</span></div>`;
+}
+
+// One drawing: its steps, where it stands, and whatever is moving on it.
+function tvMount(key, ex, steps) {
+  const el = $(`[data-fig="${key}"]`); if (!el) return null;
+  const fig = { key, steps, el, i: 0, raf: 0, timer: 0, playing: false, at: Object.fromEntries(ex.nodes.map(n => [n.id, n])) };
+  TVS.figs.set(key, fig);
+  tvPaint(fig, Math.min(TVS.step[key] ?? steps.length - 1, steps.length - 1));       // at rest: the whole picture
+  return fig;
+}
+function tvPaint(fig, i, arriving) {
+  // arriving: this step's links and words, with the nodes as the step before left them (what it sends is on its way)
+  const st = fig.steps[i], nodes = arriving && i > 0 ? fig.steps[i - 1] : st;
+  for (const g of fig.el.querySelectorAll("svg .tvn")) g.dataset.s = nodes.n[g.dataset.n] || "idle";
+  for (const t of fig.el.querySelectorAll(".tvt")) t.textContent = nodes.t[t.dataset.t] || "";
+  for (const l of fig.el.querySelectorAll(".tve")) l.dataset.s = st.e[l.dataset.e] || "idle";
+  $(".tvsay", fig.el).innerHTML = st.say;
+  for (const b of fig.el.querySelectorAll("[data-tvstep]")) b.setAttribute("aria-current", b.dataset.tvstep === `${fig.key}:${i}` ? "step" : "false");
+  fig.i = i; TVS.step[fig.key] = i;
+}
+function tvHalt(fig) {
+  if (fig.raf) cancelAnimationFrame(fig.raf);
+  clearTimeout(fig.timer);
+  fig.raf = fig.timer = 0; fig.playing = false;
+  const toks = $(".tvtoks", fig.el); if (toks) toks.textContent = "";
+  const play = $("[data-tvplay]", fig.el); if (play) play.textContent = "Play";
+}
+function tvStop() {                    // every drawing still, and none waiting: before the view is rebuilt or left
+  for (const fig of TVS.figs.values()) tvHalt(fig);
+  if (TVS.io) TVS.io.disconnect();
+  TVS.io = null; TVS.queue = []; TVS.figs = new Map();
+}
+function tvTokens(fig, waves, done) {
+  // A wave is the paths walked together; the waves follow one another. A path is [node, node, ...].
+  const layer = $(".tvtoks", fig.el), SEG = 560, ease = u => u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+  let n = 0;
+  const run = () => {
+    const wave = waves[n++];
+    if (!wave) { fig.raf = 0; done(); return; }
+    const toks = wave.map(path => { const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("class", "tvtok"); c.setAttribute("r", "5"); c.setAttribute("cx", fig.at[path[0]].x); c.setAttribute("cy", fig.at[path[0]].y);
+      layer.appendChild(c); return { c, path }; });
+    const total = SEG * Math.max(...wave.map(path => path.length - 1)), began = performance.now();
+    const tick = now => {
+      const gone = Math.max(0, Math.min(now - began, total));          // a frame's time can be earlier than the moment it was asked for
+      for (const { c, path } of toks) {
+        const legs = path.length - 1, f = Math.min(gone / SEG, legs), leg = Math.min(Math.floor(f), legs - 1), u = ease(f - leg);
+        const a = fig.at[path[leg]], b = fig.at[path[leg + 1]];
+        c.setAttribute("cx", a.x + (b.x - a.x) * u); c.setAttribute("cy", a.y + (b.y - a.y) * u);
+      }
+      if (gone < total) fig.raf = requestAnimationFrame(tick); else { layer.textContent = ""; run(); }
+    };
+    fig.raf = requestAnimationFrame(tick);
+  };
+  run();
+}
+function tvPlay(fig) {
+  for (const other of TVS.figs.values()) if (other !== fig) tvHalt(other);      // one drawing moves at a time
+  tvHalt(fig);
+  fig.playing = true;
+  $("[data-tvplay]", fig.el).textContent = "Pause";
+  let i = fig.i >= fig.steps.length - 1 ? 0 : fig.i + 1;
+  const step = () => {
+    if (!fig.playing) return;
+    const st = fig.steps[i], last = i >= fig.steps.length - 1;
+    const shown = () => {
+      tvPaint(fig, i);
+      if (last) { tvHalt(fig); tvNext(); return; }
+      i++;
+      fig.timer = setTimeout(step, Math.max(2400, Math.min(9000, 42 * st.say.replace(/<[^>]+>/g, "").length)));
+    };
+    if (st.send && !gReduced()) { tvPaint(fig, i, true); tvTokens(fig, st.send, shown); } else shown();
+  };
+  step();
+}
+function tvNext() {                    // the next drawing waiting to play by itself, if none is playing
+  if (TVS.manual || [...TVS.figs.values()].some(f => f.playing)) return;
+  const fig = TVS.figs.get(TVS.queue.shift());
+  if (fig) { TVS.played.add(fig.key); tvPlay(fig); }
+}
+function tvWatch() {
+  // A drawing plays once by itself when it comes into view, one at a time, until the reader takes over.
+  if (TVS.manual || gReduced() || typeof IntersectionObserver !== "function") return;
+  TVS.io = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      const key = en.target.dataset.fig;
+      const seen = en.isIntersecting && en.intersectionRatio >= 0.5;
+      if (seen && !TVS.played.has(key) && !TVS.queue.includes(key)) TVS.queue.push(key);
+      else if (!seen) TVS.queue = TVS.queue.filter(k => k !== key);
+    }
+    tvNext();
+  }, { threshold: [0, 0.5] });
+  for (const fig of TVS.figs.values()) TVS.io.observe(fig.el);
+}
+
+// The measured comparison: one row a rule, the four that count shared neighbors as one row while their figures are equal.
+function tvRows() {
+  const R = TV ? TV.ranking.rules : null, rows = [];
+  for (const name of R ? Object.keys(R) : Object.keys(TV_KIND)) {
+    const r = R ? R[name] : null, prev = rows[rows.length - 1];
+    const alike = prev && r && prev.r && TV_KIND[name] === "shared" && TV_KIND[prev.names[0]] === "shared" && r.in_first_ten === prev.r.in_first_ten
+      && r.give_or_take === prev.r.give_or_take && r.mean_reciprocal_rank === prev.r.mean_reciprocal_rank;
+    if (alike) prev.names.push(name); else rows.push({ names: [name], r });
+  }
+  return R ? rows.map((row, i) => [row, i]).sort((a, b) => b[0].r.in_first_ten - a[0].r.in_first_ten || a[1] - b[1]).map(([row]) => row) : rows;
+}
+function tvRowHTML(row) {
+  const name = row.names[0], r = row.r, many = row.names.length > 1, picked = row.names.includes(TVS.rule);
+  const title = many ? "Shared-neighbor rules" : tvTitle(name);
+  const sub = many ? row.names.map(n => n === "Adamic-Adar" || n === "Jaccard" ? n : n.toLowerCase()).join(", ") : TV_FROM[name] || (r && r.from !== "chance" ? r.from : "");
+  const lo = r ? Math.max(0, r.in_first_ten - r.give_or_take) : 0, hi = r ? Math.min(100, r.in_first_ten + r.give_or_take) : 0;
+  const bar = r ? `<span class="trk"><i class="fill" style="width:${r.in_first_ten}%"></i>${r.give_or_take ? `<i class="wh" style="left:${lo}%;width:${hi - lo}%"></i>` : ""}</span>
+    <span class="val">${r.in_first_ten.toFixed(1)}%<small>± ${r.give_or_take.toFixed(1)}</small></span>` : "";
+  return `<li><button class="tvrow${name === TV_OURS ? " ours" : ""}" data-tvrule="${esc(picked ? TVS.rule : name)}" aria-pressed="${picked}"
+    ${r ? `title="${esc(title)}: the hidden end is among its first ${TV_X.limits.listed} in ${r.in_first_ten.toFixed(1)}% of the cases, give or take ${r.give_or_take.toFixed(1)}"` : ""}>
+    <span class="nm">${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>${bar}</button></li>`;
+}
+function tvPlaceText(name) {
+  const p = TV_X.eve.expect.places[name], n = TV_X.eve.expect.candidates.length;
+  if (p === undefined) return "";
+  if (p === null) return "On the small graph: it has nothing to say about Project C, so the hidden end is not listed.";
+  const [before, level] = p, nth = ["first", "second", "third"];
+  if (level === 1) return `On the small graph: the hidden end is ${nth[before]} of ${n}.`;
+  if (level === n) return `On the small graph: the hidden end is anywhere among the ${n}.`;
+  return `On the small graph: the hidden end ties with ${level - 1} other${level > 2 ? "s" : ""} for ${nth[before]} place.`;
+}
+function tvStageHTML() {
+  const name = TVS.rule, r = TV ? TV.ranking.rules[name] : null, ahead = r && r.find_related_ahead_by;
+  const from = TV_FROM[name] || (r && r.from !== "chance" ? r.from : "");
+  const what = r && r.what ? (/^\w+_/.test(r.what) ? r.what : r.what[0].toUpperCase() + r.what.slice(1)) + "." : "";    // a tool's name keeps its case
+  const nums = r ? `<dl class="tvnums">
+      <div><dt>Hidden end in its first ${TV_X.limits.listed}</dt><dd>${r.in_first_ten.toFixed(1)}%<small>± ${r.give_or_take.toFixed(1)}</small></dd></div>
+      <div><dt>Mean of 1/place</dt><dd>${r.mean_reciprocal_rank.toFixed(3)}</dd></div>
+      ${ahead ? `<div><dt><code>find_related</code>'s rule ahead by</dt><dd>${ahead.points.toFixed(1)}<small>± ${ahead.give_or_take.toFixed(1)} points</small></dd></div>` : ""}</dl>` : "";
+  return `<header><h3>${esc(tvTitle(name))}</h3>${from ? `<span class="call">${esc(from)}</span>` : ""}</header>
+    ${what ? `<p style="margin:0">${esc(what)}</p>` : ""}
+    ${tvFigHTML("rule", TV_X.eve, tvRuleSteps(name), `A small graph. Eve works on Project C; that tie is hidden. Eve, Flo, Gil and Hal are at one institute. Flo and Gil work on Project C, Hal on Project D. Ivy, elsewhere, works on Project E. Shown: how the rule "${name}" places Project C.`)}
+    <p class="note" style="margin:0">${esc(tvPlaceText(name))}</p>${nums}`;
+}
+function tvMountRule(play) {
+  const old = TVS.figs.get("rule"); if (old) tvHalt(old);
+  const box = $("#tv-stage"); if (!box) return;
+  box.innerHTML = tvStageHTML();
+  const fig = tvMount("rule", TV_X.eve, tvRuleSteps(TVS.rule));
+  if (fig && TVS.io) TVS.io.observe(fig.el);
+  if (fig && play && !gReduced()) { fig.i = fig.steps.length - 1; tvPlay(fig); }
+}
+
+function tvMeasuredHTML() {
+  if (!TV) return `<p class="empty">No benchmark results were built into this page, so there are no figures here: the drawings stand by themselves. <code>python kg/bench_mcp_server.py --json kg/export/benchmark.json</code> measures them, and <code>python kg/quality.py</code> then puts them on the page.</p>`;
+  const R = TV.ranking, names = Object.keys(R.rules), dist = R.by_distance || [];
+  const table = `<div class="tbl"><table><thead><tr><th>Rule</th><th>From</th><th class="num">In its first ${TV_X.limits.listed}</th><th class="num">±</th><th class="num"><code>find_related</code>'s rule ahead by</th><th class="num">Mean of 1/place</th></tr></thead><tbody>${names.map(n => {
+    const r = R.rules[n], a = r.find_related_ahead_by;
+    return `<tr${n === TV_OURS ? ` class="ours"` : ""}><td>${esc(tvTitle(n))}</td><td>${esc(r.from)}</td><td class="num">${r.in_first_ten.toFixed(1)}%</td><td class="num">${r.give_or_take.toFixed(1)}</td>
+      <td class="num">${a ? `${a.points.toFixed(1)} ± ${a.give_or_take.toFixed(1)} points` : "—"}</td><td class="num">${r.mean_reciprocal_rank.toFixed(3)}</td></tr>`; }).join("")}</tbody></table></div>`;
+  const far = dist.length ? `<div class="tbl"><table><thead><tr><th>Rule</th>${dist.map(d => `<th class="num">${esc(d.hidden_end)}<br><span style="font-weight:400;text-transform:none;letter-spacing:0">${fmt(d.cases)} cases</span></th>`).join("")}</tr></thead>
+    <tbody>${names.map(n => `<tr${n === TV_OURS ? ` class="ours"` : ""}><td>${esc(tvTitle(n))}</td>${dist.map(d => { const v = d.in_first_ten[n];
+      return `<td class="num${v ? "" : " z"}">${v == null ? "—" : Math.round(v) + "%"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>` : "";
+  return `<div class="tvsplit">
+      <div class="panel"><h3>Hidden end among a rule's first ${TV_X.limits.listed}</h3>
+        <p class="note" style="margin:0">Share of the ${fmt(R.cases)} cases; the line on each bar is how far the share would move with another draw of ties (1.96 standard errors). Choose a rule to see how it works.</p>
+        <div class="tvaxis" aria-hidden="true"><div><span>0%</span><span>50%</span><span>100%</span></div></div>
+        <ul class="tvbars">${tvRows().map(tvRowHTML).join("")}</ul>
+        <details class="more"><summary>The figures as a table</summary>${table}</details></div>
+      <div class="tvcard" id="tv-stage"></div>
+    </div>
+    ${far ? `<div class="panel"><h3>By how far apart the two ends are once the tie is hidden</h3>${tvFindingHTML()}${far}</div>` : ""}`;
+}
+function tvFindingHTML() {
+  const R = TV.ranking, by = Object.fromEntries((R.by_distance || []).map(d => [d.hidden_end, d])), two = by["2 links away"], three = by["3 links away"], none = by["no route to it"];
+  const ra = R.two_links_out;
+  return `<p class="lede">${three ? `In ${fmt(three.cases)} of the ${fmt(R.cases)} cases the two ends are three links apart once their tie is hidden${two ? `, and in only ${fmt(two.cases)} they are two` : ""}: a person is tied to a project and a project to a species, seldom two things to the same third. That is why the rules that count shared neighbors find almost nothing here, and why the comparison that matters is with the rules that look farther. ` : ""}${none ? `In ${fmt(none.cases)} cases no route is left at all, and no rule that follows links can find the hidden end. ` : ""}${ra && ra.cases ? `Two links out, <code>find_related</code>'s order is the resource allocation index (Zhou, Lü &amp; Zhang 2009): in ${fmt(ra.placed_as_resource_allocation_places_it)} of the ${fmt(ra.cases)} cases there the two place the hidden end alike.` : ""}</p>`;
+}
+function tvTestsHTML() {
+  const R = TV ? TV.ranking : null, Q = TV && TV.questions && TV.questions.asked ? TV.questions : null, sp = TV && TV.speed && TV.speed.tools ? TV.speed : null;
+  const ms = t => sp.tools[t] ? `${Math.round(sp.tools[t].median_ms)} ms (95th percentile ${Math.round(sp.tools[t].p95_ms)} ms)` : "not timed";
+  const ok = (a, b) => `<span class="pill ${a === b ? "ok" : "bad"}">${fmt(a)} of ${fmt(b)}</span>`;
+  const silent = Q ? (Q.need_the_full_export || 0) + (Q.none_in_this_export || 0) + (Q.not_modelled || 0) : 0;
+  const ahead = R ? Object.entries(R.rules).filter(([n, r]) => n !== TV_OURS && r.find_related_ahead_by).map(([n, r]) => [n, r.find_related_ahead_by.points]) : [];
+  const behind = ahead.filter(([, by]) => by <= 0).map(([n]) => n), gaps = ahead.map(([, by]) => by);
+  const rows = [
+    ["Worked by hand", "Unit tests on graphs small enough to work out on paper: each tool's order, each rule's score, every tie-break and limit.",
+      TV && TV.tests ? `${fmt(TV.tests)} tests in <code>kg/test_mcp_server.py</code>, run on every change` : `<code>kg/test_mcp_server.py</code>, run on every change`],
+    ["The drawings on this page", "The two small graphs above are built and run through the real server and the benchmark's rules; the figures in the drawings must be the ones they give.", "One of those tests"],
+    ...(R ? [
+      ["A slow second version", "The strengths are worked again by a version with no shortcuts (every node splits all it holds, at every tick) and must be equal as exact fractions.",
+        `${ok(R.starts_exactly_equal, R.starts_checked_against_the_slow_version)} starting nodes`],
+    ] : []),
+    ...(Q ? [
+      ["The same question three ways", `Each of the ${Q.asked} competency questions is asked of the export directly, through <code>sparql_query</code>, and by walking with the graph tools. The rows must be the same.`,
+        `${ok(Q.sparql_agree, Q.answered)} answered questions agree through SPARQL, ${ok(Q.tools_agree, Q.answered)} through the graph tools${silent ? `; of the ${silent} with no rows in this export, ${ok(Q.silent_agree, silent)} agree on that` : ""}`],
+    ] : []),
+    ...(R ? [
+      ["Hide a tie, as the tools list it", `Every tie is hidden in turn and looked for from both ends (${fmt(R.cases)} cases): is the hidden end among the first ${TV_X.limits.listed} the tool lists after the start's direct ties?`,
+        `<code>find_related</code> ${R.in_first_ten.find_related}% (${R.in_first_ten["find_related, up to 8 links"]}% looking up to ${TV_X.limits.hops} links); <code>get_neighbors</code> ${R.in_first_ten.get_neighbors}% (${R.in_first_ten["get_neighbors, through hubs"]}% walking through hubs)`],
+      ["Rule against rule", "The same cases, each rule scoring the same candidates: the chart above.",
+        behind.length ? `${ahead.length + 1} rules; <code>find_related</code>'s is not ahead of: ${esc(behind.join(", "))}`
+          : `${ahead.length + 1} rules; <code>find_related</code>'s is ahead of each of the other ${ahead.length}, by ${Math.min(...gaps).toFixed(1)} to ${Math.max(...gaps).toFixed(1)} points`],
+      ...(R.two_links_out && R.two_links_out.cases ? [["Two links out it is the resource allocation index", "Where the hidden end is two links away, the server's order and the textbook index must place it alike.",
+        `${ok(R.two_links_out.placed_as_resource_allocation_places_it, R.two_links_out.cases)} cases`]] : []),
+      ["A list cut among equals says so", "When a list of people stops in the middle of nodes it cannot tell apart, the reply gives how many there were.",
+        `${fmt(R.lists_of_people_cut_among_equals)} of ${fmt(R.lists_of_people)} lists of people are cut that way`],
+    ] : []),
+    ...(sp ? [["Speed, over MCP as a client sees it", "Calls on real nodes of this export, timed from the client.",
+      `<code>find_related</code> ${ms("find_related")}; <code>find_paths</code> ${ms("find_paths")}; <code>get_neighbors</code>, two links, ${ms("get_neighbors, two links")}; ready ${sp.ready_seconds} s after starting`]] : []),
+  ];
+  return `<div class="tbl"><table><thead><tr><th>Check</th><th>What it shows</th><th>On this export</th></tr></thead><tbody>${rows.map(([a, b, c]) =>
+    `<tr><td style="font-weight:500;min-width:14ch">${a}</td><td style="min-width:28ch">${b}</td><td style="min-width:22ch">${c}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function renderTraversals() {
+  tvStop();
+  const ways = tvWays(), LIM = TV_X.limits, M = TV ? TV.measured_on : null;
+  const on = M ? `Measured${M.dated ? ` on the export of ${esc(M.dated)}` : ""}: ${fmt(M.nodes)} nodes and ${fmt(M.links)} links as the server counts them (a person's role on a project is one link), server ${esc(M.server || "")}.` : "";
+  const stale = TV && !TV.same_export ? ` <span class="pill warn" title="The benchmark was run on another export than the one this page shows. Run kg/bench_mcp_server.py again to measure this one.">measured on an earlier export</span>` : "";
+  $("#view").innerHTML = `<div class="tv">
+    <div style="display:grid;gap:8px">
+      <p class="lede">The MCP server (<code>kg/mcp_server.py</code>) reads this graph in four ways. Each is drawn below on a graph small enough to follow by eye. After that, the order <code>find_related</code> lists things in is put against the rules the link-prediction literature would have used in its place, and the last part says how all of it is tested.</p>
+      <div class="filters"><button data-tvgo="tv-ways">The four ways</button><button data-tvgo="tv-rules">Rule against rule</button><button data-tvgo="tv-tests">How it is tested</button></div>
+    </div>
+    <section id="tv-ways"><h2>Four ways of reading the graph</h2>
+      ${tvKeyHTML(["Investigator", "Project", "WorkingGroup", "Species"])}
+      <div class="tvgrid">${ways.map(w => `<article class="tvcard"><header><h3><code>${esc(w.tool)}</code> · ${esc(w.name)}</h3><span class="call">${esc(w.call)}</span></header>
+        ${tvFigHTML(w.key, TV_X.ada, w.steps, w.label)}<p class="use">${esc(w.use)}</p></article>`).join("")}</div>
+      <p class="note" style="margin:0;max-width:78ch">Three more tools look things up without walking: <code>describe_graph</code> (which types and links exist, and how many), <code>search_nodes</code> (a node by the words in its name and facts: the way in) and <code>get_node</code> (one node's facts and links).</p>
+      <div class="tbl"><table><thead><tr><th>Tool</th><th>How it walks</th><th>Order of the answer</th><th>Limits</th></tr></thead><tbody>
+        <tr><td class="mono">get_neighbors</td><td>Breadth-first search from one node</td><td>Distance, then link type, node type and name</td><td>${LIM.depth} links; does not walk through a node with more than ${LIM.hub_links} links unless asked</td></tr>
+        <tr><td class="mono">find_related</td><td>One wave of spreading activation from each starting node</td><td>Per type: distance, then strength</td><td>${LIM.hops} links (${LIM.related_hops} unless asked); ${LIM.seeds} starting nodes</td></tr>
+        <tr><td class="mono">find_paths</td><td>The same wave from one end, read back for the shortest paths; then longer paths with no detour</td><td>Length, then strength</td><td>${LIM.hops} links (${LIM.path_hops} unless asked); stops after ${fmt(LIM.path_steps)} steps and says the answer is partial</td></tr>
+        <tr><td class="mono">sparql_query</td><td>Graph pattern matching (SPARQL SELECT and ASK)</td><td>As the query says</td><td>${LIM.sparql_seconds} seconds; ${fmt(LIM.rows)} rows</td></tr>
+      </tbody></table></div>
+    </section>
+    <section id="tv-rules"><h2>Is that the right order? Rule against rule</h2>
+      <p class="lede">A rule for "what is most tied to this?" can be checked against what the graph already knows:</p>
+      <ol class="tvsteps"><li>Take a tie the graph records, and hide it.</li>
+        <li>From one end, ask the rule for the nodes of the other end's type it would list first. The ones the start is still tied to directly do not count: they are not news.</li>
+        <li>Is the hidden end among the first ${LIM.listed}? Where a rule cannot tell candidates apart, the hidden end counts by its chance of falling there.</li></ol>
+      <p class="lede">${TV ? `Every tie is hidden in turn and looked for from both ends: ${fmt(TV.ranking.cases)} cases. ` : ""}${on}${stale}</p>
+      ${tvKeyHTML(["Investigator", "Project", "ResearchOrganization"])}
+      ${TV ? tvMeasuredHTML() : `<div class="tvsplit"><div class="panel"><h3>The rules</h3><ul class="tvbars">${tvRows().map(tvRowHTML).join("")}</ul>${tvMeasuredHTML()}</div><div class="tvcard" id="tv-stage"></div></div>`}
+    </section>
+    <section id="tv-tests"><h2>How the traversals are tested</h2>
+      <p class="lede">Nothing on this tab is measured by the page: <code>kg/bench_mcp_server.py</code> measures, <code>kg/test_mcp_server.py</code> checks, and the page shows what they wrote. ${on}${stale}</p>
+      ${tvTestsHTML()}
+    </section>
+  </div>`;
+  for (const w of ways) tvMount(w.key, TV_X.ada, w.steps);
+  tvMountRule(false);
+  tvWatch();
+}
+$("#view").addEventListener("click", e => {
+  const play = e.target.closest("[data-tvplay]"), step = e.target.closest("[data-tvstep]"), rule = e.target.closest("[data-tvrule]"),
+    go = e.target.closest("[data-tvgo]");
+  if (!play && !step && !rule && !go) return;
+  TVS.manual = true; TVS.queue = [];                              // the reader has taken over: nothing plays by itself any more
+  if (go) { const to = document.getElementById(go.dataset.tvgo); if (to) to.scrollIntoView({ behavior: gReduced() ? "auto" : "smooth", block: "start" }); return; }
+  if (rule) {
+    TVS.rule = rule.dataset.tvrule; delete TVS.step.rule;
+    for (const b of document.querySelectorAll("[data-tvrule]")) b.setAttribute("aria-pressed", String(b === rule));
+    tvMountRule(true);
+    return;
+  }
+  const key = (play ? play.dataset.tvplay : step.dataset.tvstep.split(":")[0]), fig = TVS.figs.get(key); if (!fig) return;
+  $(".tvsay", fig.el).setAttribute("aria-live", "polite");
+  if (play) { if (fig.playing) tvHalt(fig); else tvPlay(fig); return; }
+  for (const other of TVS.figs.values()) tvHalt(other);
+  tvPaint(fig, Number(step.dataset.tvstep.split(":")[1]));
+  tvHalt(fig);
+});
+
 function render() {
   // A live flag update re-renders while someone may be typing: put focus and caret back.
   const a = document.activeElement, focusId = a && a.id;
@@ -2569,9 +3176,11 @@ function render() {
   if (tab !== "flags" && !TABS.some(t => t[0] === tab)) tab = "entities";   // a tab this copy doesn't have
   renderTabs();
   try { history.replaceState(null, "", "#" + tab); } catch {}
-  const views = { entities: renderEntities, graph: renderGraph, questions: renderQuestions, shapes: renderShapes, structure: renderStructure,
+  const views = { entities: renderEntities, graph: renderGraph, traversals: renderTraversals, questions: renderQuestions, shapes: renderShapes,
+                  structure: renderStructure,
                   publications: renderPublications, meetings: renderMeetings, devices: renderDevices,
                   flags: RV.db ? renderFlags : renderEntities };
+  tvStop();                                                    // a drawing of the Traversals tab may be moving
   (views[tab] || renderEntities)();
   for (const [pub, top] of reading) {
     const box = [...document.querySelectorAll("details[data-pub]")].find(d => d.dataset.pub === pub)?.querySelector(".textbox");

@@ -23,13 +23,19 @@ It starts the real server as a client would (a process, JSON-RPC over stdio) and
   ranking    Is the order find_related gives worth having? Hide one real tie, start at one of its
              ends, ask for nodes of the hidden end's type, and see whether the hidden end is among
              the first ten returned that the start is not already tied to. The same for
-             get_neighbors, which lists by distance alone. Also: every strength against a second,
-             slower version of the rule that leaves nothing out.
+             get_neighbors, which lists by distance alone. Then the same cases rule against rule:
+             the server's order beside the usual ways of predicting a missing link (resource
+             allocation, Adamic-Adar, common neighbors, Jaccard, L3, Katz, a random walk with restart)
+             and two that use no route at all, every rule on the same candidates, equals sharing
+             the places. Also: every strength against a second, slower version of the rule that
+             leaves nothing out.
   speed      How long a call takes and how big a reply is, on real nodes, over stdio.
 
 The questions and the ranking do not depend on the machine; the speed does, and says which it was.
 """
 import argparse
+import bisect
+import hashlib
 import json
 import math
 import platform
@@ -838,6 +844,247 @@ def look_for(kg: m.KG, start: m.Node, hidden: m.Node) -> dict:
     return {name: hidden.id in [row["id"] for row in ask(kg, start.id, hidden.type, already)] for name, ask in WAYS.items()}
 
 
+# ---- the ranking, rule against rule ----------------------------------------------------------------
+#
+# The measure above asks the tools. This asks the rules behind them, and the rules they could have
+# been: for one hidden tie, every rule scores the same candidates (the nodes of the hidden end's
+# type that the start is not tied to), lists the ones it has something to say about, best first, and
+# the hidden end counts as found by the chance it is among the first ten when the candidates a rule
+# cannot tell apart fall in any order. A candidate a rule says nothing about is not listed by it.
+
+LISTED = 10                                  # how long a list is: the "first ten" of the measure
+KATZ_BASE, KATZ_LINKS = 200, m.MAX_HOPS      # Katz: a walk of n links counts 1/200 to the power n (beta = 0.005, the
+#                                              value Liben-Nowell & Kleinberg found to do best); walks of up to 8 links
+RESTART, SETTLED = 0.15, 1e-9                # the walk with restart: its chance of going back at each step (as in
+#                                              PageRank), and the share still unplaced at which it is read
+OURS, L3 = "nearest first, then strongest", "three-link paths (L3)"
+
+RULES = {    # in the order they are reported: the server's two, the textbook's seven, and two that use no route
+    OURS: {"what": "find_related's order: fewest links away first, then the strength the first wave of spreading "
+                   "activation brings (each node on the way dividing among its neighbors)",
+           "from": "this server"},
+    "nearest first": {"what": "get_neighbors' order: fewest links away first, and nothing to tell equals apart",
+                      "from": "breadth-first search"},
+    "resource allocation": {"what": "the neighbors the two share, each counting 1 over its number of neighbors",
+                            "from": "Zhou, Lü & Zhang 2009"},
+    "Adamic-Adar": {"what": "the neighbors the two share, each counting 1 over the logarithm of its number of neighbors",
+                    "from": "Adamic & Adar 2003"},
+    "common neighbors": {"what": "how many neighbors the two share", "from": "Newman 2001"},
+    "Jaccard": {"what": "the neighbors the two share, as a part of all the neighbors either has", "from": "Jaccard 1901"},
+    L3: {"what": "the routes of three links between the two, each counting 1 over the square root of its two middle "
+                 "nodes' numbers of neighbors, multiplied",
+         "from": "Kovács et al. 2019"},
+    "Katz": {"what": f"every walk between the two, a walk of n links counting {1 / KATZ_BASE:g} to the power n "
+                     f"(walks of up to {KATZ_LINKS} links)",
+             "from": "Katz 1953"},
+    "random walk with restart": {"what": "where a walker from the start is found in the long run, when at every step it "
+                                         f"goes back to the start with chance {RESTART:g}",
+                                 "from": "Tong, Faloutsos & Pan 2006"},
+    "most linked first": {"what": "the candidates with the most links first, whatever the start (preferential attachment)",
+                          "from": "Barabási & Albert 1999"},
+    "any order": {"what": "no rule at all: the candidates in any order", "from": "chance"},
+}
+SHOWN = {OURS: "**Nearest first, then strongest** (`find_related`)", "nearest first": "Nearest first (`get_neighbors`)"}
+DISTANCES = ("2 links away", "3 links away", "4 links away", "5 or more links away", "no route to it")
+
+
+class Plain:
+    """The graph as the textbook rules see it: the nodes numbered, each with the numbers of its
+    neighbors, a neighbor counted once however many links record the tie."""
+
+    def __init__(self, kg: m.KG):
+        self.iris = sorted(kg.nodes)
+        self.number = {iri: n for n, iri in enumerate(self.iris)}
+        self.near = [sorted(self.number[other] for other in kg.nodes[iri].near) for iri in self.iris]
+
+    def hide(self, a: str, b: str) -> None:
+        a, b = self.number[a], self.number[b]
+        self.near[a].remove(b), self.near[b].remove(a)
+
+    def show(self, a: str, b: str) -> None:
+        a, b = self.number[a], self.number[b]
+        bisect.insort(self.near[a], b), bisect.insort(self.near[b], a)
+
+
+def _shared(plain: Plain, start: int) -> dict:
+    """node -> for each neighbor it shares with `start`, how many neighbors that one has."""
+    found: dict = defaultdict(list)
+    for between in plain.near[start]:
+        for other in plain.near[between]:
+            if other != start:
+                found[other].append(len(plain.near[between]))
+    return found
+
+
+def _three_links(plain: Plain, start: int) -> dict:
+    """node -> the sum, over the walks of three links from `start` to it, of 1 over the square root of
+    (the neighbors of the first node on the way times those of the second): L3. A graph with few
+    triangles, as one of people, projects and groups is, joins the two ends of a missing tie by three
+    links, not two, which is what this rule was made for (protein interactions, where it was found)."""
+    terms: dict = defaultdict(list)
+    for first in plain.near[start]:
+        for second in plain.near[first]:
+            worth = 1 / math.sqrt(len(plain.near[first]) * len(plain.near[second]))
+            for end in plain.near[second]:
+                terms[end].append(worth)
+    return {end: math.fsum(worths) for end, worths in terms.items()}
+
+
+def _katz(plain: Plain, start: int) -> dict:
+    """node -> the walks from `start` to it of up to KATZ_LINKS links, one of n links counting
+    KATZ_BASE to the power -n. Kept whole: times KATZ_BASE to the power KATZ_LINKS."""
+    score: dict = defaultdict(int)
+    walks = {start: 1}
+    for links in range(1, KATZ_LINKS + 1):
+        arriving: dict = defaultdict(int)
+        for at, count in walks.items():
+            for other in plain.near[at]:
+                arriving[other] += count
+        walks, worth = arriving, KATZ_BASE ** (KATZ_LINKS - links)
+        for at, count in walks.items():
+            score[at] += count * worth
+    return score
+
+
+def _restart_walk(plain: Plain, start: int) -> dict:
+    """node -> the chance of finding there, in the long run, a walker that leaves `start` and at
+    every step goes back to it with chance RESTART (rooted PageRank). Worked a step at a time until
+    the part not yet placed is under SETTLED, and rounded to ten figures so that nodes placed alike
+    come out equal whatever order they were added up in."""
+    found: dict = defaultdict(float)
+    here, unplaced = {start: 1.0}, 1.0
+    while unplaced > SETTLED:
+        onward: dict = defaultdict(float)
+        for at, amount in here.items():
+            found[at] += RESTART * amount
+            share = (1 - RESTART) * amount / len(plain.near[at])
+            for other in plain.near[at]:
+                onward[other] += share
+        here, unplaced = onward, unplaced * (1 - RESTART)
+    return {at: float(f"{amount:.9e}") for at, amount in found.items()}
+
+
+def score(kg: m.KG, plain: Plain, start: m.Node) -> dict:
+    """What every rule gives every node it has something to say about, seen from `start`:
+    rule -> {iri: score}, the higher the better. `plain` is the same graph, numbered."""
+    at = plain.number[start.iri]
+    wave, shared, mine = kg._wave(start), _shared(plain, at), len(plain.near[at])
+    numbered = {
+        "resource allocation": {n: sum(Fraction(1, links) for links in fans) for n, fans in shared.items()},
+        "Adamic-Adar": {n: math.fsum(1 / math.log(links) for links in fans) for n, fans in shared.items()},
+        "common neighbors": {n: len(fans) for n, fans in shared.items()},
+        "Jaccard": {n: Fraction(len(fans), mine + len(plain.near[n]) - len(fans)) for n, fans in shared.items()},
+        L3: _three_links(plain, at),
+        "Katz": _katz(plain, at),
+        "random walk with restart": _restart_walk(plain, at),
+        "most linked first": {n: len(near) for n, near in enumerate(plain.near)},
+        "any order": dict.fromkeys(range(len(plain.near)), 0),
+    }
+    scores = {OURS: {iri: (-found.hops, found.strength) for iri, found in wave.items() if found.hops},
+              "nearest first": {iri: -found.hops for iri, found in wave.items() if found.hops}}
+    scores.update((name, {plain.iris[n]: value for n, value in numbered[name].items()}) for name in numbered)
+    return {name: scores[name] for name in RULES}
+
+
+def rivals(kg: m.KG, start: m.Node, kind: str) -> list:
+    """The candidates of one case: every node of the hidden end's type that `start` is not tied to."""
+    return [iri for iri, node in kg.nodes.items() if node.type == kind and iri != start.iri and iri not in start.near]
+
+
+def place(scores: dict, among: list, hidden: str):
+    """Where one rule puts the hidden end among the candidates: (how many it puts before it, how many
+    it cannot tell from it, itself included), or None when the rule says nothing about it."""
+    mine = scores.get(hidden)
+    if mine is None:
+        return None
+    return (sum(1 for iri in among if iri in scores and scores[iri] > mine),
+            sum(1 for iri in among if iri in scores and scores[iri] == mine))
+
+
+def judge(kg: m.KG, plain: Plain, start: m.Node, hidden: m.Node) -> dict:
+    """One case, rule against rule, with the tie between `start` and `hidden` already hidden in both
+    `kg` and `plain`: how far apart the two now are (None: no route), and each rule's place for it."""
+    among, scores = rivals(kg, start, hidden.type), score(kg, plain, start)
+    reached = scores[OURS].get(hidden.iri)
+    return {"hops": -reached[0] if reached else None,
+            "places": {name: place(scores[name], among, hidden.iri) for name in RULES}}
+
+
+def chance(placed, listed: int = LISTED) -> Fraction:
+    """The chance the hidden end is among the first `listed`, when the candidates a rule cannot tell
+    apart fall in any order. Nothing when the rule does not list it."""
+    if placed is None:
+        return Fraction(0)
+    before, level = placed
+    return Fraction(min(max(listed - before, 0), level), level)
+
+
+def reciprocal(placed) -> float:
+    """One over the place the hidden end takes, averaged over the places it may fall in. Nothing when
+    the rule does not list it."""
+    if placed is None:
+        return 0.0
+    before, level = placed
+    return sum(1 / n for n in range(before + 1, before + level + 1)) / level
+
+
+def give_or_take(by_tie: list) -> float:
+    """How far a share of the cases would move if the ties recorded were another draw of the same
+    kind: 1.96 standard errors by the delete-one jackknife, leaving out one tie (both its cases) at
+    a time. `by_tie` is [(cases, total), ...], one entry a tie; the share is the totals over the
+    cases. It answers for this graph's ties, not for another graph."""
+    cases, total = sum(n for n, _ in by_tie), sum(float(t) for _, t in by_tie)
+    without = [(total - float(t)) / (cases - n) for n, t in by_tie if cases > n]
+    if len(without) < 2:
+        return 0.0
+    mean = sum(without) / len(without)
+    return 1.96 * math.sqrt((len(without) - 1) / len(without) * sum((w - mean) ** 2 for w in without))
+
+
+def compare(judged: list) -> dict:
+    """The cases of `judge`, added up: per rule, per distance, and the two-links check."""
+    def by_tie(values: list) -> list:
+        ties: dict = defaultdict(lambda: [0, Fraction(0)])
+        for case, value in zip(judged, values):
+            ties[case["tie"]][0] += 1
+            ties[case["tie"]][1] += value
+        return [tuple(entry) for entry in ties.values()]
+
+    def percent(part, whole) -> float:
+        return round(100 * float(part) / whole, 1)
+
+    cases = len(judged)
+    found = {name: [chance(case["places"][name]) for case in judged] for name in RULES}
+    rules = {}
+    for name, about in RULES.items():
+        rules[name] = {**about, "in_first_ten": percent(sum(found[name]), cases),
+                       "give_or_take": round(100 * give_or_take(by_tie(found[name])), 1),
+                       "mean_reciprocal_rank": round(sum(reciprocal(case["places"][name]) for case in judged) / cases, 3)}
+        if name != OURS:
+            ahead = [ours - theirs for ours, theirs in zip(found[OURS], found[name])]
+            rules[name]["find_related_ahead_by"] = {"points": percent(sum(ahead), cases),
+                                                    "give_or_take": round(100 * give_or_take(by_tie(ahead)), 1)}
+    by_distance = []
+    for label in DISTANCES:
+        rows = [n for n, case in enumerate(judged) if distance(case["hops"]) == label]
+        if rows:
+            by_distance.append({"hidden_end": label, "cases": len(rows),
+                                "in_first_ten": {name: percent(sum(found[name][n] for n in rows), len(rows)) for name in RULES}})
+    two_out = [case for case in judged if case["hops"] == 2]
+    return {"rules": rules, "by_distance": by_distance,
+            "two_links_out": {"cases": len(two_out), "placed_as_resource_allocation_places_it": sum(
+                case["places"][OURS] == case["places"]["resource allocation"] for case in two_out)}}
+
+
+def distance(hops) -> str:
+    return DISTANCES[-1] if hops is None else DISTANCES[min(hops, 5) - 2]
+
+
+def titled(name: str) -> str:
+    """A rule's name as a table shows it."""
+    return SHOWN.get(name) or name[0].upper() + name[1:]
+
+
 def measure_ranking(source: str | None = None, progress=None, kg: m.KG | None = None) -> dict:
     """The hidden-tie measure over every tie of the graph at `source` (or of `kg`, which is left as
     it was found: each tie is taken out and put back)."""
@@ -846,6 +1093,7 @@ def measure_ranking(source: str | None = None, progress=None, kg: m.KG | None = 
     exact = sum({iri: (found.hops, found.strength) for iri, found in kg._wave(start).items() if found.hops}
                 == first_arrivals(kg, start) for start in linked)
     hits, cases = dict.fromkeys(WAYS, 0), 0
+    plain, judged = Plain(kg), []
 
     def rebuild(node):                                        # the neighbours of a node, from its links
         near: dict = defaultdict(list)
@@ -860,14 +1108,17 @@ def measure_ranking(source: str | None = None, progress=None, kg: m.KG | None = 
         node.links[:] = [link for link in node.links if link.other != other.iri]
         other.links[:] = [link for link in other.links if link.other != node.iri]
         rebuild(node), rebuild(other)
+        plain.hide(node.iri, other.iri)
         for start, hidden in ((node, other), (other, node)):
             if not start.near:
                 continue                                      # it was the start's only tie: nothing to go on
             cases += 1
             for name, found in look_for(kg, start, hidden).items():
                 hits[name] += found
+            judged.append({"tie": done, **judge(kg, plain, start, hidden)})
         node.links[:], other.links[:] = kept
         rebuild(node), rebuild(other)
+        plain.show(node.iri, other.iri)
         if progress and done % 100 == 0:
             progress(f"ranking: {done} of {len(pairs)} ties hidden and looked for")
     lists = tied = 0
@@ -876,6 +1127,7 @@ def measure_ranking(source: str | None = None, progress=None, kg: m.KG | None = 
             if group["nodes"]:
                 lists, tied = lists + 1, tied + ("tied" in group)
     return {"cases": cases, "in_first_ten": {name: round(100 * count / cases, 1) for name, count in hits.items()},
+            **compare(judged),
             "starts_checked_against_the_slow_version": len(linked), "starts_exactly_equal": exact,
             "lists_of_people": lists, "lists_of_people_cut_among_equals": tied}
 
@@ -948,6 +1200,21 @@ def report(results: dict) -> str:
         out.append(f"  strengths exactly equal to the slow version of the rule: {r['starts_exactly_equal']} of "
                    f"{r['starts_checked_against_the_slow_version']} starting nodes")
         out.append(f"  default lists of people cut among equals: {r['lists_of_people_cut_among_equals']} of {r['lists_of_people']}")
+        if r.get("rules"):
+            out.append("\nRULE AGAINST RULE  the same cases: every rule lists the candidates it has something to say about, "
+                       "best first, equals in any order")
+            out.append(f"  {'':32s} in first ten    1/place   find_related's rule ahead by")
+            for name, row in r["rules"].items():
+                ahead = row.get("find_related_ahead_by")
+                out.append(f"  {name:32s} {row['in_first_ten']:5.1f}% ± {row['give_or_take']:4.1f}   {row['mean_reciprocal_rank']:.3f}"
+                           + (f"   {ahead['points']:5.1f} ± {ahead['give_or_take']:4.1f}" if ahead else ""))
+            two = r["two_links_out"]
+            out.append(f"  placed exactly as resource allocation places it: {two['placed_as_resource_allocation_places_it']} of "
+                       f"{two['cases']} cases two links out")
+            out.append("  in first ten, by how far the hidden end is once its tie is hidden:")
+            for row in r["by_distance"]:
+                out.append(f"    {row['hidden_end']} ({row['cases']} cases): "
+                           + ", ".join(f"{name} {share:.0f}%" for name, share in row["in_first_ten"].items()))
     if "speed" in results:
         s = results["speed"]
         out.append(f"\nSPEED  over stdio, {s['machine']}; ready {s['ready_seconds']} s after starting")
@@ -999,6 +1266,30 @@ def markdown(results: dict) -> str:
                 f"| A `find_paths` call | {t['find_paths']['median_ms']:.0f} ms; {t['find_paths']['p95_ms']:.0f} ms |",
                 f"| A `find_related` reply (median; largest of the {t['find_related']['calls']} timed) | "
                 f"{t['find_related']['median_bytes'] / 1000:.1f} kB; {t['find_related']['largest_bytes'] / 1000:.1f} kB |"]
+    if r and r.get("rules"):
+        two = r["two_links_out"]
+        out += ["", f"The same {r['cases']:,} cases, rule against rule. Every rule scores the same candidates (the nodes of the "
+                    "hidden end's type that the start is not tied to) and lists the ones it has something to say about, best "
+                    "first; where it cannot tell candidates apart they share the places. ± is 1.96 standard errors, leaving "
+                    "out one tie at a time.", "",
+                "| Rule | Hidden end in its first ten | `find_related`'s rule ahead by | Mean of 1/place |", "|---|---|---|---|"]
+        for name, row in r["rules"].items():
+            ahead, share = row.get("find_related_ahead_by"), f"{row['in_first_ten']:.0f}% ± {row['give_or_take']}"
+            label = titled(name) + ("" if name in SHOWN or row["from"] == "chance" else f" ({row['from']})")
+            out.append(f"| {label} | {f'**{share}**' if name == OURS else share} | "
+                       + (f"{ahead['points']} ± {ahead['give_or_take']} points" if ahead else "—")
+                       + f" | {row['mean_reciprocal_rank']:.3f} |")
+        out += ["", f"Two links out, `find_related`'s order is the resource allocation index's: in "
+                    f"{two['placed_as_resource_allocation_places_it']:,} of the {two['cases']:,} cases with the hidden end two "
+                    "links away, both put it in the same place.", "",
+                "<details><summary>The same, by how far away the hidden end is once its tie is hidden</summary>", "",
+                "| Hidden end | Cases | " + " | ".join(titled(name) for name in RULES) + " |",
+                "|---|---:|" + "---:|" * len(RULES)]
+        for row in r["by_distance"]:
+            out.append(f"| {row['hidden_end']} | {row['cases']:,} | "
+                       + " | ".join(f"{row['in_first_ten'][name]:.0f}%" for name in RULES) + " |")
+        out += ["", "What each rule counts: " + " ".join(
+                    f"*{titled(name).replace('*', '')}*: {row['what']}." for name, row in r["rules"].items()), "", "</details>"]
     if q:
         out += ["", f"<details><summary>All {q['asked']} questions, both ways</summary>", "",
                 "| | Question | Rows | As SPARQL | Without SPARQL | How, without SPARQL |", "|---|---|---:|:---:|:---:|---|"]
@@ -1023,6 +1314,12 @@ def markdown(results: dict) -> str:
                     "same wherever it is run."]
     out.append(END)
     return "\n".join(out)
+
+
+def file_sha256(path) -> str:
+    """A file by its content, however its lines end: what kg/quality.py compares to say whether the page it
+    builds shows the export these figures were measured on."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def main(argv=None) -> int:
@@ -1050,7 +1347,8 @@ def main(argv=None) -> int:
     kg = m.GraphSource(args.source, 0).current()
     cite = kg.cite()
     results = {"server": m.__version__, "nodes": len(kg.nodes), "links": sum(kg.edge_counts.values()),
-               "snapshot": {"source": cite["graph"], **({"dated": cite["dated"]} if "dated" in cite else {})}}
+               "snapshot": {"source": cite["graph"], **({"dated": cite["dated"]} if "dated" in cite else {}),
+                            "sha256": file_sha256(args.source)}}
     client = Client(args.source)
     try:
         if "questions" in parts:

@@ -20,6 +20,7 @@ import asyncio
 import http.server
 import inspect
 import json
+import math
 import os
 import queue
 import re
@@ -1342,7 +1343,7 @@ class TheExport(unittest.TestCase):
         # the nodes of its own type that the start is not already tied to. Scored as the chance of
         # being in the first ten when equals fall in any order, which is what a list really shows.
         kg = m.GraphSource(str(EXPORT)).current()         # a graph of its own: ties are taken out and put back
-        cases, by_strength, by_distance, pair = 0, 0.0, 0.0, 0
+        cases, by_strength, by_distance, pair, two_out = 0, 0.0, 0.0, 0, 0
         for node in sorted((n for n in kg.nodes.values() if n.links), key=lambda n: n.iri):
             for other_iri in [iri for iri in node.near if node.iri < iri]:
                 pair += 1
@@ -1357,6 +1358,11 @@ class TheExport(unittest.TestCase):
                     wave = kg._wave(start)
                     if hidden.iri not in wave:
                         continue                                    # not found, by either ordering
+                    if wave[hidden.iri].hops == 2:                  # two links out, strength is the resource allocation
+                        two_out += 1                                # index (Zhou, Lü & Zhang 2009), worked here from the links
+                        self.assertEqual(wave[hidden.iri].strength,
+                                         sum(Fraction(1, len(kg.nodes[between].near)) for between in start.near
+                                             if hidden.iri in kg.nodes[between].near), (start.id, hidden.id))
                     rivals = [found for iri, found in wave.items()
                               if found.hops and iri not in start.near and kg.nodes[iri].type == hidden.type]
 
@@ -1369,6 +1375,7 @@ class TheExport(unittest.TestCase):
                     by_distance += in_first_ten(lambda found: found.hops)
                 node.near[other_iri], other.near[node.iri] = links, back
         self.assertGreater(cases, 400)
+        self.assertGreater(two_out, 200)
         # 2026-11-05, every third tie: in the first ten 65% of the time by strength, 45% by distance
         # alone. Counting routes and ignoring what each brings scores 1.34 times distance; this 1.44.
         self.assertGreater(by_strength, 1.38 * by_distance, (by_strength / cases, by_distance / cases))
@@ -3026,9 +3033,41 @@ class TheBenchmark(unittest.TestCase):
         before = {iri: (list(node.links), dict(node.near)) for iri, node in kg.nodes.items()}
         measured = bench.measure_ranking(kg=kg)
         self.assertEqual({iri: (list(node.links), dict(node.near)) for iri, node in kg.nodes.items()}, before)  # put back
+        rules, by_distance, two_out = measured.pop("rules"), measured.pop("by_distance"), measured.pop("two_links_out")
         self.assertEqual(measured, {"cases": 17, "in_first_ten": dict.fromkeys(bench.WAYS, 29.4),
                                     "starts_checked_against_the_slow_version": 14, "starts_exactly_equal": 14,
                                     "lists_of_people": 14, "lists_of_people_cut_among_equals": 14})
+        # Rule against rule, the same 17 cases, equals sharing the places. Every case but one has a
+        # single candidate: the type holds no other node the start is not tied to. An A cut off from
+        # S has no route to it, so no rule that needs one lists it (11 misses), while the two rules
+        # that need none (the most linked first, any order) list the only candidate there is. The
+        # five cases with X, Q or S two links away are found by every rule. From Q, X is one of twelve
+        # people two links away through S whom no rule can tell apart: 10 chances in 12.
+        # (5 + 10/12) / 17 = 34.3%, and (16 + 10/12) / 17 = 99.0% for the two that need no route.
+        # L3 follows routes of three links and nothing else, and here every end that can be reached is
+        # two links away: it lists none of them.
+        needs_a_route = [name for name in bench.RULES if name not in ("most linked first", "any order", bench.L3)]
+        self.assertEqual(list(rules), list(bench.RULES))
+        self.assertEqual(list(bench.RULES)[:2], [bench.OURS, "nearest first"])
+        for name in bench.RULES:
+            found = {key: rules[name].get(key) for key in ("in_first_ten", "give_or_take", "mean_reciprocal_rank",
+                                                           "find_related_ahead_by")}
+            if name in needs_a_route:      # 1.96 jackknife standard errors over the 14 ties: 30.6 points
+                self.assertEqual(found, {"in_first_ten": 34.3, "give_or_take": 30.6, "mean_reciprocal_rank": 0.309,
+                                         "find_related_ahead_by": None if name == bench.OURS else
+                                         {"points": 0.0, "give_or_take": 0.0}}, name)
+            elif name == bench.L3:
+                self.assertEqual(found, {"in_first_ten": 0.0, "give_or_take": 0.0, "mean_reciprocal_rank": 0.0,
+                                         "find_related_ahead_by": {"points": 34.3, "give_or_take": 30.6}}, name)
+            else:
+                self.assertEqual(found, {"in_first_ten": 99.0, "give_or_take": 1.9, "mean_reciprocal_rank": 0.956,
+                                         "find_related_ahead_by": {"points": -64.7, "give_or_take": 31.4}}, name)
+            self.assertTrue(rules[name]["what"] and rules[name]["from"], name)
+        self.assertEqual(by_distance, [
+            {"hidden_end": "2 links away", "cases": 6, "in_first_ten": {**dict.fromkeys(bench.RULES, 97.2), bench.L3: 0.0}},
+            {"hidden_end": "no route to it", "cases": 11,
+             "in_first_ten": {name: 0.0 if name in needs_a_route + [bench.L3] else 100.0 for name in bench.RULES}}])
+        self.assertEqual(two_out, {"cases": 6, "placed_as_resource_allocation_places_it": 6})
         # the one case that tells "after the start's direct ties" from "the first ten": S looking for X
         s, x = kg.resolve("S"), kg.resolve("X")
         s.near.pop(x.iri), x.near.pop(s.iri)
@@ -3036,6 +3075,239 @@ class TheBenchmark(unittest.TestCase):
         with mock.patch.object(bench, "look_for", lambda kg, start, hidden: {
                 name: hidden.id in [row["id"] for row in ask(kg, start.id, hidden.type, 0)] for name, ask in bench.WAYS.items()}):
             self.assertEqual(bench.look_for(kg, s, x), dict.fromkeys(bench.WAYS, False))   # counting them in, it is not
+
+    RIVALS = """bid:s a bbqs:Project ; bbqs:name "S" ; bbqs:e bid:a, bid:b, bid:c .
+        bid:a a bbqs:Investigator ; bbqs:name "A" ; bbqs:e bid:x .
+        bid:b a bbqs:Investigator ; bbqs:name "B" ; bbqs:e bid:x, bid:y .
+        bid:c a bbqs:Investigator ; bbqs:name "C" ; bbqs:e bid:y, bid:w .
+        bid:x a bbqs:Project ; bbqs:name "X" .
+        bid:y a bbqs:Project ; bbqs:name "Y" .
+        bid:w a bbqs:Project ; bbqs:name "W" ; bbqs:e bid:v .
+        bid:v a bbqs:Investigator ; bbqs:name "V" ; bbqs:e bid:u .
+        bid:u a bbqs:Project ; bbqs:name "U" .
+        bid:lone a bbqs:Project ; bbqs:name "Lone" ."""
+
+    def test_each_rule_scores_a_graph_worked_by_hand(self):
+        # S has three people: A (also on X), B (on X and Y), C (on Y and W). W leads on to V and U;
+        # Lone has no link. A has 2 neighbors, B and C have 3. From S, by hand:
+        #   X shares A and B with S: 2 in common; 1/2 + 1/3 = 5/6 by resource allocation
+        #   Y shares B and C:        2 in common; 1/3 + 1/3 = 2/3
+        #   W shares C:              1 in common; 1/3
+        #   U is four links away (S-C-W-V-U): 1/3 * 1/2 * 1/2 = 1/12 arrives; the shared-neighbor rules say nothing
+        kg = small_kg(self.RIVALS)
+        plain, s = bench.Plain(kg), kg.resolve("S")
+        iri = {name: kg.resolve(name).iri for name in ("X", "Y", "W", "U", "Lone")}
+        scores = bench.score(kg, plain, s)
+        self.assertEqual(list(scores), list(bench.RULES))
+
+        def of(rule):
+            return {name: scores[rule].get(at) for name, at in iri.items()}
+
+        self.assertEqual(of("common neighbors"), {"X": 2, "Y": 2, "W": 1, "U": None, "Lone": None})
+        self.assertEqual(of("resource allocation"), {"X": Fraction(5, 6), "Y": Fraction(2, 3), "W": Fraction(1, 3),
+                                                     "U": None, "Lone": None})
+        # Jaccard: shared over all the neighbors either has. S and X: {A, B} of {A, B, C}; S and W: {C} of {A, B, C, V}.
+        self.assertEqual(of("Jaccard"), {"X": Fraction(2, 3), "Y": Fraction(2, 3), "W": Fraction(1, 4), "U": None, "Lone": None})
+        adamic = of("Adamic-Adar")
+        for name, by_hand in (("X", 1 / math.log(2) + 1 / math.log(3)), ("Y", 2 / math.log(3)), ("W", 1 / math.log(3))):
+            self.assertAlmostEqual(adamic[name], by_hand, places=12)
+        self.assertEqual((adamic["U"], adamic["Lone"]), (None, None))
+        self.assertEqual(of(bench.OURS), {"X": (-2, Fraction(5, 6)), "Y": (-2, Fraction(2, 3)), "W": (-2, Fraction(1, 3)),
+                                          "U": (-4, Fraction(1, 12)), "Lone": None})
+        # L3 reads routes of three links only. From S they all end on people (project, person, project,
+        # person), so it says nothing about X, Y, W or U. V is three links away by S-C-W-V: C has 3
+        # neighbors and W has 2, so 1 over the square root of 6.
+        self.assertEqual(of(bench.L3), dict.fromkeys(iri))
+        self.assertAlmostEqual(scores[bench.L3][kg.resolve("V").iri], 1 / math.sqrt(6), places=12)
+        self.assertEqual(scores[bench.OURS][kg.resolve("V").iri], (-3, Fraction(1, 6)))     # 1/3 at C, 1/2 at W
+        self.assertEqual(of("nearest first"), {"X": -2, "Y": -2, "W": -2, "U": -4, "Lone": None})
+        self.assertEqual(of("most linked first"), {"X": 2, "Y": 2, "W": 2, "U": 1, "Lone": 0})
+        self.assertEqual(len(set(of("any order").values())), 1)
+        # Katz counts every walk, a walk of n links for 0.005 to the power n. The walks from S, counted one
+        # step at a time: to X 2 of two links and 12 of four; to Y 2 and 13. So Katz puts Y before X
+        # (it has the busier neighbors) where resource allocation puts X first (it has the more exclusive ones).
+        near = {node.iri: sorted(node.near) for node in kg.nodes.values()}
+
+        def walks(start, end, links):
+            return int(start == end) if not links else sum(walks(other, end, links - 1) for other in near[start])
+
+        self.assertEqual([[walks(s.iri, iri[name], links) for links in (2, 4)] for name in ("X", "Y", "W", "U")],
+                         [[2, 12], [2, 13], [1, 7], [0, 1]])
+        katz = of("Katz")
+        for name in ("X", "Y", "W", "U"):
+            by_hand = sum(walks(s.iri, iri[name], links) * Fraction(1, bench.KATZ_BASE) ** links
+                          for links in range(1, bench.KATZ_LINKS + 1))
+            self.assertEqual(Fraction(katz[name], bench.KATZ_BASE ** bench.KATZ_LINKS), by_hand, name)
+        self.assertGreater(katz["Y"], katz["X"])
+        self.assertIsNone(katz["Lone"])
+        # A walker that goes back to S with chance 0.15 at every step, left to settle (600 steps, worked apart).
+        walker = of("random walk with restart")
+        for name, settled in (("X", 0.097051), ("Y", 0.084941), ("W", 0.055748), ("U", 0.015764)):
+            self.assertAlmostEqual(walker[name], settled, places=6)
+        self.assertIsNone(walker["Lone"])
+
+    def test_a_rule_places_the_hidden_end_among_the_candidates_it_lists(self):
+        kg = small_kg(self.RIVALS)
+        plain, s = bench.Plain(kg), kg.resolve("S")
+        # the candidates: the projects S is not tied to (it is tied to none), S itself left out
+        self.assertEqual(sorted(kg.nodes[at].label for at in bench.rivals(kg, s, "Project")), ["Lone", "U", "W", "X", "Y"])
+        self.assertEqual(bench.rivals(kg, s, "Investigator"), [kg.resolve("V").iri])        # A, B and C are tied to S already
+
+        def places(name):
+            judged = bench.judge(kg, plain, s, kg.resolve(name))
+            return judged["hops"], judged["places"]
+
+        hops, x = places("X")                                   # (how many come before it, how many are level with it)
+        self.assertEqual(hops, 2)
+        self.assertEqual(x, {bench.OURS: (0, 1), "nearest first": (0, 3), "resource allocation": (0, 1), "Adamic-Adar": (0, 1),
+                             "common neighbors": (0, 2), "Jaccard": (0, 2), bench.L3: None, "Katz": (1, 1),
+                             "random walk with restart": (0, 1), "most linked first": (0, 3), "any order": (0, 5)})
+        hops, u = places("U")                                   # four links away: only the rules that follow routes list it
+        self.assertEqual(hops, 4)
+        self.assertEqual(u, {bench.OURS: (3, 1), "nearest first": (3, 1), "resource allocation": None, "Adamic-Adar": None,
+                             "common neighbors": None, "Jaccard": None, bench.L3: None, "Katz": (3, 1),
+                             "random walk with restart": (3, 1), "most linked first": (3, 1), "any order": (0, 5)})
+        hops, v = places("V")                                   # three links away, and the only person S is not tied to
+        self.assertEqual(hops, 3)
+        self.assertEqual(v, {name: None if name in ("resource allocation", "Adamic-Adar", "common neighbors", "Jaccard")
+                             else (0, 1) for name in bench.RULES})
+        hops, lone = places("Lone")                             # no route: listed only by the rules that need none
+        self.assertIsNone(hops)
+        self.assertEqual(lone, {**dict.fromkeys(bench.RULES), "most linked first": (4, 1), "any order": (0, 5)})
+        # hiding and showing a tie leaves the numbered copy as it was
+        before = [list(near) for near in plain.near]
+        plain.hide(s.iri, kg.resolve("B").iri)
+        self.assertNotEqual([list(near) for near in plain.near], before)
+        plain.show(s.iri, kg.resolve("B").iri)
+        self.assertEqual([list(near) for near in plain.near], before)
+
+    def test_equals_share_the_places_between_them(self):
+        self.assertEqual([bench.chance(placed) for placed in ((0, 1), (9, 1), (10, 1), (9, 2), (4, 12), (0, 40), None)],
+                         [1, 1, 0, Fraction(1, 2), Fraction(1, 2), Fraction(1, 4), 0])
+        self.assertEqual([bench.reciprocal(placed) for placed in ((0, 1), (1, 1), (0, 2), (2, 2), None)],
+                         [1.0, 0.5, 0.75, (1 / 3 + 1 / 4) / 2, 0.0])
+        # the jackknife: leave one tie out at a time. Four ties of one case each, three found: the share
+        # is 3/4; without a found one it is 2/3, without the missed one 1. Their spread, by hand:
+        without = [2 / 3, 2 / 3, 2 / 3, 1.0]
+        mean = sum(without) / 4
+        by_hand = 1.96 * math.sqrt(3 / 4 * sum((w - mean) ** 2 for w in without))
+        self.assertAlmostEqual(bench.give_or_take([(1, 1.0), (1, 1.0), (1, 1.0), (1, 0.0)]), by_hand, places=12)
+        self.assertAlmostEqual(by_hand, 0.49, places=12)       # 1.96 times 0.25, the standard error of the mean of 1, 1, 1, 0
+        self.assertEqual(bench.give_or_take([(2, 2.0)]), 0.0)                      # one tie: nothing to leave out
+        self.assertEqual(bench.give_or_take([(1, 1.0), (1, 1.0)]), 0.0)            # all alike: no spread
+
+    def test_what_was_measured_reaches_the_inspector(self):
+        # kg/quality.py does not measure the traversals again: it reads what the benchmark wrote, and
+        # says whether that was measured on the graph the page shows.
+        import quality
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        source, out = self.graph(MINIATURE), Path(folder.name) / "benchmark.json"
+        with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+            self.assertEqual(bench.main(["--source", source, "--json", str(out)]), 0)
+        got = quality.KGQuality(source).traversals(out)
+        self.assertEqual(sorted(got), ["measured_on", "questions", "ranking", "same_export", "speed", "tests"])
+        self.assertIs(got["same_export"], True)
+        self.assertEqual(got["measured_on"]["server"], m.__version__)
+        self.assertNotIn("questions", got["questions"])                 # the Questions tab lists them already
+        self.assertEqual(got["questions"]["asked"], 42)
+        self.assertEqual(list(got["ranking"]["rules"]), list(bench.RULES))
+        self.assertEqual(got["tests"], len(re.findall(r"^    def test_", Path(__file__).read_text(encoding="utf8"), re.M)))
+        # measured on another graph than the one shown: said, not hidden
+        other = self.graph(MINIATURE + 'bid:extra a bbqs:Species ; bbqs:name "Extra" .\n')
+        self.assertIs(quality.KGQuality(other).traversals(out)["same_export"], False)
+        self.assertEqual(bench.file_sha256(Path(source)), quality.file_sha256(Path(source)))   # one way of naming a file
+        # no benchmark file, or one that is not a benchmark: the tab says so, the page still builds
+        self.assertIsNone(quality.KGQuality(source).traversals(Path(folder.name) / "none.json"))
+        (Path(folder.name) / "odd.json").write_text("[1, 2]", encoding="utf8")
+        self.assertIsNone(quality.KGQuality(source).traversals(Path(folder.name) / "odd.json"))
+        self.assertIn("traversals", quality.KGQuality(source).report())
+        # the page has the tab, and takes its figures from the report
+        template = (HERE / "browser" / "template.html").read_text(encoding="utf8")
+        self.assertIn('["traversals", "Traversals"', template)
+        self.assertIn("REPORT.traversals", template)
+        self.assertIn("traversals: renderTraversals", template)
+
+    @staticmethod
+    def drawn(example: dict, without=()) -> m.KG:
+        """One of the two small graphs the Inspector's Traversals tab draws, built as the page describes it:
+        a role on a project as the export records it, and a node's undrawn members as nodes."""
+        lines = []
+        for node in example["nodes"]:
+            lines.append(f'bid:{node["id"]} a bbqs:{node["type"]} ; bbqs:name "{node["label"]}" .')
+            lines += [f'bid:{node["id"]}-m{n:03d} a bbqs:{node["more_type"]} ; bbqs:name "Member {n + 1}" ; '
+                      f'bbqs:{node["more_edge"]} bid:{node["id"]} .' for n in range(node.get("more", 0))]
+        for a, edge, b in example["links"]:
+            if {a, b} == set(without):
+                continue
+            lines.append(f'bid:r-{a}-{b} a bbqs:ProjectRole ; bbqs:held_by bid:{a} ; bbqs:on_project bid:{b} ; '
+                         'bbqs:project_role "co_investigator" .' if edge == "has_role" else f"bid:{a} bbqs:{edge} bid:{b} .")
+        return small_kg("\n".join(lines) + "\n")
+
+    def test_the_drawings_of_the_traversals_tab_show_what_the_server_answers(self):
+        # The tab draws four ways of walking on one small graph and eleven rules on another, with the figures
+        # written into the page. Both graphs are built here and asked for real: a figure on the page that is
+        # not the server's, or the benchmark's, fails here.
+        template = (HERE / "browser" / "template.html").read_text(encoding="utf8")
+        drawn = json.loads(re.search(r"/\*tv-examples:start\*/(.*?)/\*tv-examples:end\*/", template, re.S).group(1))
+
+        def iri(name):
+            return m.ID_NS + name
+
+        def named(kg, node_id):                                   # a node of a reply, by the name the page gives it
+            return kg._by_id[node_id].iri[len(m.ID_NS):]
+
+        def default(method, argument):
+            return inspect.signature(method).parameters[argument].default
+
+        self.assertEqual(drawn["limits"], {
+            "depth": m.MAX_DEPTH, "hub_links": m.HUB_LINKS, "hops": m.MAX_HOPS, "related_hops": default(m.KG.related, "max_hops"),
+            "path_hops": default(m.KG.paths, "max_hops"), "seeds": m.MAX_SEEDS, "path_steps": m.PATH_STEPS,
+            "sparql_seconds": m.SPARQL_SECONDS, "rows": m.MAX_ROWS, "listed": bench.LISTED})
+
+        # the first graph: get_neighbors, find_related, find_paths and sparql_query from Ada
+        ada, expect = drawn["ada"], drawn["ada"]["expect"]
+        kg = self.drawn(ada)
+        reply = kg.neighbors(iri("ada"), depth=m.MAX_DEPTH, limit=200)
+        self.assertEqual({named(kg, row["id"]): row["hops"] for row in reply["nodes"]}, expect["hops"])
+        self.assertEqual([named(kg, hub["id"]) for hub in reply["hubs_not_walked_through"]], expect["hubs"])
+        self.assertNotIn("dee", expect["hops"])                   # the page says Dee is never listed
+        wave = kg._wave(kg.nodes[iri("ada")])
+        self.assertEqual({name: [wave[iri(name)].hops, str(wave[iri(name)].strength)] for name in expect["wave"]}, expect["wave"])
+        self.assertEqual({name: len(kg.nodes[iri(name)].near) for name in expect["splits"]}, expect["splits"])
+        self.assertEqual(len(kg.nodes[iri("wg")].links), expect["splits"]["wg"])   # the hub rule counts links: as many here
+        people = next(group for group in kg.related(iri("ada"))["related"] if group["type"] == "Investigator")
+        self.assertEqual(named(kg, people["nodes"][0]["id"]), expect["people"]["first"])
+        self.assertEqual({key: people["tied"][key] for key in ("hops", "count")}, expect["people"]["tied"])
+        found = kg.paths(iri("ada"), iri("cy"))
+        self.assertEqual([[named(kg, at) for at in path["nodes"]] for path in found["paths"]],
+                         [path["nodes"] for path in expect["paths"]])
+        self.assertEqual([path["strength"] for path in found["paths"]],
+                         [m._shown(Fraction(path["strength"])) for path in expect["paths"]])
+        self.assertEqual(kg.sparql(ada["query"])["rows"], expect["rows"])
+
+        # the second graph: one tie hidden, and every rule of the benchmark asked where it puts the hidden end
+        eve, expect = drawn["eve"], drawn["eve"]["expect"]
+        kg = self.drawn(eve, without=eve["hidden"])
+        plain, start, hidden = bench.Plain(kg), kg.nodes[iri(eve["hidden"][0])], kg.nodes[iri(eve["hidden"][1])]
+        self.assertEqual(sorted(named(kg, kg.nodes[rival].id) for rival in bench.rivals(kg, start, hidden.type)), expect["candidates"])
+        judged = bench.judge(kg, plain, start, hidden)
+        self.assertEqual(judged["hops"], expect["hops"])
+        self.assertEqual(list(expect["places"]), list(bench.RULES))            # every rule, in the benchmark's order
+        self.assertEqual({name: placed and list(placed) for name, placed in judged["places"].items()}, expect["places"])
+        wave = kg._wave(start)
+        self.assertEqual({name: [wave[iri(name)].hops, str(wave[iri(name)].strength)] for name in expect["wave"]}, expect["wave"])
+        self.assertEqual({name: len(kg.nodes[iri(name)].near) for name in expect["splits"]}, expect["splits"])
+        scores = bench.score(kg, plain, start)
+        self.assertEqual({name: round(scores[bench.L3][iri(name)], 4) for name in expect["l3"]}, expect["l3"])
+        self.assertEqual({name: round(scores["random walk with restart"][iri(name)], 4) for name in expect["rwr"]}, expect["rwr"])
+        self.assertEqual({name: scores["most linked first"][iri(name)] for name in expect["links"]}, expect["links"])
+        at = plain.number[start.iri]
+        three = Counter(end for first in plain.near[at] for second in plain.near[first] for end in plain.near[second])
+        self.assertEqual({name: three[plain.number[iri(name)]] for name in expect["walks3"]}, expect["walks3"])
+        self.assertEqual((expect["katz_base"], expect["restart"]), (bench.KATZ_BASE, bench.RESTART))
+        for name in bench.RULES:                                  # and the page has a drawing for each of them
+            self.assertIn(f'"{name}"', template)
 
     def test_the_speed_figures_are_the_median_and_the_95th_percentile(self):
         self.assertEqual(bench.spread([float(n) for n in range(20, 0, -1)], [5, 1, 3]),
@@ -3046,6 +3318,15 @@ class TheBenchmark(unittest.TestCase):
         results = {"server": "0.0.0", "nodes": 3, "links": 2, "snapshot": {"source": "x.ttl", "dated": "2026-01-01"},
                    "ranking": {"cases": 1383, "in_first_ten": {"find_related": 62.4, "find_related, up to 8 links": 64.8,
                                                                "get_neighbors": 45.4, "get_neighbors, through hubs": 47.3},
+                               "rules": {name: {"what": f"what {name} counts", "from": bench.RULES[name]["from"], "in_first_ten": 60.0 - n,
+                                                "give_or_take": 2.5, "mean_reciprocal_rank": 0.4,
+                                                **({"find_related_ahead_by": {"points": float(n), "give_or_take": 1.5}} if n else {})}
+                                         for n, name in enumerate(bench.RULES)},
+                               "by_distance": [{"hidden_end": "2 links away", "cases": 900,
+                                                "in_first_ten": dict.fromkeys(bench.RULES, 80.0)},
+                                               {"hidden_end": "no route to it", "cases": 483,
+                                                "in_first_ten": dict.fromkeys(bench.RULES, 0.0)}],
+                               "two_links_out": {"cases": 900, "placed_as_resource_allocation_places_it": 900},
                                "starts_checked_against_the_slow_version": 515, "starts_exactly_equal": 514,
                                "lists_of_people": 421, "lists_of_people_cut_among_equals": 274},
                    "speed": {"tools": {name: {"calls": 9, "median_ms": 9.6, "p95_ms": 15.6, "median_bytes": 7643,
@@ -3059,9 +3340,21 @@ class TheBenchmark(unittest.TestCase):
         self.assertIn("| A `find_related` call (median; 95th percentile) | 10 ms; 16 ms |", block)
         self.assertIn("| A `find_paths` call | 10 ms; 16 ms |", block)
         self.assertIn("| A `find_related` reply (median; largest of the 9 timed) | 7.6 kB; 12.2 kB |", block)
+        # rule against rule: one row a rule, the server's own first, each other with how far ahead of it that is
+        self.assertIn("| Rule | Hidden end in its first ten | `find_related`'s rule ahead by | Mean of 1/place |", block)
+        self.assertIn("| **Nearest first, then strongest** (`find_related`) | **60% ± 2.5** | — | 0.400 |", block)
+        self.assertIn("| Nearest first (`get_neighbors`) | 59% ± 2.5 | 1.0 ± 1.5 points | 0.400 |", block)
+        self.assertIn("| Resource allocation (Zhou, Lü & Zhang 2009) | 58% ± 2.5 | 2.0 ± 1.5 points | 0.400 |", block)
+        self.assertIn("| Three-link paths (L3) (Kovács et al. 2019) | 54% ± 2.5 | 6.0 ± 1.5 points | 0.400 |", block)
+        self.assertIn("| Any order | 50% ± 2.5 | 10.0 ± 1.5 points | 0.400 |", block)
+        self.assertTrue(any("900 of the 900 cases" in line and "resource allocation" in line for line in block), block)
+        self.assertIn("| Hidden end | Cases | " + " | ".join(bench.titled(name) for name in bench.RULES) + " |", block)
+        self.assertIn("| 2 links away | 900 | " + " | ".join(["80%"] * len(bench.RULES)) + " |", block)
         report = bench.report(results)
         for said in ("RANKING  1383 cases", f"{'find_related':30s} {62.4:5.1f}%", f"{'get_neighbors, through hubs':30s} {47.3:5.1f}%",
                      "514 of 515 starting nodes", "cut among equals: 274 of 421", "ready 1.5 s after starting",
+                     f"{bench.OURS:32s} {60.0:5.1f}% ± {2.5:4.1f}", f"{'any order':32s} {50.0:5.1f}% ± {2.5:4.1f}   0.400   "
+                     f"{10.0:5.1f} ± {1.5:4.1f}", "2 links away", "900 of 900 cases two links out",
                      f"{'find_paths':26s} {9:4d} calls   median {9.6:6.1f} ms   95th {15.6:6.1f} ms"):
             self.assertIn(said, report)
 
