@@ -328,6 +328,27 @@
     details.q > summary .right { grid-column: 2; }
   }
   @media (prefers-reduced-motion: no-preference) { .card, nav.tabs button { transition: border-color .12s, color .12s; } }
+  /* the Guards tab */
+  details.q.gd-file > summary { grid-template-columns: minmax(0, 1fr) auto; }
+  details.q.gd-file .gd-name { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 2px; overflow-wrap: anywhere; }
+  details.q.gd-file .body p { margin: 0; max-width: 85ch; }
+  .gd-sec { display: grid; gap: 6px; min-width: 0; }
+  .gd-sec h3 { margin: 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-family: var(--f-body); }
+  ul.gd-why { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 85ch; }
+  ul.gd-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+  ul.gd-checks li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px; align-items: baseline; padding-left: calc(var(--d, 0) * 18px); }
+  ul.gd-checks li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .gd-ck { font-weight: 700; text-align: center; }
+  .gd-ck.ok { color: var(--ok); } .gd-ck.bad { color: var(--bad); } .gd-ck.na { color: var(--na); }
+  details.q pre.gd-err { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; border-color: var(--bad); margin-top: 4px; }
+  .gd-reads { display: grid; gap: 5px; }
+  .gd-reads > div { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .gd-reads a { font-size: 12px; overflow-wrap: anywhere; }
+  details.gd-class { border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; }
+  details.gd-class > summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  details.gd-class[open] > summary { margin-bottom: 6px; }
+  .gd-foot { overflow-wrap: anywhere; }
+  pre.gd-run { background: var(--sunk); border: 1px solid var(--line); border-radius: 4px; padding: 10px; margin: 0; overflow-x: auto; }
 </style>
 
 <div class="wrap">
@@ -417,6 +438,9 @@ const PLAN_BY = {
   none: ["left as is until a record ties it to something", "na"],
 };
 const PLAN_ORDER = ["script", "prefilled", "curator", "developer", "owner", "none"];
+// The Guards tab (kg/quality.py guards): every guard in tests/guards and every other suite CI runs, as
+// each describes itself, paired by file and sha256 with the last run kg/guards.py recorded.
+const GD = REPORT.guards && Array.isArray(REPORT.guards.suites) && REPORT.guards.guards ? REPORT.guards : null;
 const CLASSES = Object.keys(S.per_class).sort((a, b) =>
   Object.keys(AREA_NAME).indexOf(areaOf(a)) - Object.keys(AREA_NAME).indexOf(areaOf(b)) || a.localeCompare(b));
 const shapeViol = {};
@@ -455,6 +479,8 @@ for (const e of ENT) for (const v of e.violations) { const m = isWarn(v) ? shape
     ...(REPORT.duplicates ? [[fmt(REPORT.duplicates.count), `possible duplicates · preprint + published pairs: ${fmt(REPORT.duplicates.versions)} to link, ${fmt(REPORT.duplicates.linked_versions || 0)} linked${REPORT.duplicates.versions_to_check ? `, ${fmt(REPORT.duplicates.versions_to_check)} to check (link or order)` : ""}`,
                               REPORT.duplicates.count ? "warn" : "ok"]] : []),
     ...(REPORT.warning_count ? [[fmt(REPORT.warning_count), "warnings", "warn"]] : []),
+    ...(GD ? [[`${fmt(GD.guards.passing)}/${fmt(GD.guards.files)}`, `guards passing · ${fmt(GD.guards.pass)}/${fmt(GD.guards.checks)} checks`,
+               GD.guards.failing ? "bad" : GD.guards.passing === GD.guards.files ? "ok" : "warn"]] : []),
     ...(PUBS ? [[`${PUBS.rows.filter(r => r.projects.length).length}/${PUBS.count}`, "publications tied to a project",
                  PUBS.rows.every(r => r.projects.length) ? "ok" : "warn"]] : []),
     ...(MT ? [[fmt(MT.items.length), `meeting points · ${fmt(MT.meetings.length)} meetings`, ""]] : []),
@@ -474,6 +500,7 @@ const TABS = [
   ["questions", "Questions", CQS.length + [MT, DV].reduce((n, s) => n + (s && Array.isArray(s.questions) ? s.questions.length : 0), 0)],
   ["shapes", "Shapes", REPORT.shapes.length],
   ["structure", "Structure", CLASSES.length],
+  ...(GD ? [["guards", "Guards", GD.guards.files]] : []),
 ];
 // ---- review flags ------------------------------------------------------------------------------
 // Only inside the artifact viewer, where the page is granted a db: there a reviewer can flag an
@@ -3203,6 +3230,160 @@ $("#view").addEventListener("click", e => {
   tvHalt(fig);
 });
 
+// ---- guards ------------------------------------------------------------------------------------
+// Every guard (tests/guards) and every other suite CI runs, as each describes itself: kg/guards.py
+// reads a guard's "// Guard: ..." line and the comment under it, and the KG suites' docstrings, at
+// every build. What each check did comes from the last recorded run (kg/export/guards.json), matched
+// to the file by its sha256: a guard edited since that run says so, and its old result is no pass.
+const GD_STATE = {
+  pass: { cls: "ok", text: "passes", tip: "Every check passed in the recorded run, and the file has not changed since" },
+  fail: { cls: "bad", text: "fails", tip: "A check failed in the recorded run, or the file could not run at all" },
+  changed: { cls: "warn", text: "changed since the run", tip: "The file was edited after the recorded run, so that run says nothing about it now: run python kg/guards.py again" },
+  unrecorded: { cls: "na", text: "not run yet", tip: "The recorded run has no result for this file" },
+};
+const GD_CHECK = { pass: ["ok", "✓", "passed"], fail: ["bad", "✗", "failed"], skip: ["na", "–", "skipped"], todo: ["na", "○", "to do"] };
+const GD_LAYERS = ["database", "edge functions", "site", "knowledge graph", "CI", "scripts", "build", "tests", "specs", "docs", "the whole repository", "other"];
+let gdArea = "all", gdState = "all", gdQ = "";
+const gdOpen = new Set();
+const gdHex = s => /^[0-9a-f]{7,40}$/.test(s || "");
+const gdBuilt = () => { const s = (REPORT.commit || "").split(" ")[0]; return gdHex(s) ? s : "HEAD"; };
+// The commit a file's links open: the one the run saw, while the file is still as it was then.
+const gdAt = f => (f.state === "pass" || f.state === "fail") && GD.recorded && gdHex(GD.recorded.commit) ? GD.recorded.commit : gdBuilt();
+const gdUrl = (path, sha) => path === "./" ? `${GD.repo}/tree/${sha}` : `${GD.repo}/${path.endsWith("/") ? "tree" : "blob"}/${sha}/${path.replace(/\/$/, "")}`;
+const gdIssue = n => `<a href="${GD.repo}/issues/${n}" target="_blank" rel="noopener">#${n}</a>`;
+const gdRefs = text => esc(text).replace(/(^|[^\w&/#])#(\d{2,5})\b/g, (m, pre, n) => pre + gdIssue(n));
+const gdRank = layer => { const i = GD_LAYERS.indexOf(layer); return i < 0 ? GD_LAYERS.length : i; };
+
+function gdWhyHTML(blocks) {
+  return (blocks || []).map(b => Array.isArray(b.ul) ? `<ul class="gd-why">${b.ul.map(li => `<li>${gdRefs(li)}</li>`).join("")}</ul>`
+    : typeof b.pre === "string" ? `<pre>${esc(b.pre)}</pre>`
+    : `<p>${b.label ? `<b>${esc(b.label)}.</b> ` : ""}${gdRefs(b.p || "")}</p>`).join("");
+}
+function gdCheckHTML(c) {
+  const [cls, mark, word] = GD_CHECK[c.status] || GD_CHECK.skip;
+  return `<li style="--d:${Math.min(Number(c.depth) || 0, 6)}"><span class="gd-ck ${cls}" title="${word}" role="img" aria-label="${word}">${mark}</span>
+    <span>${c.suite ? `<b>${esc(c.name)}</b>` : esc(c.name)}${c.reason ? ` <span class="muted">(${esc(c.reason)})</span>` : ""}${c.doc ? `<span class="note"> · ${esc(c.doc)}</span>` : ""}${c.status === "fail" && c.error ? `<pre class="gd-err">${esc(c.error)}</pre>` : ""}</span></li>`;
+}
+function gdChecksHTML(f) {
+  if (f.state === "unrecorded") return `<p class="note">No recorded run has this file yet: run <code>python kg/guards.py</code>.</p>`;
+  const checks = f.checks || [];
+  const note = f.state === "changed" ? `<p class="note">As the recorded run found them, before the file was edited: they may not be its checks any more.</p>` : "";
+  const load = f.load_error ? `<p>The file did not run:</p><pre class="gd-err">${esc(f.load_error)}</pre>` : "";
+  if (!checks.length) return note + (load || `<p class="note">The run found no checks in it.</p>`);
+  if (!checks.some(c => c.class)) return note + load + `<ul class="gd-checks">${checks.map(gdCheckHTML).join("")}</ul>`;
+  const by = new Map(), docs = new Map((f.groups || []).map(g => [g.name, g.doc]));       // a Python suite: by test class
+  for (const c of checks) { const k = c.class || "module"; if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
+  return note + load + [...by].map(([cls, cs]) => {
+    const bad = cs.filter(c => c.status === "fail").length;
+    return `<details class="gd-class"${bad ? " open" : ""}><summary><span class="mono">${esc(cls)}</span><span class="muted">${fmt(cs.length)} check${cs.length === 1 ? "" : "s"}</span>${bad
+      ? `<span class="pill bad">${fmt(bad)} failing</span>` : `<span class="pill ok">all pass</span>`}</summary>
+      ${docs.get(cls) ? `<p class="note">${esc(docs.get(cls))}</p>` : ""}<ul class="gd-checks">${cs.map(gdCheckHTML).join("")}</ul></details>`;
+  }).join("");
+}
+function gdReadsHTML(f) {
+  const reads = f.reads || [];
+  if (!reads.length) return "";
+  const at = gdAt(f), by = new Map();
+  for (const r of reads) { if (!by.has(r.layer)) by.set(r.layer, []); by.get(r.layer).push(r.path); }
+  return `<div class="gd-sec"><h3>What it reads</h3><div class="gd-reads">${[...by].sort((a, b) => gdRank(a[0]) - gdRank(b[0])).map(([layer, paths]) =>
+    `<div><span class="pill na">${esc(layer)}</span>${paths.map(p => `<a class="mono" href="${gdUrl(p, at)}" target="_blank" rel="noopener">${esc(p === "./" ? "every file" : p)}</a>`).join("")}</div>`).join("")}</div></div>`;
+}
+function gdFileHTML(f, suite) {
+  const st = GD_STATE[f.state] || GD_STATE.unrecorded, c = f.counts || {}, at = gdAt(f);
+  const count = f.state === "unrecorded" ? "" : f.state === "fail" ? `${fmt(c.fail || 0)} of ${fmt(c.tests || 0)} failing` : `${fmt(c.tests || 0)} check${c.tests === 1 ? "" : "s"}`;
+  const alone = suite.lang === "node" ? `node --test ${f.path}` : suite.run;
+  const unsaid = suite.id === "guards" && f.says_what_it_guards === false ? `<span class="pill warn">does not say what it guards</span> ` : "";
+  return `<details class="q gd-file" data-gdfile="${esc(f.path)}"${gdOpen.has(f.path) ? " open" : ""}>
+    <summary><span><span class="gd-name mono">${esc(f.name)}</span>${unsaid}${esc(f.summary || "")}</span>
+      <span class="right">${count ? `<span class="rc">${count}</span>` : ""}<span class="pill ${st.cls}" title="${esc(st.tip)}">${st.text}</span></span></summary>
+    <div class="body">${gdWhyHTML(f.why)}
+      <div class="gd-sec"><h3>Checks${f.state !== "unrecorded" ? ` · ${fmt(c.tests != null ? c.tests : (f.checks || []).length)}` : ""}</h3>${gdChecksHTML(f)}</div>
+      ${gdReadsHTML(f)}
+      <p class="note gd-foot"><a href="${gdUrl(f.path, at)}" target="_blank" rel="noopener">${esc(f.path)}</a>${(f.refs || []).length ? ` · cites ${f.refs.map(gdIssue).join(" ")}` : ""} · run it alone: <code>${esc(alone)}</code></p></div></details>`;
+}
+function gdCiHTML(s) {
+  return s.ci && s.ci.length
+    ? `CI runs it on every push: ${s.ci.map(w => `<a href="${gdUrl(w.file, gdBuilt())}" target="_blank" rel="noopener">${esc(w.name)}</a> <span class="muted">(${esc(w.file.split("/").pop())})</span>`).join(", ")}.`
+    : `<b>No CI workflow runs it</b>: it runs only when someone runs <code>${esc(s.run)}</code>.`;
+}
+function renderGuards() {
+  if (!GD) { $("#view").innerHTML = `<p class="empty">This build carries no guards. kg/quality.py reads them with kg/guards.py.</p>`; return; }
+  const main = GD.suites.find(s => s.id === "guards"), others = GD.suites.filter(s => s.id !== "guards");
+  const files = main ? main.files : [], t = GD.guards, rec = GD.recorded, q = gdQ.trim().toLowerCase();
+  const hay = f => [f.name, f.summary, f.path, ...(f.why || []).map(b => b.p || b.pre || (b.ul || []).join(" ")),
+                    ...(f.checks || []).map(c => c.name), ...(f.reads || []).map(r => r.path)].join("\n").toLowerCase();
+  const found = files.filter(f => (gdState === "all" || f.state === gdState) && (!q || hay(f).includes(q)));
+  const areas = Object.keys(GD.areas).filter(a => files.some(f => f.area === a));
+  if (gdArea !== "all" && !areas.includes(gdArea)) gdArea = "all";
+  const areaBtns = ["all", ...areas].map(a => `<button data-gdarea="${esc(a)}" aria-pressed="${gdArea === a}">${a === "all" ? "Every area" : esc(GD.areas[a])} · ${found.filter(f => a === "all" || f.area === a).length}</button>`).join("");
+  const states = ["all", "fail", "changed", "unrecorded", "pass"].filter(k => k === "all" || files.some(f => f.state === k));
+  const stateBtns = states.length > 2 ? states.map(k => `<button data-gdstate="${k}" aria-pressed="${gdState === k}">${k === "all" ? "Any result" : GD_STATE[k].text} · ${files.filter(f => k === "all" || f.state === k).length}</button>`).join("") : "";
+  const groups = (gdArea === "all" ? areas : [gdArea]).map(a => {
+    const fs = found.filter(f => f.area === a);
+    return fs.length ? `<div class="qgroup"><h2>${esc(GD.areas[a])} · ${fs.length}</h2>${fs.map(f => gdFileHTML(f, main)).join("")}</div>` : "";
+  }).join("");
+  const recSha = rec && gdHex(rec.commit) ? rec.commit : null, built = gdBuilt();
+  const elsewhere = recSha && built !== "HEAD" && recSha.slice(0, 7) !== built.slice(0, 7);
+  const stamp = !rec ? `<b>No run is recorded</b>, so no guard below has a result. Run <code>python kg/guards.py</code> and commit <code>kg/export/guards.json</code>.`
+    : `Recorded ${esc(rec.recorded_at ? rec.recorded_at.slice(0, 16).replace("T", " ") + " UTC" : "at an unknown time")} at commit ${recSha
+      ? `<a href="${GD.repo}/commit/${recSha}" target="_blank" rel="noopener">${esc(recSha)}</a>` : esc(rec.commit || "unknown")}${rec.clean === false
+      ? ` <span class="pill warn" title="${esc((rec.uncommitted || []).join(", "))}">with uncommitted changes</span>` : ""}, with Node ${esc((rec.runner || {}).node || "?")} and Python ${esc((rec.runner || {}).python || "?")}${elsewhere
+      ? `. This page is built from ${esc(built)}: a guard edited since the run says so` : ""}.`;
+  const more = others.reduce((n, s) => n + s.files.reduce((m, f) => m + (f.state === "pass" || f.state === "fail" ? Number((f.counts || {}).tests) || 0 : 0), 0), 0);
+  const tiles = [
+    [fmt(t.files), "guards", ""],
+    [fmt(t.checks), "checks in them", ""],
+    [`${fmt(t.passing)}/${fmt(t.files)}`, "guards passing", t.failing ? "bad" : t.passing === t.files ? "ok" : "warn"],
+    [fmt(t.fail), "failing checks", t.fail ? "bad" : "ok"],
+    ...(t.changed ? [[fmt(t.changed), "changed since the run", "warn"]] : []),
+    ...(t.unrecorded ? [[fmt(t.unrecorded), "not run yet", "warn"]] : []),
+    [fmt(more), `checks in ${others.length} more suites`, others.some(s => s.states.fail) ? "bad" : ""],
+  ];
+  $("#view").innerHTML = `<div style="display:grid;gap:16px;grid-template-columns:minmax(0,1fr)">
+    <div style="display:grid;gap:8px;min-width:0">
+      <p style="margin:0;max-width:80ch">A guard is a test that holds a rule the code cannot be trusted to keep by itself: one vocabulary spelled out on several surfaces, a column anon may never read, a header every edge function must allow. Each one below says what it guards and why it exists in its own words, which this page reads from <code>tests/guards</code> every time it is built. <code>npm run test:guards</code> runs them all. ${main ? gdCiHTML(main) : ""}</p>
+      <p class="note" style="margin:0;max-width:80ch">${stamp} CI's run of a commit is the live result; this page shows what the recorded run found, file by file.</p>
+      <div class="tiles">${tiles.map(([b, s, c]) => `<div class="tile ${c}"><b>${b}</b><span>${esc(s)}</span></div>`).join("")}</div>
+      <input class="search" id="gdq" type="search" placeholder="Search the guards, their checks and the files they read" value="${esc(gdQ)}" aria-label="Search the guards">
+      <div class="filters" role="group" aria-label="Area">${areaBtns}</div>
+      ${stateBtns ? `<div class="filters" role="group" aria-label="Result">${stateBtns}</div>` : ""}
+      <div class="chips"><button class="linkbtn" data-gdall="open">Open all</button><button class="linkbtn quiet" data-gdall="close">Close all</button></div>
+    </div>
+    ${groups || `<p class="empty">No guard matches.</p>`}
+    ${main && main.removed && main.removed.length ? `<p class="note">In the recorded run, but no longer in the repository: ${main.removed.map(p => `<code>${esc(p)}</code>`).join(", ")}.</p>` : ""}
+    <section style="display:grid;gap:12px"><h2 style="font-size:16px">The other suites · ${others.length}</h2>
+      <p class="note" style="margin:0;max-width:80ch">What else checks this repository: the classifier that decides how much review a pull request gets, the KG gate, and the knowledge graph's own suites. Each says what it covers in its own header or docstrings.</p>
+      ${others.map(s => `<div class="qgroup"><h2>${esc(s.name)}</h2><p class="note" style="margin:0">${gdCiHTML(s)}</p>${s.files.map(f => gdFileHTML(f, s)).join("")}</div>`).join("")}
+    </section>
+    <div class="panel"><h2>Running them</h2>
+      <pre class="gd-run">npm run test:guards                          # every guard, as CI runs them
+node --test tests/guards/&lt;name&gt;.test.mjs    # one guard
+python kg/guards.py                          # every suite, recorded in kg/export/guards.json for this tab
+python kg/guards.py --list                   # what this tab lists, running nothing</pre>
+      <p class="note" style="margin:0;max-width:80ch">A new guard opens with <code>// Guard: &lt;what it guards&gt;</code> and says why it exists in the comment under that line (<code>guard-headers</code> holds every guard to both), and it is shown failing before it is shown passing. kg/guards.py lists a guard nobody has given an area under "${esc(GD.areas.other || "other")}".</p></div>
+  </div>`;
+}
+$("#view").addEventListener("toggle", e => {
+  const d = e.target.closest && e.target.closest("details[data-gdfile]");
+  if (d) d.open ? gdOpen.add(d.dataset.gdfile) : gdOpen.delete(d.dataset.gdfile);
+}, true);
+$("#view").addEventListener("click", e => {
+  if (tab !== "guards") return;
+  const a = e.target.closest("[data-gdarea]"), s = e.target.closest("[data-gdstate]"), all = e.target.closest("[data-gdall]");
+  if (a) { gdArea = a.dataset.gdarea; renderGuards(); return; }
+  if (s) { gdState = s.dataset.gdstate; renderGuards(); return; }
+  if (all) {
+    const open = all.dataset.gdall === "open";
+    for (const d of document.querySelectorAll("#view details[data-gdfile]")) { d.open = open; open ? gdOpen.add(d.dataset.gdfile) : gdOpen.delete(d.dataset.gdfile); }
+  }
+});
+$("#view").addEventListener("input", e => {
+  if (e.target.id !== "gdq") return;
+  gdQ = e.target.value;
+  const pos = e.target.selectionStart; renderGuards();
+  const box = $("#gdq"); box.focus(); box.setSelectionRange(pos, pos);
+});
+
 function render() {
   // A live flag update re-renders while someone may be typing: put focus and caret back.
   const a = document.activeElement, focusId = a && a.id;
@@ -3212,7 +3393,7 @@ function render() {
   renderTabs();
   try { history.replaceState(null, "", "#" + tab); } catch {}
   const views = { entities: renderEntities, graph: renderGraph, traversals: renderTraversals, questions: renderQuestions, shapes: renderShapes,
-                  structure: renderStructure,
+                  structure: renderStructure, guards: renderGuards,
                   publications: renderPublications, meetings: renderMeetings, devices: renderDevices,
                   flags: RV.db ? renderFlags : renderEntities };
   tvStop();                                                    // a drawing of the Traversals tab may be moving

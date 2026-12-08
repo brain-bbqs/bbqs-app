@@ -160,6 +160,8 @@ while the export writes `bbqs:<slot>`, so only 9 of 139 paths match (#422).
 | `quality.py` | Quality evaluation: structure metrics, competency questions, shape coverage, violations → `export/quality.json` + `browser/index.html` (see [Quality evaluation](#quality-evaluation)). |
 | `competency_questions.yaml` | The 42 fixed questions the graph must answer (CQ20-CQ42 adopted from #441), each with its SPARQL and the access level it needs. |
 | `browser/template.html` | Graph Inspector page; `quality.py` inlines the report into it to make the self-contained `browser/index.html`. |
+| `guards.py` | The Inspector's [Guards tab](#the-guards-tab): reads what every guard and test suite says about itself, and `python kg/guards.py` runs them all and records each check's outcome in `export/guards.json`. |
+| `export/guards.json` | The last recorded run of every suite: each check's outcome, each file's sha256, the commit and the runner. Written by `guards.py`, never by hand. |
 | `meetings.py` | Working-group meeting notes → Meetings records that tie each point to named people. **Superseded**: since 2026-11-23 nobody is named, and `quality.py --internal` refuses records that name people. Use `internal_package.py`. |
 | `devices.py` | The consortium device list → Devices records that name who spoke to a device. **Superseded** for the same reason. Use `internal_package.py`. |
 | `package_reader.py` | The meetings data package, read from its folder, with its rules: the tier decides how a record may be cited, contact data is replaced by markers, and `NameScrubber` replaces every name it knows inside a text. |
@@ -377,7 +379,8 @@ kg/.venv/Scripts/python kg/quality.py            # anon export; --access full fo
 It writes `export/quality.json` and **`browser/index.html`**, the Graph Inspector. That's one
 self-contained file: open it directly. It shows one card per node, faceted by class and by check
 (isolated / dangling link / violation), with its facts, links in both directions, violations and
-Turtle. Tabs cover the competency questions with their answers, shape coverage, and link structure.
+Turtle. Tabs cover the competency questions with their answers, shape coverage, link structure,
+and the repository's guards ([The Guards tab](#the-guards-tab)).
 Only build it from an anon export if it will be committed or shared: it embeds every fact in the
 graph.
 
@@ -555,6 +558,31 @@ with the poster's investigator spine row and holds nothing else; the exporter wr
 refused leaves its facts out, with a note, and the export goes on. So all four are anon questions.
 CQ18 and CQ35 already have rows on the committed export (6 and 4), through `part_of_org`; CQ36 and
 CQ37 get theirs from the next export, CQ37 once the migration is applied.
+
+### The Guards tab
+
+The Inspector's last tab lists every guard in `tests/guards` and every other suite CI runs (the
+triage classifier, the KG gate, and the suites in this folder), each with what it guards, why it
+exists, its checks with what they did, and the files it reads, by layer. Nothing on the tab is typed
+twice: `guards.py` reads it from the guards themselves at every build. A guard opens with
+`// Guard: <what it guards>` and says why it exists in the comment under that line, which
+`tests/guards/guard-headers.test.mjs` holds every guard to; a Python suite says so in its docstrings.
+
+What each check did is a recorded run, not a live one:
+
+```bash
+kg/.venv/Scripts/python kg/guards.py             # every suite (about two minutes); writes export/guards.json
+kg/.venv/Scripts/python kg/guards.py --only guards triage    # just these, merged into the record
+kg/.venv/Scripts/python kg/guards.py --list      # what the tab lists, running nothing
+```
+
+Run it at a clean commit and commit the record: it says which commit it ran at and whether anything
+was uncommitted. The tab pairs it with the files by path and sha256, so a guard edited since the run
+reads *changed since the run*, never *passes*, and a new one reads *not run yet*. CI's own run of a
+commit (guards.yml, verify.yml, kg.yml) stays the live result. `test_internal.py` is the one suite no
+workflow runs. A guard is filed under an area for the tab's filters in `guards.py` `AREA_OF`; one not
+filed yet is listed under "Not filed under an area yet". Text the tab shows from a guard is held to
+the page's rule that nobody is named: a name the graph knows is replaced, as in the internal records.
 
 ### Round trip: the graph must be able to rebuild the database
 

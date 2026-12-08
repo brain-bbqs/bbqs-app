@@ -136,9 +136,11 @@ def commit_stamp() -> str:
     try:
         sha = subprocess.run(["git", "rev-parse", "--short=8", "HEAD"], cwd=HERE, capture_output=True,
                              text=True, check=True).stdout.strip()
-        # The report's own outputs don't count: rebuilding them is what dirties them.
+        # The report's own outputs don't count: rebuilding them is what dirties them. Nor does the
+        # guards' record (kg/guards.py), which says itself which commit it ran at and whether that
+        # checkout was clean.
         dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":!browser/index.html",
-                                ":!export/quality.json"], cwd=HERE, capture_output=True,
+                                ":!export/quality.json", ":!export/guards.json"], cwd=HERE, capture_output=True,
                                text=True).stdout.strip()
         return f"{sha} + uncommitted kg/ changes" if dirty else sha
     except (OSError, subprocess.CalledProcessError):
@@ -189,11 +191,13 @@ class KGQuality:
     TEMPLATE = HERE / "browser" / "template.html"
     DEFAULT_BENCHMARK = HERE / "export" / "benchmark.json"    # written by kg/bench_mcp_server.py --json
     DEFAULT_PLAN = HERE / "isolated_plan.json"                 # what settles each isolated node, and who
+    DEFAULT_GUARDS = HERE / "export" / "guards.json"           # written by kg/guards.py: the last run of every suite
     MCP_TESTS = HERE / "test_mcp_server.py"
 
     def __init__(self, data_file=None, access="anon", tbox_file=None, cq_file=None, shape_files=None,
-                 source=None, cq_proposed_file=None, benchmark_file=None, plan_file=None):
+                 source=None, cq_proposed_file=None, benchmark_file=None, plan_file=None, guards_file=None):
         self.data_file = Path(data_file) if data_file else self.DEFAULT_DATA
+        self.guards_file = Path(guards_file) if guards_file else self.DEFAULT_GUARDS
         self.benchmark_file = Path(benchmark_file) if benchmark_file else self.DEFAULT_BENCHMARK
         self.plan_file = Path(plan_file) if plan_file else self.DEFAULT_PLAN
         self.access = access
@@ -912,6 +916,49 @@ class KGQuality:
                 "unplanned": sum(1 for r in rows if not r["plan"]),
                 "off_the_list": sum(1 for key in planned if key not in here)}
 
+    # Keys of the Guards section that hold a path, a hash or a fixed word, never prose: not scrubbed.
+    GUARD_FIXED = frozenset({"path", "sha256", "commit", "area", "layer", "layers", "state", "status", "id", "lang",
+                             "run", "file", "repo", "recorded_at", "runner", "class", "uncommitted", "removed", "clean"})
+
+    def guards(self, guards_file=None) -> dict | None:
+        """The Guards tab: every guard and test suite in the repository as it describes itself
+        (kg/guards.py catalog(), read from the files every build), paired by path and sha256 with the
+        last recorded run (kg/export/guards.json, written by `python kg/guards.py`). Nothing is run
+        here, and a guard edited since the run reads "changed", not "passed". Nobody is named on the
+        page: a name the graph knows, wherever a guard's text or a check's name has one, is replaced
+        as in the internal records (anonymize). None when the guards cannot be read."""
+        import guards as gd
+        import package_reader as pr
+        path = Path(guards_file) if guards_file else self.guards_file
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            record = None
+        try:
+            section = gd.pair(gd.catalog(), record)
+        except (OSError, SyntaxError, ValueError):
+            return None
+        g = self.graph
+        people = [str(v) for n, c in self.types.items() if c == "Investigator"
+                  for pred in ("name", "aliases") for v in g.objects(n, BBQS[pred])]
+        kept = [str(v) for n, c in self.types.items() if c != "Investigator"
+                for pred in ("name", "common_name", "model_name", "aliases") for v in g.objects(n, BBQS[pred])]
+        groups = [str(v) for n, c in self.types.items() if c == "WorkingGroup" for v in g.objects(n, BBQS.name)]
+        scrubber = pr.NameScrubber(people, [k for k in kept if len(k) >= 3], groups)
+
+        def scrub(value, key=None):
+            if isinstance(value, str):
+                return value if key in self.GUARD_FIXED else scrubber.scrub(value)
+            if isinstance(value, list):
+                return [scrub(v, key) for v in value]
+            if isinstance(value, dict):
+                return {k: scrub(v, k) for k, v in value.items()}
+            return value
+
+        section = scrub(section)
+        section["names_removed"] = scrubber.count
+        return section
+
     # ---- report ------------------------------------------------------------------------------------
 
     def report(self) -> dict:
@@ -940,6 +987,7 @@ class KGQuality:
             "duplicates": self.duplicates(),
             "revision_links": self.revision_links(),
             "traversals": self.traversals(),
+            "guards": self.guards(),
         }
 
     @staticmethod
@@ -997,6 +1045,12 @@ class KGQuality:
                       f"{d.get('versions_to_check', 0)} to check (a link from the preprint, or a preprint later than its paper); "
                       f"shared URL only (advisory, not counted): {d.get('advisory', 0)}; "
                       f"revision_of links to check (reversed, or two titles): {rl.get('count', 0)}"]
+        gd = report.get("guards")
+        if gd:
+            t, rec = gd["guards"], gd.get("recorded") or {}
+            lines += ["", f"guards: {t['files']} files, {t['checks']} checks: {t['pass']} pass, {t['fail']} fail"
+                          f" ({t['passing']} files pass, {t['failing']} fail, {t['changed']} changed since the run, "
+                          f"{t['unrecorded']} not run); recorded {rec.get('recorded_at', 'never')} at {rec.get('commit', '-')}"]
         lines += ["", f"SHACL validation shapes (violations: {report['violation_count']}, warnings: {report.get('warning_count', 0)}):"]
         for sh in report["shapes"]:
             absent = f" (absent: {', '.join(sh['missing_inputs'])})" if sh["missing_inputs"] else ""
@@ -1021,12 +1075,15 @@ class KGQuality:
 @click.option("--benchmark", "benchmark_path", type=click.Path(dir_okay=False, path_type=Path), default=None,
               help="What kg/bench_mcp_server.py --json wrote, for the Traversals tab "
                    "(default: kg/export/benchmark.json; the tab says so when there is none).")
+@click.option("--guards", "guards_path", type=click.Path(dir_okay=False, path_type=Path), default=None,
+              help="What `python kg/guards.py` recorded, for the Guards tab (default: kg/export/guards.json; "
+                   "without one every guard is listed as not run).")
 @click.option("--internal", "internal_paths", type=click.Path(exists=True, dir_okay=False, path_type=Path),
               multiple=True,
               help="Internal records for the artifact copy: the meeting notes (kg/meetings.py, the Meetings "
                    "tab) and the device list (kg/devices.py, the Devices tab). May be given once for each. "
                    "Embedded in the --fragment only, which must be written outside the repository.")
-def main(data_file, access, json_path, html_path, fragment_path, source, benchmark_path, internal_paths):
+def main(data_file, access, json_path, html_path, fragment_path, source, benchmark_path, guards_path, internal_paths):
     """Measure DATA_FILE (default kg/export/bbqs.ttl) and build the entity browser from it."""
     internal = None
     if internal_paths:
@@ -1038,7 +1095,7 @@ def main(data_file, access, json_path, html_path, fragment_path, source, benchma
             if inside_repo(path):
                 raise click.UsageError(f"{what} {path} is inside the repository. These records are internal: "
                                        "keep them, and any page built with them, outside it.")
-    kg = KGQuality(data_file, access=access, source=source, benchmark_file=benchmark_path)
+    kg = KGQuality(data_file, access=access, source=source, benchmark_file=benchmark_path, guards_file=guards_path)
     report = kg.report()
     if internal_paths:
         linkers = {"bbqs-meetings": kg.link_people, "bbqs-devices": kg.link_devices}

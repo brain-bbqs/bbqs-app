@@ -1,10 +1,12 @@
-import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import test from "node:test";
-
+// Guard: the answer keys import_questionnaire_response() accepts are exactly the questionnaire's
+// metadata keys.
+//
 // import_questionnaire_response() refuses any answer key not in questionnaire_metadata_keys(). That
 // SQL allowlist duplicates the metadata keys defined in src/data/questionnaire-fields.ts, and a key
 // added to the form definition but not the allowlist would make every import carrying it fail.
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
 
 const root = new URL("../../", import.meta.url);
 

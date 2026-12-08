@@ -1,3 +1,6 @@
+// Guard: every header the browser's supabase client sends is allowed by every edge function the
+// browser calls, and each of those functions answers the CORS preflight.
+//
 // Static guard suite — zero dependencies, runs with Node's built-in test runner:
 //   npm run test:guards
 //

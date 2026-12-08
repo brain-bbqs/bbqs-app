@@ -1,12 +1,14 @@
+// Guard: every Slack lookup of a member tries each of the member's addresses, the one it was
+// asked about first.
+//
+// slack-channels looked a member up in Slack under the one email it was handed. Members often
+// joined Slack under another address (a new institution, a personal account); the KG keeps those
+// in secondary_emails. One member was reported "not in workspace" for 96 days under their old
+// institution's address while they were in Slack under their new one. Every lookup must go
+// through lookupMember, which tries all of a member's addresses.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-
-// slack-channels looked a member up in Slack under the one email it was handed. Members often
-// joined Slack under another address (a new institution, a personal account); the KG keeps those
-// in secondary_emails. Suthana was reported "not in workspace" for 96 days under her old UCLA
-// address while she was in Slack under her Duke one. Every lookup must go through lookupMember,
-// which tries all of a member's addresses.
 
 const src = readFileSync(new URL("../../supabase/functions/slack-channels/index.ts", import.meta.url), "utf8");
 

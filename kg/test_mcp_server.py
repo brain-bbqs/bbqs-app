@@ -3530,6 +3530,280 @@ class TheBenchmark(unittest.TestCase):
             self.assertEqual(readme.count(f"| {q['id']} | {q['question']}"), 1, q["id"])
 
 
+# What node --test printed (Node 22) for a file with a suite, a nested suite, a skip, a todo, a
+# subtest and two failures, one an assertion whose diff holds "..." lines of its own; trimmed. The
+# value under `actual` is made up: a nested value whose text looks like the end of the block, then a test.
+TAP_SAMPLE = r"""TAP version 13
+# Subtest: a suite \# with a hash
+    # Subtest: passes
+    ok 1 - passes
+      ---
+      duration_ms: 0.4
+      type: 'test'
+      ...
+    # Subtest: inner
+        # Subtest: deep
+        ok 1 - deep
+          ---
+          duration_ms: 0.08
+          type: 'test'
+          ...
+        1..1
+    ok 2 - inner
+      ---
+      duration_ms: 1.0
+      type: 'suite'
+      ...
+    # Subtest: fails with a long diff
+    not ok 3 - fails with a long diff
+      ---
+      duration_ms: 1.6
+      type: 'test'
+      location: '/home/someone/bbqs/tests/guards/x.test.mjs:6:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        ... Skipped lines
+
+          [
+        ...
+        +   'line 20',
+        -   'changed',
+      code: 'ERR_ASSERTION'
+      expected:
+        0: 'line 0'
+      actual:
+        detail: |-
+          ...
+          ok 9 - a line of the value, not a test
+      ...
+    1..3
+not ok 1 - a suite \# with a hash
+  ---
+  duration_ms: 3.1
+  type: 'suite'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: skipped one
+ok 2 - skipped one # SKIP not today
+  ---
+  duration_ms: 0.1
+  type: 'test'
+  ...
+# Subtest: todo one
+not ok 3 - todo one # TODO later
+  ---
+  duration_ms: 0.3
+  type: 'test'
+  error: 'x'
+  ...
+# Subtest: parent
+    # Subtest: child b
+    not ok 1 - child b
+      ---
+      duration_ms: 0.3
+      type: 'test'
+      error: 'boom: someone@example.org at /home/someone/x'
+      ...
+    1..1
+not ok 4 - parent
+  ---
+  duration_ms: 0.9
+  type: 'test'
+  error: '1 subtest failed'
+  ...
+1..4
+# tests 7
+# suites 2
+# pass 2
+# fail 3
+# cancelled 0
+# skipped 1
+# todo 1
+# duration_ms 50.1
+"""
+
+
+class TheGuardsTab(unittest.TestCase):
+    """The Inspector's Guards tab: kg/guards.py reads what each guard says it guards and why from the
+    guard itself, records what each check did, and pairs the two by file and sha256."""
+
+    def test_the_catalog_lists_every_guard_in_its_own_words(self):
+        import guards as gd
+        cat = gd.catalog()
+        suites = {s["id"]: s for s in cat["suites"]}
+        self.assertEqual(list(suites)[:2], ["guards", "triage"])
+        on_disk = sorted(p.name for p in (HERE.parent / "tests" / "guards").glob("*.test.mjs"))
+        mine = suites["guards"]["files"]
+        self.assertEqual(sorted(Path(f["path"]).name for f in mine), on_disk)
+        for f in mine:
+            src = (HERE.parent / f["path"]).read_bytes()
+            self.assertTrue(f["says_what_it_guards"], f["path"])
+            self.assertTrue(f["summary"] and not f["summary"].startswith("Guard:"), f["path"])
+            self.assertTrue(f["why"], f["path"])                                  # guard-headers holds them to it
+            self.assertEqual(f["sha256"], __import__("hashlib").sha256(src).hexdigest())
+            self.assertIn(f["area"], gd.AREAS)
+            for r in f["reads"]:
+                self.assertTrue(r["path"] == "./" or (HERE.parent / r["path"]).exists(), r)
+        # every area a guard is filed under names a guard that exists, so a renamed one is noticed
+        self.assertLessEqual(set(gd.AREA_OF), {f["name"] for f in mine})
+        self.assertLessEqual(set(gd.AREA_OF.values()), set(gd.AREAS) - {"other"})
+        # the workflows that run each suite are read from the workflows themselves
+        self.assertIn(".github/workflows/guards.yml", [w["file"] for w in suites["guards"]["ci"]])
+        self.assertIn(".github/workflows/kg.yml", [w["file"] for w in suites["kg-mcp-server"]["ci"]])
+        mcp = suites["kg-mcp-server"]["files"][0]
+        self.assertIn("TheGuardsTab", [g["name"] for g in mcp["groups"]])
+        self.assertEqual(mcp["summary"], "Tests for kg/mcp_server.py.")
+
+    def test_a_header_reads_as_paragraphs_lists_and_code(self):
+        import guards as gd
+        header = gd.comment_header("// Guard: one rule, said over\n// two lines.\n//\n"
+                                   "// WHY (2026-11-18, #283). It broke: see PR #191.\n// It went on.\n"
+                                   "//   * a list item that\n//     wraps\n//   - another\n"
+                                   "// For a function:\n//   REVOKE ALL ON f FROM anon;\n//     GRANT x;\n"
+                                   "import x from 'y';\n// not the header\n")
+        head, why = gd.split_header(header)
+        self.assertEqual(head, "Guard: one rule, said over two lines.")
+        self.assertEqual(gd.blocks(why), [
+            {"p": "It broke: see PR #191. It went on.", "label": "WHY (2026-11-18, #283)"},
+            {"ul": ["a list item that wraps", "another"]},
+            {"p": "For a function:"},
+            {"pre": "REVOKE ALL ON f FROM anon;\n  GRANT x;"}])
+        self.assertEqual(gd.refs("\n".join(header)), [191, 283])
+        self.assertEqual(gd.refs("&#39; and color #123456 and #12"), [12])
+        self.assertEqual(gd.dates("\n".join(header)), ["2026-11-18"])
+
+    def test_a_guard_says_what_it_reads(self):
+        import guards as gd
+        src = '\n'.join([
+            'import { a } from "../../supabase/functions/_shared/auth.ts";',
+            'const ROOT = fileURLToPath(new URL("../..", import.meta.url));',
+            'const MIGRATIONS = join(ROOT, "supabase", "migrations");',
+            'const HERE = dirname(fileURLToPath(import.meta.url));',
+            'const one = readFileSync(join(MIGRATIONS, "no-such-file.sql"));',
+            'const kg = join(ROOT, "kg", "identity_keys.json");',
+            'const csv = join(HERE, "fixtures", "sfn-2026-website-tab.csv");',
+            'const files = ["src/integrations/supabase/client.ts", "text/html", "src/**/*.tsx"];',
+            'for (const f of walk(ROOT)) {}',
+            'const rel = relative(ROOT, f);'])
+        got = gd.reads(src, "tests/guards/x.test.mjs")
+        self.assertEqual(got, ["./", "kg/identity_keys.json", "src/", "src/integrations/supabase/client.ts",
+                               "supabase/functions/_shared/auth.ts", "supabase/migrations/",
+                               "tests/guards/fixtures/sfn-2026-website-tab.csv"])
+        self.assertEqual([gd.layer_of(p) for p in got], ["the whole repository", "knowledge graph", "site", "site",
+                                                         "edge functions", "database", "tests"])
+        self.assertEqual(gd.reads('const DIR = fileURLToPath(new URL(".", import.meta.url));\nreaddirSync(DIR);',
+                                  "tests/guards/x.test.mjs"), ["tests/guards/"])
+
+    def test_node_tap_output_becomes_one_row_per_check(self):
+        import guards as gd
+        got = gd.parse_tap(TAP_SAMPLE)
+        rows = [(r["depth"], r["name"], r["status"], bool(r.get("suite"))) for r in got["tests"]]
+        self.assertEqual(rows, [
+            (0, "a suite # with a hash", "fail", True), (1, "passes", "pass", False), (1, "inner", "pass", True),
+            (2, "deep", "pass", False), (1, "fails with a long diff", "fail", False),
+            (0, "skipped one", "skip", False), (0, "todo one", "todo", False),
+            (0, "parent", "fail", False), (1, "child b", "fail", False)])
+        by = {r["name"]: r for r in got["tests"]}
+        self.assertTrue(by["fails with a long diff"]["error"].startswith("Expected values to be strictly deep-equal:"))
+        self.assertIn("-   'changed',", by["fails with a long diff"]["error"])        # past the diff's own "..."
+        self.assertEqual((by["skipped one"]["reason"], by["todo one"]["reason"]), ("not today", "later"))
+        self.assertNotIn("error", by["todo one"])                                      # a todo does not fail
+        self.assertEqual(by["child b"]["error"], "boom: [e-mail] at ~/x")              # no address, no home folder
+        self.assertEqual(got["counts"], {"tests": 7, "suites": 2, "pass": 2, "fail": 3, "cancelled": 0, "skipped": 1, "todo": 1})
+        self.assertEqual(got["counts"]["tests"], sum(1 for r in got["tests"] if not r.get("suite")))
+        # a file that fails before any test runs: one failing row, its error from the "#" lines above it
+        broken = gd.parse_tap("TAP version 13\n# file:1\n# Error [ERR_MODULE_NOT_FOUND]: Cannot find module \\#x\n"
+                              "# Subtest: x.test.mjs\nnot ok 1 - x.test.mjs\n  ---\n  duration_ms: 3\n  type: 'test'\n"
+                              "  exitCode: 1\n  error: 'test failed'\n  ...\n1..1\n# tests 1\n# pass 0\n# fail 1\n")
+        self.assertEqual([r["status"] for r in broken["tests"]], ["fail"])
+        self.assertIn("Cannot find module #x", broken["load_error"])
+        # and what node prints today reads the same way
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        probe = Path(folder.name) / "probe.test.mjs"
+        probe.write_text('import { test, describe, it } from "node:test";\n'
+                         'describe("outer", () => { it("inner \\u0023 one", () => {}); });\n'
+                         'test("skips", { skip: "why" }, () => {});\n'
+                         'test("fails", () => { throw new Error("no"); });\n', encoding="utf8")
+        done = subprocess.run(["node", "--test", "--test-reporter=tap", str(probe)], capture_output=True, text=True, timeout=120)
+        live = gd.parse_tap(done.stdout)
+        self.assertEqual([(r["depth"], r["name"], r["status"]) for r in live["tests"]],
+                         [(0, "outer", "pass"), (1, "inner # one", "pass"), (0, "skips", "skip"), (0, "fails", "fail")])
+        self.assertIn("no", live["tests"][-1]["error"])
+
+    def test_the_record_is_paired_by_path_and_sha(self):
+        import guards as gd
+        def guard(name, sha):
+            return {"path": f"tests/guards/{name}.test.mjs", "name": name, "sha256": sha, "summary": name, "why": [],
+                    "refs": [], "dates": [], "reads": [], "layers": [], "area": "access", "says_what_it_guards": True}
+        cat = {"suites": [{"id": "guards", "name": "Guards", "lang": "node", "run": "npm run test:guards", "ci": [],
+                           "files": [guard("good", "a"), guard("bad", "b"), guard("broken", "c"), guard("edited", "d2"),
+                                     guard("new", "e")]}], "areas": gd.AREAS}
+        def run(name, sha, tests, fail=0, **more):
+            return {"path": f"tests/guards/{name}.test.mjs", "sha256": sha, "exit_code": 1 if fail or more else 0,
+                    "counts": {"tests": tests, "pass": tests - fail, "fail": fail}, "tests": [], **more}
+        stamp = {"recorded_at": "2026-12-08T12:00:00+00:00", "commit": "abcdef12", "clean": True, "runner": {"node": "v22"}}
+        rec = {"kind": gd.KIND, **stamp, "suites": {"guards": {**stamp, "files": [
+            run("good", "a", 3), run("bad", "b", 4, fail=1), run("broken", "c", 0, load_error="SyntaxError"),
+            run("edited", "d1", 5), run("gone", "z", 2)]}}}
+        got = gd.pair(cat, rec)
+        states = {f["name"]: f["state"] for f in got["suites"][0]["files"]}
+        self.assertEqual(states, {"good": "pass", "bad": "fail", "broken": "fail", "edited": "changed", "new": "unrecorded"})
+        self.assertEqual(got["suites"][0]["removed"], ["tests/guards/gone.test.mjs"])
+        self.assertEqual(got["guards"], {"files": 5, "passing": 1, "failing": 2, "changed": 1, "unrecorded": 1,
+                                         "checks": 7, "pass": 6, "fail": 1, "skipped": 0})   # an edited file's old checks don't count
+        self.assertEqual(got["recorded"]["commit"], "abcdef12")
+        # no record, or one that is not a guards record: every guard is listed, none has a result
+        for none in (None, {"kind": "something-else", "suites": rec["suites"]}, [1, 2]):
+            self.assertEqual({f["state"] for f in gd.pair(cat, none)["suites"][0]["files"]}, {"unrecorded"})
+
+    def test_the_report_and_the_page_carry_the_guards(self):
+        import guards as gd
+        import quality
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        source = Path(folder.name) / "graph.ttl"
+        source.write_text(MINIATURE + 'bid:zed a bbqs:Investigator ; bbqs:name "Zed Quillfeather" .\n', encoding="utf8")
+        record = Path(folder.name) / "guards.json"
+        record.write_text(json.dumps({"kind": gd.KIND, "suites": {}}), encoding="utf8")
+        kg = quality.KGQuality(str(source), guards_file=record)
+        section = kg.guards()
+        self.assertEqual(section["guards"]["files"], len(list((HERE.parent / "tests" / "guards").glob("*.test.mjs"))))
+        self.assertEqual(section["guards"]["unrecorded"], section["guards"]["files"])
+        self.assertIn("guards", kg.report())
+        # nobody is named on the page: a name the graph knows is replaced wherever a guard's text has it
+        real = gd.catalog()
+        real["suites"][0]["files"][0]["summary"] = "a rule Zed Quillfeather asked for, and TEST UNIVERSITY keeps"
+        with mock.patch.object(gd, "catalog", return_value=real):
+            said = kg.guards()["suites"][0]["files"][0]
+        self.assertEqual(said["summary"], "a rule [name] asked for, and TEST UNIVERSITY keeps")
+        self.assertEqual(said["path"], real["suites"][0]["files"][0]["path"])          # paths are left alone
+        template = (HERE / "browser" / "template.html").read_text(encoding="utf8")
+        self.assertIn('["guards", "Guards", GD.guards.files]', template)
+        self.assertIn("guards: renderGuards", template)
+        self.assertIn("REPORT.guards", template)
+        for state in ("pass", "fail", "changed", "unrecorded"):
+            self.assertIn(f"  {state}: {{ cls:", template)
+
+    def test_the_committed_record_is_a_run_of_these_suites(self):
+        import guards as gd
+        rec = json.loads((HERE / "export" / "guards.json").read_text(encoding="utf8"))
+        self.assertEqual(rec["kind"], gd.KIND)
+        self.assertLessEqual(set(rec["suites"]), set(gd.SUITE_IDS))
+        self.assertIn("guards", rec["suites"])
+        for sid, suite in rec["suites"].items():
+            self.assertRegex(suite["commit"], r"^[0-9a-f]{8}$")
+            for f in suite["files"]:
+                rows = [t for t in f["tests"] if not t.get("suite")]
+                self.assertEqual(f["counts"]["tests"], len(rows), f["path"])
+                for t in f["tests"]:
+                    self.assertNotRegex(json.dumps(t), r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
 class TheCommandLine(unittest.TestCase):
     def run_server(self, *args: str):
         return subprocess.run([sys.executable, str(SERVER), *args], capture_output=True, text=True, timeout=60)

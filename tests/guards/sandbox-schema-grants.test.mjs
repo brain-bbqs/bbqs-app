@@ -1,3 +1,10 @@
+// Guard: the sandbox's copy of the production schema keeps the table grants, and the clone checks
+// that anon can read through PostgREST before it reports success.
+//
+// The Sandbox QA workflow (sandbox-qa.yml) clones the production schema into the sandbox with
+// .github/scripts/clone-prod-schema-to-sandbox.sh. A pg_dump with --no-privileges or --no-acl
+// drops the grants, and with them the anon and authenticated roles' access through PostgREST: the
+// sandbox then looks empty to the app, and every check run against it tests nothing.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";

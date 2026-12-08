@@ -1,0 +1,4327 @@
+{
+ "kind": "bbqs-guard-run",
+ "version": 1,
+ "recorded_at": "2026-12-08T15:35:52+00:00",
+ "commit": "be95faf1",
+ "clean": false,
+ "uncommitted": [
+  "tests/guards/cors-header-parity.test.mjs",
+  "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
+  "tests/guards/questionnaire-keys-parity.test.mjs",
+  "tests/guards/sandbox-schema-grants.test.mjs",
+  "tests/guards/slack-lookup-aliases.test.mjs",
+  "tests/guards/wg-group-routing.test.mjs",
+  "tests/guards/working-group-vocabulary.test.mjs",
+  "kg/guards.py",
+  "tests/guards/guard-headers.test.mjs"
+ ],
+ "runner": {
+  "node": "v22.23.5",
+  "python": "3.10.20",
+  "platform": "linux"
+ },
+ "suites": {
+  "guards": {
+   "run": "npm run test:guards",
+   "recorded_at": "2026-12-08T15:35:52+00:00",
+   "commit": "be95faf1",
+   "clean": false,
+   "uncommitted": [
+    "tests/guards/cors-header-parity.test.mjs",
+    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
+    "tests/guards/questionnaire-keys-parity.test.mjs",
+    "tests/guards/sandbox-schema-grants.test.mjs",
+    "tests/guards/slack-lookup-aliases.test.mjs",
+    "tests/guards/wg-group-routing.test.mjs",
+    "tests/guards/working-group-vocabulary.test.mjs",
+    "kg/guards.py",
+    "tests/guards/guard-headers.test.mjs"
+   ],
+   "runner": {
+    "node": "v22.23.5",
+    "python": "3.10.20",
+    "platform": "linux"
+   },
+   "files": [
+    {
+     "path": "tests/guards/anon-private-columns.test.mjs",
+     "sha256": "2b6aaefadb1ba31f9424ff435f4646a0cca9edc1db1c05b5657c82418989cf45",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the detector finds select(*), select() and obj(*), and passes named public columns",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "20261117190000_hide_private_columns_from_anon.sql and 20261118120000_privacy_round_two.sql list what they hide, and every listed column is real",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the embed, filter and signed-in detectors find what they should",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the site and the e2e checks never ask a column-restricted object for every column",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "no code path, signed in or not, reads a column hidden from signed-in users",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every questionnaire key a public page reads is one project_metadata_public carries",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "before round two is applied, a visitor is shown exactly what project_metadata_public would show",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the KG exporter reads every column-restricted object it uses through PUBLIC_COLUMNS, with no private column",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the migration check finds a grant back, an unexplained new column and an unexplained redefinition",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "no later migration opens a private column to anon or to signed-in users, and a new column on these objects says who reads it",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 10,
+      "suites": 0,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/ci-installs-from-lockfile.test.mjs",
+     "sha256": "76e6d64f410b59bd526f956061b4c13ec69ea315818467a7d8f82f3c1d934e83",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "package-lock.json is the only lockfile",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "workflows install with npm ci, never npm install",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "package-lock.json carries the Linux binaries CI needs",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/cors-header-parity.test.mjs",
+     "sha256": "288f92b47ae0fb981db4b465494eae997c433ba1b20f0b2e69222bf179125a6e",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "every GLOBAL supabase-client header is allowed by every browser-callable edge function",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "browser-callable edge functions allow the baseline supabase-js headers",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "browser-callable edge functions answer the OPTIONS preflight",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/edge-function-auth.test.mjs",
+     "sha256": "3aeced08da8aa2d1576671862aa35a7c5c4f90788b27bbf9e53d5a38a4dc8957",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "a function that sends email to a caller-chosen address checks the caller",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "interpolated names in welcome/approval/reminder mail are escaped",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "nih-grants refuses every ?action= without the service-role key or a curator",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "an email domain is never an admin credential",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "no new function turns off JWT verification without review",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a no-JWT function holding the service-role key checks its caller",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every bbqs-mcp tool is in exactly one tier (an unlisted tool would be public)",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 7,
+      "suites": 0,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/ember-sync-resource-gate.test.mjs",
+     "sha256": "1301464dee76e501af6c44c26ce0b9f8edb89da74d235f23162713e30bbc5b52",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "ember-dandiset-sync creates a resource only for a visible dandiset with files",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a failed lookup of the mirror row cannot fall through to a second resource",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "set_dandiset_hidden removes the resource and is curator-only",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/function-execute-grants.test.mjs",
+     "sha256": "39b1e82fbe44cc15a7845f3792e1149a1d807c490cb46320ded65440a1288994",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the detector finds a function that does not say who may run it, and passes one that does",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "20261118120000_privacy_round_two.sql gives every function an earlier migration defines a tier, once",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every function a migration from 20261118120000_privacy_round_two.sql on creates says who may run it",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/guard-headers.test.mjs",
+     "sha256": "0f6a5f0d454833b900773ff22b80439cd8e0f7323ff94074160add4e1e2cbe7c",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the header reader stops at the first line of code",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every guard's first line says what it guards",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every guard says why it exists, under that line",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/held-migrations.test.mjs",
+     "sha256": "5cbe21c4c6e870773736d2df6a480f681fa0627222504e4d508133ccaf13b483",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the detector tells a script that stops itself from one that only says so",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a migration on hold stops itself with its first statement, and the held ones are the ones named here",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 2,
+      "suites": 0,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/identity-normalization.test.mjs",
+     "sha256": "97a3fa37f7d80751100fd2f850306c836377273b73edb1318df35dfe2f18b7c0",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "every vector in kg/identity_keys.json gives its `want` through _shared/identity-keys.ts",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the TypeScript preprint venues, DOI prefixes and DOI shapes, and its Greek table, are the JSON's",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "identity-keys.ts imports nothing and uses no Deno global, so Node and Deno load the same file",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the vectors the migration tests Postgres on give the same keys through the TypeScript",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "kg_is_preprint's venues, DOI prefixes and DOI shapes are the TypeScript's",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "kg_name_key spells out the same Greek letters as the TypeScript",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "kg/quality.py folds with kg/identity_keys.py, and kg/identity_keys.py gives every vector's `want`",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 7,
+      "suites": 0,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/inspector-internal-data.test.mjs",
+     "sha256": "b2b170c2d43ec97b9f4ec85a30d6d0b2052704e0df8b619558841a088f97ac66",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the template has the report placeholder, then the internal one, once each",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the committed Inspector carries no meeting records",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "no workflow builds a page with the meeting notes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "no meeting records are committed",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "no raw copy of the notes or the device list is committed",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 5,
+      "suites": 0,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/kg-exporter-classes.test.mjs",
+     "sha256": "70e74c3c895bf8abdd044e8de8b3724a44a8770b0d24881a3773cf21d566c268",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "every class the exporter types a node with is a concrete schema class",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 1,
+      "suites": 0,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/kg-identity-keys.test.mjs",
+     "sha256": "8598f7f0ad23370138046979e0535432ee196616ad3a9374a196bb7e68c37e07",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "kg/identity_keys.json states each identity key: its rule, its implementations, and vectors",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "kg/bbqs.linkml.yaml declares exactly the unique keys kg/identity_keys.json lists",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "each key slot is a slot of its class or of a class it inherits from",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "each shape kg/identity_keys.json names is a shape in kg/shapes/validation.shapes.ttl",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "kg/quality.py checks each key it is listed for, with the same Python rule",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the migration creates each unique index on its key function, and no other",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the migration's self-test vectors are kg/identity_keys.json's",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "each kg_* key function is defined in exactly one migration",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the preprint venues, DOI prefixes and DOI shapes are the same in kg/identity_keys.py, the JSON and the SQL",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the posting date of a bioRxiv/medRxiv DOI is read by one pattern in kg/identity_keys.py, the JSON and the SQL",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "kg_name_key spells out the JSON's Greek letters",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 11,
+      "suites": 0,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/kg-not-yaml.test.mjs",
+     "sha256": "41a119add9cc1b943d31474fe690bbd1c22fe94b4d61a2c53bd87b2fab9cef57",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "no new file reads species/Marr data from the checked-in YAML",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the /projects Species column reads the KG, not the YAML",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "grant numbers are compared on BOTH sides through one normalizer",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "nothing fetches the YAML file, and js-yaml is no longer imported in src",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the Marr hook reads the KG",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "grant numbers go through the ONE shared normalizer",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the allowlist itself only shrinks: every entry still exists",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 7,
+      "suites": 0,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/kg-resource-links-parity.test.mjs",
+     "sha256": "10561b1cdea66f6efc7b3bb6d31aac030c822b53e02c08f1d54584c9e93c82ff",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the CHECK, the type check, the exporter and kg/identity_keys.json list the same resource_links predicates",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "revision_of links a publication to a publication, in the database and in the schema",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every resource_links predicate is a slot of the KG schema",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/kg-resource-type-parity.test.mjs",
+     "sha256": "a10bc51e43aecb53fc0103dcffe93ee24f36e0bb64caeb9d1bbc0555d7c1eec5",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "KG resource_type_enum (shipped) is exactly the DB resource_type enum",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "no PROPOSED resource_type is already in the DB (promote it if it is)",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 2,
+      "suites": 0,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/kg-role-vocabulary-parity.test.mjs",
+     "sha256": "c4efe383f32fff1e0db72a87dea7bad44cdcd502cf5157683636d63c53867969",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "KG project_role_enum is exactly what normalize_grant_role can store",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the #4 shape accepts the same role tokens as the schema",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 2,
+      "suites": 0,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/no-control-chars.test.mjs",
+     "sha256": "abe3d9dccf699440cac5459bf736c190eabb321383a3a4ccf251ea3bb184c6b1",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "no raw C0 control characters in source files",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 1,
+      "suites": 0,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/onboard-role-parity.test.mjs",
+     "sha256": "3670b444826d990b4c3aa7f71264427a5973d3378964ad3dbc943227343a11c4",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "onboard_member keeps exactly the roles normalize_grant_role stores",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every role offered in OnboardMemberDialog.tsx is one the roster accepts",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every role offered in TeamRosterEditor.tsx is one the roster accepts",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/onboarding-steps-reconciled.test.mjs",
+     "sha256": "7ce453efcbc68d8e5bc80d64f15b12360dd94dc875c9d0ecf322628cf6bf3ffe",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "every step onboard_member seeds is reconciled from live state or exempt",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "onboarding_pipeline lists everyone whose onboarding is open",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 2,
+      "suites": 0,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/optional-columns.test.mjs",
+     "sha256": "721f7a8656ad0173099f6c962cd8a1b0dd7e9fe0476a7f56c9cc3da9a647e737",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the detectors read a plain select and a helper call",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every registered optional column names a migration that exists",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "no select names an optional column directly, and every helper call is literal and registered",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the helper drops a missing optional column and asks again; anything else comes back as it is",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 4,
+      "suites": 0,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
+     "sha256": "391af7d289e3df71728151035d66d88989f07e5ece7b8d85c8cdd6095a5c5cbb",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the extractor finds a component body and stops at the next one",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the projects title cell does not open a second popup over the hover card",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the project card's profile tab renders the questionnaire, not a link to it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the questionnaire is written by exactly one module",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 4,
+      "suites": 0,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/provenance-coverage.test.mjs",
+     "sha256": "6846198c688d9ce53dbb0aeeec248dddb3571368c43e5a24cb3d32abced2c78c",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "every excluded table sits under a stated reason",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the guard is table-agnostic — no table name is hardcoded in it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "coverage is attached by a function, not by hand per table",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/provenance-records-inserts.test.mjs",
+     "sha256": "9e4ee1472bc889d3ab419d43b6a4768b04c3cac95bbb967ba23c4de4375b0754",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the guardable-tables view reports both halves of coverage",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "attach_all attaches the recorder as well as the guard",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "new tables get both triggers, not just the guard",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the recorder only fires for a declared source class",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 4,
+      "suites": 0,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/provenance-scope-is-gradable.test.mjs",
+     "sha256": "279dd84765fcdd4b17e673456d1d3dc335695c50c32bdf27bb352b3f9522b337",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the migration parser finds both scope lists",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every ProvenanceScope names a table the system grades",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every SummaryField field= names a column the system grades",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a summary that wires field= also declares a scope",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 4,
+      "suites": 0,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/questionnaire-keys-parity.test.mjs",
+     "sha256": "9479ebbd9cb71977e244c4b1628764ce140465135c704d11900d8f2ac8a90f87",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "questionnaire-fields.ts yields a non-trivial key set",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the import allowlist matches the questionnaire metadata keys exactly",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 2,
+      "suites": 0,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/role-ui-vocabulary.test.mjs",
+     "sha256": "71eeacdfa8c59a2a883bf5367c6d1f0cdc13c99d9de27e28068d691dd9b94822",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the readers find role values in an array of options, a plain array and a role <select>",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every role a screen or a parser can write is one normalize_grant_role knows",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 2,
+      "suites": 0,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/role-vocabulary-parity.test.mjs",
+     "sha256": "f1bed54faa1cf1e01deb08f634f44f0c230332b6883142f1294bbdaf1ae83887",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "every surface agrees on the canonical PI role set",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "co-investigator is never treated as a PI role",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "pi@ entitlement is derived from the roster, not from investigators.role",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/sandbox-schema-grants.test.mjs",
+     "sha256": "118df2817e0d7ad4109abac8acda49b3b145c31ede0c1218c0fe5531d92af44a",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "sandbox schema clone preserves production table grants",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 1,
+      "suites": 0,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/service-role-check.test.mjs",
+     "sha256": "27cd2e6d133eaf80b20be515428d41857e64c417cbdf282139cf0fd091bc1887",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "no function recognises the service role by comparing with SUPABASE_SERVICE_ROLE_KEY",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "isServiceRole asks the platform",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "requireService is awaited at every call site",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/sfn-2026-parse.test.mjs",
+     "sha256": "f56b5f6427f327ee3a680568072977b30f5a3aadf65625ad5d27eea2810b4858",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "every presentation in the real answers is found, duplicates merged",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "bracketed, bare, slash-dated and tagged formats each parse",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "co-presenters who each submitted the poster become one entry",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "non-answers and note lines are dropped, link-only answers kept",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a board location after the number, and a number missing its P, still parse",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 5,
+      "suites": 0,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/slack-lookup-aliases.test.mjs",
+     "sha256": "8e92cafd4bbe7e73e522d710f3aaa0e60899c4602ad9c4776de48d58527ec958",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "every Slack user lookup goes through lookupMember",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "orderedCandidates tries the requested address first, then each other address once",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 2,
+      "suites": 0,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/source-class-vocabulary.test.mjs",
+     "sha256": "5822201f31ee801f669b0b4bdd8a375f3d2c21c07cac0a018e9495e8e514bfb7",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the ladder is defined and non-trivial",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every declared source class exists in the ladder",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the ladder's invariants hold in its CURRENT state, not just somewhere in history",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/spec-gate-signoff.test.mjs",
+     "sha256": "6b627dcc12750dcf5577fa1c602cf6706b2ca55776ecf096044363a6ed741c76",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "a label added by someone who is not a signer does not release the gate",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a signer's label releases the gate",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the latest labeling counts: re-added by a non-signer after a signer is not a sign-off",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a push after the sign-off removes the label and holds the gate",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a change outside the danger layers passes without a sign-off",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 5,
+      "suites": 0,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/typecheck-is-real.test.mjs",
+     "sha256": "2184e1522206caf232f02498d823c36a7ce7b66e8501a34c91771847081f164b",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "a typecheck script exists",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the typecheck script names a project, so it has inputs",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the root tsconfig is still the referencing kind this guard assumes",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/view-columns-append-only.test.mjs",
+     "sha256": "99f808c5e7519dc8f74eaadb23f24817827bba3ee106fbf33ca6f2b22f1b1446",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the extractor reads a view's columns in order",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "comments are stripped even with CRLF line endings",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the extractor is not fooled by a FROM inside a subquery",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "views this guard cannot read are named, not silently skipped",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a redefined view only ever appends columns",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 5,
+      "suites": 0,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/view-write-privileges.test.mjs",
+     "sha256": "1f556edb6ef361d2a289b1ae7540faaf499cb53c98c333a9ee84dd1be6de2fe4",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the detector finds a view that leaves writes open, and passes one that revokes them",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "20261117174500 revokes every write privilege on every view from anon and authenticated",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every migration after the sweep that creates a view revokes writes on it",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/wg-group-routing.test.mjs",
+     "sha256": "16cbbb266a9439080b7c5505c05ab5f93a027d298e0b694d7c8632d225489293",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the wg_analytics form option routes to wg_analytics",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the wg_devices form option routes to wg_devices",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the wg_elsi form option routes to wg_elsi",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the wg_standards form option routes to wg_standards",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the wg_cross_species form option routes to wg_cross_species",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "stored tokens and free-text names still route",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 6,
+      "suites": 0,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/work-tracking.test.mjs",
+     "sha256": "355448daaeb13ab29475ff6d77825a0b2939f5977ebd5954362005cc217d8a87",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "a keyword plus an issue number is a reference",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a bare #N (a KG invariant, a PR mention) is not a reference",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "[trivial] marks a change trivial",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "size leaves out generated files, so a rebuild is tiny and real work is not",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "issueRefs finds every issue a change names, and whether it closes it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "issueRefs ignores what isn't a work reference",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "nextStatus only moves an issue forward, never back out of Done",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 7,
+      "suites": 0,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/working-group-vocabulary.test.mjs",
+     "sha256": "5a00f67e50ec42df4f1e0f1ea1c158bfced283caa756ba1962efa0de473888b2",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "the DB defines a non-trivial working-group list",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "src/components/admin/OnboardMemberDialog.tsx names every working group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "src/components/admin/ResolveStageDialog.tsx names every working group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "src/components/profile/MemberProfileEditor.tsx names every working group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "src/components/entity-summary/summaries/InvestigatorSummary.tsx names every working group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "src/pages/AdminUsers.tsx names every working group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "src/pages/PrincipalInvestigators.tsx names every working group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "src/pages/WorkingGroups.tsx names every working group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "supabase/functions/parse-onboard/index.ts names every working group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "supabase/functions/group-audit/index.ts names every working group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "supabase/functions/bbqs-mcp/index.ts names every working group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "supabase/functions/sync-member-groups/index.ts knows every working group's Google Group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "supabase/functions/group-audit/index.ts knows every working group's Google Group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "src/components/entity-summary/summaries/WorkingGroupSummary.tsx knows every working group's Google Group",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 14,
+      "suites": 0,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "path": "tests/guards/write-paths-get-or-create.test.mjs",
+     "sha256": "4eaba3eb75b8af303f54b349ab9f276203f6fe9b904107d83cd1daa94419a71c",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "no investigator spine row is inserted outside _shared/kg-write.ts",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "no organization is inserted or upserted outside _shared/kg-write.ts",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "import-grant-publications finds papers by PMID/DOI key, gives them nodes, links versions, and names itself",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "add_resource decides by name within its resource_type, never by an ilike pattern, and PATCHes only that decision's row",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "add_funding_opportunity decides by the FON key alone, PATCHes inside a 23505 handler, and supersedes only when told",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "update_my_profile turns an ORCID 23505 into a clear refusal and saves the other fields without the ORCID",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "seed-consortium writes nothing to a record a name alone found unless it has no email",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "grant numbers are reduced to the NIH core before they are looked up or written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "people and organizations are found before they are created, and each path names itself",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every file this change touches parses as erasable TypeScript",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a new person is written first, then the spine row, attached only while the person has none",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a spine row that cannot be attached is deleted again, never left as an orphan",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a person insert refused with 23505 writes no spine row",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a person another writer inserted first is read again and reused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "people are matched by ORCID, profile id, email, name key, then a unique first and last name",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "publications are found by PMID key, then DOI key, and a 23505 is read again and reused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a publication's spine row is attached only while it has none",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "organizations are found by name key, and a 23505 is read again and reused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "version links are reported as unavailable, not thrown, before 20261117181500 is applied",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "23505 errors are recognised from supabase-js and from a PostgREST body inside an Error",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the matchers fold URLs, FONs and resource names with the identity keys",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "add_resource's rule: a different-named resource that shares only a homepage or repository URL is never updated",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "add_funding_opportunity's rule: the FON is the call; a shared notice URL is a hint, never a refusal",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "people: a name that fits a record with another ORCID iD or RePORTER profile id is a namesake and writes nothing",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "people: a name that fits a record with another email, or several records, is ambiguous and writes nothing",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "people: a curated record and its email-less RePORTER copy are one person, and the curated one is reused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the member's own profile, through the MCP: an ORCID iD another record holds is left out, said, and only it is retried",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a unique violation is said as the key it is; every other error is left alone",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the member's own profile saves without an ORCID iD another record holds, and says so",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "every src write of an identity-keyed column turns a 23505 into alreadyInKg's message",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the src write check sees inserts, upserts and updates of every keyed column, and nothing else",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 31,
+      "suites": 0,
+      "pass": 31,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    }
+   ]
+  },
+  "triage": {
+   "run": "npm run test:triage",
+   "recorded_at": "2026-12-08T15:35:52+00:00",
+   "commit": "be95faf1",
+   "clean": false,
+   "uncommitted": [
+    "tests/guards/cors-header-parity.test.mjs",
+    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
+    "tests/guards/questionnaire-keys-parity.test.mjs",
+    "tests/guards/sandbox-schema-grants.test.mjs",
+    "tests/guards/slack-lookup-aliases.test.mjs",
+    "tests/guards/wg-group-routing.test.mjs",
+    "tests/guards/working-group-vocabulary.test.mjs",
+    "kg/guards.py",
+    "tests/guards/guard-headers.test.mjs"
+   ],
+   "runner": {
+    "node": "v22.23.5",
+    "python": "3.10.20",
+    "platform": "linux"
+   },
+   "files": [
+    {
+     "path": "tests/triage/classify.test.mjs",
+     "sha256": "613e4e8c4ad884d8b287e3d15b2a021a0bfd66e2cff837bf5c4f717493bf28f9",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "a migration is Class C even as a one-line change",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "shared edge code is Class C",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the classifier CANNOT classify a change to itself below C (no self-approval)",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a workflow change is Class C",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "auth and the supabase client are Class C",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a new dependency is Class C",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the production CNAME is Class C",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "role-vocabulary surfaces are Class C",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a non-shared edge function body is at least Class B",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "the app shell / global nav is Class B",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a low-blast change over the size ceilings is Class B, not A",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "too many files pushes a low-blast change to B",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "an unrecognized path is B, not A (unknown reach is not trivial)",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a small docs-only change is Class A",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a small copy tweak to a single leaf page is Class A",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a small style-only change is Class A",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "a mixed danger + trivial diff takes the danger class (worst wins)",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "parseNumstat reads git diff --numstat, including renames and binaries",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 18,
+      "suites": 0,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    }
+   ]
+  },
+  "kg-gate": {
+   "run": "python kg/ci_check.py --check-generated",
+   "recorded_at": "2026-12-08T15:35:52+00:00",
+   "commit": "be95faf1",
+   "clean": false,
+   "uncommitted": [
+    "tests/guards/cors-header-parity.test.mjs",
+    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
+    "tests/guards/questionnaire-keys-parity.test.mjs",
+    "tests/guards/sandbox-schema-grants.test.mjs",
+    "tests/guards/slack-lookup-aliases.test.mjs",
+    "tests/guards/wg-group-routing.test.mjs",
+    "tests/guards/working-group-vocabulary.test.mjs",
+    "kg/guards.py",
+    "tests/guards/guard-headers.test.mjs"
+   ],
+   "runner": {
+    "node": "v22.23.5",
+    "python": "3.10.20",
+    "platform": "linux"
+   },
+   "files": [
+    {
+     "path": "kg/ci_check.py",
+     "sha256": "89680ad173ffad8cb80e876a33a6ea22dd6dc7767ccb8cc0ac6fc2d82b413a75",
+     "exit_code": 0,
+     "tests": [
+      {
+       "name": "RED fixture: 21 shapes report their 31 planted results; duplicates() its 29 groups (a folded pair of each of 8 identifiers); revision_links() its 4 links",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "GREEN fixture conforms: no possible duplicate, 3 pairs linked by revision_of, 2 shared URLs advisory, no revision_of to check",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "identity keys: kg/identity_keys.py gives all 122 vectors",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "export violations: {}",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "competency questions answered: 36 (baseline 36)",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "shapes with data to check: 16 (baseline 16)",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "possible duplicates: 0 groups (baseline 0)",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "unlinked preprint + published pairs: 5 (baseline 5); 0 linked",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "same-title versions to check (a link from the preprint, or a preprint later than its paper): 0 (baseline 0)",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "revision_of links to check (reversed, or two titles): 0 (baseline 0); shared URL only (advisory, not gated): 0",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "bbqs.owl.ttl matches gen-owl (1658 statements)",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "name": "bbqs.shapes.gen.ttl matches gen-shacl (660 statements)",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0
+     }
+    }
+   ]
+  },
+  "kg-exporter": {
+   "run": "python kg/test_exporter.py",
+   "recorded_at": "2026-12-08T15:35:52+00:00",
+   "commit": "be95faf1",
+   "clean": false,
+   "uncommitted": [
+    "tests/guards/cors-header-parity.test.mjs",
+    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
+    "tests/guards/questionnaire-keys-parity.test.mjs",
+    "tests/guards/sandbox-schema-grants.test.mjs",
+    "tests/guards/slack-lookup-aliases.test.mjs",
+    "tests/guards/wg-group-routing.test.mjs",
+    "tests/guards/working-group-vocabulary.test.mjs",
+    "kg/guards.py",
+    "tests/guards/guard-headers.test.mjs"
+   ],
+   "runner": {
+    "node": "v22.23.5",
+    "python": "3.10.20",
+    "platform": "linux"
+   },
+   "files": [
+    {
+     "path": "kg/test_exporter.py",
+     "sha256": "7d099493638c0f029ee7beaf28af50c38d3e52da3a08ea58213c4faa1cb8bd22",
+     "exit_code": 0,
+     "tests": [
+      {
+       "class": "AColumnThisDatabaseLacks",
+       "name": "test_any_other_refusal_still_gives_no_rows",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "AColumnThisDatabaseLacks",
+       "name": "test_several_missing_columns_are_dropped_one_by_one",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "AColumnThisDatabaseLacks",
+       "name": "test_the_object_is_still_exported_without_that_column",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "AViewThatIsNotThere",
+       "name": "test_both_refused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "AViewThatIsNotThere",
+       "name": "test_public_job_posters_missing_as_a_newer_postgrest_says_it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "AViewThatIsNotThere",
+       "name": "test_public_jobs_missing",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ContactDataStaysOut",
+       "name": "test_line_counts_never_change",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ContactDataStaysOut",
+       "name": "test_links_addresses_and_assignees_are_replaced",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ContactDataStaysOut",
+       "name": "test_the_package_is_redacted_as_it_is_read",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ContactDataStaysOut",
+       "name": "test_what_is_not_contact_data_is_left_as_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_a_list_is_split_at_commas_outside_brackets",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_a_term_matches_whole_words_in_any_case_and_a_plural",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_an_ai_summary_is_never_a_mention",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_the_mentions_are_the_lines_that_name_the_term",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_the_names_a_sensor_goes_by",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_the_observable_properties_of_a_row",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "FundersAndSoftware",
+       "name": "test_a_funder_row_whose_end_is_not_a_node_is_skipped",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "FundersAndSoftware",
+       "name": "test_a_relation_other_than_uses_is_not_called_uses",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "FundersAndSoftware",
+       "name": "test_a_software_row_whose_end_is_not_a_node_is_skipped",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "FundersAndSoftware",
+       "name": "test_a_table_that_is_not_there_is_noted_and_the_export_completes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "FundersAndSoftware",
+       "name": "test_each_funder_of_a_call_is_a_link_to_its_organization",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "FundersAndSoftware",
+       "name": "test_only_the_two_columns_of_each_pair_are_asked_for",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "FundersAndSoftware",
+       "name": "test_software_a_project_uses_is_a_link_to_the_tool",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "FundersAndSoftware",
+       "name": "test_the_issuer_stays_the_calls_organization_and_is_a_funder_too",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "FundersAndSoftware",
+       "name": "test_the_schema_declares_both_links",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "JobDetails",
+       "name": "test_a_job_with_no_row_keeps_what_the_spine_says",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "JobDetails",
+       "name": "test_a_row_with_no_job_node_writes_nothing",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "JobDetails",
+       "name": "test_a_value_that_is_not_there_or_not_a_timestamp_is_not_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "JobDetails",
+       "name": "test_each_row_goes_onto_its_job_node_with_its_types",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "JobDetails",
+       "name": "test_the_spine_keeps_the_name_and_description_and_they_are_not_copied",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "JobDetails",
+       "name": "test_the_view_is_read",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_a_full_name_goes_wherever_it_stands_in_any_case",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_a_group_written_where_an_author_would_be_is_not_a_person",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_a_single_word_of_a_name_goes_where_it_is_written_as_the_name",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_a_two_letter_name_is_a_name_unless_it_is_a_common_word",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_an_ordinary_word_that_is_also_a_name_goes_only_where_it_is_used_as_one",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_it_counts_what_it_replaced_and_finds_a_full_name_left_in_a_record",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_what_is_not_a_person_keeps_its_name",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_a_name_inside_a_text_is_replaced_and_the_rest_of_the_text_is_kept",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_a_record_with_a_full_name_left_in_it_is_refused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_a_statement_is_attributed_to_its_working_group_or_to_the_consortium",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_a_turn_is_marked_where_the_speaker_changes_and_not_who_speaks",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_no_name_of_anyone_in_the_package_is_anywhere_in_the_records",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_the_questions_count_and_do_not_name",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_what_stays_is_a_count_and_never_who",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_a_block_is_never_given_to_one_of_two_meetings_of_a_group_and_date",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_a_block_no_meeting_has_is_listed_and_not_given_away",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_a_meeting_with_no_block_anywhere_has_none",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_a_meeting_written_inside_another_block_is_found_by_its_dated_heading",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_an_uncited_block_of_the_same_group_and_date_joins_its_meeting",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_the_block_the_package_cites_is_kept",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_the_ways_a_date_is_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NothingPrivate",
+       "name": "test_no_contact_slot_and_no_poster_but_the_link",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NothingPrivate",
+       "name": "test_no_private_value_anywhere",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OnlyTheColumnsAnonMayRead",
+       "name": "test_asking_for_everything_would_lose_them",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OnlyTheColumnsAnonMayRead",
+       "name": "test_each_is_asked_for_by_name_and_never_for_a_private_column",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OnlyTheColumnsAnonMayRead",
+       "name": "test_no_object_read_column_by_column_is_refused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OnlyTheColumnsAnonMayRead",
+       "name": "test_the_migration_lists_what_it_hides",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OnlyTheColumnsAnonMayRead",
+       "name": "test_the_public_column_lists_hold_no_private_column",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ResourceLinks",
+       "name": "test_a_missing_table_is_noted_and_the_export_completes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ResourceLinks",
+       "name": "test_a_row_whose_end_is_not_a_node_is_skipped",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ResourceLinks",
+       "name": "test_an_orcid_with_a_lower_case_x_is_written_with_x_upper_case",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ResourceLinks",
+       "name": "test_an_unknown_predicate_is_skipped",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ResourceLinks",
+       "name": "test_revision_of_and_trained_on_rows_become_links",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ResourceLinks",
+       "name": "test_the_round_trip_counts_the_links_as_links",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGraphsNamesAreReplacedToo",
+       "name": "test_a_record_that_names_people_is_not_put_on_a_page",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGraphsNamesAreReplacedToo",
+       "name": "test_the_names_of_the_graphs_investigators_are_replaced_too",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_a_guess_stays_a_guess_and_a_placeholder_is_not_one",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_a_meeting_carries_the_notes_its_points_summarize_and_says_how_they_were_found",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_a_method_is_a_procedure_and_not_a_sensor",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_a_sensor_is_kept_apart_from_what_it_observes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_a_shared_account_is_not_a_person_so_its_label_stays_and_nobody_is_listed",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_computed_edges_and_terms_never_become_records",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_d1_what_each_award_deploys_and_what_it_observes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_d2_claims_that_rest_on_a_guess",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_d3_properties_observed_across_the_most_awards",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_d4_devices_named_in_the_notes_and_transcripts",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_d5_awards_that_report_a_procedure",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_every_point_is_marked_an_ai_summary_and_never_a_quote",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_evidence_says_its_tier_kind_meeting_and_time",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m10_sources_nothing_cites",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m1_decisions_and_whether_the_notes_back_them",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m2_the_meetings_with_a_transcript",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m4_meetings_whose_points_have_no_evidence",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m5_how_many_spoke_in_each_group_and_whether_a_transcript_says_so",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m6_how_many_attributions_rest_on_a_guess",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m7_disagreements_and_the_next_decision",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m8_actions_and_whether_the_notes_name_an_owner",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_no_contact_data_is_in_a_carried_text",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_one_property_however_it_is_spelled_and_the_awards_that_observe_it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_the_mentions_are_verbatim_lines_that_name_the_sensor_or_the_property",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_the_records_are_the_kinds_the_inspector_reads_and_count_what_the_package_holds",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_the_records_carry_no_attribution_to_a_person",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_whether_someone_spoke_to_a_device_is_kept_and_who_is_not",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInstitution",
+       "name": "test_an_institution_that_says_nothing_is_not_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInstitution",
+       "name": "test_an_organization_on_the_job_row_alone_is_the_link_too",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInstitution",
+       "name": "test_an_organization_on_the_spine_row_is_the_link_and_the_text_is_not_kept",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInstitution",
+       "name": "test_the_order_of_the_rows_does_not_matter",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInstitution",
+       "name": "test_with_no_organization_to_link_the_institution_is_kept_as_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ThePackageIsRead",
+       "name": "test_a_count_that_differs_from_stats_json_is_reported",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ThePackageIsRead",
+       "name": "test_a_folder_with_the_layout_is_a_package_and_any_other_is_not",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ThePackageIsRead",
+       "name": "test_an_item_is_its_meetings_nth_entry_of_a_kind",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ThePackageIsRead",
+       "name": "test_computed_edges_and_terms_are_named_as_such",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ThePackageIsRead",
+       "name": "test_what_is_read_is_what_the_package_counts",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQuestionsReadWhatTheExporterWrites",
+       "name": "test_cq18_names_the_linked_organization_or_else_the_institution_as_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQuestionsReadWhatTheExporterWrites",
+       "name": "test_cq35_groups_the_jobs_by_institution",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQuestionsReadWhatTheExporterWrites",
+       "name": "test_cq36_counts_the_kinds",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQuestionsReadWhatTheExporterWrites",
+       "name": "test_cq37_names_who_posted_it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQuestionsReadWhatTheExporterWrites",
+       "name": "test_the_four_need_only_what_anon_may_read",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_a_folder_that_is_not_the_package_is_refused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_an_output_folder_or_a_package_inside_the_repository_is_refused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_it_does_not_run_on_ci",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_it_writes_both_records_to_a_folder_outside_the_repository",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_no_file_of_the_repository_holds_a_record_built_from_a_package",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_the_builder_writes_nothing_when_a_full_name_is_left",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhatADatasetIsAbout",
+       "name": "test_a_record_with_no_species_and_a_hidden_upload_write_nothing",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhatADatasetIsAbout",
+       "name": "test_a_value_that_names_no_species_is_not_written_and_is_counted",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhatADatasetIsAbout",
+       "name": "test_each_half_of_the_way_dandi_writes_it_is_tried",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhatADatasetIsAbout",
+       "name": "test_the_round_trip_counts_a_linked_species_as_carried",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhatADatasetIsAbout",
+       "name": "test_the_schema_declares_the_link",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhatADatasetIsAbout",
+       "name": "test_the_species_on_the_record_is_a_link_to_the_species_node",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoPostedIt",
+       "name": "test_a_pair_whose_ends_are_not_a_job_and_a_person_is_not_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoPostedIt",
+       "name": "test_the_poster_is_a_link_to_the_investigator_node",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_full_name_needs_no_alias",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_name_the_alias_table_does_not_explain_says_so",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_note_line_is_placed_in_the_meeting_whose_block_holds_it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_record_with_no_person_keeps_the_name_as_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_shared_account_carries_its_note",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_verify_alias_is_flagged",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_an_alias_that_is_not_a_guess_is_not_flagged",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_an_item_is_attributed_to_whom_the_package_says_with_how_each_name_was_read",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 131,
+      "pass": 131,
+      "fail": 0,
+      "skipped": 0
+     }
+    }
+   ]
+  },
+  "kg-anon-columns": {
+   "run": "python kg/test_anon_columns.py",
+   "recorded_at": "2026-12-08T15:35:52+00:00",
+   "commit": "be95faf1",
+   "clean": false,
+   "uncommitted": [
+    "tests/guards/cors-header-parity.test.mjs",
+    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
+    "tests/guards/questionnaire-keys-parity.test.mjs",
+    "tests/guards/sandbox-schema-grants.test.mjs",
+    "tests/guards/slack-lookup-aliases.test.mjs",
+    "tests/guards/wg-group-routing.test.mjs",
+    "tests/guards/working-group-vocabulary.test.mjs",
+    "kg/guards.py",
+    "tests/guards/guard-headers.test.mjs"
+   ],
+   "runner": {
+    "node": "v22.23.5",
+    "python": "3.10.20",
+    "platform": "linux"
+   },
+   "files": [
+    {
+     "path": "kg/test_anon_columns.py",
+     "sha256": "43737195d00cb30be927e99c197e54937289473258d1fe9b99b96d9c4defc524",
+     "exit_code": 0,
+     "tests": [
+      {
+       "class": "AnonColumns",
+       "name": "test_a_column_the_database_lacks_costs_that_column_only",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "AnonColumns",
+       "name": "test_a_full_export_is_refused_nothing",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "AnonColumns",
+       "name": "test_a_refusal_still_gives_no_rows",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "AnonColumns",
+       "name": "test_every_hidden_object_the_exporter_reads_is_read_by_name",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "AnonColumns",
+       "name": "test_the_lists_hold_no_private_column",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "AnonColumns",
+       "name": "test_the_migration_lists_what_it_hides",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+     }
+    }
+   ]
+  },
+  "kg-mcp-server": {
+   "run": "python kg/test_mcp_server.py",
+   "recorded_at": "2026-12-08T15:35:52+00:00",
+   "commit": "be95faf1",
+   "clean": false,
+   "uncommitted": [
+    "tests/guards/cors-header-parity.test.mjs",
+    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
+    "tests/guards/questionnaire-keys-parity.test.mjs",
+    "tests/guards/sandbox-schema-grants.test.mjs",
+    "tests/guards/slack-lookup-aliases.test.mjs",
+    "tests/guards/wg-group-routing.test.mjs",
+    "tests/guards/working-group-vocabulary.test.mjs",
+    "kg/guards.py",
+    "tests/guards/guard-headers.test.mjs"
+   ],
+   "runner": {
+    "node": "v22.23.5",
+    "python": "3.10.20",
+    "platform": "linux"
+   },
+   "files": [
+    {
+     "path": "kg/test_mcp_server.py",
+     "sha256": "0aa4aa09e3c2ded77215f9e92669bb225a0a113a5f9462ef4ddf6bf44eaa2b51",
+     "exit_code": 0,
+     "tests": [
+      {
+       "class": "Guards",
+       "name": "test_every_argument_reaches_the_graph",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "Guards",
+       "name": "test_every_default_a_tool_states_is_the_one_its_method_applies",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "Guards",
+       "name": "test_every_schema_term_the_server_names_is_in_the_schema",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "Guards",
+       "name": "test_every_term_a_description_mentions_exists",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "Guards",
+       "name": "test_every_tool_is_declared_read_only",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "Guards",
+       "name": "test_the_pins_agree_everywhere_they_are_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "Guards",
+       "name": "test_the_views_own_names_do_not_shadow_schema_terms",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "Guards",
+       "name": "test_what_the_descriptions_say_about_the_ranking_is_what_the_server_does",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OnAPublicUrl",
+       "name": "test_behind_a_proxy_it_answers_its_public_name_and_no_other",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OnAPublicUrl",
+       "name": "test_the_port_and_the_public_names_come_from_the_host_s_environment",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OnAPublicUrl",
+       "name": "test_without_the_repository_it_reads_the_export_committed_to_main",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OverHttp",
+       "name": "test_a_client_can_initialize_list_and_call_over_plain_posts",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OverHttp",
+       "name": "test_health_says_what_is_being_served",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OverStdio",
+       "name": "test_a_mistake_comes_back_as_an_error_the_model_can_act_on",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OverStdio",
+       "name": "test_an_argument_the_tool_does_not_take_is_refused_not_dropped",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OverStdio",
+       "name": "test_arguments_arrive_however_the_client_serialised_them",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OverStdio",
+       "name": "test_every_answer_says_which_graph_it_came_from_and_is_otherwise_untouched",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OverStdio",
+       "name": "test_every_tool_answers_in_compact_json",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OverStdio",
+       "name": "test_it_introduces_itself",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OverStdio",
+       "name": "test_it_lists_seven_read_only_tools_with_schemas",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "OverStdio",
+       "name": "test_there_is_nothing_to_call_that_writes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ReadOnly",
+       "name": "test_nothing_a_tool_does_changes_a_triple",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ReadOnly",
+       "name": "test_the_only_calls_that_write_to_a_graph_are_the_ones_that_load_it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_a_graph_with_next_to_nothing_in_it_is_asked_everything_all_the_same",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_a_question_the_file_itself_cannot_answer_is_said_not_crashed_on",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_a_question_the_tools_cannot_walk_in_full_fails_alone",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_a_rule_places_the_hidden_end_among_the_candidates_it_lists",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_a_walk_that_went_wrong_would_be_noticed",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_each_rule_scores_a_graph_worked_by_hand",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_equals_share_the_places_between_them",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_every_question_can_be_walked_when_it_has_an_answer",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_every_question_gets_the_same_rows_three_ways_on_the_export",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_how_two_answers_are_compared",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_run_from_the_command_line_it_rewrites_the_block_and_nothing_else",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_shapes_an_export_could_take_and_todays_does_not",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_drawings_of_the_traversals_tab_show_what_the_server_answers",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_isolated_list_says_what_settles_each_node",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_one_thing_a_walk_cannot_see_is_a_roster_record_with_an_end_missing",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_questions_are_the_42_the_kg_is_scored_on",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_ranking_measure_on_a_graph_worked_by_hand",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_readme_says_which_questions_have_no_rows_on_the_committed_export",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_reference_does_not_lean_on_the_server_to_write_a_value",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_reference_is_written_out_by_the_benchmark_not_by_the_server",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_results_block_is_written_between_its_markers_and_nowhere_else",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_speed_figures_are_the_median_and_the_95th_percentile",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_the_whole_block_and_the_report_say_what_was_measured",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_values_written_as_iris_or_blank_nodes_agree_both_ways",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_what_the_client_makes_of_what_the_tools_return",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_what_was_measured_reaches_the_inspector",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheBenchmark",
+       "name": "test_with_a_full_export_no_rows_is_none_not_needs_the_full_export",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheCommandLine",
+       "name": "test_a_source_that_cannot_be_read_stops_it_with_the_reason",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheCommandLine",
+       "name": "test_answers_do_not_depend_on_how_this_process_happens_to_hash",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheCommandLine",
+       "name": "test_check_prints_what_the_graph_holds",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheCommandLine",
+       "name": "test_the_source_can_come_from_the_environment",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheCommitDate",
+       "name": "test_a_file_git_does_not_know_or_that_has_changes_has_no_commit_date",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheCommitDate",
+       "name": "test_a_utc_commit_is_dated_whatever_git_prints_for_its_iso_date",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheDocumentedCommands",
+       "name": "test_no_documented_command_runs_whatever_is_on_a_branch",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_a_working_group_is_not_cut_off_it_just_passes_on_little",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_answers_come_out_in_the_same_order_every_time",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_every_answered_competency_question_is_answered_through_the_server",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_every_link_of_the_export_is_a_link_of_the_view",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_every_node_of_the_export_is_reachable_by_the_view",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_every_shown_id_leads_back_to_its_node",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_on_the_export_too_the_code_is_the_process_it_is_named_after",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_one_call_on_a_project_reaches_its_people_and_its_species",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_related_lists_are_capped_paged_and_say_how_many_tie",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_related_replies_stay_a_size_a_client_can_take",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_strength_finds_a_hidden_link_better_than_distance_alone",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_the_committed_export_is_dated_by_its_commit_not_by_the_checkout",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_the_paths_between_two_nodes_account_for_the_whole_of_their_tie",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_the_route_find_related_shows_is_the_path_find_paths_lists_first",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_two_links_from_a_person_is_not_their_whole_working_group",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_walking_agrees_with_sparql_on_who_holds_a_role",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_walking_agrees_with_sparql_on_working_group_members",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheExport",
+       "name": "test_walking_agrees_with_sparql_two_hops_out",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQueryProcess",
+       "name": "test_a_new_graph_gets_a_query_process_of_its_own",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQueryProcess",
+       "name": "test_a_query_is_answered_in_another_process_exactly_as_the_graph_answers_it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQueryProcess",
+       "name": "test_a_query_process_ended_from_outside_is_replaced",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQueryProcess",
+       "name": "test_a_query_that_does_not_stop_is_ended_and_the_next_one_gets_a_fresh_process",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQueryProcess",
+       "name": "test_a_query_that_keeps_reading_the_graph_stops_by_itself_and_keeps_its_process",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQueryProcess",
+       "name": "test_a_query_too_long_is_refused_unread_and_an_answer_too_large_is_refused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQueryProcess",
+       "name": "test_the_query_process_can_only_read_the_graph_it_is_handed",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQueryProcess",
+       "name": "test_the_query_process_ends_with_the_server",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQueryProcess",
+       "name": "test_through_the_server_a_query_that_never_reads_the_graph_is_stopped_at_the_limit",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheQueryProcess",
+       "name": "test_while_a_query_runs_the_other_tools_answer_and_a_second_query_is_turned_away",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRegistryListing",
+       "name": "test_it_lists_the_one_url_the_server_answers_on",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRegistryListing",
+       "name": "test_the_container_holds_what_the_server_reads_laid_out_as_here",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRegistryListing",
+       "name": "test_the_container_starts_the_server_for_the_listed_name",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRegistryListing",
+       "name": "test_the_entry_keeps_the_registry_s_rules",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRegistryListing",
+       "name": "test_the_readme_gives_the_same_name",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRegistryListing",
+       "name": "test_the_version_listed_is_the_one_the_server_reports_and_the_registry_offers",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheSource",
+       "name": "test_a_broken_reread_keeps_the_graph_already_loaded_and_says_why",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheSource",
+       "name": "test_a_file_is_reread_only_when_it_changed",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheSource",
+       "name": "test_a_reread_that_lost_most_of_the_graph_is_not_taken",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheSource",
+       "name": "test_a_url_is_fetched_revalidated_and_survives_an_outage",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheSource",
+       "name": "test_default_source_is_the_published_copy_then_the_committed_one",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheSource",
+       "name": "test_nothing_to_load_is_an_error_not_an_empty_graph",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheSource",
+       "name": "test_refresh_zero_reads_once",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_a_link_to_a_node_missing_from_the_export_is_called_that",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_a_long_name_on_a_route_is_clipped",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_a_node_can_be_named_many_ways",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_a_node_linked_only_to_itself_has_no_links_to_other_nodes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_a_roster_record_missing_an_end_is_reported_not_dropped_silently",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_a_shared_identifier_is_a_path",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_an_ambiguous_name_says_what_it_names_however_it_is_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_an_argument_that_names_nothing_is_a_mistake_not_no_filter",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_an_identifier_two_nodes_carry_becomes_a_node_and_one_alone_stays_a_property",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_an_unclear_reference_says_what_to_do_next",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_counts",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_describe_graph_takes_one_type_or_none",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_equals_are_listed_by_name_and_that_is_all_their_order_means",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_equals_are_listed_by_name_ignoring_case_and_a_repeated_start_keeps_its_place",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_every_id_shown_leads_back_whatever_it_looks_like",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_every_tool_reads_a_name_in_quotes_or_brackets",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_get_node_counts_what_it_does_not_list",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_get_node_gives_every_fact_and_every_link",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_ids_are_short_and_longer_only_where_two_start_alike",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_list_arguments_arrive_in_several_shapes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_longer_paths_of_equal_strength_come_in_the_order_of_their_nodes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_neighbors_follow_only_the_edges_asked_for_and_page",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_neighbors_one_hop_both_ways_and_each_way",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_neighbors_reach_a_hub_but_do_not_walk_through_it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_neighbors_reject_bad_arguments",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_neighbors_type_filters_what_is_returned_not_what_is_walked",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_one_type_in_full_says_what_its_properties_mean_and_hold",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_page_sizes_are_clamped_and_the_reply_still_says_how_many_there_are",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_paths_can_leave_edges_out",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_paths_carry_their_strength_and_the_shortest_add_up_to_the_tie",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_paths_have_no_detours",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_paths_list_the_longer_ones_strongest_first_too",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_paths_read_the_same_from_either_end",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_paths_say_when_the_search_among_longer_ones_gave_up",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_paths_say_when_there_are_more_than_were_returned",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_paths_say_whether_there_are_more_and_can_be_paged",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_paths_shortest_first_and_less_connected_first_among_equals",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_paths_tell_not_connected_from_too_far",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_project_labels_read_the_same_whether_name_holds_the_number_or_the_title",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_related_can_leave_links_out_and_then_a_node_splits_among_the_rest",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_related_explains_an_empty_answer",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_related_looks_only_so_far_and_counts_what_lies_beyond",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_related_puts_a_nearer_node_before_a_stronger_one_farther_away",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_related_ranks_each_type_on_its_own_nearest_first_then_strongest",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_related_says_what_it_cannot_answer",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_related_says_when_a_list_was_cut_among_equals",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_related_shows_the_strongest_route_and_how_much_of_the_strength_it_brings",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_related_takes_its_starting_nodes_however_they_arrive",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_related_to_several_nodes_is_what_every_one_of_them_reaches",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_roster_records_become_one_link_carrying_the_role",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_search_lists_by_type_and_exact_property_values",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_search_ranks_names_first_and_shows_where_other_text_matched",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_search_rejects_what_it_cannot_answer_and_lists_what_it_can",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_sparql_caps_rows_and_says_so",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_sparql_refuses_everything_that_is_not_a_read_of_this_graph",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_sparql_sees_the_graph_as_exported",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_sparql_speaks_the_same_ids_as_the_other_tools",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_sparql_stops_a_runaway_query",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_strength_is_rounded_as_by_hand",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_strength_is_the_same_from_either_end",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_strength_is_what_the_hand_calculation_gives",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_the_code_is_the_process_it_is_named_after",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_the_note_on_nothing_within_reach_says_how_far_and_what_was_left_out",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_the_strongest_shortest_paths_are_found_without_listing_them_all",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_two_nodes_are_one_tie_however_many_links_record_it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_two_nodes_linked_both_ways_show_each_link_the_way_it_points",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_what_the_view_leaves_out_is_counted_and_said",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_with_several_starting_nodes_equals_are_equal_on_every_tie",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_with_several_starting_nodes_the_worst_tie_decides_then_the_next_worst",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheView",
+       "name": "test_without_the_schema_file_only_the_descriptions_are_lost",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 168,
+      "pass": 168,
+      "fail": 0,
+      "skipped": 0
+     }
+    }
+   ]
+  },
+  "kg-internal": {
+   "run": "python kg/test_internal.py",
+   "recorded_at": "2026-12-08T15:35:52+00:00",
+   "commit": "be95faf1",
+   "clean": false,
+   "uncommitted": [
+    "tests/guards/cors-header-parity.test.mjs",
+    "tests/guards/profile-is-reachable-and-single-sourced.test.mjs",
+    "tests/guards/questionnaire-keys-parity.test.mjs",
+    "tests/guards/sandbox-schema-grants.test.mjs",
+    "tests/guards/slack-lookup-aliases.test.mjs",
+    "tests/guards/wg-group-routing.test.mjs",
+    "tests/guards/working-group-vocabulary.test.mjs",
+    "kg/guards.py",
+    "tests/guards/guard-headers.test.mjs"
+   ],
+   "runner": {
+    "node": "v22.23.5",
+    "python": "3.10.20",
+    "platform": "linux"
+   },
+   "files": [
+    {
+     "path": "kg/test_internal.py",
+     "sha256": "0cf772fed14dc55f2f4972087f1273c9a02f899e6065da8567c1800b1ed135fa",
+     "exit_code": 0,
+     "tests": [
+      {
+       "class": "ContactDataStaysOut",
+       "name": "test_line_counts_never_change",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ContactDataStaysOut",
+       "name": "test_links_addresses_and_assignees_are_replaced",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ContactDataStaysOut",
+       "name": "test_the_package_is_redacted_as_it_is_read",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ContactDataStaysOut",
+       "name": "test_what_is_not_contact_data_is_left_as_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_a_list_is_split_at_commas_outside_brackets",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_a_term_matches_whole_words_in_any_case_and_a_plural",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_an_ai_summary_is_never_a_mention",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_the_mentions_are_the_lines_that_name_the_term",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_the_names_a_sensor_goes_by",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "DeviceTerms",
+       "name": "test_the_observable_properties_of_a_row",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_a_full_name_goes_wherever_it_stands_in_any_case",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_a_group_written_where_an_author_would_be_is_not_a_person",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_a_single_word_of_a_name_goes_where_it_is_written_as_the_name",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_a_two_letter_name_is_a_name_unless_it_is_a_common_word",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_an_ordinary_word_that_is_also_a_name_goes_only_where_it_is_used_as_one",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_it_counts_what_it_replaced_and_finds_a_full_name_left_in_a_record",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NamesAreReplaced",
+       "name": "test_what_is_not_a_person_keeps_its_name",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_a_name_inside_a_text_is_replaced_and_the_rest_of_the_text_is_kept",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_a_record_with_a_full_name_left_in_it_is_refused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_a_statement_is_attributed_to_its_working_group_or_to_the_consortium",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_a_turn_is_marked_where_the_speaker_changes_and_not_who_speaks",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_no_name_of_anyone_in_the_package_is_anywhere_in_the_records",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_the_questions_count_and_do_not_name",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NobodyIsNamed",
+       "name": "test_what_stays_is_a_count_and_never_who",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_a_block_is_never_given_to_one_of_two_meetings_of_a_group_and_date",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_a_block_no_meeting_has_is_listed_and_not_given_away",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_a_meeting_with_no_block_anywhere_has_none",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_a_meeting_written_inside_another_block_is_found_by_its_dated_heading",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_an_uncited_block_of_the_same_group_and_date_joins_its_meeting",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_the_block_the_package_cites_is_kept",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "NotesBlocks",
+       "name": "test_the_ways_a_date_is_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGraphsNamesAreReplacedToo",
+       "name": "test_a_record_that_names_people_is_not_put_on_a_page",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheGraphsNamesAreReplacedToo",
+       "name": "test_the_names_of_the_graphs_investigators_are_replaced_too",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_a_guess_stays_a_guess_and_a_placeholder_is_not_one",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_a_meeting_carries_the_notes_its_points_summarize_and_says_how_they_were_found",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_a_method_is_a_procedure_and_not_a_sensor",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_a_sensor_is_kept_apart_from_what_it_observes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_a_shared_account_is_not_a_person_so_its_label_stays_and_nobody_is_listed",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_computed_edges_and_terms_never_become_records",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_d1_what_each_award_deploys_and_what_it_observes",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_d2_claims_that_rest_on_a_guess",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_d3_properties_observed_across_the_most_awards",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_d4_devices_named_in_the_notes_and_transcripts",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_d5_awards_that_report_a_procedure",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_every_point_is_marked_an_ai_summary_and_never_a_quote",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_evidence_says_its_tier_kind_meeting_and_time",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m10_sources_nothing_cites",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m1_decisions_and_whether_the_notes_back_them",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m2_the_meetings_with_a_transcript",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m4_meetings_whose_points_have_no_evidence",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m5_how_many_spoke_in_each_group_and_whether_a_transcript_says_so",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m6_how_many_attributions_rest_on_a_guess",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m7_disagreements_and_the_next_decision",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_m8_actions_and_whether_the_notes_name_an_owner",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_no_contact_data_is_in_a_carried_text",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_one_property_however_it_is_spelled_and_the_awards_that_observe_it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_the_mentions_are_verbatim_lines_that_name_the_sensor_or_the_property",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_the_records_are_the_kinds_the_inspector_reads_and_count_what_the_package_holds",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_the_records_carry_no_attribution_to_a_person",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheInspectorRecords",
+       "name": "test_whether_someone_spoke_to_a_device_is_kept_and_who_is_not",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ThePackageIsRead",
+       "name": "test_a_count_that_differs_from_stats_json_is_reported",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ThePackageIsRead",
+       "name": "test_a_folder_with_the_layout_is_a_package_and_any_other_is_not",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ThePackageIsRead",
+       "name": "test_an_item_is_its_meetings_nth_entry_of_a_kind",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ThePackageIsRead",
+       "name": "test_computed_edges_and_terms_are_named_as_such",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "ThePackageIsRead",
+       "name": "test_what_is_read_is_what_the_package_counts",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_a_folder_that_is_not_the_package_is_refused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_an_output_folder_or_a_package_inside_the_repository_is_refused",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_it_does_not_run_on_ci",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_it_writes_both_records_to_a_folder_outside_the_repository",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_no_file_of_the_repository_holds_a_record_built_from_a_package",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "TheRecordsStayOutOfTheRepository",
+       "name": "test_the_builder_writes_nothing_when_a_full_name_is_left",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_full_name_needs_no_alias",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_name_the_alias_table_does_not_explain_says_so",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_note_line_is_placed_in_the_meeting_whose_block_holds_it",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_record_with_no_person_keeps_the_name_as_written",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_shared_account_carries_its_note",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_a_verify_alias_is_flagged",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_an_alias_that_is_not_a_guess_is_not_flagged",
+       "status": "pass",
+       "depth": 0
+      },
+      {
+       "class": "WhoSaidIt",
+       "name": "test_an_item_is_attributed_to_whom_the_package_says_with_how_each_name_was_read",
+       "status": "pass",
+       "depth": 0
+      }
+     ],
+     "counts": {
+      "tests": 79,
+      "pass": 79,
+      "fail": 0,
+      "skipped": 0
+     }
+    }
+   ]
+  }
+ }
+}
