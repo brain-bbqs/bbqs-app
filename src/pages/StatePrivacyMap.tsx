@@ -390,20 +390,15 @@ export default function StatePrivacyMap() {
                 </Button>
               )}
             </div>
-            <div
-              className="ag-theme-alpine rounded-lg overflow-hidden"
-              style={{ height: 600 }}
-            >
+            <div className="ag-theme-alpine rounded-lg overflow-hidden">
               <AgGridReact<GridRow>
                 rowData={gridRows}
                 columnDefs={columnDefs}
                 defaultColDef={defaultColDef}
+                domLayout="autoHeight"
                 animateRows
                 suppressCellFocus
                 enableCellTextSelection
-                paginationPageSize={10}
-                pagination
-                paginationPageSizeSelector={[10, 25, 50, 100]}
               />
             </div>
           </CardContent>
