@@ -9,7 +9,7 @@
     --bg: #f5f6f8; --surface: #ffffff; --sunk: #eceff3; --line: #d9dee5;
     --fg: #16202b; --muted: #5a6677; --accent: #1d5fa8; --accent-soft: #e3edf8;
     --ok: #1d7a4e; --ok-soft: #e2f3ea; --warn: #9a5b00; --warn-soft: #fbefd9;
-    --bad: #b3261e; --bad-soft: #fbe5e3; --na: #6b7280; --na-soft: #eceef1;
+    --bad: #b3261e; --bad-soft: #fbe5e3; --na: #5a6677; --na-soft: #eceef1;
     --c-people: #7a4fb5; --c-org: #a1557a; --c-project: #1d5fa8; --c-species: #2f7d5b;
     --c-product: #a8620f; --c-announce: #5a6d1f; --c-prov: #4b5563;
     --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
@@ -334,7 +334,7 @@
   details.q.gd-file .body p { margin: 0; max-width: 85ch; }
   .gd-sec { display: grid; gap: 6px; min-width: 0; }
   .gd-sec h3 { margin: 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-family: var(--f-body); }
-  ul.gd-why { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 85ch; }
+  ul.gd-why, ol.gd-why { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 85ch; }
   ul.gd-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
   ul.gd-checks li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px; align-items: baseline; padding-left: calc(var(--d, 0) * 18px); }
   ul.gd-checks li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
@@ -3244,53 +3244,65 @@ const GD_STATE = {
 const GD_CHECK = { pass: ["ok", "✓", "passed"], fail: ["bad", "✗", "failed"], skip: ["na", "–", "skipped"], todo: ["na", "○", "to do"] };
 const GD_LAYERS = ["database", "edge functions", "site", "knowledge graph", "CI", "scripts", "build", "tests", "specs", "docs", "the whole repository", "other"];
 let gdArea = "all", gdState = "all", gdQ = "";
-const gdOpen = new Set();
+const gdOpen = new Set();                 // the files the reader opened
+const gdClassOpen = new Map();            // "path::class" → open or closed, where the reader chose
 const gdHex = s => /^[0-9a-f]{7,40}$/.test(s || "");
 const gdBuilt = () => { const s = (REPORT.commit || "").split(" ")[0]; return gdHex(s) ? s : "HEAD"; };
-// The commit a file's links open: the one the run saw, while the file is still as it was then.
-const gdAt = f => (f.state === "pass" || f.state === "fail") && GD.recorded && gdHex(GD.recorded.commit) ? GD.recorded.commit : gdBuilt();
-const gdUrl = (path, sha) => path === "./" ? `${GD.repo}/tree/${sha}` : `${GD.repo}/${path.endsWith("/") ? "tree" : "blob"}/${sha}/${path.replace(/\/$/, "")}`;
-const gdIssue = n => `<a href="${GD.repo}/issues/${n}" target="_blank" rel="noopener">#${n}</a>`;
+// Every link opens the commit this page was built from. A file shown with its run (passes, fails) is,
+// by its sha256, the file that run saw, so that commit holds it; the commit the run was recorded at
+// may never have reached GitHub (a rebase before the push), so it is named, not linked.
+const gdUrl = path => {
+  const sha = gdBuilt(), parts = path.replace(/\/$/, "").split("/").map(encodeURIComponent).join("/");
+  return path === "./" ? `${GD.repo}/tree/${sha}` : `${GD.repo}/${path.endsWith("/") ? "tree" : "blob"}/${sha}/${parts}`;
+};
+const gdLink = (path, text, cls = "") => `<a${cls ? ` class="${cls}"` : ""} href="${esc(gdUrl(path))}" target="_blank" rel="noopener">${esc(text)}</a>`;
+const gdIssue = n => `<a href="${esc(GD.repo)}/issues/${Number(n)}" target="_blank" rel="noopener">#${Number(n)}</a>`;
 const gdRefs = text => esc(text).replace(/(^|[^\w&/#])#(\d{2,5})\b/g, (m, pre, n) => pre + gdIssue(n));
 const gdRank = layer => { const i = GD_LAYERS.indexOf(layer); return i < 0 ? GD_LAYERS.length : i; };
+const gdWhen = r => r && r.recorded_at ? r.recorded_at.slice(0, 16).replace("T", " ") + " UTC" : "at an unknown time";
 
 function gdWhyHTML(blocks) {
   return (blocks || []).map(b => Array.isArray(b.ul) ? `<ul class="gd-why">${b.ul.map(li => `<li>${gdRefs(li)}</li>`).join("")}</ul>`
+    : Array.isArray(b.ol) ? `<ol class="gd-why"${Number(b.start) > 1 ? ` start="${Number(b.start)}"` : ""}>${b.ol.map(li => `<li>${gdRefs(li)}</li>`).join("")}</ol>`
     : typeof b.pre === "string" ? `<pre>${esc(b.pre)}</pre>`
     : `<p>${b.label ? `<b>${esc(b.label)}.</b> ` : ""}${gdRefs(b.p || "")}</p>`).join("");
 }
-function gdCheckHTML(c) {
+function gdCheckHTML(c, shown) {
   const [cls, mark, word] = GD_CHECK[c.status] || GD_CHECK.skip;
+  const err = c.status === "fail" && c.error && c.error !== shown ? `<pre class="gd-err">${esc(c.error)}</pre>` : "";
   return `<li style="--d:${Math.min(Number(c.depth) || 0, 6)}"><span class="gd-ck ${cls}" title="${word}" role="img" aria-label="${word}">${mark}</span>
-    <span>${c.suite ? `<b>${esc(c.name)}</b>` : esc(c.name)}${c.reason ? ` <span class="muted">(${esc(c.reason)})</span>` : ""}${c.doc ? `<span class="note"> · ${esc(c.doc)}</span>` : ""}${c.status === "fail" && c.error ? `<pre class="gd-err">${esc(c.error)}</pre>` : ""}</span></li>`;
+    <span>${c.suite ? `<b>${esc(c.name)}</b>` : esc(c.name)}${c.reason ? ` <span class="muted">(${esc(c.reason)})</span>` : ""}${c.doc ? `<span class="note"> · ${esc(c.doc)}</span>` : ""}${err}</span></li>`;
 }
 function gdChecksHTML(f) {
   if (f.state === "unrecorded") return `<p class="note">No recorded run has this file yet: run <code>python kg/guards.py</code>.</p>`;
   const checks = f.checks || [];
   const note = f.state === "changed" ? `<p class="note">As the recorded run found them, before the file was edited: they may not be its checks any more.</p>` : "";
-  const load = f.load_error ? `<p>The file did not run:</p><pre class="gd-err">${esc(f.load_error)}</pre>` : "";
+  const load = f.load_error ? `<p>${checks.length ? "The file failed as a whole:" : "The file did not run:"}</p><pre class="gd-err">${esc(f.load_error)}</pre>` : "";
   if (!checks.length) return note + (load || `<p class="note">The run found no checks in it.</p>`);
-  if (!checks.some(c => c.class)) return note + load + `<ul class="gd-checks">${checks.map(gdCheckHTML).join("")}</ul>`;
+  const row = c => gdCheckHTML(c, f.load_error);            // the load error is shown once, above
+  if (!checks.some(c => c.class)) return note + load + `<ul class="gd-checks">${checks.map(row).join("")}</ul>`;
   const by = new Map(), docs = new Map((f.groups || []).map(g => [g.name, g.doc]));       // a Python suite: by test class
   for (const c of checks) { const k = c.class || "module"; if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
   return note + load + [...by].map(([cls, cs]) => {
-    const bad = cs.filter(c => c.status === "fail").length;
-    return `<details class="gd-class"${bad ? " open" : ""}><summary><span class="mono">${esc(cls)}</span><span class="muted">${fmt(cs.length)} check${cs.length === 1 ? "" : "s"}</span>${bad
+    const bad = cs.filter(c => c.status === "fail").length, key = `${f.path}::${cls}`;
+    const open = gdClassOpen.has(key) ? gdClassOpen.get(key) : bad > 0;
+    return `<details class="gd-class" data-gdclass="${esc(key)}"${open ? " open" : ""}><summary><span class="mono">${esc(cls)}</span><span class="muted">${fmt(cs.length)} check${cs.length === 1 ? "" : "s"}</span>${bad
       ? `<span class="pill bad">${fmt(bad)} failing</span>` : `<span class="pill ok">all pass</span>`}</summary>
-      ${docs.get(cls) ? `<p class="note">${esc(docs.get(cls))}</p>` : ""}<ul class="gd-checks">${cs.map(gdCheckHTML).join("")}</ul></details>`;
+      ${docs.get(cls) ? `<p class="note">${esc(docs.get(cls))}</p>` : ""}<ul class="gd-checks">${cs.map(row).join("")}</ul></details>`;
   }).join("");
 }
 function gdReadsHTML(f) {
   const reads = f.reads || [];
   if (!reads.length) return "";
-  const at = gdAt(f), by = new Map();
+  const by = new Map();
   for (const r of reads) { if (!by.has(r.layer)) by.set(r.layer, []); by.get(r.layer).push(r.path); }
   return `<div class="gd-sec"><h3>What it reads</h3><div class="gd-reads">${[...by].sort((a, b) => gdRank(a[0]) - gdRank(b[0])).map(([layer, paths]) =>
-    `<div><span class="pill na">${esc(layer)}</span>${paths.map(p => `<a class="mono" href="${gdUrl(p, at)}" target="_blank" rel="noopener">${esc(p === "./" ? "every file" : p)}</a>`).join("")}</div>`).join("")}</div></div>`;
+    `<div><span class="pill na">${esc(layer)}</span>${paths.map(p => gdLink(p, p === "./" ? "every file" : p, "mono")).join("")}</div>`).join("")}</div></div>`;
 }
 function gdFileHTML(f, suite) {
-  const st = GD_STATE[f.state] || GD_STATE.unrecorded, c = f.counts || {}, at = gdAt(f);
-  const count = f.state === "unrecorded" ? "" : f.state === "fail" ? `${fmt(c.fail || 0)} of ${fmt(c.tests || 0)} failing` : `${fmt(c.tests || 0)} check${c.tests === 1 ? "" : "s"}`;
+  const st = GD_STATE[f.state] || GD_STATE.unrecorded, c = f.counts || {};
+  const count = f.state === "unrecorded" ? "" : f.load_error && !c.tests ? "did not run"
+    : f.state === "fail" ? `${fmt(c.fail || 0)} of ${fmt(c.tests || 0)} failing` : `${fmt(c.tests || 0)} check${c.tests === 1 ? "" : "s"}`;
   const alone = suite.lang === "node" ? `node --test ${f.path}` : suite.run;
   const unsaid = suite.id === "guards" && f.says_what_it_guards === false ? `<span class="pill warn">does not say what it guards</span> ` : "";
   return `<details class="q gd-file" data-gdfile="${esc(f.path)}"${gdOpen.has(f.path) ? " open" : ""}>
@@ -3299,61 +3311,93 @@ function gdFileHTML(f, suite) {
     <div class="body">${gdWhyHTML(f.why)}
       <div class="gd-sec"><h3>Checks${f.state !== "unrecorded" ? ` · ${fmt(c.tests != null ? c.tests : (f.checks || []).length)}` : ""}</h3>${gdChecksHTML(f)}</div>
       ${gdReadsHTML(f)}
-      <p class="note gd-foot"><a href="${gdUrl(f.path, at)}" target="_blank" rel="noopener">${esc(f.path)}</a>${(f.refs || []).length ? ` · cites ${f.refs.map(gdIssue).join(" ")}` : ""} · run it alone: <code>${esc(alone)}</code></p></div></details>`;
+      <p class="note gd-foot">${gdLink(f.path, f.path)}${(f.refs || []).length ? ` · cites ${f.refs.map(gdIssue).join(" ")}` : ""} · run it alone: <code>${esc(alone)}</code></p></div></details>`;
 }
+// Which workflows run a suite, and when, as kg/guards.py read them from the workflows' own triggers.
 function gdCiHTML(s) {
-  return s.ci && s.ci.length
-    ? `CI runs it on every push: ${s.ci.map(w => `<a href="${gdUrl(w.file, gdBuilt())}" target="_blank" rel="noopener">${esc(w.name)}</a> <span class="muted">(${esc(w.file.split("/").pop())})</span>`).join(", ")}.`
-    : `<b>No CI workflow runs it</b>: it runs only when someone runs <code>${esc(s.run)}</code>.`;
+  if (!s.ci || !s.ci.length) return `<b>No CI workflow runs it</b>: it runs only when someone runs <code>${esc(s.run)}</code>.`;
+  const each = s.ci.map(w => `${gdLink(w.file, w.name)} <span class="muted">(${esc(w.file.split("/").pop())})</span> runs it ${esc(w.when || "")}${
+    (w.scope || []).length ? `, when the change touches ${w.scope.map(p => `<code>${esc(p)}</code>`).join(" or ")}` : ""}`);
+  const via = s.ci[0].via;
+  return `${via ? `CI runs it through <code>${esc(via)}</code>, which imports its tests: ` : "In CI, "}${each.join("; ")}.`;
+}
+function gdStampHTML(r) {
+  if (!r) return `<b>No run is recorded</b>, so nothing below has a result. Run <code>python kg/guards.py</code> and commit <code>kg/export/guards.json</code>.`;
+  const files = [...(r.uncommitted || []), ...(r.untracked ? [`${r.untracked} untracked file${r.untracked === 1 ? "" : "s"}`] : [])];
+  return `Recorded ${esc(gdWhen(r))} at commit <code>${esc(r.commit || "unknown")}</code>${r.clean === false
+    ? ` <span class="pill warn" title="${esc(files.join(", "))}">with uncommitted changes</span>` : ""}, with Node ${esc((r.runner || {}).node || "?")} and Python ${esc((r.runner || {}).python || "?")}`;
+}
+function gdShown() {
+  const main = GD.suites.find(s => s.id === "guards"), files = main ? main.files : [], q = gdQ.trim().toLowerCase();
+  const hay = f => [f.name, f.summary, f.path, ...(f.why || []).map(b => b.p || b.pre || (b.ul || b.ol || []).join(" ")),
+                    ...(f.checks || []).map(c => c.name), ...(f.reads || []).map(r => r.path)].join("\n").toLowerCase();
+  const asked = files.filter(f => !q || hay(f).includes(q));
+  const areas = Object.keys(GD.areas).filter(a => files.some(f => f.area === a));
+  if (gdArea !== "all" && !areas.includes(gdArea)) gdArea = "all";
+  const inArea = f => gdArea === "all" || f.area === gdArea, inState = f => gdState === "all" || f.state === gdState;
+  return { main, files, areas, asked, found: asked.filter(f => inArea(f) && inState(f)), inArea, inState };
+}
+// The filters and the list, redrawn on every search and filter; the search box is left alone, so
+// typing (an input method's composition too) and focus are never interrupted.
+function gdBarHTML(v) {
+  // Each count is what pressing that button would list, given the search and the other filter.
+  const areaBtns = ["all", ...v.areas].map(a => `<button data-gdarea="${esc(a)}" aria-pressed="${gdArea === a}">${a === "all" ? "Every area" : esc(GD.areas[a])} · ${v.asked.filter(f => v.inState(f) && (a === "all" || f.area === a)).length}</button>`).join("");
+  const states = ["all", "fail", "changed", "unrecorded", "pass"].filter(k => k === "all" || v.files.some(f => f.state === k));
+  const stateBtns = states.length > 2 ? states.map(k => `<button data-gdstate="${k}" aria-pressed="${gdState === k}">${k === "all" ? "Any result" : GD_STATE[k].text} · ${v.asked.filter(f => v.inArea(f) && (k === "all" || f.state === k)).length}</button>`).join("") : "";
+  return `<div class="filters" role="group" aria-label="Area">${areaBtns}</div>${stateBtns ? `<div class="filters" role="group" aria-label="Result">${stateBtns}</div>` : ""}`;
+}
+function gdListHTML(v) {
+  const groups = (gdArea === "all" ? v.areas : [gdArea]).map(a => {
+    const fs = v.found.filter(f => f.area === a);
+    return fs.length ? `<div class="qgroup"><h2>${esc(GD.areas[a])} · ${fs.length}</h2>${fs.map(f => gdFileHTML(f, v.main)).join("")}</div>` : "";
+  }).join("");
+  return groups || `<p class="empty">No guard matches.</p>`;
+}
+function gdUpdate(focus) {
+  const v = gdShown();
+  $("#gdbar").innerHTML = gdBarHTML(v);
+  $("#gdlist").innerHTML = gdListHTML(v);
+  $("#gdcount").textContent = `${v.found.length} of ${v.files.length} guards shown`;
+  if (focus) { const b = $(focus); if (b) b.focus(); }          // the button pressed, redrawn
 }
 function renderGuards() {
   if (!GD) { $("#view").innerHTML = `<p class="empty">This build carries no guards. kg/quality.py reads them with kg/guards.py.</p>`; return; }
-  const main = GD.suites.find(s => s.id === "guards"), others = GD.suites.filter(s => s.id !== "guards");
-  const files = main ? main.files : [], t = GD.guards, rec = GD.recorded, q = gdQ.trim().toLowerCase();
-  const hay = f => [f.name, f.summary, f.path, ...(f.why || []).map(b => b.p || b.pre || (b.ul || []).join(" ")),
-                    ...(f.checks || []).map(c => c.name), ...(f.reads || []).map(r => r.path)].join("\n").toLowerCase();
-  const found = files.filter(f => (gdState === "all" || f.state === gdState) && (!q || hay(f).includes(q)));
-  const areas = Object.keys(GD.areas).filter(a => files.some(f => f.area === a));
-  if (gdArea !== "all" && !areas.includes(gdArea)) gdArea = "all";
-  const areaBtns = ["all", ...areas].map(a => `<button data-gdarea="${esc(a)}" aria-pressed="${gdArea === a}">${a === "all" ? "Every area" : esc(GD.areas[a])} · ${found.filter(f => a === "all" || f.area === a).length}</button>`).join("");
-  const states = ["all", "fail", "changed", "unrecorded", "pass"].filter(k => k === "all" || files.some(f => f.state === k));
-  const stateBtns = states.length > 2 ? states.map(k => `<button data-gdstate="${k}" aria-pressed="${gdState === k}">${k === "all" ? "Any result" : GD_STATE[k].text} · ${files.filter(f => k === "all" || f.state === k).length}</button>`).join("") : "";
-  const groups = (gdArea === "all" ? areas : [gdArea]).map(a => {
-    const fs = found.filter(f => f.area === a);
-    return fs.length ? `<div class="qgroup"><h2>${esc(GD.areas[a])} · ${fs.length}</h2>${fs.map(f => gdFileHTML(f, main)).join("")}</div>` : "";
-  }).join("");
+  const v = gdShown(), others = GD.suites.filter(s => s.id !== "guards"), t = GD.guards, rec = GD.recorded;
   const recSha = rec && gdHex(rec.commit) ? rec.commit : null, built = gdBuilt();
   const elsewhere = recSha && built !== "HEAD" && recSha.slice(0, 7) !== built.slice(0, 7);
-  const stamp = !rec ? `<b>No run is recorded</b>, so no guard below has a result. Run <code>python kg/guards.py</code> and commit <code>kg/export/guards.json</code>.`
-    : `Recorded ${esc(rec.recorded_at ? rec.recorded_at.slice(0, 16).replace("T", " ") + " UTC" : "at an unknown time")} at commit ${recSha
-      ? `<a href="${GD.repo}/commit/${recSha}" target="_blank" rel="noopener">${esc(recSha)}</a>` : esc(rec.commit || "unknown")}${rec.clean === false
-      ? ` <span class="pill warn" title="${esc((rec.uncommitted || []).join(", "))}">with uncommitted changes</span>` : ""}, with Node ${esc((rec.runner || {}).node || "?")} and Python ${esc((rec.runner || {}).python || "?")}${elsewhere
-      ? `. This page is built from ${esc(built)}: a guard edited since the run says so` : ""}.`;
+  const stamp = gdStampHTML(rec) + (rec && elsewhere ? `. This page is built from <code>${esc(built)}</code>: a guard edited since the run says so` : "") + (rec ? "." : "");
+  // The other suites' checks: only those of a file the run saw as it is now; a suite left out says so.
+  const counted = others.filter(s => s.files.some(f => f.state === "pass" || f.state === "fail"));
+  const stale = others.reduce((n, s) => n + (s.states.changed || 0) + (s.states.unrecorded || 0), 0);
   const more = others.reduce((n, s) => n + s.files.reduce((m, f) => m + (f.state === "pass" || f.state === "fail" ? Number((f.counts || {}).tests) || 0 : 0), 0), 0);
   const tiles = [
     [fmt(t.files), "guards", ""],
     [fmt(t.checks), "checks in them", ""],
     [`${fmt(t.passing)}/${fmt(t.files)}`, "guards passing", t.failing ? "bad" : t.passing === t.files ? "ok" : "warn"],
-    [fmt(t.fail), "failing checks", t.fail ? "bad" : "ok"],
+    [fmt(t.fail), "failing checks", t.fail ? "bad" : t.checks ? "ok" : ""],
     ...(t.changed ? [[fmt(t.changed), "changed since the run", "warn"]] : []),
     ...(t.unrecorded ? [[fmt(t.unrecorded), "not run yet", "warn"]] : []),
-    [fmt(more), `checks in ${others.length} more suites`, others.some(s => s.states.fail) ? "bad" : ""],
+    [fmt(more), `recorded checks in ${counted.length === others.length ? "" : `${counted.length} of `}${others.length} more suites${stale ? ` · ${stale} file${stale === 1 ? "" : "s"} changed since the run or not run` : ""}`,
+     others.some(s => s.states.fail) ? "bad" : stale ? "warn" : ""],
   ];
+  const ownStamp = s => {                                        // a suite re-recorded on its own (--only) says when
+    const r = s.recorded;
+    return r && rec && (r.commit !== rec.commit || r.recorded_at !== rec.recorded_at) ? `<p class="note" style="margin:0">${gdStampHTML(r)}.</p>` : "";
+  };
   $("#view").innerHTML = `<div style="display:grid;gap:16px;grid-template-columns:minmax(0,1fr)">
     <div style="display:grid;gap:8px;min-width:0">
-      <p style="margin:0;max-width:80ch">A guard is a test that holds a rule the code cannot be trusted to keep by itself: one vocabulary spelled out on several surfaces, a column anon may never read, a header every edge function must allow. Each one below says what it guards and why it exists in its own words, which this page reads from <code>tests/guards</code> every time it is built. <code>npm run test:guards</code> runs them all. ${main ? gdCiHTML(main) : ""}</p>
+      <p style="margin:0;max-width:80ch">A guard is a test that holds a rule the code cannot be trusted to keep by itself: one vocabulary spelled out on several surfaces, a column anon may never read, a header every edge function must allow. Each one below says what it guards and why it exists in its own words, which this page reads from <code>tests/guards</code> every time it is built. <code>npm run test:guards</code> runs them all. ${v.main ? gdCiHTML(v.main) : ""}</p>
       <p class="note" style="margin:0;max-width:80ch">${stamp} CI's run of a commit is the live result; this page shows what the recorded run found, file by file.</p>
       <div class="tiles">${tiles.map(([b, s, c]) => `<div class="tile ${c}"><b>${b}</b><span>${esc(s)}</span></div>`).join("")}</div>
-      <input class="search" id="gdq" type="search" placeholder="Search the guards, their checks and the files they read" value="${esc(gdQ)}" aria-label="Search the guards">
-      <div class="filters" role="group" aria-label="Area">${areaBtns}</div>
-      ${stateBtns ? `<div class="filters" role="group" aria-label="Result">${stateBtns}</div>` : ""}
-      <div class="chips"><button class="linkbtn" data-gdall="open">Open all</button><button class="linkbtn quiet" data-gdall="close">Close all</button></div>
+      <input class="search" id="gdq" type="search" placeholder="Search the guards, their checks and the files they read" value="${esc(gdQ)}" aria-label="Search the guards" aria-controls="gdlist">
+      <div id="gdbar" style="display:grid;gap:8px">${gdBarHTML(v)}</div>
+      <div class="chips"><button class="linkbtn" data-gdall="open">Open all</button><button class="linkbtn quiet" data-gdall="close">Close all</button><span class="note" id="gdcount" aria-live="polite">${v.found.length} of ${v.files.length} guards shown</span></div>
     </div>
-    ${groups || `<p class="empty">No guard matches.</p>`}
-    ${main && main.removed && main.removed.length ? `<p class="note">In the recorded run, but no longer in the repository: ${main.removed.map(p => `<code>${esc(p)}</code>`).join(", ")}.</p>` : ""}
+    <div id="gdlist" style="display:grid;gap:16px;min-width:0">${gdListHTML(v)}</div>
+    ${v.main && v.main.removed && v.main.removed.length ? `<p class="note">In the recorded run, but no longer in the repository: ${v.main.removed.map(p => `<code>${esc(p)}</code>`).join(", ")}.</p>` : ""}
     <section style="display:grid;gap:12px"><h2 style="font-size:16px">The other suites · ${others.length}</h2>
       <p class="note" style="margin:0;max-width:80ch">What else checks this repository: the classifier that decides how much review a pull request gets, the KG gate, and the knowledge graph's own suites. Each says what it covers in its own header or docstrings.</p>
-      ${others.map(s => `<div class="qgroup"><h2>${esc(s.name)}</h2><p class="note" style="margin:0">${gdCiHTML(s)}</p>${s.files.map(f => gdFileHTML(f, s)).join("")}</div>`).join("")}
+      ${others.map(s => `<div class="qgroup"><h2>${esc(s.name)}</h2><p class="note" style="margin:0">${gdCiHTML(s)}</p>${ownStamp(s)}${s.files.map(f => gdFileHTML(f, s)).join("")}</div>`).join("")}
     </section>
     <div class="panel"><h2>Running them</h2>
       <pre class="gd-run">npm run test:guards                          # every guard, as CI runs them
@@ -3364,25 +3408,24 @@ python kg/guards.py --list                   # what this tab lists, running noth
   </div>`;
 }
 $("#view").addEventListener("toggle", e => {
-  const d = e.target.closest && e.target.closest("details[data-gdfile]");
-  if (d) d.open ? gdOpen.add(d.dataset.gdfile) : gdOpen.delete(d.dataset.gdfile);
+  const d = e.target.closest && e.target.closest("details[data-gdfile], details[data-gdclass]");
+  if (!d) return;
+  if (d.dataset.gdclass) gdClassOpen.set(d.dataset.gdclass, d.open);
+  else d.open ? gdOpen.add(d.dataset.gdfile) : gdOpen.delete(d.dataset.gdfile);
 }, true);
 $("#view").addEventListener("click", e => {
   if (tab !== "guards") return;
   const a = e.target.closest("[data-gdarea]"), s = e.target.closest("[data-gdstate]"), all = e.target.closest("[data-gdall]");
-  if (a) { gdArea = a.dataset.gdarea; renderGuards(); return; }
-  if (s) { gdState = s.dataset.gdstate; renderGuards(); return; }
+  if (a) { gdArea = a.dataset.gdarea; gdUpdate(`[data-gdarea="${CSS.escape(gdArea)}"]`); return; }
+  if (s) { gdState = s.dataset.gdstate; gdUpdate(`[data-gdstate="${CSS.escape(gdState)}"]`); return; }
   if (all) {
     const open = all.dataset.gdall === "open";
     for (const d of document.querySelectorAll("#view details[data-gdfile]")) { d.open = open; open ? gdOpen.add(d.dataset.gdfile) : gdOpen.delete(d.dataset.gdfile); }
   }
 });
-$("#view").addEventListener("input", e => {
-  if (e.target.id !== "gdq") return;
-  gdQ = e.target.value;
-  const pos = e.target.selectionStart; renderGuards();
-  const box = $("#gdq"); box.focus(); box.setSelectionRange(pos, pos);
-});
+// An input method composes a word in steps; the list follows once the word is in.
+$("#view").addEventListener("input", e => { if (e.target.id === "gdq" && !e.isComposing) { gdQ = e.target.value; gdUpdate(); } });
+$("#view").addEventListener("compositionend", e => { if (e.target.id === "gdq") { gdQ = e.target.value; gdUpdate(); } });
 
 function render() {
   // A live flag update re-renders while someone may be typing: put focus and caret back.

@@ -1,7 +1,9 @@
 name: KG gate
 
 # Build phase 7 (kg/README.md). Runs on every PR so the `kg` check can be required, but only does
-# work when the change touches kg/ -- everything else passes in seconds. Fails on a regression
+# work when the change touches kg/ or what the KG suites read outside it: the guards and the triage
+# tests, which the Graph Inspector's Guards tab catalogs, and the workflows, which it reads to say
+# what runs each suite and when -- everything else passes in seconds. Fails on a regression
 # against kg/quality_baseline.json, never on a known gap. The fresh-export step reads live data,
 # so it reports without blocking: data can change under a PR that didn't touch the exporter.
 on:
@@ -34,10 +36,10 @@ jobs:
              || ! files=$(git diff --name-only "$base" HEAD); then
             echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if echo "$files" | grep -qE '^(kg/|\.github/workflows/kg\.yml$)'; then
+          if echo "$files" | grep -qE '^(kg/|tests/guards/|tests/triage/|\.github/workflows/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "No kg/ changes; nothing to check."
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "Touches nothing the KG suites read; nothing to check."
           fi
 
       - uses: actions/setup-python@v5

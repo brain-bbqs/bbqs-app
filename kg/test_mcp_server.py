@@ -3627,6 +3627,102 @@ not ok 4 - parent
 """
 
 
+# What node --test printed (Node 22.23) for a failure message holding a Windows path (util.inspect
+# doubles the backslashes) and one holding all three kinds of quote, a todo whose reason has a "#",
+# a suite whose before() hook threw (its tests are cancelled, not failed), and a file whose test
+# passed but whose timer threw after it ended (Node adds a failing test named after the file, its
+# reason only in the "#" line). Locations and stacks trimmed; the profile folder's name is made up.
+TAP_SAMPLE_2 = r"""TAP version 13
+# Subtest: backslash path
+not ok 1 - backslash path
+  ---
+  duration_ms: 1.511517
+  type: 'test'
+  location: 'q.test.mjs:3:1'
+  failureType: 'testCodeFailure'
+  error: 'could not find x in C:\\Users\\Ann Example\\bbqs-app\\kg\\x.ts'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///q.test.mjs:3:39)
+  ...
+# Subtest: all three
+not ok 2 - all three
+  ---
+  duration_ms: 0.083573
+  type: 'test'
+  location: 'q.test.mjs:6:1'
+  failureType: 'testCodeFailure'
+  error: 'it\'s a "q" `b` word'
+  code: 'ERR_ASSERTION'
+  ...
+# Subtest: todo with hash
+ok 3 - todo with hash # TODO see \#283 first
+  ---
+  duration_ms: 0.100802
+  type: 'test'
+  ...
+# Subtest: suite with failing before
+    # Subtest: a
+    not ok 1 - a
+      ---
+      duration_ms: 0
+      type: 'test'
+      failureType: 'cancelledByParent'
+      error: 'test did not finish before its parent and was cancelled'
+      code: 'ERR_TEST_FAILURE'
+      ...
+    # Subtest: b
+    not ok 2 - b
+      ---
+      duration_ms: 0
+      type: 'test'
+      failureType: 'cancelledByParent'
+      error: 'test did not finish before its parent and was cancelled'
+      code: 'ERR_TEST_FAILURE'
+      ...
+    1..2
+not ok 4 - suite with failing before
+  ---
+  duration_ms: 0.34565
+  type: 'suite'
+  failureType: 'hookFailed'
+  error: 'hook broke'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: passes then leaks
+ok 5 - passes then leaks
+  ---
+  duration_ms: 0.441301
+  type: 'test'
+  ...
+# Error: Test "passes then leaks" at late.test.mjs:2:1 generated asynchronous activity after the test ended. This activity created the error "Error: late async error" and would have caused the test to fail, but instead triggered an uncaughtException event.
+# Subtest: late.test.mjs
+not ok 6 - late.test.mjs
+  ---
+  duration_ms: 34.835004
+  type: 'test'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..6
+# tests 7
+# suites 1
+# pass 1
+# fail 3
+# cancelled 2
+# skipped 0
+# todo 1
+# duration_ms 40.2
+"""
+
+
 class TheGuardsTab(unittest.TestCase):
     """The Inspector's Guards tab: kg/guards.py reads what each guard says it guards and why from the
     guard itself, records what each check did, and pairs the two by file and sha256."""
@@ -3644,7 +3740,7 @@ class TheGuardsTab(unittest.TestCase):
             self.assertTrue(f["says_what_it_guards"], f["path"])
             self.assertTrue(f["summary"] and not f["summary"].startswith("Guard:"), f["path"])
             self.assertTrue(f["why"], f["path"])                                  # guard-headers holds them to it
-            self.assertEqual(f["sha256"], __import__("hashlib").sha256(src).hexdigest())
+            self.assertEqual(f["sha256"], __import__("hashlib").sha256(src.replace(b"\r\n", b"\n")).hexdigest())
             self.assertIn(f["area"], gd.AREAS)
             for r in f["reads"]:
                 self.assertTrue(r["path"] == "./" or (HERE.parent / r["path"]).exists(), r)
@@ -3654,6 +3750,12 @@ class TheGuardsTab(unittest.TestCase):
         # the workflows that run each suite are read from the workflows themselves
         self.assertIn(".github/workflows/guards.yml", [w["file"] for w in suites["guards"]["ci"]])
         self.assertIn(".github/workflows/kg.yml", [w["file"] for w in suites["kg-mcp-server"]["ci"]])
+        # test_exporter.py imports test_internal.py's classes, so kg.yml runs them: the tab says so
+        self.assertEqual({(w["file"], w.get("via")) for w in suites["kg-internal"]["ci"]},
+                         {(".github/workflows/kg.yml", "kg/test_exporter.py")})
+        for s in suites.values():
+            for w in s["ci"]:
+                self.assertTrue(w["when"].startswith("on ") or w["when"].startswith("only "), w)
         mcp = suites["kg-mcp-server"]["files"][0]
         self.assertIn("TheGuardsTab", [g["name"] for g in mcp["groups"]])
         self.assertEqual(mcp["summary"], "Tests for kg/mcp_server.py.")
@@ -3672,12 +3774,27 @@ class TheGuardsTab(unittest.TestCase):
             {"ul": ["a list item that wraps", "another"]},
             {"p": "For a function:"},
             {"pre": "REVOKE ALL ON f FROM anon;\n  GRANT x;"}])
+        # a numbered list keeps its numbers, and goes on past a blank line to its next item
+        self.assertEqual(gd.blocks(["1. first", "   wraps", "", "2. second", "", "Then a paragraph.", "3) third", "4) fourth"]),
+                         [{"ol": ["first wraps", "second"]}, {"p": "Then a paragraph."}, {"ol": ["third", "fourth"], "start": 3}])
+        self.assertEqual(gd.blocks(["* a", "", "Not the list."]), [{"ul": ["a"]}, {"p": "Not the list."}])
         self.assertEqual(gd.refs("\n".join(header)), [191, 283])
         self.assertEqual(gd.refs("&#39; and color #123456 and #12"), [12])
         self.assertEqual(gd.dates("\n".join(header)), ["2026-11-18"])
 
     def test_a_guard_says_what_it_reads(self):
         import guards as gd
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)                         # a repository of its own: only these files exist
+        for f in ("supabase/functions/_shared/auth.ts", "supabase/migrations/1_a.sql", "kg/identity_keys.json",
+                  "src/integrations/supabase/client.ts", "tests/guards/fixtures/sfn-2026-website-tab.csv",
+                  "public/CNAME", "scripts/triage/classify.mjs", "DATABASE_DESIGN.md"):
+            (root / f).parent.mkdir(parents=True, exist_ok=True)
+            (root / f).write_text("x", encoding="utf8")
+        stack = mock.patch.object(gd, "REPO", root)
+        stack.start()
+        self.addCleanup(stack.stop)
         src = '\n'.join([
             'import { a } from "../../supabase/functions/_shared/auth.ts";',
             'const ROOT = fileURLToPath(new URL("../..", import.meta.url));',
@@ -3697,6 +3814,24 @@ class TheGuardsTab(unittest.TestCase):
                                                          "edge functions", "database", "tests"])
         self.assertEqual(gd.reads('const DIR = fileURLToPath(new URL(".", import.meta.url));\nreaddirSync(DIR);',
                                   "tests/guards/x.test.mjs"), ["tests/guards/"])
+        # naming the repository's root is not reading all of it: only a walk of it is
+        named = '\n'.join(['const ROOT = fileURLToPath(new URL("../..", import.meta.url));',
+                            'const kg = join(ROOT, "kg", "identity_keys.json");', 'const r = relative(ROOT, kg);',
+                            'const u = new URL("src/", ROOT);', 'const d = resolve(ROOT, "DATABASE_DESIGN.md");'])
+        self.assertEqual(gd.reads(named, "tests/guards/x.test.mjs"), ["DATABASE_DESIGN.md", "kg/identity_keys.json", "src/"])
+        self.assertEqual(gd.layer_of("DATABASE_DESIGN.md"), "docs")
+        # a path handed to the code under test is its input, not a file the guard reads
+        pure = '\n'.join(['import { classify } from "../../scripts/triage/classify.mjs";',
+                           'const f = (path, added, deleted) => ({ path, added, deleted });',
+                           'test("a page", () => {', '  assert.equal(classify([f("public/CNAME", 1, 1)]).tier, "C");',
+                           '  assert.deepEqual(classify(["src/integrations/supabase/client.ts"]).paths, []);', '});'])
+        self.assertEqual(gd.reads(pure, "tests/triage/classify.test.mjs"), ["scripts/triage/classify.mjs"])
+        # a walk of its own, given a folder's bare name; an expected value in an assertion is still a path it names
+        walked = '\n'.join(['function walk(dir) {', '  for (const e of readdirSync(dir)) {}', '}', 'walk("src");',
+                             'test("one copy", () => {', '  const dir = "supabase/migrations/";',
+                             '  assert.deepEqual(found, ["src/integrations/supabase/client.ts"]);', '});'])
+        self.assertEqual(gd.reads(walked, "tests/guards/x.test.mjs"),
+                         ["src/", "src/integrations/supabase/client.ts", "supabase/migrations/"])
 
     def test_node_tap_output_becomes_one_row_per_check(self):
         import guards as gd
@@ -3721,6 +3856,23 @@ class TheGuardsTab(unittest.TestCase):
                               "  exitCode: 1\n  error: 'test failed'\n  ...\n1..1\n# tests 1\n# pass 0\n# fail 1\n")
         self.assertEqual([r["status"] for r in broken["tests"]], ["fail"])
         self.assertIn("Cannot find module #x", broken["load_error"])
+        # util.inspect's quoting undone; a cancelled test fails; a file that failed after its tests ran says why
+        two = gd.parse_tap(TAP_SAMPLE_2)
+        self.assertEqual([(r["depth"], r["name"], r["status"]) for r in two["tests"]], [
+            (0, "backslash path", "fail"), (0, "all three", "fail"), (0, "todo with hash", "todo"),
+            (0, "suite with failing before", "fail"), (1, "a", "fail"), (1, "b", "fail"),
+            (0, "passes then leaks", "pass"), (0, "late.test.mjs", "fail")])
+        by = {r["name"]: r for r in two["tests"]}
+        self.assertEqual(by["backslash path"]["error"], "could not find x in ~\\bbqs-app\\kg\\x.ts")   # the whole profile folder
+        self.assertEqual(by["all three"]["error"], 'it\'s a "q" `b` word')
+        self.assertEqual(by["todo with hash"]["reason"], "see #283 first")
+        self.assertIn("late async error", by["late.test.mjs"]["error"])
+        self.assertNotIn("load_error", two)                                             # its tests did run
+        self.assertEqual(two["counts"], {"tests": 7, "suites": 1, "pass": 1, "fail": 5, "cancelled": 2, "skipped": 0, "todo": 1})
+        self.assertEqual(gd.js_string(r"a\\b \'c\' \x41 \u00e9 \u{1F600} \n\t\ud800"), "a\\b 'c' A é \U0001F600 \n\t\ufffd")
+        self.assertEqual(gd.clean_text(r"at C:\\Users\\jdoe\\x, C:\Users\Ann Example\y, /Users/Ann Example/z and /home/ann/w"),
+                         r"at ~\\x, ~\y, ~/z and ~/w")
+        self.assertEqual(gd.clean_text(f"{gd.REPO}/kg/x.py and {gd.REPO.as_posix()}"), "kg/x.py and .")
         # and what node prints today reads the same way
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -3734,6 +3886,138 @@ class TheGuardsTab(unittest.TestCase):
         self.assertEqual([(r["depth"], r["name"], r["status"]) for r in live["tests"]],
                          [(0, "outer", "pass"), (1, "inner # one", "pass"), (0, "skips", "skip"), (0, "fails", "fail")])
         self.assertIn("no", live["tests"][-1]["error"])
+
+    def test_a_file_hashes_and_reads_the_same_however_it_was_saved(self):
+        import guards as gd
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        lf, crlf = Path(folder.name) / "lf.mjs", Path(folder.name) / "crlf.mjs"
+        lf.write_bytes(b"// Guard: x.\n//\n// why\n")
+        crlf.write_bytes(b"// Guard: x.\r\n//\r\n// why\r\n")
+        self.assertEqual(gd.sha256(lf), gd.sha256(crlf))          # a Windows checkout pairs with CI's
+        odd = Path(folder.name) / "odd.mjs"
+        odd.write_bytes(b"\xef\xbb\xbf// Guard: caf\xe9.\n")       # a BOM, and a byte that is not UTF-8
+        self.assertEqual(gd.read_source(odd), "// Guard: caf\ufffd.\n")
+        self.assertEqual(gd.comment_header("\ufeff// Guard: x\n//\n// why\n"), ["Guard: x", "", "why"])
+        self.assertEqual(gd.comment_header("\x1c// Guard: x\n"), [])  # what guard-headers reads, the same way
+
+    def test_a_suite_that_hangs_is_recorded_as_failing_and_stopped(self):
+        import guards as gd
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        (root / "tests").mkdir()
+        tag = root.name                                             # in every name below, so no other process matches
+        hang = root / "tests" / f"hang-{tag}.test.mjs"
+        hang.write_text('import { test } from "node:test";\n'
+                        'test("leaves a timer running", () => { setInterval(() => {}, 1000); });\n', encoding="utf8")
+        sleeper = root / f"test_sleeps_{tag}.py"
+        sleeper.write_text("import time, unittest\n\nclass Sleeps(unittest.TestCase):\n"
+                           "    def test_forever(self):\n        time.sleep(600)\n", encoding="utf8")
+        with mock.patch.object(gd, "REPO", root), mock.patch.dict(gd.TIMEOUT, {"node": 4, "python": 4}):
+            started = time.monotonic()
+            node = gd.run_node(hang)
+            python = gd.run_python(sleeper)
+            took = time.monotonic() - started
+        self.assertLess(took, 60)
+        for got in (node, python):
+            self.assertIsNone(got["exit_code"])
+            self.assertIn("timed out after 4 s", got["load_error"])
+            self.assertEqual(gd._state({"sha256": got["sha256"]}, got), "fail")
+        if Path("/proc").is_dir():                                  # nothing it started is left running
+
+            def running():
+                found = []
+                for p in Path("/proc").iterdir():
+                    try:
+                        if p.name.isdigit() and tag.encode() in (p / "cmdline").read_bytes():
+                            found.append(p.name)
+                    except OSError:                                 # it ended while this looked
+                        pass
+                return found
+
+            deadline = time.monotonic() + 5
+            while running() and time.monotonic() < deadline:        # a killed process takes a moment to go
+                time.sleep(0.1)
+            self.assertEqual(running(), [])
+
+    def test_the_gate_s_failures_keep_their_detail(self):
+        import guards as gd
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        gate = root / "gate.py"
+        gate.write_text("import sys\nprint('ok  first check')\nprint('-- a reported line')\nprint('KG gate FAILED:')\n"
+                        "print('  - bbqs.owl.ttl is stale: 1 only in the committed file (-), 1 only in what gen-owl writes now (+):')\n"
+                        "print('      - bbqs:A rdfs:comment \"x\"')\nprint('      + bbqs:A rdfs:comment \"y\"')\n"
+                        "print('  - another failure')\nsys.exit(1)\n", encoding="utf8")
+        with mock.patch.object(gd, "REPO", root):
+            got = gd.run_gate(gate, [])
+        self.assertEqual([(t["name"][:20], t["status"]) for t in got["tests"]],
+                         [("first check", "pass"), ("bbqs.owl.ttl is stal", "fail"), ("another failure", "fail")])
+        self.assertEqual(got["tests"][1]["error"], '- bbqs:A rdfs:comment "x"\n+ bbqs:A rdfs:comment "y"')
+        self.assertEqual(got["counts"], {"tests": 3, "pass": 1, "fail": 2})
+
+    def test_a_python_suite_is_recorded_once_with_its_subtests(self):
+        import guards as gd
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        (root / "test_theirs.py").write_text("import unittest\n\nclass Theirs(unittest.TestCase):\n"
+                                             "    def test_theirs(self):\n        pass\n", encoding="utf8")
+        mine = root / "test_mine.py"
+        mine.write_text("import unittest\nfrom test_theirs import Theirs  # noqa: F401\n\nclass Mine(unittest.TestCase):\n"
+                        "    def test_ok(self):\n        pass\n\n"
+                        "    def test_one_subtest_skipped(self):\n        for i in range(2):\n            with self.subTest(i=i):\n"
+                        "                if i:\n                    self.skipTest('not this one')\n\n"
+                        "    def test_a_subtest_fails_and_then_the_test(self):\n        with self.subTest(n=1):\n"
+                        "            self.fail('sub failed')\n        raise RuntimeError('body broke')\n", encoding="utf8")
+        out = root / "out.json"
+        done = subprocess.run([sys.executable, gd.__file__, "--suite", str(mine), "--out", str(out)],
+                              capture_output=True, text=True, timeout=120)
+        self.assertEqual(done.returncode, 1, done.stderr)
+        rows = {(r["class"], r["name"]): r for r in json.loads(out.read_text(encoding="utf8"))["tests"]}
+        self.assertEqual(set(rows), {("Mine", "test_ok"), ("Mine", "test_one_subtest_skipped"),
+                                     ("Mine", "test_a_subtest_fails_and_then_the_test")})   # not Theirs: it is imported
+        self.assertEqual(rows[("Mine", "test_one_subtest_skipped")]["status"], "skip")
+        self.assertIn("(i=1)", rows[("Mine", "test_one_subtest_skipped")]["reason"])
+        both = rows[("Mine", "test_a_subtest_fails_and_then_the_test")]
+        self.assertEqual(both["status"], "fail")
+        self.assertIn("body broke", both["error"])
+        self.assertIn("sub failed", both["error"])
+
+    def test_the_stamp_counts_untracked_files_and_never_names_them(self):
+        import guards as gd
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false"]
+        try:
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("git is not available")
+        (root / "a.txt").write_text("1", encoding="utf8")
+        subprocess.run(["git", "add", "a.txt"], cwd=root, check=True)
+        subprocess.run([*git, "commit", "-qm", "a"], cwd=root, check=True)
+        (root / "a.txt").write_text("2", encoding="utf8")
+        (root / "notes Zed Quillfeather.md").write_text("x", encoding="utf8")
+        with mock.patch.object(gd, "REPO", root), mock.patch.object(gd, "DEFAULT_JSON", root / "kg" / "export" / "guards.json"):
+            sha, clean, tracked, untracked = gd.git_state()
+        self.assertRegex(sha, r"^[0-9a-f]{8}$")
+        self.assertEqual((clean, tracked, untracked), (False, ["a.txt"], 1))
+
+    def test_the_tab_says_when_each_workflow_runs(self):
+        import guards as gd
+        on = gd.triggers("name: x\non:\n  pull_request:\n    branches: [dev]\n  push:\n    branches:\n      - dev\n"
+                         "      - main\n  workflow_dispatch:\n\njobs: {}\n")
+        self.assertEqual(on, {"pull_request": ["dev"], "push": ["dev", "main"], "workflow_dispatch": []})
+        self.assertEqual(gd.when(on), "on pull requests to dev and on pushes to dev and main")
+        self.assertEqual(gd.when(gd.triggers("on: [push, pull_request]\n")), "on every pull request and on every push")
+        self.assertEqual(gd.when({"push": ["**"], "schedule": []}), "on every push and on a schedule")
+        self.assertEqual(gd.when({"workflow_dispatch": []}), "only when someone starts it by hand")
+        kg = (HERE.parent / ".github" / "workflows" / "kg.yml").read_text(encoding="utf8")
+        self.assertIn("kg/", gd.scope(kg))                         # kg.yml only works when a change touches these
+        self.assertIsNone(gd.scope("run: npm test\n"))
 
     def test_the_record_is_paired_by_path_and_sha(self):
         import guards as gd
@@ -3774,20 +4058,45 @@ class TheGuardsTab(unittest.TestCase):
         section = kg.guards()
         self.assertEqual(section["guards"]["files"], len(list((HERE.parent / "tests" / "guards").glob("*.test.mjs"))))
         self.assertEqual(section["guards"]["unrecorded"], section["guards"]["files"])
-        self.assertIn("guards", kg.report())
-        # nobody is named on the page: a name the graph knows is replaced wherever a guard's text has it
+        self.assertEqual(kg.report()["guards"], section)                            # the report carries it, as built
+        # nobody is named on the page: a name the graph knows is replaced wherever the tab shows text,
+        # the record's text included; a path, a hash or a fixed word is left as it is, and so is code
         real = gd.catalog()
-        real["suites"][0]["files"][0]["summary"] = "a rule Zed Quillfeather asked for, and TEST UNIVERSITY keeps"
+        first = real["suites"][0]["files"][0]
+        first["summary"] = "a rule Zed Quillfeather asked for, kept in <Quillfeather> and WG-Quillfeather-Species"
+        stamp = {"recorded_at": "2026-12-08T12:00:00+00:00", "commit": "abcdef12", "clean": False,
+                 "uncommitted": ["kg/notes Zed Quillfeather.md"], "runner": {"node": "v22", "python": "3.10"}}
+        record.write_text(json.dumps({"kind": gd.KIND, **stamp, "suites": {"guards": {**stamp, "files": [
+            {"path": first["path"], "sha256": first["sha256"], "exit_code": 1,
+             "counts": {"tests": 2, "pass": 0, "fail": 1, "skipped": 1},
+             "tests": [{"name": "Zed Quillfeather's alias resolves", "status": "fail", "depth": 0,
+                        "error": "expected 'Zed Quillfeather' in the roster"},
+                       {"name": "later", "status": "skip", "depth": 0, "reason": "until Quillfeather says"}]},
+            {"path": "tests/guards/Quillfeather-gone.test.mjs", "sha256": "z", "counts": {}, "tests": []}]}}}),
+            encoding="utf8")
         with mock.patch.object(gd, "catalog", return_value=real):
-            said = kg.guards()["suites"][0]["files"][0]
-        self.assertEqual(said["summary"], "a rule [name] asked for, and TEST UNIVERSITY keeps")
-        self.assertEqual(said["path"], real["suites"][0]["files"][0]["path"])          # paths are left alone
+            got = kg.guards()
+        said = got["suites"][0]["files"][0]
+        self.assertEqual(said["state"], "fail")
+        self.assertEqual(said["summary"], "a rule [name] asked for, kept in <Quillfeather> and WG-Quillfeather-Species")
+        self.assertEqual([c["name"] for c in said["checks"]], ["[name]'s alias resolves", "later"])
+        self.assertEqual(said["checks"][0]["error"], "expected '[name]' in the roster")
+        self.assertEqual(said["checks"][1]["reason"], "until [name] says")
+        self.assertEqual(got["recorded"]["uncommitted"], ["kg/notes [name].md"])     # a local file's name too
+        self.assertEqual(got["suites"][0]["removed"], ["tests/guards/Quillfeather-gone.test.mjs"])   # a path: kept
+        self.assertEqual(said["path"], first["path"])
+        self.assertGreaterEqual(got["names_removed"], 5)
+        # the page has a word for every state a file and a check can be in
         template = (HERE / "browser" / "template.html").read_text(encoding="utf8")
         self.assertIn('["guards", "Guards", GD.guards.files]', template)
         self.assertIn("guards: renderGuards", template)
         self.assertIn("REPORT.guards", template)
+        states = re.search(r"const GD_STATE = \{(.*?)\n\};", template, re.S).group(1)
         for state in ("pass", "fail", "changed", "unrecorded"):
-            self.assertIn(f"  {state}: {{ cls:", template)
+            self.assertIn(f"\n  {state}: {{ cls:", states)
+        checks = re.search(r"const GD_CHECK = \{(.*?)\};", template).group(1)
+        for status in ("pass", "fail", "skip", "todo"):
+            self.assertIn(f" {status}: [", checks)
 
     def test_the_committed_record_is_a_run_of_these_suites(self):
         import guards as gd
@@ -3795,8 +4104,12 @@ class TheGuardsTab(unittest.TestCase):
         self.assertEqual(rec["kind"], gd.KIND)
         self.assertLessEqual(set(rec["suites"]), set(gd.SUITE_IDS))
         self.assertIn("guards", rec["suites"])
+        imported = {g["name"] for g in gd.python_file(HERE / "test_internal.py")["groups"]}
         for sid, suite in rec["suites"].items():
             self.assertRegex(suite["commit"], r"^[0-9a-f]{8}$")
+            self.assertIsInstance(suite.get("untracked", 0), int)                  # counted, never named
+            if sid != "kg-internal":                                               # recorded once, where defined
+                self.assertFalse(imported & {t.get("class") for f in suite["files"] for t in f["tests"]}, sid)
             for f in suite["files"]:
                 rows = [t for t in f["tests"] if not t.get("suite")]
                 self.assertEqual(f["counts"]["tests"], len(rows), f["path"])

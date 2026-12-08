@@ -128,8 +128,9 @@ def shown(path: Path) -> str:
 
 
 def commit_stamp() -> str:
-    """The commit the report was built from; flags uncommitted kg/ edits so a local build can't
-    pass for a clean one."""
+    """The commit the report was built from; flags uncommitted edits to what the page is built from
+    (kg/, and for the Guards tab the guards, the triage suite and the workflows) so a local build
+    can't pass for a clean one."""
     sha = os.environ.get("GITHUB_SHA", "")
     if sha:
         return sha[:8]
@@ -139,10 +140,10 @@ def commit_stamp() -> str:
         # The report's own outputs don't count: rebuilding them is what dirties them. Nor does the
         # guards' record (kg/guards.py), which says itself which commit it ran at and whether that
         # checkout was clean.
-        dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":!browser/index.html",
-                                ":!export/quality.json", ":!export/guards.json"], cwd=HERE, capture_output=True,
-                               text=True).stdout.strip()
-        return f"{sha} + uncommitted kg/ changes" if dirty else sha
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", "../tests/guards", "../tests/triage",
+                                "../.github/workflows", ":!browser/index.html", ":!export/quality.json",
+                                ":!export/guards.json"], cwd=HERE, capture_output=True, text=True).stdout.strip()
+        return f"{sha} + uncommitted changes" if dirty else sha
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
@@ -917,8 +918,12 @@ class KGQuality:
                 "off_the_list": sum(1 for key in planned if key not in here)}
 
     # Keys of the Guards section that hold a path, a hash or a fixed word, never prose: not scrubbed.
+    # ("uncommitted" lists file paths too, but a local file may be named after someone: it is scrubbed.)
     GUARD_FIXED = frozenset({"path", "sha256", "commit", "area", "layer", "layers", "state", "status", "id", "lang",
-                             "run", "file", "repo", "recorded_at", "runner", "class", "uncommitted", "removed", "clean"})
+                             "run", "file", "repo", "recorded_at", "runner", "class", "removed", "clean", "via"})
+    # Code in a guard's text, kept as written: a component (<Link>), a working-group token (WG-Cross-
+    # Species), a `quoted identifier`. One word, never two: a full name cannot shelter in one.
+    GUARD_CODE = re.compile(r"</?[A-Z][\w.$]*|\bWG-[A-Za-z][\w-]*|`[^`\s]+`")
 
     def guards(self, guards_file=None) -> dict | None:
         """The Guards tab: every guard and test suite in the repository as it describes itself
@@ -946,9 +951,18 @@ class KGQuality:
         groups = [str(v) for n, c in self.types.items() if c == "WorkingGroup" for v in g.objects(n, BBQS.name)]
         scrubber = pr.NameScrubber(people, [k for k in kept if len(k) >= 3], groups)
 
+        def text(value: str) -> str:
+            held = []
+
+            def hold(m):
+                held.append(m.group(0))
+                return f"\ue010{len(held) - 1}\ue011"
+            out = scrubber.scrub(self.GUARD_CODE.sub(hold, value))
+            return re.sub("\ue010(\\d+)\ue011", lambda m: held[int(m.group(1))], out)
+
         def scrub(value, key=None):
             if isinstance(value, str):
-                return value if key in self.GUARD_FIXED else scrubber.scrub(value)
+                return value if key in self.GUARD_FIXED else text(value)
             if isinstance(value, list):
                 return [scrub(v, key) for v in value]
             if isinstance(value, dict):

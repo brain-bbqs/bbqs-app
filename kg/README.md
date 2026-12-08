@@ -576,13 +576,24 @@ kg/.venv/Scripts/python kg/guards.py --only guards triage    # just these, merge
 kg/.venv/Scripts/python kg/guards.py --list      # what the tab lists, running nothing
 ```
 
-Run it at a clean commit and commit the record: it says which commit it ran at and whether anything
-was uncommitted. The tab pairs it with the files by path and sha256, so a guard edited since the run
-reads *changed since the run*, never *passes*, and a new one reads *not run yet*. CI's own run of a
-commit (guards.yml, verify.yml, kg.yml) stays the live result. `test_internal.py` is the one suite no
-workflow runs. A guard is filed under an area for the tab's filters in `guards.py` `AREA_OF`; one not
-filed yet is listed under "Not filed under an area yet". Text the tab shows from a guard is held to
-the page's rule that nobody is named: a name the graph knows is replaced, as in the internal records.
+Run it at a clean commit and commit the record: it says which commit it ran at, which tracked files
+were uncommitted, and how many files were untracked (counted, never named: the record is committed,
+and a local file's name is nobody else's business). The tab pairs it with the files by path and
+sha256, with line endings ignored so a Windows checkout pairs with CI's, so a guard edited since the
+run reads *changed since the run*, never *passes*, and a new one reads *not run yet*. A suite that
+hangs is stopped at a time limit, with everything it started, and recorded as failing.
+
+CI's own run of a commit stays the live result. The tab says which workflow runs each suite and when,
+read from the workflows themselves: a workflow runs a suite when one of its steps holds the suite's
+command, *when* is its triggers, and kg.yml's *when the change touches ...* is the paths its scope
+step greps the changed files for. `test_internal.py` has no step of its own: `test_exporter.py`
+imports its tests, so kg.yml runs it through that, and the tab says so. Every link on the tab opens
+the commit the page was built from.
+
+A guard is filed under an area for the tab's filters in `guards.py` `AREA_OF`; one not filed yet is
+listed under "Not filed under an area yet", and an entry naming a guard that no longer exists fails
+`guard-headers`. Text the tab shows from a guard is held to the page's rule that nobody is named: a
+name the graph knows is replaced, as in the internal records.
 
 ### Round trip: the graph must be able to rebuild the database
 
