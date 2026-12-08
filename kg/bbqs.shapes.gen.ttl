@@ -11,19 +11,39 @@ dcterms:Standard a sh:NodeShape ;
     rdfs:comment "A data or metadata standard (resource_type standard), e.g. Psych-DS for behavioral datasets. Not a BBQS award: an award that funds it is recorded in award_numbers, never as a Project." ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
+    sh:property [ sh:nodeKind sh:IRI ;
+            sh:order 16 ;
+            sh:path dcterms:source ],
+        [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:maxCount 1 ;
+            sh:order 4 ;
+            sh:path <http://schema.org/license> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 6 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path <http://schema.org/softwareVersion> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path <http://schema.org/url> ],
+            sh:order 10 ;
+            sh:path <http://schema.org/parentOrganization> ],
         [ sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 1 ;
             sh:path <http://schema.org/codeRepository> ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <http://schema.org/identifier> ],
         [ sh:datatype xsd:string ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
@@ -33,66 +53,46 @@ dcterms:Standard a sh:NodeShape ;
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path <http://schema.org/softwareVersion> ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 9 ;
-            sh:path bbqs:resourceType ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
+            sh:order 7 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:class prov:Activity ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 15 ;
-            sh:path prov:wasAttributedTo ],
+            sh:order 14 ;
+            sh:path prov:wasGeneratedBy ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 13 ;
             sh:path <http://schema.org/dateModified> ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 16 ;
-            sh:path dcterms:source ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path <http://schema.org/url> ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 12 ;
             sh:path <http://schema.org/dateCreated> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 15 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path <http://schema.org/url> ],
         [ sh:datatype xsd:string ;
             sh:description "Award number(s) behind this resource: a dandiset's grants, a standard's funding award." ;
             sh:nodeKind sh:Literal ;
             sh:order 0 ;
             sh:path bbqs:award_numbers ],
-        [ sh:datatype xsd:string ;
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:string ;
+            sh:order 9 ;
+            sh:path bbqs:resourceType ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path <http://schema.org/license> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 14 ;
-            sh:path prov:wasGeneratedBy ] ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path <http://schema.org/url> ] ;
     sh:targetClass dcterms:Standard .
 
 <http://schema.org/Article> a sh:NodeShape ;
@@ -102,34 +102,14 @@ dcterms:Standard a sh:NodeShape ;
     sh:property [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path bbqs:is_external_link ],
+            sh:order 6 ;
+            sh:path <http://schema.org/name> ],
         [ sh:class <http://schema.org/ResearchOrganization> ;
             sh:description "resources.organization_id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 10 ;
             sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/articleBody> ],
         [ sh:datatype xsd:string ;
             sh:description "Display text for `link`, when the announcement points off-site." ;
             sh:maxCount 1 ;
@@ -139,50 +119,70 @@ dcterms:Standard a sh:NodeShape ;
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 13 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 9 ;
-            sh:path bbqs:resourceType ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 16 ;
-            sh:path dcterms:source ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 1 ;
-            sh:path <http://schema.org/url> ],
+            sh:order 12 ;
+            sh:path <http://schema.org/dateCreated> ],
         [ sh:class prov:Agent ;
             sh:maxCount 1 ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 15 ;
             sh:path prov:wasAttributedTo ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 14 ;
-            sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path bbqs:is_external_link ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 9 ;
+            sh:path bbqs:resourceType ],
         [ sh:datatype xsd:string ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 11 ;
             sh:path bbqs:metadata ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 16 ;
+            sh:path dcterms:source ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:dateTime ;
+            sh:order 0 ;
+            sh:path <http://schema.org/articleBody> ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 12 ;
-            sh:path <http://schema.org/dateCreated> ],
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path <http://schema.org/url> ],
         [ sh:class <http://schema.org/Person> ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 4 ;
-            sh:path <http://schema.org/author> ] ;
+            sh:path <http://schema.org/author> ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 13 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 14 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path <http://schema.org/description> ] ;
     sh:targetClass <http://schema.org/Article> .
 
 <http://schema.org/CreativeWork> a sh:NodeShape ;
@@ -195,251 +195,17 @@ dcterms:Standard a sh:NodeShape ;
         ( rdf:type ),
         ( rdf:type ),
         ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path bbqs:eligible_activity_codes ],
-        [ sh:datatype xsd:date ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path bbqs:expiration_date ],
-        [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 21 ;
-            sh:path bbqs:metadata ],
-        [ sh:datatype xsd:string ;
+    sh:property [ sh:datatype xsd:string ;
             sh:description "funding_opportunities.announcement_type — the notice type (e.g. NOFO, RFA, PA), not a category of the Announcement class." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 3 ;
             sh:path bbqs:opportunity_type ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 12 ;
-            sh:path dcterms:source ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 11 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:class skos:Concept ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 1 ;
-            sh:path bbqs:measuresConstruct ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 6 ;
-            sh:path bbqs:resourceType ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 25 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:float ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path bbqs:budget_ceiling ],
-        [ sh:datatype xsd:float ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path bbqs:budget_floor ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 1 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 26 ;
-            sh:path dcterms:source ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 7 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:date ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path bbqs:posted_date ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 11 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path bbqs:participating_orgs ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 13 ;
-            sh:path dcterms:source ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 22 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 15 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 14 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 12 ;
-            sh:path bbqs:relevance_tags ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 20 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 17 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Current lifecycle status of the funding opportunity (e.g. open, closed, forecasted)." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 13 ;
-            sh:path bbqs:status ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 19 ;
-            sh:path bbqs:resourceType ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 23 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path bbqs:metadata ],
         [ sh:datatype xsd:date ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 7 ;
             sh:path bbqs:open_date ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 24 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:class <http://schema.org/Product> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <http://schema.org/instrument> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Funding Opportunity Number." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 10 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 6 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:datatype xsd:string ;
-            sh:description "JSON of application due dates." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path bbqs:due_dates ],
-        [ sh:datatype xsd:string ;
-            sh:description "NIH activity code for the funding opportunity (e.g. R01, U01)." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path bbqs:activity_code ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 16 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 12 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 18 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:class <http://schema.org/Taxon> ;
-            sh:description "study_species[] names → Species nodes (resolved)." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <http://schema.org/about> ],
         [ sh:datatype xsd:string ;
             sh:description "Free-text statement of the funding opportunity's purpose." ;
             sh:maxCount 1 ;
@@ -451,17 +217,256 @@ dcterms:Standard a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:order 5 ;
             sh:path bbqs:resourceType ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 6 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:datatype xsd:date ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path bbqs:posted_date ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 18 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 25 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 9 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 22 ;
+            sh:path bbqs:metadata ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 21 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:class <http://schema.org/Taxon> ;
+            sh:description "study_species[] names → Species nodes (resolved)." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <http://schema.org/about> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 2 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 7 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:datatype xsd:date ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 9 ;
+            sh:path bbqs:expiration_date ],
+        [ sh:datatype xsd:float ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 4 ;
+            sh:path bbqs:budget_floor ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:class skos:Concept ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 1 ;
+            sh:path bbqs:measuresConstruct ],
         [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 4 ;
             sh:path <http://schema.org/url> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 11 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 23 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:class <http://schema.org/Product> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <http://schema.org/instrument> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 4 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:datatype xsd:string ;
+            sh:description "NIH activity code for the funding opportunity (e.g. R01, U01)." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path bbqs:activity_code ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 27 ;
+            sh:path dcterms:source ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 9 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 17 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "funding_opportunity_orgs: the organizations behind a call, resolved from participating_orgs through an explicit acronym map." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 15 ;
+            sh:path bbqs:funding_org ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 26 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 11 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 2 ;
+            sh:path bbqs:eligible_activity_codes ],
         [ sh:datatype xsd:string ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 8 ;
-            sh:path bbqs:metadata ] ;
+            sh:path bbqs:metadata ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path bbqs:metadata ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:datatype xsd:string ;
+            sh:description "JSON of application due dates." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 6 ;
+            sh:path bbqs:due_dates ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 19 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 24 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:description "Funding Opportunity Number." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 13 ;
+            sh:path dcterms:source ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 16 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 20 ;
+            sh:path bbqs:resourceType ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 14 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:datatype xsd:float ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path bbqs:budget_ceiling ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 10 ;
+            sh:path bbqs:participating_orgs ],
+        [ sh:datatype xsd:string ;
+            sh:description "Current lifecycle status of the funding opportunity (e.g. open, closed, forecasted)." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 13 ;
+            sh:path bbqs:status ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 10 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 10 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 12 ;
+            sh:path dcterms:source ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 12 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 6 ;
+            sh:path bbqs:resourceType ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 12 ;
+            sh:path bbqs:relevance_tags ] ;
     sh:targetClass <http://schema.org/CreativeWork> .
 
 <http://schema.org/Event> a sh:NodeShape ;
@@ -470,16 +475,21 @@ dcterms:Standard a sh:NodeShape ;
         true ;
     sh:ignoredProperties ( rdf:type ),
         ( rdf:type ) ;
-    sh:property [ sh:class prov:Agent ;
+    sh:property [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 14 ;
-            sh:path prov:wasAttributedTo ],
+            sh:nodeKind sh:Literal ;
+            sh:order 11 ;
+            sh:path <http://schema.org/dateCreated> ],
         [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
             sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
             sh:maxCount 1 ;
             sh:order 8 ;
             sh:path bbqs:resourceType ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path <http://schema.org/name> ],
         [ sh:datatype xsd:date ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -491,10 +501,25 @@ dcterms:Standard a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 2 ;
             sh:path <http://schema.org/location> ],
+        [ sh:datatype xsd:date ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path <http://schema.org/startDate> ],
         [ sh:class prov:Activity ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 13 ;
             sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 12 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 14 ;
+            sh:path prov:wasAttributedTo ],
         [ sh:class <http://schema.org/ResearchOrganization> ;
             sh:description "resources.organization_id." ;
             sh:maxCount 1 ;
@@ -507,6 +532,15 @@ dcterms:Standard a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 10 ;
             sh:path bbqs:metadata ],
+        [ sh:class <http://schema.org/Person> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 3 ;
+            sh:path <http://schema.org/attendee> ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 4 ;
+            sh:path <http://schema.org/identifier> ],
         [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
@@ -515,40 +549,11 @@ dcterms:Standard a sh:NodeShape ;
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:date ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/startDate> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 11 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 15 ;
-            sh:path dcterms:source ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
             sh:order 6 ;
             sh:path <http://schema.org/description> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 4 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 12 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:class <http://schema.org/Person> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 3 ;
-            sh:path <http://schema.org/attendee> ] ;
+        [ sh:nodeKind sh:IRI ;
+            sh:order 15 ;
+            sh:path dcterms:source ] ;
     sh:targetClass <http://schema.org/Event> .
 
 <http://schema.org/JobPosting> a sh:NodeShape ;
@@ -557,88 +562,75 @@ dcterms:Standard a sh:NodeShape ;
         true ;
     sh:ignoredProperties ( rdf:type ),
         ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/hiringOrganization> ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
+    sh:property [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 14 ;
-            sh:path <http://schema.org/url> ],
+            sh:order 16 ;
+            sh:path <http://schema.org/parentOrganization> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 13 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:class <http://schema.org/Person> ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path <http://schema.org/author> ],
+            sh:order 3 ;
+            sh:path <http://schema.org/jobLocation> ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 9 ;
             sh:path bbqs:is_active ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 17 ;
+            sh:path bbqs:metadata ],
         [ sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 5 ;
             sh:path <http://schema.org/url> ],
-        [ sh:class prov:Agent ;
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 21 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:IRI ;
+            sh:order 14 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:description "The node IRI — minted from resources.id." ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 18 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 20 ;
-            sh:path prov:wasGeneratedBy ],
+            sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path <http://schema.org/identifier> ],
         [ sh:nodeKind sh:IRI ;
             sh:order 22 ;
             sh:path dcterms:source ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 19 ;
-            sh:path <http://schema.org/dateModified> ],
+            sh:order 18 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 21 ;
+            sh:path prov:wasAttributedTo ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path <http://schema.org/validThrough> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Posting lab's department, as free text (jobs.department)." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path bbqs:department ],
+            sh:order 19 ;
+            sh:path <http://schema.org/dateModified> ],
         [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
             sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
             sh:maxCount 1 ;
             sh:order 15 ;
             sh:path bbqs:resourceType ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path <http://schema.org/identifier> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path <http://schema.org/jobLocation> ],
+            sh:order 13 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path <http://schema.org/validThrough> ],
         [ sh:datatype xsd:string ;
             sh:description "Name of the person to contact about the posting." ;
             sh:maxCount 1 ;
@@ -646,11 +638,31 @@ dcterms:Standard a sh:NodeShape ;
             sh:order 6 ;
             sh:path bbqs:contact_name ],
         [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 17 ;
-            sh:path bbqs:metadata ],
+            sh:order 4 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:datatype xsd:string ;
+            sh:description "Posting lab's department, as free text (jobs.department)." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 2 ;
+            sh:path bbqs:department ],
+        [ sh:datatype xsd:string ;
+            sh:description "Email address to contact about the posting." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path bbqs:contact_email ],
+        [ sh:class <http://schema.org/Person> ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 10 ;
+            sh:path <http://schema.org/author> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 20 ;
+            sh:path prov:wasGeneratedBy ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -662,17 +674,10 @@ dcterms:Standard a sh:NodeShape ;
             sh:order 12 ;
             sh:path <http://schema.org/name> ],
         [ sh:datatype xsd:string ;
-            sh:description "Email address to contact about the posting." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path bbqs:contact_email ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 16 ;
-            sh:path <http://schema.org/parentOrganization> ] ;
+            sh:order 0 ;
+            sh:path <http://schema.org/hiringOrganization> ] ;
     sh:targetClass <http://schema.org/JobPosting> .
 
 <http://schema.org/Project> a sh:NodeShape ;
@@ -683,46 +688,90 @@ dcterms:Standard a sh:NodeShape ;
 <http://schema.org/ScholarlyArticle> a sh:NodeShape ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+    sh:property [ sh:datatype xsd:integer ;
             sh:maxCount 1 ;
-            sh:order 14 ;
-            sh:path bbqs:resourceType ],
+            sh:nodeKind sh:Literal ;
+            sh:order 6 ;
+            sh:path <http://schema.org/datePublished> ],
         [ sh:datatype xsd:string ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 16 ;
             sh:path bbqs:metadata ],
-        [ sh:description "The node IRI — minted from resources.id." ;
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 19 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:string ;
+            sh:description "JSON of author ORCIDs." ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path <http://schema.org/identifier> ],
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path <http://schema.org/author> ],
+        [ sh:datatype xsd:integer ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path bbqs:citations ],
         [ sh:datatype xsd:float ;
             sh:description "Relative Citation Ratio." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 8 ;
             sh:path bbqs:rcr ],
-        [ sh:datatype xsd:integer ;
+        [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path bbqs:citations ],
-        [ sh:datatype xsd:integer ;
+            sh:order 17 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 4 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path <http://schema.org/datePublished> ],
+            sh:order 12 ;
+            sh:path <http://schema.org/description> ],
         [ sh:nodeKind sh:IRI ;
             sh:order 21 ;
             sh:path dcterms:source ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 14 ;
+            sh:path bbqs:resourceType ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 9 ;
+            sh:path <http://schema.org/keywords> ],
+        [ sh:datatype xsd:string ;
+            sh:description "Free-text author string; ORCIDs in author_orcids. Not an FK to Investigator." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path <http://schema.org/author> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path <http://schema.org/isPartOf> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 20 ;
+            sh:path prov:wasAttributedTo ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 18 ;
             sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path <http://schema.org/identifier> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -732,66 +781,22 @@ dcterms:Standard a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 2 ;
             sh:path <http://schema.org/identifier> ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 4 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 20 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
+        [ sh:description "The node IRI — minted from resources.id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 15 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 12 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
+            sh:order 10 ;
             sh:path <http://schema.org/identifier> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 17 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 19 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path <http://schema.org/isPartOf> ],
         [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 13 ;
             sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path <http://schema.org/keywords> ],
-        [ sh:datatype xsd:string ;
-            sh:description "JSON of author ORCIDs." ;
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path <http://schema.org/author> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Free-text author string; ORCIDs in author_orcids. Not an FK to Investigator." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/author> ] ;
+            sh:nodeKind sh:IRI ;
+            sh:order 15 ;
+            sh:path <http://schema.org/parentOrganization> ] ;
     sh:targetClass <http://schema.org/ScholarlyArticle> .
 
 <http://schema.org/SoftwareApplication> a sh:NodeShape ;
@@ -800,55 +805,77 @@ dcterms:Standard a sh:NodeShape ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ),
         ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
+    sh:property [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 5 ;
+            sh:order 12 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 11 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
             sh:path <http://schema.org/description> ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 7 ;
+            sh:path bbqs:resourceType ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 3 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 6 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 10 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 14 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 11 ;
+            sh:path bbqs:metadata ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 6 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 9 ;
-            sh:path bbqs:resourceType ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path <http://schema.org/license> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
             sh:path <http://schema.org/name> ],
         [ sh:class <http://schema.org/Dataset> ;
             sh:nodeKind sh:IRI ;
             sh:order 1 ;
             sh:path bbqs:trainedOn ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:class <http://schema.org/Dataset> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path bbqs:evaluatedBy ],
+            sh:nodeKind sh:Literal ;
+            sh:order 9 ;
+            sh:path bbqs:metadata ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path <http://schema.org/softwareVersion> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
             sh:order 5 ;
-            sh:path <http://schema.org/identifier> ],
+            sh:path <http://schema.org/description> ],
         [ sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 1 ;
@@ -856,140 +883,132 @@ dcterms:Standard a sh:NodeShape ;
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 12 ;
-            sh:path <http://schema.org/dateCreated> ],
+            sh:order 2 ;
+            sh:path <http://schema.org/programmingLanguage> ],
         [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path bbqs:metadata ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <http://schema.org/codeRepository> ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <http://schema.org/codeRepository> ],
+            sh:order 4 ;
+            sh:path <http://schema.org/softwareVersion> ],
         [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
             sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
             sh:maxCount 1 ;
-            sh:order 7 ;
+            sh:order 9 ;
             sh:path bbqs:resourceType ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 6 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 15 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 13 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 16 ;
-            sh:path dcterms:source ],
         [ sh:class prov:Activity ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 14 ;
+            sh:order 12 ;
             sh:path prov:wasGeneratedBy ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 14 ;
-            sh:path dcterms:source ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path <http://schema.org/programmingLanguage> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 11 ;
-            sh:path <http://schema.org/dateModified> ],
         [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 8 ;
             sh:path <http://schema.org/url> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 16 ;
+            sh:path dcterms:source ],
         [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 11 ;
-            sh:path bbqs:metadata ],
-        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:order 4 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 14 ;
+            sh:path dcterms:source ],
+        [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
+            sh:nodeKind sh:Literal ;
             sh:order 3 ;
-            sh:path <http://schema.org/identifier> ],
+            sh:path <http://schema.org/license> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 13 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:class <http://schema.org/Dataset> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path bbqs:evaluatedBy ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 10 ;
+            sh:path <http://schema.org/dateCreated> ],
         [ sh:class prov:Agent ;
             sh:maxCount 1 ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 13 ;
             sh:path prov:wasAttributedTo ],
-        [ sh:class prov:Activity ;
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <http://schema.org/codeRepository> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 12 ;
-            sh:path prov:wasGeneratedBy ] ;
+            sh:order 15 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <http://schema.org/codeRepository> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path <http://schema.org/parentOrganization> ] ;
     sh:targetClass <http://schema.org/SoftwareApplication> .
 
 prov:Entity a sh:NodeShape ;
     rdfs:comment "RESERVED STUB. The empirical experiment/model data that grounds a MarrModel — explicitly DISTINCT from a released Dataset artifact. Belongs to the Marr layer; wait for the causal-KG." ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
+    sh:property [ sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path dcterms:source ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path <http://schema.org/description> ],
+            sh:order 3 ;
+            sh:path <http://schema.org/url> ],
         [ sh:class prov:Agent ;
             sh:maxCount 1 ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 10 ;
             sh:path prov:wasAttributedTo ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 9 ;
-            sh:path prov:wasGeneratedBy ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 2 ;
+            sh:path <http://schema.org/description> ],
         [ sh:datatype xsd:string ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 6 ;
             sh:path bbqs:metadata ],
-        [ sh:datatype xsd:dateTime ;
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path <http://schema.org/dateModified> ],
+            sh:order 4 ;
+            sh:path bbqs:resourceType ],
         [ sh:description "The node IRI — minted from resources.id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
@@ -1000,42 +1019,35 @@ prov:Entity a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 7 ;
             sh:path <http://schema.org/dateCreated> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path dcterms:source ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 4 ;
-            sh:path bbqs:resourceType ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 3 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path <http://schema.org/name> ] ;
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 9 ;
+            sh:path prov:wasGeneratedBy ] ;
     sh:targetClass prov:Entity .
 
 bbqs:MarrModel a sh:NodeShape ;
     rdfs:comment "RESERVED STUB. The BBQS-Marr object: the causal / conceptual-neuroscience graph for a project, spanning Marr's computational, algorithmic, and implementational levels. Developed separately (Nader's causal-KG) and NOT ready — modeled here only as a node Project.has_model can point at, plus the hooks below. Do not flesh out until the causal-KG lands." ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
+    sh:property [ sh:class skos:Concept ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 18 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 19 ;
-            sh:path dcterms:source ],
-        [ sh:class prov:Entity ;
-            sh:nodeKind sh:IRI ;
-            sh:order 4 ;
-            sh:path bbqs:has_experimental_data ],
+            sh:order 7 ;
+            sh:path bbqs:about_task ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 12 ;
+            sh:path bbqs:resourceType ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 17 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:string ;
+            sh:description "Marr level 1 — the problem/goal. RESERVED." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path bbqs:computational_level ],
         [ sh:class skos:Concept ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 5 ;
@@ -1052,6 +1064,54 @@ bbqs:MarrModel a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 13 ;
             sh:path <http://schema.org/parentOrganization> ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 10 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 18 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:datatype xsd:string ;
+            sh:description "Marr level 2 — representation & algorithm. RESERVED." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 2 ;
+            sh:path bbqs:algorithmic_level ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 19 ;
+            sh:path dcterms:source ],
+        [ sh:datatype xsd:string ;
+            sh:description "Marr level 3 — physical realization. RESERVED." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path bbqs:implementational_level ],
+        [ sh:class skos:Concept ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 6 ;
+            sh:path bbqs:about_anatomy ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 15 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:class prov:Entity ;
+            sh:nodeKind sh:IRI ;
+            sh:order 4 ;
+            sh:path bbqs:has_experimental_data ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 9 ;
+            sh:path <http://schema.org/name> ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -1062,131 +1122,76 @@ bbqs:MarrModel a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 11 ;
             sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Marr level 2 — representation & algorithm. RESERVED." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path bbqs:algorithmic_level ],
-        [ sh:class skos:Concept ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 6 ;
-            sh:path bbqs:about_anatomy ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 12 ;
-            sh:path bbqs:resourceType ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 15 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Marr level 1 — the problem/goal. RESERVED." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path bbqs:computational_level ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:class skos:Concept ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 7 ;
-            sh:path bbqs:about_task ],
         [ sh:class <http://schema.org/ResearchProject> ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 0 ;
-            sh:path <http://schema.org/about> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 17 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Marr level 3 — physical realization. RESERVED." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path bbqs:implementational_level ] ;
+            sh:path <http://schema.org/about> ] ;
     sh:targetClass bbqs:MarrModel .
 
 <http://schema.org/GovernmentOrganization> a sh:NodeShape ;
     rdfs:comment "An organization that funds BBQS research (typically an NIH institute)." ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:dateTime ;
+    sh:property [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path <http://schema.org/dateCreated> ],
+            sh:order 1 ;
+            sh:path <http://schema.org/name> ],
         [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 3 ;
             sh:path <http://schema.org/url> ],
-        [ sh:class prov:Activity ;
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 9 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path dcterms:source ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 4 ;
-            sh:path bbqs:resourceType ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <http://schema.org/identifier> ],
+            sh:order 10 ;
+            sh:path prov:wasAttributedTo ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 2 ;
             sh:path <http://schema.org/description> ],
-        [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+        [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path bbqs:metadata ],
+            sh:order 7 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path dcterms:source ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path <http://schema.org/dateModified> ],
         [ sh:class <http://schema.org/ResearchOrganization> ;
             sh:description "resources.organization_id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 5 ;
             sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:dateTime ;
+        [ sh:description "The node IRI — minted from resources.id." ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:class prov:Activity ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 10 ;
-            sh:path prov:wasAttributedTo ] ;
+            sh:order 9 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 4 ;
+            sh:path bbqs:resourceType ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 6 ;
+            sh:path bbqs:metadata ] ;
     sh:targetClass <http://schema.org/GovernmentOrganization> .
 
 <http://schema.org/ResearchProject> a sh:NodeShape ;
@@ -1194,16 +1199,20 @@ bbqs:MarrModel a sh:NodeShape ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ) ;
     sh:property [ sh:datatype xsd:string ;
-            sh:description "R61/R34/RF1/U01… — DERIVED from grant_number, not stored." ;
-            sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path bbqs:mechanism ],
-        [ sh:datatype xsd:string ;
+            sh:order 10 ;
+            sh:path <http://schema.org/keywords> ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path <http://schema.org/abstract> ],
+            sh:order 26 ;
+            sh:path bbqs:resourceType ],
+        [ sh:class bbqs:MarrModel ;
+            sh:description "→ the project's Marr/causal model (RESERVED)." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 20 ;
+            sh:path bbqs:hasModel ],
         [ sh:datatype xsd:string ;
             sh:description "NIH grant number; encodes mechanism." ;
             sh:maxCount 1 ;
@@ -1211,165 +1220,165 @@ bbqs:MarrModel a sh:NodeShape ;
             sh:order 0 ;
             sh:path <http://schema.org/identifier> ],
         [ sh:datatype xsd:string ;
-            sh:description "Project's onboarding/setup progress in the consortium intake workflow." ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 16 ;
-            sh:path bbqs:onboarding_status ],
+            sh:order 28 ;
+            sh:path bbqs:metadata ],
+        [ sh:class <http://schema.org/Dataset> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 18 ;
+            sh:path bbqs:funded_datasets ],
         [ sh:datatype xsd:float ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 4 ;
             sh:path <http://schema.org/amount> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 30 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 6 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 25 ;
-            sh:path bbqs:resourceType ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 32 ;
-            sh:path dcterms:source ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 26 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 29 ;
-            sh:path <http://schema.org/dateModified> ],
         [ sh:datatype xsd:string ;
+            sh:description "Full per-year RePORTER project_num (not the core)." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 23 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:class <http://schema.org/Taxon> ;
-            sh:description "study_species[] names → Species nodes (resolved)." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path <http://schema.org/about> ],
+            sh:order 1 ;
+            sh:path bbqs:reporter_project_num ],
         [ sh:datatype xsd:float ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 15 ;
             sh:path bbqs:metadata_completeness ],
-        [ sh:class bbqs:MarrModel ;
-            sh:description "→ the project's Marr/causal model (RESERVED)." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 19 ;
-            sh:path bbqs:hasModel ],
         [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 24 ;
+            sh:order 25 ;
             sh:path <http://schema.org/url> ],
-        [ sh:class prov:Association ;
-            sh:description "ProjectRole edges assigned under this project." ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 17 ;
-            sh:path bbqs:has_project_role ],
         [ sh:datatype xsd:string ;
-            sh:description "Raw study_species[] free-text claim, verbatim. Must resolve to a Species via studies_species (#7)." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 12 ;
-            sh:path bbqs:studies_species_name ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 21 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:class <http://schema.org/Thing> ;
-            sh:description "Artifacts produced by the project." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 20 ;
-            sh:path <http://schema.org/producer> ],
-        [ sh:class <http://schema.org/Dataset> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 18 ;
-            sh:path bbqs:funded_datasets ],
-        [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 27 ;
-            sh:path bbqs:metadata ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 9 ;
-            sh:path <http://schema.org/url> ],
+            sh:order 2 ;
+            sh:path <http://schema.org/name> ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 28 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:datatype xsd:string ;
-            sh:description "A study_species[] value that names no species by design (e.g. 'All Species' for infrastructure awards). Recorded as scope, not a species claim, so #7 does not flag it." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 13 ;
-            sh:path bbqs:study_scope ],
+            sh:order 30 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 27 ;
+            sh:path <http://schema.org/parentOrganization> ],
         [ sh:class prov:Agent ;
             sh:maxCount 1 ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 31 ;
+            sh:order 32 ;
             sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:string ;
+        [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 22 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:class <http://schema.org/GovernmentOrganization> ;
-            sh:maxCount 1 ;
+            sh:order 14 ;
+            sh:path bbqs:studies_human ],
+        [ sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path <http://schema.org/funder> ],
+            sh:order 6 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:class <http://schema.org/Thing> ;
+            sh:description "Artifacts produced by the project." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 21 ;
+            sh:path <http://schema.org/producer> ],
         [ sh:datatype xsd:integer ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 5 ;
             sh:path bbqs:fiscal_year ],
         [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path <http://schema.org/keywords> ],
-        [ sh:datatype xsd:boolean ;
+            sh:description "Project's onboarding/setup progress in the consortium intake workflow." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 14 ;
-            sh:path bbqs:studies_human ],
+            sh:order 16 ;
+            sh:path bbqs:onboarding_status ],
         [ sh:datatype xsd:string ;
-            sh:description "Full per-year RePORTER project_num (not the core)." ;
+            sh:description "Raw study_species[] free-text claim, verbatim. Must resolve to a Species via studies_species (#7)." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 12 ;
+            sh:path bbqs:studies_species_name ],
+        [ sh:class <http://schema.org/Taxon> ;
+            sh:description "study_species[] names → Species nodes (resolved)." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path <http://schema.org/about> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 31 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:string ;
+            sh:description "A study_species[] value that names no species by design (e.g. 'All Species' for infrastructure awards). Recorded as scope, not a species claim, so #7 does not flag it." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 13 ;
+            sh:path bbqs:study_scope ],
+        [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path bbqs:reporter_project_num ] ;
+            sh:order 24 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 23 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 29 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 33 ;
+            sh:path dcterms:source ],
+        [ sh:datatype xsd:string ;
+            sh:description "R61/R34/RF1/U01… — DERIVED from grant_number, not stored." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path bbqs:mechanism ],
+        [ sh:class prov:Association ;
+            sh:description "ProjectRole edges assigned under this project." ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 17 ;
+            sh:path bbqs:has_project_role ],
+        [ sh:class <http://schema.org/SoftwareApplication> ;
+            sh:description "project_software_tools: software a project uses, named by its PI or curated. Only evidenced links; a ticked questionnaire category is not evidence." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 19 ;
+            sh:path bbqs:uses_software ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 22 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path <http://schema.org/abstract> ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 9 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:class <http://schema.org/GovernmentOrganization> ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path <http://schema.org/funder> ] ;
     sh:targetClass <http://schema.org/ResearchProject> .
 
 <http://schema.org/Thing> a sh:NodeShape ;
     rdfs:comment "Anything with a row in the `resources` spine — the abstract base of every first-class BBQS node. IRI = resources.id; class = resources.resource_type." ;
     sh:closed false ;
-    sh:ignoredProperties ( bbqs:research_areas bbqs:evaluatedBy <http://schema.org/jobTitle> bbqs:about_task bbqs:participating_orgs bbqs:trainedOn <http://schema.org/isPartOf> bbqs:department bbqs:reporter_profile_id <http://schema.org/category> bbqs:has_project_role bbqs:relevance_tags rdf:type skos:prefLabel bbqs:studies_species_name bbqs:eligible_activity_codes bbqs:sampling_rate_hz <http://schema.org/abstract> <http://schema.org/about> <http://schema.org/manufacturer> skos:notation bbqs:funded_datasets bbqs:has_experimental_data <http://schema.org/taxonRank> bbqs:held_project_roles <http://schema.org/hiringOrganization> <http://schema.org/member> bbqs:typical_use_cases bbqs:output_signals bbqs:requested_groups bbqs:rcr <http://schema.org/model> bbqs:taxonomy_order bbqs:about_construct bbqs:taxonomy_genus bbqs:purpose bbqs:dashboardWidgets <http://schema.org/measurementTechnique> bbqs:citations bbqs:draft_url bbqs:expiration_date bbqs:contact_email <http://schema.org/instrument> bbqs:regulatory_class bbqs:open_date bbqs:neurosift_url <http://schema.org/startDate> bbqs:studies_human bbqs:measures bbqs:schema_org_type bbqs:award_numbers bbqs:contact_name bbqs:file_count bbqs:about_anatomy bbqs:manual_urls bbqs:implementational_level <http://schema.org/keywords> <http://schema.org/email> <http://schema.org/funder> <http://schema.org/license> <http://schema.org/author> bbqs:skills <http://schema.org/datePublished> bbqs:computational_level bbqs:hasModel <http://schema.org/amount> bbqs:dandi_instance <http://schema.org/conditionsOfAccess> bbqs:onboarding_status <http://schema.org/codeRepository> <http://schema.org/validThrough> bbqs:scholar_id bbqs:sdk_urls bbqs:evaluates <http://schema.org/programmingLanguage> bbqs:measuresConstruct <http://schema.org/articleBody> <http://schema.org/softwareVersion> bbqs:is_external_link bbqs:reporter_project_num <http://schema.org/jobLocation> bbqs:budget_ceiling bbqs:activity_code bbqs:metadata_completeness <http://schema.org/endDate> <http://schema.org/producer> bbqs:taxonomy_family <http://schema.org/affiliation> <http://schema.org/attendee> bbqs:price_tier bbqs:link_text <http://schema.org/contentSize> <http://schema.org/employmentType> <http://schema.org/location> bbqs:is_active bbqs:budget_floor bbqs:algorithmic_level bbqs:posted_date bbqs:status bbqs:due_dates <http://schema.org/addressCountry> bbqs:fiscal_year bbqs:mechanism bbqs:opportunity_type <http://schema.org/memberOf> bbqs:study_scope <http://schema.org/alternateName> ),
+    sh:ignoredProperties ( bbqs:reporter_project_num bbqs:dandi_instance bbqs:funding_org bbqs:budget_ceiling bbqs:studies_human <http://schema.org/about> <http://schema.org/programmingLanguage> bbqs:taxonomy_family <http://schema.org/hiringOrganization> bbqs:output_signals bbqs:price_tier bbqs:draft_url bbqs:has_experimental_data bbqs:budget_floor <http://schema.org/memberOf> bbqs:link_text bbqs:posted_date <http://schema.org/datePublished> bbqs:sampling_rate_hz <http://schema.org/endDate> bbqs:sdk_urls bbqs:skills <http://schema.org/alternateName> bbqs:implementational_level skos:notation bbqs:studies_species_name bbqs:purpose <http://schema.org/member> bbqs:citations <http://schema.org/location> bbqs:requested_groups bbqs:regulatory_class <http://schema.org/attendee> <http://schema.org/conditionsOfAccess> bbqs:onboarding_status <http://schema.org/measurementTechnique> <http://schema.org/codeRepository> bbqs:contact_email bbqs:participating_orgs <http://schema.org/contentSize> <http://schema.org/softwareVersion> bbqs:is_external_link bbqs:dashboardWidgets bbqs:schema_org_type <http://schema.org/email> bbqs:evaluatedBy bbqs:about_task <http://schema.org/license> <http://schema.org/isPartOf> bbqs:rcr bbqs:metadata_completeness <http://schema.org/category> <http://schema.org/jobTitle> bbqs:hasModel <http://schema.org/keywords> bbqs:trainedOn bbqs:mechanism <http://schema.org/manufacturer> bbqs:manual_urls bbqs:contact_name bbqs:about_anatomy bbqs:measures bbqs:file_count <http://schema.org/affiliation> bbqs:about_construct <http://schema.org/amount> bbqs:neurosift_url <http://schema.org/articleBody> bbqs:has_project_role bbqs:scholar_id bbqs:department bbqs:taxonomy_genus <http://schema.org/jobLocation> bbqs:fiscal_year <http://schema.org/startDate> bbqs:evaluates bbqs:uses_software bbqs:status <http://schema.org/funder> skos:prefLabel bbqs:is_active bbqs:opportunity_type rdf:type bbqs:eligible_activity_codes <http://schema.org/model> bbqs:held_project_roles <http://schema.org/addressCountry> <http://schema.org/abstract> bbqs:reporter_profile_id bbqs:study_scope <http://schema.org/author> <http://schema.org/validThrough> <http://schema.org/employmentType> bbqs:funded_datasets bbqs:taxonomy_order <http://schema.org/instrument> bbqs:activity_code <http://schema.org/producer> bbqs:typical_use_cases <http://schema.org/taxonRank> bbqs:relevance_tags bbqs:research_areas bbqs:computational_level bbqs:award_numbers bbqs:expiration_date bbqs:open_date bbqs:due_dates bbqs:measuresConstruct bbqs:algorithmic_level ),
         ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path <http://schema.org/dateModified> ],
+    sh:property [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 9 ;
+            sh:path prov:wasGeneratedBy ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -1380,45 +1389,46 @@ bbqs:MarrModel a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:order 4 ;
             sh:path bbqs:resourceType ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 9 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 3 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 10 ;
-            sh:path prov:wasAttributedTo ],
         [ sh:class <http://schema.org/ResearchOrganization> ;
             sh:description "resources.organization_id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 5 ;
             sh:path <http://schema.org/parentOrganization> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path dcterms:source ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path <http://schema.org/dateModified> ],
         [ sh:datatype xsd:string ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 6 ;
             sh:path bbqs:metadata ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 10 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path dcterms:source ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 3 ;
+            sh:path <http://schema.org/url> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -1458,173 +1468,186 @@ prov:Association a sh:NodeShape ;
         "An evaluation dataset/task used to score models or algorithms." ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ),
-        ( bbqs:neurosift_url bbqs:file_count <http://schema.org/contentSize> bbqs:evaluates bbqs:draft_url bbqs:award_numbers rdf:type bbqs:dandi_instance ),
+        ( bbqs:dandi_instance bbqs:draft_url bbqs:file_count bbqs:evaluates <http://schema.org/contentSize> bbqs:neurosift_url bbqs:award_numbers rdf:type ),
         ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:integer ;
+    sh:property [ sh:class prov:Agent ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path <http://schema.org/contentSize> ],
-        [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path bbqs:metadata ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 9 ;
-            sh:path bbqs:resourceType ],
-        [ sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 14 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:class <http://schema.org/Product> ;
             sh:nodeKind sh:IRI ;
             sh:order 3 ;
-            sh:path bbqs:neurosift_url ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 14 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path <http://schema.org/conditionsOfAccess> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path bbqs:dandi_instance ],
-        [ sh:class <http://schema.org/Product> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 4 ;
             sh:path <http://schema.org/measurementTechnique> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 14 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 15 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 11 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:class <http://schema.org/Product> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path <http://schema.org/measurementTechnique> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 13 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 9 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 15 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:class <http://schema.org/Taxon> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path <http://schema.org/about> ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 8 ;
-            sh:path bbqs:resourceType ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 17 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 12 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 22 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 7 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:class <http://schema.org/Thing> ;
-            sh:description "What the benchmark scores (model/algorithm/tool)." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path bbqs:evaluates ],
         [ sh:nodeKind sh:IRI ;
             sh:order 16 ;
             sh:path dcterms:source ],
         [ sh:nodeKind sh:IRI ;
             sh:order 23 ;
             sh:path dcterms:source ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 12 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path <http://schema.org/license> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 19 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 16 ;
-            sh:path bbqs:resourceType ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 14 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 13 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:class <http://schema.org/Product> ;
             sh:nodeKind sh:IRI ;
             sh:order 4 ;
-            sh:path <http://schema.org/identifier> ],
+            sh:path <http://schema.org/measurementTechnique> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 17 ;
+            sh:path <http://schema.org/parentOrganization> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 6 ;
             sh:path <http://schema.org/name> ],
+        [ sh:datatype xsd:integer ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path <http://schema.org/contentSize> ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:class <http://schema.org/Taxon> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 3 ;
+            sh:path <http://schema.org/about> ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 8 ;
+            sh:path bbqs:resourceType ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 15 ;
+            sh:path dcterms:source ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 9 ;
+            sh:path bbqs:resourceType ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 11 ;
+            sh:path bbqs:metadata ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 4 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 12 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 10 ;
+            sh:path bbqs:metadata ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path bbqs:draft_url ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 1 ;
             sh:path <http://schema.org/conditionsOfAccess> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 15 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 12 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 19 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 6 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 9 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:class <http://schema.org/Product> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path <http://schema.org/measurementTechnique> ],
+        [ sh:class <http://schema.org/Thing> ;
+            sh:description "What the benchmark scores (model/algorithm/tool)." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path bbqs:evaluates ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path <http://schema.org/license> ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 7 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:class <http://schema.org/Taxon> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path <http://schema.org/about> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 13 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:description "Award number(s) behind this resource: a dandiset's grants, a standard's funding award." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path bbqs:award_numbers ],
+        [ sh:class <http://schema.org/Taxon> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 10 ;
+            sh:path <http://schema.org/about> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 20 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path <http://schema.org/name> ],
         [ sh:class prov:Activity ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 21 ;
@@ -1634,104 +1657,91 @@ prov:Association a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 4 ;
             sh:path bbqs:file_count ],
-        [ sh:class <http://schema.org/Product> ;
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 3 ;
-            sh:path <http://schema.org/measurementTechnique> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 15 ;
-            sh:path dcterms:source ],
+            sh:order 8 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 12 ;
+            sh:path <http://schema.org/identifier> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/license> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 20 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path <http://schema.org/license> ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path bbqs:draft_url ],
-        [ sh:class <http://schema.org/Taxon> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 3 ;
-            sh:path <http://schema.org/about> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Award number(s) behind this resource: a dandiset's grants, a standard's funding award." ;
             sh:nodeKind sh:Literal ;
             sh:order 7 ;
-            sh:path bbqs:award_numbers ],
+            sh:path <http://schema.org/description> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 13 ;
-            sh:path <http://schema.org/name> ],
+            sh:order 8 ;
+            sh:path <http://schema.org/license> ],
         [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 11 ;
-            sh:path bbqs:metadata ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 12 ;
-            sh:path <http://schema.org/dateModified> ],
+            sh:order 9 ;
+            sh:path <http://schema.org/conditionsOfAccess> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 6 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:class <http://schema.org/Taxon> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path <http://schema.org/about> ],
+            sh:path bbqs:dandi_instance ],
         [ sh:datatype xsd:string ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 18 ;
             sh:path bbqs:metadata ],
-        [ sh:class prov:Activity ;
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 16 ;
+            sh:path bbqs:resourceType ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 14 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 1 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path <http://schema.org/conditionsOfAccess> ],
+            sh:order 22 ;
+            sh:path prov:wasAttributedTo ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 13 ;
-            sh:path <http://schema.org/dateModified> ],
+            sh:order 11 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 3 ;
+            sh:path bbqs:neurosift_url ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 15 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 10 ;
+            sh:path <http://schema.org/parentOrganization> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 5 ;
+            sh:order 2 ;
+            sh:path <http://schema.org/conditionsOfAccess> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 14 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path <http://schema.org/license> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 13 ;
             sh:path <http://schema.org/name> ] ;
     sh:targetClass <http://schema.org/Dataset> .
 
@@ -1745,9 +1755,157 @@ prov:Association a sh:NodeShape ;
         ( rdf:type ),
         ( rdf:type ),
         ( rdf:type ) ;
-    sh:property [ sh:nodeKind sh:IRI ;
-            sh:order 14 ;
-            sh:path dcterms:source ],
+    sh:property [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 9 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 11 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 4 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path <http://schema.org/addressCountry> ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 9 ;
+            sh:path bbqs:metadata ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 7 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 13 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 9 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path bbqs:metadata ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 3 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:class <http://schema.org/Person> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <http://schema.org/member> ],
+        [ sh:class <http://schema.org/GovernmentOrganization> ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1 ;
+            sh:path <http://schema.org/funder> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 12 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 12 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 12 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 10 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 11 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 7 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 4 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 7 ;
+            sh:path bbqs:resourceType ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path bbqs:metadata ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path <http://schema.org/alternateName> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 11 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:description "working_group_dashboard_defaults.widgets JSON." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path bbqs:dashboardWidgets ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 10 ;
+            sh:path <http://schema.org/dateCreated> ],
         [ sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 2 ;
@@ -1755,85 +1913,35 @@ prov:Association a sh:NodeShape ;
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path <http://schema.org/addressCountry> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
             sh:order 4 ;
-            sh:path <http://schema.org/description> ],
+            sh:path <http://schema.org/name> ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 10 ;
             sh:path <http://schema.org/dateModified> ],
         [ sh:nodeKind sh:IRI ;
-            sh:order 13 ;
+            sh:order 14 ;
             sh:path dcterms:source ],
-        [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path bbqs:metadata ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 6 ;
-            sh:path bbqs:resourceType ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 7 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:datatype xsd:string ;
-            sh:description "working_group_dashboard_defaults.widgets JSON." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path bbqs:dashboardWidgets ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 7 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 11 ;
-            sh:path prov:wasGeneratedBy ],
         [ sh:class <http://schema.org/ResearchOrganization> ;
             sh:description "resources.organization_id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 8 ;
             sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:dateTime ;
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path <http://schema.org/dateModified> ],
+            sh:nodeKind sh:IRI ;
+            sh:order 6 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 13 ;
+            sh:path dcterms:source ],
         [ sh:class <http://schema.org/Person> ;
             sh:nodeKind sh:IRI ;
             sh:order 0 ;
@@ -1841,119 +1949,21 @@ prov:Association a sh:NodeShape ;
         [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
             sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
             sh:maxCount 1 ;
-            sh:order 7 ;
+            sh:order 6 ;
             sh:path bbqs:resourceType ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 13 ;
+            sh:path dcterms:source ],
         [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
             sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
             sh:maxCount 1 ;
             sh:order 6 ;
-            sh:path bbqs:resourceType ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 11 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 12 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/alternateName> ],
-        [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path bbqs:metadata ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 13 ;
-            sh:path dcterms:source ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 13 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 11 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 12 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path bbqs:metadata ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 6 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 12 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:class <http://schema.org/GovernmentOrganization> ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 1 ;
-            sh:path <http://schema.org/funder> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:class <http://schema.org/Person> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <http://schema.org/member> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 3 ;
-            sh:path <http://schema.org/identifier> ] ;
+            sh:path bbqs:resourceType ] ;
     sh:targetClass <http://schema.org/Organization> .
 
 <http://schema.org/Product> a sh:NodeShape ;
@@ -1969,46 +1979,159 @@ prov:Association a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 14 ;
             sh:path <http://schema.org/url> ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 3 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 22 ;
-            sh:path dcterms:source ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path bbqs:metadata ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 20 ;
-            sh:path prov:wasGeneratedBy ],
         [ sh:datatype xsd:string ;
             sh:description "Relative cost tier (device_models.price_tier) — a bucket, not a currency amount." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 6 ;
             sh:path bbqs:price_tier ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 10 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 9 ;
+            sh:path bbqs:manual_urls ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:class skos:Concept ;
+            sh:description "device_models.device_class → DeviceCategory.key." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1 ;
+            sh:path <http://schema.org/category> ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 3 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:datatype xsd:float ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path bbqs:sampling_rate_hz ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:class <http://schema.org/Organization> ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path <http://schema.org/manufacturer> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 16 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 18 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 21 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path dcterms:source ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 4 ;
+            sh:path bbqs:resourceType ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 10 ;
+            sh:path bbqs:sdk_urls ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 15 ;
+            sh:path bbqs:resourceType ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 22 ;
+            sh:path dcterms:source ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path <http://schema.org/dateCreated> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 13 ;
             sh:path <http://schema.org/description> ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 6 ;
+            sh:path bbqs:metadata ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 12 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 4 ;
+            sh:path bbqs:output_signals ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path <http://schema.org/alternateName> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path <http://schema.org/model> ],
+        [ sh:datatype xsd:string ;
+            sh:description "Regulatory classification (e.g. an FDA device class), where applicable." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path bbqs:regulatory_class ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 20 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 9 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 19 ;
+            sh:path <http://schema.org/dateModified> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -2019,120 +2142,7 @@ prov:Association a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 17 ;
-            sh:path bbqs:metadata ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:class skos:Concept ;
-            sh:description "device_models.device_class → DeviceCategory.key." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 1 ;
-            sh:path <http://schema.org/category> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 9 ;
-            sh:path bbqs:manual_urls ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path bbqs:output_signals ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 4 ;
-            sh:path bbqs:resourceType ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 12 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Regulatory classification (e.g. an FDA device class), where applicable." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path bbqs:regulatory_class ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 21 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 15 ;
-            sh:path bbqs:resourceType ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 9 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 16 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:float ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path bbqs:sampling_rate_hz ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path <http://schema.org/model> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 19 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/alternateName> ],
-        [ sh:class <http://schema.org/Organization> ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path <http://schema.org/manufacturer> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path bbqs:sdk_urls ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 10 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path dcterms:source ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 18 ;
-            sh:path <http://schema.org/dateCreated> ] ;
+            sh:path bbqs:metadata ] ;
     sh:targetClass <http://schema.org/Product> .
 
 <http://schema.org/Taxon> a sh:NodeShape ;
@@ -2141,81 +2151,50 @@ prov:Association a sh:NodeShape ;
         true ;
     sh:ignoredProperties ( rdf:type ),
         ( rdf:type ) ;
-    sh:property [ sh:nodeKind sh:IRI ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:description "Linnaean family for the species (e.g. Muridae)." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 4 ;
+            sh:path bbqs:taxonomy_family ],
+        [ sh:nodeKind sh:IRI ;
             sh:order 18 ;
             sh:path dcterms:source ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path <http://schema.org/taxonRank> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 16 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path <http://schema.org/alternateName> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 7 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 14 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 11 ;
-            sh:path bbqs:resourceType ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Linnaean order for the species (e.g. Rodentia)." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path bbqs:taxonomy_order ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 15 ;
             sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 11 ;
+            sh:path bbqs:resourceType ],
         [ sh:class <http://schema.org/ResearchOrganization> ;
             sh:description "resources.organization_id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 12 ;
             sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Linnaean family for the species (e.g. Muridae)." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path bbqs:taxonomy_family ],
-        [ sh:datatype xsd:string ;
-            sh:description "Linnaean genus for the species (e.g. Mus)." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path bbqs:taxonomy_genus ],
-        [ sh:description "NCBITaxon IRI (align species to NCBI)." ;
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 1 ;
+            sh:order 10 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 7 ;
             sh:path <http://schema.org/identifier> ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 16 ;
+            sh:path prov:wasGeneratedBy ],
         [ sh:datatype xsd:string ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
@@ -2227,6 +2206,16 @@ prov:Association a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 9 ;
             sh:path <http://schema.org/description> ],
+        [ sh:description "NCBITaxon IRI (align species to NCBI)." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path <http://schema.org/alternateName> ],
         [ sh:class prov:Agent ;
             sh:maxCount 1 ;
             sh:nodeKind sh:BlankNodeOrIRI ;
@@ -2235,8 +2224,29 @@ prov:Association a sh:NodeShape ;
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/alternateName> ] ;
+            sh:order 2 ;
+            sh:path <http://schema.org/taxonRank> ],
+        [ sh:datatype xsd:string ;
+            sh:description "Linnaean genus for the species (e.g. Mus)." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path bbqs:taxonomy_genus ],
+        [ sh:datatype xsd:string ;
+            sh:description "Linnaean order for the species (e.g. Rodentia)." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path bbqs:taxonomy_order ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 6 ;
+            sh:path <http://schema.org/alternateName> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 14 ;
+            sh:path <http://schema.org/dateCreated> ] ;
     sh:targetClass <http://schema.org/Taxon> .
 
 skos:Concept a sh:NodeShape ;
@@ -2251,10 +2261,30 @@ skos:Concept a sh:NodeShape ;
         ( rdf:type ),
         ( rdf:type ),
         ( rdf:type ) ;
-    sh:property [ sh:class prov:Activity ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:description "device_categories.schema_org_type — the schema.org type this category maps to." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 4 ;
+            sh:path bbqs:schema_org_type ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 13 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 16 ;
+            sh:path dcterms:source ],
+        [ sh:class prov:Activity ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 14 ;
             sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:string ;
+            sh:description "device_categories.key." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path skos:notation ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -2263,19 +2293,54 @@ skos:Concept a sh:NodeShape ;
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path skos:prefLabel ],
-        [ sh:datatype xsd:dateTime ;
+            sh:order 6 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 10 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 13 ;
-            sh:path <http://schema.org/dateModified> ],
+            sh:order 1 ;
+            sh:path skos:prefLabel ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path bbqs:typical_use_cases ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path bbqs:is_verified ],
         [ sh:datatype xsd:string ;
             sh:description "human | agent | harvester | reporter …" ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 3 ;
             sh:path bbqs:agent_kind ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 12 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path skos:prefLabel ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path <http://schema.org/description> ],
         [ sh:datatype xsd:string ;
             sh:description "What this device category measures (behavior/neural/physio…)." ;
             sh:nodeKind sh:Literal ;
@@ -2286,88 +2351,33 @@ skos:Concept a sh:NodeShape ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 15 ;
             sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:datatype xsd:string ;
-            sh:description "device_categories.key." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path skos:notation ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 12 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 9 ;
-            sh:path bbqs:resourceType ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path bbqs:is_verified ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 16 ;
-            sh:path dcterms:source ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path skos:prefLabel ],
         [ sh:datatype xsd:integer ;
             sh:description "Source reliability grade." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 4 ;
             sh:path bbqs:grade ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path bbqs:typical_use_cases ],
-        [ sh:datatype xsd:string ;
-            sh:description "device_categories.schema_org_type — the schema.org type this category maps to." ;
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path bbqs:schema_org_type ],
+            sh:order 9 ;
+            sh:path bbqs:resourceType ],
         [ sh:description "The node IRI — minted from resources.id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 5 ;
             sh:path <http://schema.org/identifier> ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path <http://schema.org/url> ],
         [ sh:datatype xsd:string ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 11 ;
-            sh:path bbqs:metadata ] ;
+            sh:path bbqs:metadata ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 2 ;
+            sh:path <http://schema.org/description> ] ;
     sh:targetClass skos:Concept .
 
 <http://schema.org/Person> a sh:NodeShape ;
@@ -2377,197 +2387,124 @@ skos:Concept a sh:NodeShape ;
     sh:ignoredProperties ( rdf:type ),
         ( rdf:type ) ;
     sh:property [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 13 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:datatype xsd:string ;
             sh:nodeKind sh:Literal ;
             sh:order 6 ;
             sh:path bbqs:research_areas ],
-        [ sh:datatype xsd:string ;
-            sh:description "investigators.role — ONE free-text label; never a machine token (issue #283)." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path <http://schema.org/jobTitle> ],
-        [ sh:datatype xsd:string ;
-            sh:description "Google Scholar id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path bbqs:scholar_id ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 19 ;
-            sh:path <http://schema.org/dateCreated> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 4 ;
             sh:path <http://schema.org/affiliation> ],
-        [ sh:description "ORCID iD (orcid: prefix)." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 15 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:class <http://schema.org/ResearchOrganization> ;
-            sh:description "resources.organization_id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 17 ;
-            sh:path <http://schema.org/parentOrganization> ],
-        [ sh:class <http://schema.org/Organization> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 9 ;
-            sh:path bbqs:requested_groups ],
-        [ sh:datatype xsd:integer ;
-            sh:description "NIH RePORTER profile id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path bbqs:reporter_profile_id ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 21 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path bbqs:skills ],
-        [ sh:datatype xsd:string ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path <http://schema.org/email> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 20 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 23 ;
-            sh:path dcterms:source ],
-        [ sh:datatype xsd:string ;
-            sh:description "PII — restricted in the public API/graph export." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path <http://schema.org/email> ],
-        [ sh:class <http://schema.org/Organization> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path <http://schema.org/memberOf> ],
-        [ sh:class prov:Association ;
-            sh:description "ProjectRole edges this investigator holds, across all projects." ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 11 ;
-            sh:path bbqs:held_project_roles ],
-        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 16 ;
-            sh:path bbqs:resourceType ],
         [ sh:datatype xsd:string ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 18 ;
             sh:path bbqs:metadata ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 21 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:datatype xsd:integer ;
+            sh:description "NIH RePORTER profile id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 10 ;
+            sh:path bbqs:reporter_profile_id ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 16 ;
+            sh:path bbqs:resourceType ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 20 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path <http://schema.org/email> ],
+        [ sh:class <http://schema.org/Organization> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path <http://schema.org/memberOf> ],
+        [ sh:datatype xsd:string ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path bbqs:skills ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 22 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 23 ;
+            sh:path dcterms:source ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 12 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:description "ORCID iD (orcid: prefix)." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:class <http://schema.org/Organization> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 9 ;
+            sh:path bbqs:requested_groups ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 15 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:datatype xsd:string ;
+            sh:description "PII — restricted in the public API/graph export." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path <http://schema.org/email> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 14 ;
             sh:path <http://schema.org/description> ],
         [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 13 ;
-            sh:path <http://schema.org/name> ],
-        [ sh:description "The node IRI — minted from resources.id." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 12 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 22 ;
-            sh:path prov:wasAttributedTo ] ;
-    sh:targetClass <http://schema.org/Person> .
-
-<http://schema.org/ResearchOrganization> a sh:NodeShape ;
-    rdfs:comment "A university, institute, or lab participating in BBQS." ;
-    sh:closed true ;
-    sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
-            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
-            sh:maxCount 1 ;
-            sh:order 6 ;
-            sh:path bbqs:resourceType ],
-        [ sh:class <http://schema.org/Person> ;
-            sh:nodeKind sh:IRI ;
-            sh:order 1 ;
-            sh:path <http://schema.org/member> ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path <http://schema.org/description> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path <http://schema.org/dateModified> ],
-        [ sh:class prov:Activity ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 11 ;
-            sh:path prov:wasGeneratedBy ],
-        [ sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <http://schema.org/identifier> ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 9 ;
-            sh:path <http://schema.org/dateCreated> ],
-        [ sh:datatype xsd:string ;
-            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path bbqs:metadata ],
-        [ sh:class prov:Agent ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 12 ;
-            sh:path prov:wasAttributedTo ],
-        [ sh:datatype xsd:string ;
+            sh:description "Google Scholar id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 3 ;
-            sh:path <http://schema.org/name> ],
+            sh:path bbqs:scholar_id ],
         [ sh:class <http://schema.org/ResearchOrganization> ;
             sh:description "resources.organization_id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 7 ;
+            sh:order 17 ;
             sh:path <http://schema.org/parentOrganization> ],
-        [ sh:description "resources.external_url — canonical off-graph URL." ;
+        [ sh:datatype xsd:string ;
+            sh:description "investigators.role — ONE free-text label; never a machine token (issue #283)." ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
+            sh:nodeKind sh:Literal ;
             sh:order 5 ;
-            sh:path <http://schema.org/url> ],
-        [ sh:nodeKind sh:IRI ;
-            sh:order 13 ;
-            sh:path dcterms:source ],
-        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:path <http://schema.org/jobTitle> ],
+        [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path <http://schema.org/identifier> ] ;
-    sh:targetClass <http://schema.org/ResearchOrganization> .
+            sh:nodeKind sh:Literal ;
+            sh:order 19 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:class prov:Association ;
+            sh:description "ProjectRole edges this investigator holds, across all projects." ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 11 ;
+            sh:path bbqs:held_project_roles ] ;
+    sh:targetClass <http://schema.org/Person> .
 
 prov:Activity a sh:NodeShape ;
     rdfs:comment "Field-level provenance (field_provenance): one assertion that a given (entity_table, entity_column, entity_id) value was generated by an activity, attributed to an agent, from a graded source_class, with confidence/evidence. Reifies PROV onto individual cell writes." ;
@@ -2576,13 +2513,33 @@ prov:Activity a sh:NodeShape ;
     sh:property [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 8 ;
-            sh:path bbqs:prov_source_ref ],
+            sh:order 6 ;
+            sh:path prov:agent ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path bbqs:prov_value_text ],
+            sh:order 4 ;
+            sh:path prov:activity ],
+        [ sh:class skos:Concept ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 7 ;
+            sh:path prov:hadPrimarySource ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 13 ;
+            sh:path bbqs:prov_evidence ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 10 ;
+            sh:path bbqs:prov_authored_at ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path bbqs:prov_source_ref ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -2591,18 +2548,28 @@ prov:Activity a sh:NodeShape ;
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path bbqs:prov_agent_id ],
+            sh:order 0 ;
+            sh:path bbqs:prov_entity_table ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:order 12 ;
             sh:path bbqs:prov_recorded_by ],
-        [ sh:class skos:Concept ;
+        [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 7 ;
-            sh:path prov:hadPrimarySource ],
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path bbqs:prov_value_text ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 2 ;
+            sh:path bbqs:prov_entity_id ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path bbqs:prov_agent_id ],
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -2616,38 +2583,8 @@ prov:Activity a sh:NodeShape ;
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path bbqs:prov_entity_id ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 13 ;
-            sh:path bbqs:prov_evidence ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path bbqs:prov_entity_table ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
             sh:order 1 ;
-            sh:path bbqs:prov_entity_column ],
-        [ sh:datatype xsd:dateTime ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 10 ;
-            sh:path bbqs:prov_authored_at ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path prov:agent ],
-        [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 4 ;
-            sh:path prov:activity ] ;
+            sh:path bbqs:prov_entity_column ] ;
     sh:targetClass prov:Activity .
 
 prov:Agent a sh:NodeShape ;
@@ -2655,5 +2592,78 @@ prov:Agent a sh:NodeShape ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
     sh:targetClass prov:Agent .
+
+<http://schema.org/ResearchOrganization> a sh:NodeShape ;
+    rdfs:comment "A university, institute, or lab participating in BBQS." ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property [ sh:class <http://schema.org/ResearchOrganization> ;
+            sh:description "resources.organization_id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 7 ;
+            sh:path <http://schema.org/parentOrganization> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 9 ;
+            sh:path <http://schema.org/dateCreated> ],
+        [ sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 10 ;
+            sh:path <http://schema.org/dateModified> ],
+        [ sh:class prov:Agent ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 12 ;
+            sh:path prov:wasAttributedTo ],
+        [ sh:class prov:Activity ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 11 ;
+            sh:path prov:wasGeneratedBy ],
+        [ sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:class <http://schema.org/Person> ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1 ;
+            sh:path <http://schema.org/member> ],
+        [ sh:description "resources.external_url — canonical off-graph URL." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <http://schema.org/url> ],
+        [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
+            sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
+            sh:maxCount 1 ;
+            sh:order 6 ;
+            sh:path bbqs:resourceType ],
+        [ sh:description "The node IRI — minted from resources.id." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path <http://schema.org/identifier> ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 4 ;
+            sh:path <http://schema.org/description> ],
+        [ sh:datatype xsd:string ;
+            sh:description "resources.metadata JSON overflow — un-promoted fields." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 8 ;
+            sh:path bbqs:metadata ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 3 ;
+            sh:path <http://schema.org/name> ],
+        [ sh:nodeKind sh:IRI ;
+            sh:order 13 ;
+            sh:path dcterms:source ] ;
+    sh:targetClass <http://schema.org/ResearchOrganization> .
 
 
