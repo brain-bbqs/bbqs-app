@@ -86,7 +86,7 @@ const NameCell = ({ value, data }: { value: string; data: Resource }) => {
   return (
     <button
       onClick={handleClick}
-      className="text-primary hover:underline font-semibold text-sm cursor-pointer text-left"
+      className="text-primary hover:underline font-semibold text-sm cursor-pointer text-left whitespace-normal break-words"
     >
       {value}
     </button>
@@ -94,7 +94,11 @@ const NameCell = ({ value, data }: { value: string; data: Resource }) => {
 };
 
 const columnDefs: ColDef<Resource>[] = [
-  { field: "name", headerName: "Name", minWidth: 200, flex: 1.5, cellRenderer: NameCell },
+  {
+    field: "name", headerName: "Name", minWidth: 200, flex: 1.5, cellRenderer: NameCell,
+    wrapText: true, autoHeight: true,
+    cellStyle: { lineHeight: '1.4', paddingTop: '8px', paddingBottom: '8px', whiteSpace: 'normal', wordBreak: 'break-word' },
+  },
   {
     field: "algorithm", headerName: "Description", minWidth: 300, flex: 3,
     wrapText: true, autoHeight: true,
