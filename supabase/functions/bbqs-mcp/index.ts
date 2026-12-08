@@ -488,13 +488,20 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
   });
 
   T("group_audit", {
-    description: "[curator] Diff LIVE Google Group membership against the roster. action=audit writes nothing; action=repair adds the missing, never removes. 'In Google' minus 'Expected' is NOT drift (expected counts primary addresses only). Trust 'missing' and the unentitled list.",
-    parameters: obj({ action: { type: "string", enum: ["audit", "repair", "reconcile"],
-      description: "reconcile closes onboarding steps live state already satisfies (Slack, groups, roster, questionnaire, welcome); it also runs daily" } }),
-    handler: async (a: { action?: string }) =>
-      text(await callFunction(jwt, "group-audit", {
-        action: a.action === "repair" || a.action === "reconcile" ? a.action : "audit",
-      })),
+    description: "[curator] Diff LIVE Google Group membership against the roster. action=audit writes nothing; action=repair adds the missing, never removes. 'In Google' minus 'Expected' is NOT drift (expected counts primary addresses only). Trust 'missing' and the unentitled list. action=memberships (email or emails) lists every group each address is in; writes nothing. action=remove_groups removes ONE address (email) from the named groups — OUTWARD-FACING, confirm with the human first; it skips owners, managers and non-members. Check memberships first so the person's other address still covers each list.",
+    parameters: obj({
+      action: { type: "string", enum: ["audit", "repair", "reconcile", "memberships", "remove_groups"],
+        description: "reconcile closes onboarding steps live state already satisfies (Slack, groups, roster, questionnaire, welcome); it also runs daily" },
+      email: { type: "string", description: "memberships / remove_groups: the address" },
+      emails: { type: "array", items: { type: "string" }, description: "memberships: several addresses at once" },
+      groups: { type: "array", items: { type: "string" }, description: "remove_groups: group addresses, e.g. consortium@brain-bbqs.org" },
+    }),
+    handler: async (a: { action?: string; email?: string; emails?: unknown; groups?: unknown }) => {
+      const action = ["repair", "reconcile", "memberships", "remove_groups"].includes(a.action ?? "") ? a.action : "audit";
+      return text(await callFunction(jwt, "group-audit", {
+        action, email: a.email, emails: coerceArray(a.emails), groups: coerceArray(a.groups),
+      }));
+    },
   });
 
   T("send_welcome_email", {
