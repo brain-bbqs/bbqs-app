@@ -113,21 +113,32 @@ const BudgetRenderer = ({ value }: { value: number | null }) => {
 // "Funding resources" strip atop the grants page — funding-FINDER links (resources with
 // resource_type='funding'), distinct from the structured NIH FOA list below. Added by the
 // BBQS agent (resourceInsert) or curators. Hidden when empty.
+// Since the 2026-09-23 spine backfill every funding opportunity also has a 'funding' resources
+// row of its own (funding_opportunities.resource_id). Those are left out, or the strip repeats
+// the table below.
 function FundingResourcesStrip() {
   const [items, setItems] = useState<Array<{ id: string; name: string; external_url: string | null; description: string | null }>>([]);
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const { data } = await (supabase as unknown as {
-        from: (t: string) => {
-          select: (c: string) => { eq: (k: string, v: string) => { order: (c: string) => Promise<{ data: Array<{ id: string; name: string; external_url: string | null; description: string | null }> | null }> } };
-        };
-      })
-        .from("resources")
-        .select("id,name,external_url,description")
-        .eq("resource_type", "funding")
-        .order("name");
-      if (!cancelled) setItems(data ?? []);
+      const [{ data }, { data: opportunities }] = await Promise.all([
+        (supabase as unknown as {
+          from: (t: string) => {
+            select: (c: string) => { eq: (k: string, v: string) => { order: (c: string) => Promise<{ data: Array<{ id: string; name: string; external_url: string | null; description: string | null }> | null }> } };
+          };
+        })
+          .from("resources")
+          .select("id,name,external_url,description")
+          .eq("resource_type", "funding")
+          .order("name"),
+        (supabase as unknown as {
+          from: (t: string) => { select: (c: string) => Promise<{ data: Array<{ resource_id: string | null }> | null }> };
+        })
+          .from("funding_opportunities")
+          .select("resource_id"),
+      ]);
+      const opportunityRows = new Set((opportunities ?? []).map((o) => o.resource_id));
+      if (!cancelled) setItems((data ?? []).filter((r) => !opportunityRows.has(r.id)));
     })();
     return () => { cancelled = true; };
   }, []);

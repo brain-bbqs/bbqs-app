@@ -167,7 +167,7 @@ async function addMember(email: string, group: string, token: string): Promise<A
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
-    const { action, group: bodyGroup, email: bodyEmail, groups: bodyGroups } = await req.json().catch(() => ({}));
+    const { action, group: bodyGroup, email: bodyEmail, emails: bodyEmails, groups: bodyGroups } = await req.json().catch(() => ({}));
     // The service role (the daily cron) may only read and reconcile; every change to Google
     // membership still needs a signed-in admin or curator.
     if (await isServiceRole(bearerOf(req))) {
@@ -186,6 +186,34 @@ Deno.serve(async (req) => {
       if (!(roles || []).some((r: { role: string }) => r.role === "admin" || r.role === "curator")) {
         return json({ ok: false, error: "Admin or curator only" }, 403);
       }
+    }
+
+    // Every group in the domain each address belongs to, read live. Lets a caller see where an
+    // alias sits before removing it, since the audit only reports drift against primaries.
+    if (action === "memberships") {
+      const emails = [...(Array.isArray(bodyEmails) ? bodyEmails : []), bodyEmail]
+        .map((e: unknown) => String(e ?? "").toLowerCase().trim())
+        .filter((e: string, i: number, all: string[]) => e && all.indexOf(e) === i);
+      if (!emails.length) return json({ ok: false, error: "Provide email or emails[]" }, 400);
+      const tok = await getAccessToken();
+      const memberships: Record<string, string[]> = {};
+      for (const em of emails) {
+        const groups: string[] = [];
+        let pageToken: string | undefined;
+        do {
+          const u = new URL("https://admin.googleapis.com/admin/directory/v1/groups");
+          u.searchParams.set("userKey", em);
+          u.searchParams.set("maxResults", "200");
+          if (pageToken) u.searchParams.set("pageToken", pageToken);
+          const res = await fetch(u, { headers: { Authorization: `Bearer ${tok}` } });
+          if (!res.ok) throw new Error(`groups for ${em}: ${res.status} ${(await res.text()).slice(0, 160)}`);
+          const j = await res.json();
+          for (const g of j.groups ?? []) if (g.email) groups.push(String(g.email).toLowerCase());
+          pageToken = j.nextPageToken;
+        } while (pageToken);
+        memberships[em] = groups.sort();
+      }
+      return json({ ok: true, memberships });
     }
 
     // OFFBOARD REMOVAL: remove ONE named member from an explicit list of groups, as computed by
