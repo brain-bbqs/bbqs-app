@@ -1,11 +1,13 @@
-import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import test from "node:test";
-
+// Guard: every surface that offers, filters or syncs working groups names every working group the
+// database defines.
+//
 // The working-group list is spelled out in the DB and again in each surface that offers, filters or
 // syncs working groups. Adding WG-Cross-Species touched a dozen of them; any one missed silently
 // hides the new group there (no picker option, no Google-Group sync, no filter chip). This checks
 // every such surface against the DB's single definition, public.working_group_tokens().
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
 
 const root = new URL("../../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");

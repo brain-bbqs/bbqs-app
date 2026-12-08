@@ -1,12 +1,14 @@
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import test from "node:test";
-
+// Guard: a working group chosen on the onboarding form puts the person in that group's Google
+// Group, and in no other.
+//
 // sync-member-groups decides which wg-*@ Google Group a person joins from a working-group string.
 // Onboarding-form option texts describe each group in words that belong to OTHER groups: the
 // Standards option promotes "ethically aligned ... data standards", so a substring check for
 // "ethic" that runs before "standard" puts every Standards member in wg-elsi@. The bbqs-agent
 // importer has exactly that bug. This runs the deployed function against the form's real texts.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
 
 const src = readFileSync(new URL("../../supabase/functions/sync-member-groups/index.ts", import.meta.url), "utf8");
 const m = src.match(/function normaliseWG\(raw: string\): string \| null \{([\s\S]*?)\n\}/);

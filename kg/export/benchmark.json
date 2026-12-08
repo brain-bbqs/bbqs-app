@@ -1,0 +1,892 @@
+{
+ "server": "2.0.0",
+ "nodes": 654,
+ "links": 1073,
+ "snapshot": {
+  "source": "kg/export/bbqs.ttl (the committed export)",
+  "dated": "2026-12-08",
+  "sha256": "c180ffe92a3755cc3e4da0cccffff30a9ad0700ecc5b0479d605d6c48317815e"
+ },
+ "questions": {
+  "asked": 42,
+  "adopted": 42,
+  "answered": 34,
+  "answered_adopted": 34,
+  "need_the_full_export": 3,
+  "none_in_this_export": 5,
+  "not_modelled": 0,
+  "could_not_be_asked": 0,
+  "sparql_agree": 34,
+  "tools_agree": 34,
+  "silent_agree": 8,
+  "all_agree": true,
+  "questions": [
+   {
+    "id": "CQ01",
+    "set": "adopted",
+    "question": "Which projects are in the consortium, with grant number and mechanism?",
+    "area": "projects",
+    "status": "answered",
+    "rows": 33,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the projects; read each one's properties",
+    "tool_calls": 34,
+    "sparql_ms": 464.1,
+    "tools_ms": 56.6
+   },
+   {
+    "id": "CQ02",
+    "set": "adopted",
+    "question": "What is the total award amount per mechanism?",
+    "area": "projects",
+    "status": "answered",
+    "rows": 5,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the projects; add up their awards by mechanism",
+    "tool_calls": 34,
+    "sparql_ms": 13.3,
+    "tools_ms": 54.9
+   },
+   {
+    "id": "CQ03",
+    "set": "adopted",
+    "question": "Which institution hosts each project?",
+    "area": "projects",
+    "status": "answered",
+    "rows": 3,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, the organization one link away",
+    "tool_calls": 40,
+    "sparql_ms": 6.1,
+    "tools_ms": 261.3
+   },
+   {
+    "id": "CQ04",
+    "set": "adopted",
+    "question": "Who holds a role on R34DA059723, and what role?",
+    "area": "people",
+    "status": "answered",
+    "rows": 2,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "find the project by grant number; its people, with the role on each link",
+    "tool_calls": 4,
+    "sparql_ms": 9.5,
+    "tools_ms": 6.5
+   },
+   {
+    "id": "CQ05",
+    "set": "adopted",
+    "question": "Which investigators hold roles on more than one project?",
+    "area": "people",
+    "status": "answered",
+    "rows": 7,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, its people; count the projects per person",
+    "tool_calls": 41,
+    "sparql_ms": 30.5,
+    "tools_ms": 193.8
+   },
+   {
+    "id": "CQ06",
+    "set": "adopted",
+    "question": "Which organization is each investigator affiliated with?",
+    "area": "people",
+    "status": "answered",
+    "rows": 165,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each organization, the people one link away",
+    "tool_calls": 254,
+    "sparql_ms": 170.5,
+    "tools_ms": 507.3
+   },
+   {
+    "id": "CQ07",
+    "set": "adopted",
+    "question": "Which investigators have an ORCID?",
+    "area": "people",
+    "status": "answered",
+    "rows": 112,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the investigators; read each one's ORCID",
+    "tool_calls": 249,
+    "sparql_ms": 15.3,
+    "tools_ms": 336.0
+   },
+   {
+    "id": "CQ08",
+    "set": "adopted",
+    "question": "Who are the members of WG-Devices?",
+    "area": "working_groups",
+    "status": "answered",
+    "rows": 66,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "find the working group by name; from it, the people one link away",
+    "tool_calls": 71,
+    "sparql_ms": 8.4,
+    "tools_ms": 110.1
+   },
+   {
+    "id": "CQ09",
+    "set": "adopted",
+    "question": "Which projects study the house mouse?",
+    "area": "species",
+    "status": "answered",
+    "rows": 7,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "find the species by its common name; from it, the projects one link away",
+    "tool_calls": 10,
+    "sparql_ms": 6.1,
+    "tools_ms": 21.1
+   },
+   {
+    "id": "CQ10",
+    "set": "adopted",
+    "question": "Which projects study mammals?",
+    "area": "species",
+    "status": "answered",
+    "rows": 25,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "find the mammal species; from each, its projects",
+    "tool_calls": 42,
+    "sparql_ms": 7.1,
+    "tools_ms": 108.1
+   },
+   {
+    "id": "CQ11",
+    "set": "adopted",
+    "question": "Which projects name no resolvable species, and is that by design?",
+    "area": "species",
+    "status": "answered",
+    "rows": 4,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the projects; keep those with no species named",
+    "tool_calls": 34,
+    "sparql_ms": 15.6,
+    "tools_ms": 49.6
+   },
+   {
+    "id": "CQ12",
+    "set": "adopted",
+    "question": "Which publications came out of which project?",
+    "area": "products",
+    "status": "answered",
+    "rows": 89,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, the publications one link away",
+    "tool_calls": 143,
+    "sparql_ms": 41.0,
+    "tools_ms": 332.7
+   },
+   {
+    "id": "CQ13",
+    "set": "adopted",
+    "question": "Which datasets were produced under which project?",
+    "area": "products",
+    "status": "answered",
+    "rows": 5,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, the datasets one link away",
+    "tool_calls": 39,
+    "sparql_ms": 17.2,
+    "tools_ms": 57.2
+   },
+   {
+    "id": "CQ14",
+    "set": "adopted",
+    "question": "Which device categories does each project use?",
+    "area": "products",
+    "status": "answered",
+    "rows": 127,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, the device categories one link away",
+    "tool_calls": 71,
+    "sparql_ms": 13.0,
+    "tools_ms": 235.4
+   },
+   {
+    "id": "CQ15",
+    "set": "adopted",
+    "question": "Which devices does each manufacturer make, by category?",
+    "area": "products",
+    "status": "answered",
+    "rows": 35,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each device, its maker and its category",
+    "tool_calls": 103,
+    "sparql_ms": 11.6,
+    "tools_ms": 198.5
+   },
+   {
+    "id": "CQ16",
+    "set": "adopted",
+    "question": "Which software tools does the consortium provide, with their repositories?",
+    "area": "products",
+    "status": "answered",
+    "rows": 18,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the software tools; read each one's repository",
+    "tool_calls": 24,
+    "sparql_ms": 5.8,
+    "tools_ms": 33.1
+   },
+   {
+    "id": "CQ17",
+    "set": "adopted",
+    "question": "Which funding opportunities are still open (expiration after 2026-09-29)?",
+    "area": "announcements",
+    "status": "answered",
+    "rows": 10,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the funding calls; keep those still open",
+    "tool_calls": 14,
+    "sparql_ms": 8.7,
+    "tools_ms": 20.2
+   },
+   {
+    "id": "CQ18",
+    "set": "adopted",
+    "question": "Which jobs are posted, and by which institution?",
+    "area": "announcements",
+    "status": "answered",
+    "rows": 6,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the jobs; from each, its organization's name, or the institution it names if it has none",
+    "tool_calls": 11,
+    "sparql_ms": 8.3,
+    "tools_ms": 14.1
+   },
+   {
+    "id": "CQ19",
+    "set": "adopted",
+    "question": "Where did R34DA059723's title come from (source class and grade)?",
+    "area": "provenance",
+    "status": "needs the full export",
+    "rows": 0,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the provenance records; keep the project's title; read the source's grade",
+    "tool_calls": 3,
+    "sparql_ms": 67.5,
+    "tools_ms": 5.4
+   },
+   {
+    "id": "CQ20",
+    "set": "adopted",
+    "question": "Which investigators are on more than one project, and which projects?",
+    "area": "people",
+    "status": "answered",
+    "rows": 7,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, its people; keep those on more than one",
+    "tool_calls": 41,
+    "sparql_ms": 32.2,
+    "tools_ms": 65.9
+   },
+   {
+    "id": "CQ21",
+    "set": "adopted",
+    "question": "Which investigators have no ORCID recorded?",
+    "area": "people",
+    "status": "answered",
+    "rows": 134,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the investigators; keep those with no ORCID",
+    "tool_calls": 249,
+    "sparql_ms": 35.3,
+    "tools_ms": 334.1
+   },
+   {
+    "id": "CQ22",
+    "set": "adopted",
+    "question": "Which organization is each investigator tied to, directly or through a project?",
+    "area": "people",
+    "status": "answered",
+    "rows": 168,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each person, their organization, and their projects' organizations",
+    "tool_calls": 325,
+    "sparql_ms": 438.0,
+    "tools_ms": 415.7
+   },
+   {
+    "id": "CQ23",
+    "set": "adopted",
+    "question": "Who is in each working group, and on which projects are they?",
+    "area": "working_groups",
+    "status": "answered",
+    "rows": 273,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each working group, its members; from each member, their projects",
+    "tool_calls": 184,
+    "sparql_ms": 54.4,
+    "tools_ms": 239.4
+   },
+   {
+    "id": "CQ24",
+    "set": "adopted",
+    "question": "Which investigators hold more than one kind of role?",
+    "area": "people",
+    "status": "none in this export",
+    "rows": 0,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, its people and the role on each link",
+    "tool_calls": 34,
+    "sparql_ms": 31.2,
+    "tools_ms": 62.5
+   },
+   {
+    "id": "CQ25",
+    "set": "adopted",
+    "question": "Which projects study the house mouse, whichever of its names is used?",
+    "area": "species",
+    "status": "answered",
+    "rows": 14,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "find the species by any of its names; from it, its projects",
+    "tool_calls": 22,
+    "sparql_ms": 12.9,
+    "tools_ms": 29.0
+   },
+   {
+    "id": "CQ26",
+    "set": "adopted",
+    "question": "How many projects study each species?",
+    "area": "species",
+    "status": "answered",
+    "rows": 13,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, its species; count the projects per species",
+    "tool_calls": 47,
+    "sparql_ms": 11.0,
+    "tools_ms": 63.9
+   },
+   {
+    "id": "CQ27",
+    "set": "adopted",
+    "question": "Which projects name a species in free text that is not resolved to a species node?",
+    "area": "species",
+    "status": "none in this export",
+    "rows": 0,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the projects' species claims that no species node matches",
+    "tool_calls": 34,
+    "sparql_ms": 7.4,
+    "tools_ms": 46.1
+   },
+   {
+    "id": "CQ28",
+    "set": "adopted",
+    "question": "How many publications, datasets, tools and models did each project produce?",
+    "area": "products",
+    "status": "answered",
+    "rows": 33,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, count what it produced, by type",
+    "tool_calls": 34,
+    "sparql_ms": 195.7,
+    "tools_ms": 47.2
+   },
+   {
+    "id": "CQ29",
+    "set": "adopted",
+    "question": "How many publications came out of each investigator's projects, and which projects?",
+    "area": "products",
+    "status": "answered",
+    "rows": 84,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, its people and its publications",
+    "tool_calls": 118,
+    "sparql_ms": 425.3,
+    "tools_ms": 164.2
+   },
+   {
+    "id": "CQ30",
+    "set": "adopted",
+    "question": "Which produced datasets have no provenance recorded?",
+    "area": "provenance",
+    "status": "needs the full export",
+    "rows": 0,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the datasets; keep the produced ones no provenance record names",
+    "tool_calls": 23,
+    "sparql_ms": 10.6,
+    "tools_ms": 29.8
+   },
+   {
+    "id": "CQ31",
+    "set": "adopted",
+    "question": "Which benchmarks is each ML model evaluated by, and which project produced it?",
+    "area": "products",
+    "status": "none in this export",
+    "rows": 0,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each model, its benchmarks and the project that produced it",
+    "tool_calls": 4,
+    "sparql_ms": 8.2,
+    "tools_ms": 5.6
+   },
+   {
+    "id": "CQ32",
+    "set": "adopted",
+    "question": "How many members does each organization have?",
+    "area": "organizations",
+    "status": "answered",
+    "rows": 59,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each organization, count the members one link away",
+    "tool_calls": 60,
+    "sparql_ms": 24.7,
+    "tools_ms": 78.2
+   },
+   {
+    "id": "CQ33",
+    "set": "adopted",
+    "question": "Which organizations have no members recorded?",
+    "area": "organizations",
+    "status": "answered",
+    "rows": 17,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the organizations; keep those with no member",
+    "tool_calls": 60,
+    "sparql_ms": 14.7,
+    "tools_ms": 77.9
+   },
+   {
+    "id": "CQ34",
+    "set": "adopted",
+    "question": "Which organizations have investigators on more than one project?",
+    "area": "organizations",
+    "status": "answered",
+    "rows": 10,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each organization, its members; from each member, their projects",
+    "tool_calls": 212,
+    "sparql_ms": 23.5,
+    "tools_ms": 270.3
+   },
+   {
+    "id": "CQ35",
+    "set": "adopted",
+    "question": "Which jobs does each institution advertise?",
+    "area": "announcements",
+    "status": "answered",
+    "rows": 4,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the jobs; group them by organization, or by the institution named",
+    "tool_calls": 11,
+    "sparql_ms": 15.3,
+    "tools_ms": 14.4
+   },
+   {
+    "id": "CQ36",
+    "set": "adopted",
+    "question": "Which kinds of role are being advertised?",
+    "area": "announcements",
+    "status": "none in this export",
+    "rows": 0,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the jobs; count them by kind",
+    "tool_calls": 7,
+    "sparql_ms": 7.9,
+    "tools_ms": 9.3
+   },
+   {
+    "id": "CQ37",
+    "set": "adopted",
+    "question": "Who posted each job?",
+    "area": "announcements",
+    "status": "answered",
+    "rows": 2,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the jobs; from each, the person who posted it",
+    "tool_calls": 9,
+    "sparql_ms": 5.1,
+    "tools_ms": 11.9
+   },
+   {
+    "id": "CQ38",
+    "set": "adopted",
+    "question": "Which projects have no outputs recorded?",
+    "area": "diagnostics",
+    "status": "answered",
+    "rows": 12,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the projects; keep those that produced nothing",
+    "tool_calls": 34,
+    "sparql_ms": 10.7,
+    "tools_ms": 49.9
+   },
+   {
+    "id": "CQ39",
+    "set": "adopted",
+    "question": "Which funding opportunities expire between 2026-10-14 and 2027-04-14?",
+    "area": "announcements",
+    "status": "answered",
+    "rows": 4,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the funding calls; keep those expiring in the window",
+    "tool_calls": 14,
+    "sparql_ms": 14.0,
+    "tools_ms": 18.7
+   },
+   {
+    "id": "CQ40",
+    "set": "adopted",
+    "question": "How many values come from a source graded below 3, by source and table?",
+    "area": "provenance",
+    "status": "needs the full export",
+    "rows": 0,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "list the provenance records; read each source's grade",
+    "tool_calls": 1,
+    "sparql_ms": 11.5,
+    "tools_ms": 1.5
+   },
+   {
+    "id": "CQ41",
+    "set": "adopted",
+    "question": "Which datasets did each grant fund, and who are its PIs?",
+    "area": "products",
+    "status": "answered",
+    "rows": 7,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each project, the datasets it funded and its PIs",
+    "tool_calls": 117,
+    "sparql_ms": 16.7,
+    "tools_ms": 155.0
+   },
+   {
+    "id": "CQ42",
+    "set": "adopted",
+    "question": "Which working groups have no member with a role on any project?",
+    "area": "diagnostics",
+    "status": "none in this export",
+    "rows": 0,
+    "sparql_agrees": true,
+    "tools_agree": true,
+    "how": "from each working group, its members; see whether any has a project",
+    "tool_calls": 12,
+    "sparql_ms": 14.3,
+    "tools_ms": 15.8
+   }
+  ]
+ },
+ "speed": {
+  "tools": {
+   "find_related": {
+    "calls": 121,
+    "median_ms": 9.0,
+    "p95_ms": 10.6,
+    "median_bytes": 15936,
+    "largest_bytes": 19221
+   },
+   "find_related, one type": {
+    "calls": 121,
+    "median_ms": 6.2,
+    "p95_ms": 6.9,
+    "median_bytes": 1329,
+    "largest_bytes": 2194
+   },
+   "find_paths": {
+    "calls": 75,
+    "median_ms": 4.9,
+    "p95_ms": 11.7,
+    "median_bytes": 2770,
+    "largest_bytes": 4067
+   },
+   "get_neighbors, two links": {
+    "calls": 121,
+    "median_ms": 1.4,
+    "p95_ms": 2.0,
+    "median_bytes": 2494,
+    "largest_bytes": 10247
+   },
+   "get_node": {
+    "calls": 121,
+    "median_ms": 1.3,
+    "p95_ms": 1.8,
+    "median_bytes": 750,
+    "largest_bytes": 7734
+   },
+   "search_nodes": {
+    "calls": 121,
+    "median_ms": 1.4,
+    "p95_ms": 6.0,
+    "median_bytes": 292,
+    "largest_bytes": 2922
+   },
+   "sparql_query": {
+    "calls": 42,
+    "median_ms": 11.5,
+    "p95_ms": 195.2,
+    "median_bytes": 623,
+    "largest_bytes": 10325
+   }
+  },
+  "ready_seconds": 1.96,
+  "machine": "Linux x86_64, Python 3.10.20"
+ },
+ "ranking": {
+  "cases": 1868,
+  "in_first_ten": {
+   "find_related": 69.1,
+   "find_related, up to 8 links": 69.9,
+   "get_neighbors": 53.5,
+   "get_neighbors, through hubs": 56.0
+  },
+  "rules": {
+   "nearest first, then strongest": {
+    "what": "find_related's order: fewest links away first, then the strength the first wave of spreading activation brings (each node on the way dividing among its neighbors)",
+    "from": "this server",
+    "in_first_ten": 69.9,
+    "give_or_take": 2.2,
+    "mean_reciprocal_rank": 0.563
+   },
+   "nearest first": {
+    "what": "get_neighbors' order: fewest links away first, and nothing to tell equals apart",
+    "from": "breadth-first search",
+    "in_first_ten": 52.1,
+    "give_or_take": 1.9,
+    "mean_reciprocal_rank": 0.333,
+    "find_related_ahead_by": {
+     "points": 17.8,
+     "give_or_take": 1.7
+    }
+   },
+   "resource allocation": {
+    "what": "the neighbors the two share, each counting 1 over its number of neighbors",
+    "from": "Zhou, Lü & Zhang 2009",
+    "in_first_ten": 1.6,
+    "give_or_take": 0.8,
+    "mean_reciprocal_rank": 0.014,
+    "find_related_ahead_by": {
+     "points": 68.3,
+     "give_or_take": 2.3
+    }
+   },
+   "Adamic-Adar": {
+    "what": "the neighbors the two share, each counting 1 over the logarithm of its number of neighbors",
+    "from": "Adamic & Adar 2003",
+    "in_first_ten": 1.6,
+    "give_or_take": 0.8,
+    "mean_reciprocal_rank": 0.014,
+    "find_related_ahead_by": {
+     "points": 68.3,
+     "give_or_take": 2.3
+    }
+   },
+   "common neighbors": {
+    "what": "how many neighbors the two share",
+    "from": "Newman 2001",
+    "in_first_ten": 1.6,
+    "give_or_take": 0.8,
+    "mean_reciprocal_rank": 0.014,
+    "find_related_ahead_by": {
+     "points": 68.3,
+     "give_or_take": 2.3
+    }
+   },
+   "Jaccard": {
+    "what": "the neighbors the two share, as a part of all the neighbors either has",
+    "from": "Jaccard 1901",
+    "in_first_ten": 1.6,
+    "give_or_take": 0.8,
+    "mean_reciprocal_rank": 0.014,
+    "find_related_ahead_by": {
+     "points": 68.3,
+     "give_or_take": 2.3
+    }
+   },
+   "three-link paths (L3)": {
+    "what": "the routes of three links between the two, each counting 1 over the square root of its two middle nodes' numbers of neighbors, multiplied",
+    "from": "Kovács et al. 2019",
+    "in_first_ten": 67.5,
+    "give_or_take": 2.3,
+    "mean_reciprocal_rank": 0.553,
+    "find_related_ahead_by": {
+     "points": 2.4,
+     "give_or_take": 0.9
+    }
+   },
+   "Katz": {
+    "what": "every walk between the two, a walk of n links counting 0.005 to the power n (walks of up to 8 links)",
+    "from": "Katz 1953",
+    "in_first_ten": 62.9,
+    "give_or_take": 2.2,
+    "mean_reciprocal_rank": 0.501,
+    "find_related_ahead_by": {
+     "points": 7.0,
+     "give_or_take": 1.3
+    }
+   },
+   "random walk with restart": {
+    "what": "where a walker from the start is found in the long run, when at every step it goes back to the start with chance 0.15",
+    "from": "Tong, Faloutsos & Pan 2006",
+    "in_first_ten": 68.9,
+    "give_or_take": 2.2,
+    "mean_reciprocal_rank": 0.545,
+    "find_related_ahead_by": {
+     "points": 1.0,
+     "give_or_take": 0.6
+    }
+   },
+   "most linked first": {
+    "what": "the candidates with the most links first, whatever the start (preferential attachment)",
+    "from": "Barabási & Albert 1999",
+    "in_first_ten": 46.9,
+    "give_or_take": 2.1,
+    "mean_reciprocal_rank": 0.302,
+    "find_related_ahead_by": {
+     "points": 23.0,
+     "give_or_take": 2.4
+    }
+   },
+   "any order": {
+    "what": "no rule at all: the candidates in any order",
+    "from": "chance",
+    "in_first_ten": 37.1,
+    "give_or_take": 1.2,
+    "mean_reciprocal_rank": 0.186,
+    "find_related_ahead_by": {
+     "points": 32.8,
+     "give_or_take": 2.4
+    }
+   }
+  },
+  "by_distance": [
+   {
+    "hidden_end": "2 links away",
+    "cases": 30,
+    "in_first_ten": {
+     "nearest first, then strongest": 100.0,
+     "nearest first": 100.0,
+     "resource allocation": 100.0,
+     "Adamic-Adar": 100.0,
+     "common neighbors": 100.0,
+     "Jaccard": 100.0,
+     "three-link paths (L3)": 63.3,
+     "Katz": 100.0,
+     "random walk with restart": 100.0,
+     "most linked first": 16.4,
+     "any order": 23.3
+    }
+   },
+   {
+    "hidden_end": "3 links away",
+    "cases": 1492,
+    "in_first_ten": {
+     "nearest first, then strongest": 84.3,
+     "nearest first": 62.1,
+     "resource allocation": 0.0,
+     "Adamic-Adar": 0.0,
+     "common neighbors": 0.0,
+     "Jaccard": 0.0,
+     "three-link paths (L3)": 83.2,
+     "Katz": 75.6,
+     "random walk with restart": 83.1,
+     "most linked first": 54.4,
+     "any order": 39.5
+    }
+   },
+   {
+    "hidden_end": "4 links away",
+    "cases": 4,
+    "in_first_ten": {
+     "nearest first, then strongest": 76.1,
+     "nearest first": 59.5,
+     "resource allocation": 0.0,
+     "Adamic-Adar": 0.0,
+     "common neighbors": 0.0,
+     "Jaccard": 0.0,
+     "three-link paths (L3)": 0.0,
+     "Katz": 75.0,
+     "random walk with restart": 75.0,
+     "most linked first": 50.0,
+     "any order": 55.3
+    }
+   },
+   {
+    "hidden_end": "5 or more links away",
+    "cases": 42,
+    "in_first_ten": {
+     "nearest first, then strongest": 36.0,
+     "nearest first": 32.8,
+     "resource allocation": 0.0,
+     "Adamic-Adar": 0.0,
+     "common neighbors": 0.0,
+     "Jaccard": 0.0,
+     "three-link paths (L3)": 0.0,
+     "Katz": 31.0,
+     "random walk with restart": 31.0,
+     "most linked first": 33.0,
+     "any order": 30.8
+    }
+   },
+   {
+    "hidden_end": "no route to it",
+    "cases": 300,
+    "in_first_ten": {
+     "nearest first, then strongest": 0.0,
+     "nearest first": 0.0,
+     "resource allocation": 0.0,
+     "Adamic-Adar": 0.0,
+     "common neighbors": 0.0,
+     "Jaccard": 0.0,
+     "three-link paths (L3)": 0.0,
+     "Katz": 0.0,
+     "random walk with restart": 0.0,
+     "most linked first": 14.7,
+     "any order": 27.0
+    }
+   }
+  ],
+  "two_links_out": {
+   "cases": 30,
+   "placed_as_resource_allocation_places_it": 30
+  },
+  "starts_checked_against_the_slow_version": 604,
+  "starts_exactly_equal": 604,
+  "lists_of_people": 529,
+  "lists_of_people_cut_among_equals": 365
+ }
+}

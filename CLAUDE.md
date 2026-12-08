@@ -59,6 +59,8 @@ There is deliberately no second `specs/` tree: one spec home, two implementation
 - **Prefer a mechanical guard over vigilance.** `npm run test:guards` — zero-dependency Node tests
   that encode cross-layer invariants. Every breakage this session landed where no machine was
   checking. Add a guard when you fix a class; prove it RED first.
+  A guard opens with `// Guard: <what it guards>` and says why under that line (`guard-headers`
+  enforces it): the Graph Inspector's Guards tab is built from those headers (`kg/guards.py`).
 
 ## Lovable is being decommissioned (week of 2026-09-01)
 

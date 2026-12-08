@@ -153,6 +153,11 @@ SELECT b.id, b.name, b.email, b.role, b.working_groups, b.created_at, b.checklis
   b.reminder_count
 FROM base b JOIN steps s ON s.id = b.id;
 
+-- No client writes through a view (tests/guards/view-write-privileges). 20261117174500 took the write
+-- privileges from every view that existed and CREATE OR REPLACE keeps a view's grants, so on a
+-- database where that migration has run this changes nothing. Who reads the view is left as it is.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON TABLE public.onboarding_pipeline FROM anon, authenticated;
+
 COMMENT ON VIEW public.onboarding_pipeline IS
   'Everyone whose onboarding is open: began (pre_check done), not completed, not offboarded. days_since_created and is_stuck measure from onboarding_checklist->>started_at, falling back to investigators.created_at. A checklist entry counts as a step only when its VALUE is a status. security_invoker: investigators RLS gates visibility.';
 

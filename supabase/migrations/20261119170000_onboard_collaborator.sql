@@ -196,6 +196,14 @@ BEGIN
 END;
 $$;
 
+-- Who may run the two (tests/guards/function-execute-grants): the tiers 20261118120000 gives them,
+-- signed-in users and the service role. CREATE OR REPLACE keeps the grants a function holds, so on a
+-- database where that migration has run these four statements change nothing.
+REVOKE ALL ON FUNCTION public.role_label_from_token(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.role_label_from_token(text) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.onboard_member(text, text, text, text[], text, text, uuid, text[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.onboard_member(text, text, text, text[], text, text, uuid, text[]) TO authenticated, service_role;
+
 SELECT public.role_label_from_token('collaborator') AS label,
        position('''collaborator''' IN (SELECT prosrc FROM pg_proc
          WHERE oid = 'public.onboard_member(text, text, text, text[], text, text, uuid, text[])'::regprocedure)) > 0 AS onboard_keeps_token;

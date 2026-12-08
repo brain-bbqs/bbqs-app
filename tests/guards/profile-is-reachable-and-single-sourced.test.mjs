@@ -1,3 +1,6 @@
+// Guard: a project's title opens one popup, not two; the project card's profile tab holds the
+// questionnaire itself, not a link to it; and one module writes the questionnaire.
+//
 // Guards for two UI regressions the user photographed, both of which a build and a typecheck pass
 // happily. Neither is expressible as a runtime test here: this repo has no component-test setup
 // (node guards + playwright only), and the affected surfaces need a signed-in consortium member.
