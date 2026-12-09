@@ -57,7 +57,6 @@ const ITEMS = `query($org:String!,$num:Int!,$after:String){organization(login:$o
       repository{ nameWithOwner }
       labels(first:20){ nodes{ name } }
       parent{ number repository{ nameWithOwner } }
-      subIssuesSummary{ total completed percentCompleted }
       issueFieldValues(first:10){ nodes{ ... on IssueFieldDateValue{ value field{ ... on IssueFieldDate{ name } } } } }
     } }
   } } } } }`;
@@ -66,11 +65,11 @@ const ITEMS = `query($org:String!,$num:Int!,$after:String){organization(login:$o
 // newly added issues for a while, an issue's own label and project fields do not.
 const ROADMAP = `query($owner:String!,$repo:String!,$labels:[String!],$after:String){repository(owner:$owner,name:$repo){
   issues(first:100, after:$after, labels:$labels, states:[OPEN,CLOSED]){ pageInfo{hasNextPage endCursor} nodes{
-    number title state url closedAt body
+    number title state stateReason url closedAt body
     repository{ nameWithOwner }
     labels(first:20){ nodes{ name } }
     parent{ number repository{ nameWithOwner } }
-    subIssuesSummary{ total completed percentCompleted }
+    subIssues(first:100){ nodes{ state stateReason } }
     issueFieldValues(first:10){ nodes{ ... on IssueFieldDateValue{ value field{ ... on IssueFieldDate{ name } } } } }
     projectItems(first:10){ nodes{ project{ number }
       status: fieldValueByName(name:"Status"){ ... on ProjectV2ItemFieldSingleSelectValue{ name } }
@@ -117,15 +116,27 @@ const dates = c => Object.fromEntries((c.issueFieldValues?.nodes || []).filter(v
 const key = c => `${c.repository.nameWithOwner}#${c.number}`;
 const labelled = (c, l) => c.labels.nodes.some(x => x.name === l);
 
+// Only an issue closed as completed is done. GitHub's sub-issue summary counts "not planned" and
+// duplicate closures as complete, so closing work without doing it moved the bars; count from each
+// sub-issue's own close reason instead, and leave not-planned and duplicates out of the total too.
+const completed = c => c.state === "CLOSED" && c.stateReason === "COMPLETED";
+const dropped = c => c.state === "CLOSED" && !completed(c);
+function work(c) {
+  const subs = (c.subIssues?.nodes || []).filter(s => !dropped(s));
+  const done = subs.filter(completed).length;
+  return { total: subs.length, completed: done, percentCompleted: subs.length ? Math.round(100 * done / subs.length) : 0 };
+}
+
 function status(item, c) {
-  if (c.state === "CLOSED") return "Done";
-  const s = c.subIssuesSummary;
-  if (s?.completed > 0 && s.completed < s.total) return "In progress";
+  if (completed(c)) return "Done";
+  if (dropped(c)) return "Not planned";
+  const s = work(c);
+  if (s.completed > 0 && s.completed < s.total) return "In progress";
   return item.status?.name || "Todo";
 }
 
 function node(item) {
-  const c = item.content, s = c.subIssuesSummary || { total: 0, completed: 0, percentCompleted: 0 };
+  const c = item.content, s = work(c);
   return {
     number: c.number, repo: c.repository.nameWithOwner, url: c.url,
     title: c.title.replace(/^[^·]{1,24} · \d+\.\s*/, ""),   // "KG v1 · 2. ", "MCP · 1. ": the board's phase prefix
@@ -162,9 +173,10 @@ const phaseOrder = (a, b) => (/\(later\)/i.test(a.title) - /\(later\)/i.test(b.t
 
 const { project, items } = await boardItems();
 const roadmap = await roadmapIssues();
-const phases = roadmap.filter(i => labelled(i.content, PHASE)).map(i => ({ ...node(i), milestones: [] }));
+// A phase or milestone closed as not planned or a duplicate is off the roadmap, not done.
+const phases = roadmap.filter(i => labelled(i.content, PHASE) && !dropped(i.content)).map(i => ({ ...node(i), milestones: [] }));
 const phaseByKey = new Map(phases.map(p => [`${p.repo}#${p.number}`, p]));
-for (const i of roadmap.filter(i => labelled(i.content, MILESTONE))) {
+for (const i of roadmap.filter(i => labelled(i.content, MILESTONE) && !dropped(i.content))) {
   const par = i.content.parent && `${i.content.parent.repository.nameWithOwner}#${i.content.parent.number}`;
   phaseByKey.get(par)?.milestones.push(node(i));
 }
