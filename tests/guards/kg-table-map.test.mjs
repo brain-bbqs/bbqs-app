@@ -194,8 +194,9 @@ const DERIVED = {
   uses_software: [["project_software_tools", "relation"]],
 };
 
-/** bbqs: slots an anon export uses that only members- or curators-only columns feed. */
-export function privateSlotsInExport(ttl, doc) {
+/** bbqs: slots an anon export uses that only members- or curators-only columns feed. `dynamic` lists the
+ *  slots a link whose predicate is a column value ("{predicate}") may write, from the exporter. */
+export function privateSlotsInExport(ttl, doc, dynamic = []) {
   const feeds = new Map();
   const add = (slot, t, c, vis) => { if (!feeds.has(slot)) feeds.set(slot, []); feeds.get(slot).push({ t, c, vis }); };
   for (const rels of Object.values(doc)) {
@@ -204,8 +205,9 @@ export function privateSlotsInExport(ttl, doc) {
       for (const [c, col] of Object.entries(spec.columns)) {
         if (!col.slot.startsWith("@") && !col.slot.startsWith("{")) add(col.slot, t, c, col.vis);
       }
-      if (spec.graph === "link" && !spec.link.slot.startsWith("{")) {
-        add(spec.link.slot, t, spec.link.from, spec.columns[spec.link.from].vis);
+      if (spec.graph === "link") {
+        const col = spec.link.slot.match(/^\{(\w+)\}$/)?.[1];
+        for (const slot of col ? dynamic : [spec.link.slot]) add(slot, t, col ?? spec.link.from, spec.columns[col ?? spec.link.from].vis);
       }
     }
   }
@@ -282,7 +284,9 @@ test("the committed anon export holds no members- or curators-only column (kg/ex
   const ttl = read("kg/export/bbqs.ttl").replace(/^@prefix[^\n]*\n/gm, "");
   const triples = ttl.replace(/"(?:[^"\\]|\\.)*"/g, '""');   // a slot name inside a literal is not a slot
   const classes = new Set([...triples.matchAll(/\ba bbqs:([A-Z]\w*)/g)].map((m) => m[1]));
-  const bad = privateSlotsInExport(triples.replace(/\bbbqs:[A-Z]\w*/g, ""), MANIFEST);
+  const linkSlots = read("kg/bbqs_kg.py").match(/^RESOURCE_LINK_SLOTS = frozenset\(\{([^}]*)\}\)/m);
+  const dynamic = linkSlots ? [...linkSlots[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]) : [];
+  const bad = privateSlotsInExport(triples.replace(/\bbbqs:[A-Z]\w*/g, ""), MANIFEST, dynamic);
   assert.ok(classes.size > 5, "kg/export/bbqs.ttl looks empty");
   assert.deepEqual(bad, [], "A slot in the public export that no public column feeds: either the exporter "
     + "reads a column anon may not, or kg/table_map.yaml has the wrong slot for it.");
