@@ -15,6 +15,7 @@
 // Needs the same secrets as sync-member-groups: GOOGLE_CLIENT_ID / _SECRET / _REFRESH_TOKEN.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { bearerOf, isServiceRole } from "../_shared/auth.ts";
+import { ADDITIVE_ONLY_GROUPS, YOUNG_INVESTIGATORS_GROUP } from "../_shared/group-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -32,7 +33,7 @@ const WG_GROUPS: Record<string, string> = {
 };
 const CONSORTIUM = "consortium@brain-bbqs.org";
 const PI_GROUP = "pi@brain-bbqs.org";
-const YI_GROUP = "young-investigators@brain-bbqs.org";
+const YI_GROUP = YOUNG_INVESTIGATORS_GROUP;
 // PI = a PI role on the NIH GRANT ROSTER (grant_investigators), which is derived from NIH
 // RePORTER. The self-reported investigators.role is NOT authority: 25 members type a PI-ish
 // title on the onboarding form with no PI roster row at all, and that is how 24
@@ -54,8 +55,7 @@ const PI_ROSTER_ROLES = new Set(["pi", "contact_pi", "co_pi", "mpi"]);
 // because a PI asked for them, because they mentor the group, or because they were early-career
 // when they joined. None of that is legible to the KG, and removing them protects nothing.
 // Meaghan Perdue (role "Admin") is the worked example — she works WITH the young investigators,
-// a fact no role label encodes.
-const ADDITIVE_ONLY_GROUPS = new Set([YI_GROUP]);
+// a fact no role label encodes. The set lives in _shared/group-policy.ts so pi-team's removal obeys it.
 // investigators.role holds RAW Google-Form labels, not canonical tokens: "Postdoc/Grad Student"
 // (33 people), "Principal Investigator (PI)", "Research Staff (Scientist and others), Postdoc",
 // "Grad Student", free text, and 75 NULLs. An exact-match test saw only the 6 rows literally
@@ -248,7 +248,7 @@ Deno.serve(async (req) => {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: people, error } = await admin
       .from("investigators")
-      .select("id,name,email,secondary_emails,role,working_groups");
+      .select("id,name,email,secondary_emails,role,working_groups,user_id,onboarding_checklist");
     if (error) throw new Error(error.message);
 
     // Authoritative PI set, straight from the grant roster.
@@ -295,12 +295,19 @@ Deno.serve(async (req) => {
     const token = await getAccessToken();
     const groups: Record<string, { expected: string[]; actual_count: number; missing: string[]; extra_count: number; extra?: string[]; extra_protected?: string[]; extra_dismissed?: string[] }> = {};
 
+    // An offboarded member is entitled to nothing, or Repair would re-add whoever offboarding (or a
+    // PI's removal) just took out. Staff stay entitled: their access comes from the staff role.
+    const { data: staffRows } = await admin.from("user_roles").select("user_id,role").in("role", ["admin", "curator"]);
+    const staffUsers = new Set((staffRows ?? []).map((r: { user_id: string }) => r.user_id));
+    const lapsed = (p: { user_id?: string | null; onboarding_checklist?: { status?: string } | null }) =>
+      p.onboarding_checklist?.status === "offboarded" && !(p.user_id && staffUsers.has(p.user_id));
+
     // Build the expected membership per group from the KG.
     const expect: Record<string, Set<string>> = {};
     const add = (g: string, e: string) => { (expect[g] ??= new Set()).add(e.toLowerCase()); };
     for (const p of people ?? []) {
       const email = (p.email ?? "").toLowerCase().trim();
-      if (!email) continue;
+      if (!email || lapsed(p)) continue;
       const role = String(p.role ?? "").toLowerCase();
       add(CONSORTIUM, email);
       if (piIds.has(p.id)) add(PI_GROUP, email);   // roster-derived, never self-reported

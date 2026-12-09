@@ -3,17 +3,20 @@
 // Every database change runs AS THE PI: their JWT is forwarded to pi_onboard_team_member /
 // pi_offboard_team_member / my_grant_teams, which decide whether they may act (is_grant_pi), and
 // data_audit_log names them. The service role is used only after one of those calls has succeeded,
-// for the two side effects a PI cannot reach: Google Group provisioning (sync-member-groups; its
-// trigger fires on updates, not on a new member) and the welcome email (send-welcome-email, which
-// then marks the welcome step itself).
+// for the side effects a PI cannot reach: Google Group provisioning (sync-member-groups; its
+// trigger fires on updates, not on a new member), the welcome email (send-welcome-email, which
+// then marks the welcome step itself), and on removal, taking away the groups offboard_member
+// reports as no longer justified.
 //
 // Actions, all POST { action, grant_id, ... }:
 //   onboard  { email, name, role }   add someone to the grant's team, provision groups, invite
-//   offboard { investigator_id }     remove a non-PI member from the grant's team
+//   offboard { investigator_id }     remove a non-PI member from the grant's team and lapsed groups
 //   invite   { investigator_id }     (re)send the welcome email to a team member
 //
 // Deploy: supabase functions deploy pi-team --project-ref vpexxhfpvghlejljwpvt
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { teamExitGroups } from "../_shared/group-policy.ts";
+import { googleAccessToken, groupMemberRole, removeGroupMember } from "../_shared/google-groups.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -70,6 +73,49 @@ Deno.serve(async (req) => {
     return (data ?? []) as Team[];
   };
 
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  // Every address of the person, since Google may hold any of them. OWNER/MANAGER is never removed:
+  // taking an owner out can break the group.
+  const removeLapsedGroups = async (investigatorId: string, lapsed: string[]) => {
+    const { data: person } = await admin.from("investigators")
+      .select("email, secondary_emails, user_id").eq("id", investigatorId).maybeSingle();
+    let staff = false;
+    if (person?.user_id) {
+      const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", person.user_id);
+      staff = (roles ?? []).some((r: { role: string }) => r.role === "admin" || r.role === "curator");
+    }
+    const plan = teamExitGroups(lapsed, { staff });
+    const removed: string[] = [];
+    const kept = [...plan.keep];
+    const errors: string[] = [];
+    const addresses = [...new Set([person?.email, ...(person?.secondary_emails ?? [])]
+      .map((e) => String(e ?? "").toLowerCase().trim()).filter(Boolean))];
+    if (!plan.remove.length || !addresses.length) return { removed, kept, errors };
+
+    let token: string;
+    try {
+      token = await googleAccessToken();
+    } catch (e) {
+      return { removed, kept, errors: [(e as Error).message] };
+    }
+    for (const group of plan.remove) {
+      for (const address of addresses) {
+        try {
+          const role = await groupMemberRole(group, address, token);
+          if (!role) continue;
+          if (role !== "MEMBER") { kept.push({ group, reason: `${role.toLowerCase()} of the group` }); continue; }
+          const err = await removeGroupMember(group, address, token);
+          if (err) errors.push(`${group}: ${err}`);
+          else if (!removed.includes(group)) removed.push(group);
+        } catch (e) {
+          errors.push(`${group}: ${(e as Error).message}`);
+        }
+      }
+    }
+    return { removed, kept, errors };
+  };
+
   const sendInvite = async (to: string, name: string, roleLabel: string | null, team: Team | undefined) => {
     const me = team?.members.find((m) => m.is_me);
     const r = await asService("send-welcome-email", {
@@ -119,7 +165,9 @@ Deno.serve(async (req) => {
         _grant_id: grantId, _investigator_id: investigatorId,
       });
       if (error) return rpcError(error);
-      return json({ ok: true, result: data });
+      const lapsed = ((data as { groups_to_remove?: string[] })?.groups_to_remove) ?? [];
+      const groups = await removeLapsedGroups(investigatorId, lapsed);
+      return json({ ok: true, result: data, groups });
     }
 
     if (action === "invite") {

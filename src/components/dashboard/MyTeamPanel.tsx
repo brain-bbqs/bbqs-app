@@ -121,9 +121,14 @@ export function MyTeamPanel() {
     try {
       const r = await callPiTeam({ action: "offboard", grant_id: team.grant_id, investigator_id: member.investigator_id });
       const full = (r.result as { full_departure?: boolean } | undefined)?.full_departure;
+      const groups = r.groups as { removed?: string[]; errors?: string[] } | undefined;
+      const lists = groups?.removed?.length ? ` and from ${groups.removed.join(", ")}` : "";
       toast.success(full
-        ? `Removed ${member.name}. This was their last grant, so they are offboarded from BBQS.`
-        : `Removed ${member.name} from the ${team.grant_number} team`);
+        ? `Removed ${member.name}${lists}. This was their last grant, so they are offboarded from BBQS.`
+        : `Removed ${member.name} from the ${team.grant_number} team${lists}`);
+      if (groups?.errors?.length) {
+        toast.warning(`Some mailing lists could not be updated (${groups.errors.join("; ")}). Ask the BBQS team to finish removing them.`);
+      }
       setRemoving(null);
       refresh();
     } catch (e) {
@@ -238,8 +243,8 @@ export function MyTeamPanel() {
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {removing?.member.name} from {removing?.team.grant_number}?</AlertDialogTitle>
             <AlertDialogDescription>
-              They come off this grant's team. If this is their only grant, they are offboarded from
-              BBQS, and the BBQS team removes them from the mailing lists.
+              They come off this grant's team and any mailing list this grant was their reason for. If
+              this is their only grant, they are offboarded from BBQS.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
