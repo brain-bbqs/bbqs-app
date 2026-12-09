@@ -282,8 +282,6 @@ export function DeviceCatalog() {
             animateRows
             suppressCellFocus
             enableCellTextSelection
-            pagination={rows.length > 25}
-            paginationPageSize={25}
           />
         </div>
       )}
