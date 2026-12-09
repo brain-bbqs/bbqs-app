@@ -1,0 +1,211 @@
+{
+ "about": "What settles each node the export leaves with no link. Written with the curator script named in `script`, whose last block (state-report) prints the same for each node from the live database. `by`: script = the script writes it without asking; prefilled = the script writes it from an answer already filled in, which a curator can change to no; curator = the script writes it once a curator answers; developer = a schema or exporter change; owner = an owner decision, then a developer; none = left as is until a record ties it to something. kg/quality.py pairs this with the nodes that are isolated in the export it measures: a node that has gained a link drops off the list, and one this file does not name is shown as having no plan.",
+ "as_of": "2026-12-08",
+ "script": "supabase/migrations/20261208120000_link_isolated_nodes_2.sql",
+ "nodes": {
+  "0a91143c-35e4-4cf1-a1d5-301b6a8651ae": {
+   "by": "curator",
+   "plan": "block catalog-01 (answer dlc_organization): remove, or keep"
+  },
+  "0ab38ea2-777f-4cb2-af86-77491c07a3bb": {
+   "by": "none",
+   "plan": "left as is: no record ties it to a project, person or organization; it links when a project names it"
+  },
+  "0c4561e1-221b-4444-ac15-6c2220beb292": {
+   "by": "curator",
+   "plan": "block datasets-02 (answer ember_pozu): gone, or EMBER's own"
+  },
+  "16b2b3ec-077a-4101-9a4a-0f85f06b984e": {
+   "by": "curator",
+   "plan": "block tools-06 (answer vocalocator_ssl)"
+  },
+  "17b63cd3-e0b6-47c0-97ca-58ef6197e8e4": {
+   "by": "curator",
+   "plan": "block people-01: an answer org_17b63cd3, else what the record itself states"
+  },
+  "18d4c4a6-7d69-4425-8792-de1e60d0b35f": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "1cabb668-d89d-4bbb-a9c2-ea79f7a93708": {
+   "by": "curator",
+   "plan": "block datasets-01 (answer ember_000474): gone, or still there"
+  },
+  "1e988b46-bfe4-4e41-843e-b6b0ae88efcb": {
+   "by": "curator",
+   "plan": "block datasets-02 (answer ember_pozu): gone, or EMBER's own"
+  },
+  "2759fdf8-4690-4aea-b5d6-3a44bd3270e4": {
+   "by": "curator",
+   "plan": "block tools-04 (answer dynestyx)"
+  },
+  "2a03a500-1fba-4367-85bb-25ce04eaba0e": {
+   "by": "curator",
+   "plan": "block people-01: an answer org_2a03a500, else what the record itself states"
+  },
+  "2e4c95a3-a0bb-4a43-a647-7077547dedf0": {
+   "by": "curator",
+   "plan": "block datasets-05 (answer ember_000564): which project, if any"
+  },
+  "34318c67-9a08-4465-8859-5ded31edb62e": {
+   "by": "curator",
+   "plan": "block species-01 (answer cricket)"
+  },
+  "36f00adf-1d84-4267-85c0-0af7379df8cc": {
+   "by": "curator",
+   "plan": "block pubs-01 (answer pmid_39500574)"
+  },
+  "39e960bb-6537-484d-94e9-62dde0ee3680": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "4d4eeeec-1126-4407-b7e9-80ad309522b4": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "515ee9e5-9453-4797-8017-f55c6dd7f1f7": {
+   "by": "prefilled",
+   "plan": "block links-03 (prefilled answer vcl_vocalocator)"
+  },
+  "5370de26-7bb9-4adb-8ba9-43d30ce5c78a": {
+   "by": "developer",
+   "plan": "a developer: its species is in resources.metadata.species, and the schema has no slot from a tool to a species yet"
+  },
+  "58c31e98-4899-43df-a516-2ee6781b289e": {
+   "by": "curator",
+   "plan": "block people-01: an answer org_58c31e98, else what the record itself states"
+  },
+  "5d041fa1-d9fa-416b-a937-3844a9df5f0b": {
+   "by": "none",
+   "plan": "left as is: its DANDI record names award U01NS117838, which is not a BBQS grant; the lab adds a BBQS award on EMBER-DANDI if one applies"
+  },
+  "5d5d31be-c34b-4cf6-a08f-273856add625": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "62d4c224-70de-42ed-90d6-a7ac86823c0b": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "693dd13f-6181-46e2-9d89-956c8fd3c78e": {
+   "by": "developer",
+   "plan": "a developer: its species is in resources.metadata.species, and the schema has no slot from a tool to a species yet"
+  },
+  "6cddb30f-f477-4ed4-be06-30e6ed290ec1": {
+   "by": "none",
+   "plan": "left as is: no record ties it to a project, person or organization; it links when a project names it"
+  },
+  "739c57c7-7580-45e4-b1fd-c4ed51529353": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "76a90dc5-13f0-4837-9acf-f00d5be08b90": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "77124e96-cb5e-403b-8ca4-d4fc15b6f95c": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "7d9026cf-064c-4070-a81c-858dc1303c4a": {
+   "by": "script",
+   "plan": "block links-02, written without asking"
+  },
+  "83e96042-a116-4e27-ab65-787db78d29f2": {
+   "by": "curator",
+   "plan": "block people-03: a second record of one person; merged by block people-03 of 20261116150000, not linked"
+  },
+  "83f2b36c-b0c8-4d4e-a1aa-08639a4068ae": {
+   "by": "curator",
+   "plan": "block catalog-02 (answer animal_pose_leaderboard): retire, or keep"
+  },
+  "858afe90-ab36-4d22-bfde-b4d7630a72ef": {
+   "by": "script",
+   "plan": "block links-01, written without asking"
+  },
+  "8ae4d852-9f43-4d4e-a7fb-6cef12ef9af8": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "8c8402e7-5b64-4903-957e-8c7f3548512d": {
+   "by": "curator",
+   "plan": "block tools-05 (answer ssl)"
+  },
+  "8e67d548-47b3-4b48-9a70-e5e22c56f062": {
+   "by": "script",
+   "plan": "block orgs-01, written without asking"
+  },
+  "93329bb6-37be-42e7-ab57-1fd03dde223b": {
+   "by": "curator",
+   "plan": "block datasets-04 (answer ember_000534): which project, if any"
+  },
+  "9a8ccd3e-8d5a-4169-8ee9-6c64bc650803": {
+   "by": "none",
+   "plan": "left as is: no record ties it to a project, person or organization; it links when a project names it"
+  },
+  "9cac1ce6-16e0-400b-adda-ad5d2a8597a9": {
+   "by": "curator",
+   "plan": "block datasets-03 (answer sleap_rehosts): EMBER demo, or a copy to hide"
+  },
+  "9e20b70e-9f64-4e32-bc64-18efbf8293bd": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "b5f65a35-ad99-4779-ab8c-2f211803ca2e": {
+   "by": "curator",
+   "plan": "block datasets-02 (answer ember_pozu): gone, or EMBER's own"
+  },
+  "bb9dc9ee-cda3-4d2a-a016-1a0aa705bdec": {
+   "by": "prefilled",
+   "plan": "block orgs-02 (prefilled answer bento_org)"
+  },
+  "c6be2ee8-73b8-412e-8331-4eac1f2937de": {
+   "by": "curator",
+   "plan": "block tools-01 (answer senselab_org)"
+  },
+  "c7d588c7-1778-4d8c-b7f6-03d8060463fb": {
+   "by": "none",
+   "plan": "left as is: no record ties it to a project, person or organization; it links when a project names it"
+  },
+  "c7ddfa55-b28b-4143-a94f-ebddaf38bd77": {
+   "by": "curator",
+   "plan": "block tools-03 (answer simba_org)"
+  },
+  "d07c77d3-110d-43dd-bfe3-51535e38ae71": {
+   "by": "curator",
+   "plan": "block tools-02 (answer fastplotlib_org)"
+  },
+  "d49fe87c-2047-4788-8247-2130a5e0d931": {
+   "by": "prefilled",
+   "plan": "block links-02 (prefilled answer topview_5k)"
+  },
+  "de29b286-d343-4108-90d9-3d11f8adc030": {
+   "by": "script",
+   "plan": "block links-02, written without asking"
+  },
+  "e055175b-7bfb-471e-8e80-d8697b484b9d": {
+   "by": "curator",
+   "plan": "block people-02 (answer kim_org)"
+  },
+  "e1424ffb-1cc6-4d9a-932e-464c967a68f9": {
+   "by": "curator",
+   "plan": "blocks people-01 and people-03: possibly a second record of another member, to merge there; or answer org_e1424ffb"
+  },
+  "e6bf3fa7-714c-43a8-9676-3cef1b1da171": {
+   "by": "developer",
+   "plan": "a developer: its species is in resources.metadata.species, and the schema has no slot from a tool to a species yet"
+  },
+  "e7f5f7e5-8074-41a9-b866-bfd7112d37c2": {
+   "by": "curator",
+   "plan": "block people-01: an answer org_e7f5f7e5, else what the record itself states"
+  },
+  "f55eaf7c-d38c-46a6-a6ce-1d78c826ff59": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  },
+  "f5c11310-96a7-43c3-9d34-dc134237ed45": {
+   "by": "owner",
+   "plan": "the owner, then a developer: no cataloged model and no harvested evidence (see block devices-report for candidates)"
+  }
+ }
+}

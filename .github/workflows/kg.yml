@@ -59,6 +59,10 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         run: python kg/test_anon_columns.py
 
+      - name: Exporter tests
+        if: steps.scope.outputs.run == 'true'
+        run: python kg/test_exporter.py
+
       - name: Quality summary
         if: steps.scope.outputs.run == 'true' && always()
         run: |
