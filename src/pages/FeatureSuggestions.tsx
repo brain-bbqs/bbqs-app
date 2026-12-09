@@ -243,8 +243,6 @@ export default function FeatureSuggestions() {
             suppressCellFocus={true}
             enableCellTextSelection={true}
             headerHeight={40}
-            pagination={true}
-            paginationPageSize={25}
           />
         </div>
       )}

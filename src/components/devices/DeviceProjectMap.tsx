@@ -187,8 +187,6 @@ export function DeviceProjectMap() {
                 columnDefs={projectCols}
                 defaultColDef={defaultColDef}
                 domLayout="autoHeight"
-                pagination={projectRows.length > 25}
-                paginationPageSize={25}
               />
             </div>
           )}

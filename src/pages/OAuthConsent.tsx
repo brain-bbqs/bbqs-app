@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, ShieldCheck, ExternalLink, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
+import { explainConsentError, type ConsentProblem } from "@/lib/oauthConsentError";
 
 // The consent screen for Supabase's OAuth 2.1 server (Authentication > OAuth Server, Authorization
 // Path = /oauth/consent). Supabase authenticates and issues the tokens; this page is the only part
@@ -36,7 +36,7 @@ export default function OAuthConsent() {
   const authorizationId = params.get("authorization_id") ?? "";
 
   const [details, setDetails] = useState<Details | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ConsentProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [done, setDone] = useState<{ approved: boolean; url: string } | null>(null);
@@ -49,7 +49,11 @@ export default function OAuthConsent() {
       return;
     }
     if (!authorizationId) {
-      setError("This link is missing its authorization_id, so there is no request to approve.");
+      setError({
+        title: "Authorization request cannot be shown",
+        body: "This link is missing its authorization_id, so there is no request to approve. Go back to Claude and connect to BBQS again.",
+        detail: "",
+      });
       setLoading(false);
       return;
     }
@@ -66,7 +70,7 @@ export default function OAuthConsent() {
         }
         setDetails(data as Details);
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        setError(explainConsentError(e));
       } finally {
         setLoading(false);
       }
@@ -88,7 +92,8 @@ export default function OAuthConsent() {
       setDone({ approved: approve, url });
       if (url) window.location.assign(url);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : String(e));
+      setError(explainConsentError(e));
+      setDetails(null);
       setBusy(false);
     }
   };
@@ -141,10 +146,13 @@ export default function OAuthConsent() {
       <div className="mx-auto max-w-md px-4 py-16">
         <Card>
           <CardHeader>
-            <CardTitle>Authorization request cannot be shown</CardTitle>
-            <CardDescription>{error ?? "No authorization details were returned."}</CardDescription>
+            <CardTitle>{error?.title ?? "Authorization request cannot be shown"}</CardTitle>
+            <CardDescription>{error?.body ?? "No authorization details were returned."}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
+            {error?.detail && (
+              <p className="text-xs text-muted-foreground">Details: <code>{error.detail}</code></p>
+            )}
             <Button variant="outline" onClick={() => navigate("/dashboard")}>Back to dashboard</Button>
           </CardContent>
         </Card>
