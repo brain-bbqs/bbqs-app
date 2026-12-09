@@ -1,12 +1,13 @@
-import { FolderOpen, Users, Bell, Gauge, UserCog } from "lucide-react";
+import { FolderOpen, Users, Gauge } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+// My team and My profile are not widgets: the dashboard pins them above these, so a saved layout
+// cannot push them down (#549). The working group feed was removed. normalizeWidgets drops both
+// old keys from saved layouts.
 export type WidgetKey =
   | "consortium_overview"
-  | "my_profile"
   | "my_projects"
-  | "working_group_members"
-  | "working_group_feed";
+  | "working_group_members";
 
 export interface WidgetDef {
   key: WidgetKey;
@@ -26,13 +27,6 @@ export const WIDGET_CATALOG: WidgetDef[] = [
     wide: true,
   },
   {
-    key: "my_profile",
-    title: "My profile",
-    description: "Edit your institution, ORCID, research areas, skills and working groups.",
-    icon: UserCog,
-    wide: true,
-  },
-  {
     key: "my_projects",
     title: "My projects & grants",
     description: "Grants linked to your investigator record, with quick edit access.",
@@ -43,12 +37,6 @@ export const WIDGET_CATALOG: WidgetDef[] = [
     title: "Working group members",
     description: "People who share a working group with you.",
     icon: Users,
-  },
-  {
-    key: "working_group_feed",
-    title: "Working group feed",
-    description: "Latest consortium announcements for your groups.",
-    icon: Bell,
   },
 ];
 

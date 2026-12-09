@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEntitySummary } from "@/contexts/EntitySummaryContext";
 import { SpeciesHeatmap } from "@/components/diagrams/SpeciesHeatmap";
 import { Table, Grid3X3 } from "lucide-react";
+import { toast } from "sonner";
 import "@/styles/ag-grid-theme.css";
 
 interface ProjectInfo {
@@ -42,18 +43,38 @@ const getProjectTitle = (shortName: string) => {
   return parts.length > 1 ? parts.slice(1).join(" – ").trim() : shortName;
 };
 
+type SpeciesRef = { id: string; resource_id: string | null; name: string; common_name: string | null; taxonomy_genus: string | null };
+const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
+
+/** The grid's names come from the species aliases, not the species table, so they do not always
+ *  match it ("Norway rat" is "Brown Rat" there): match by name, then by the Latin name's genus when
+ *  exactly one species has it. An exact ilike + maybeSingle lookup used to drop these clicks (#188). */
+function resolveSpecies(list: SpeciesRef[], display: string, latinName: string): SpeciesRef | undefined {
+  const d = norm(display);
+  const l = norm(latinName.replace(/\s*\(assumed\)$/i, ""));
+  const byName = list.find((s) => norm(s.common_name) === d || norm(s.name) === d)
+    ?? list.find((s) => l && (norm(s.name) === l || norm(s.common_name) === l));
+  if (byName) return byName;
+  const genus = l.split(" ")[0];
+  const sameGenus = genus ? list.filter((s) => norm(s.taxonomy_genus) === genus) : [];
+  return sameGenus.length === 1 ? sameGenus[0] : undefined;
+}
+
 const SpeciesBadge = ({ value, data }: { value: string; data: SpeciesRow }) => {
   const { open } = useEntitySummary();
+  const { data: species = [] } = useQuery({
+    queryKey: ["species-lookup"],
+    queryFn: async () => {
+      const { data: rows } = await supabase.from("species").select("id, resource_id, name, common_name, taxonomy_genus");
+      return (rows ?? []) as SpeciesRef[];
+    },
+    staleTime: 5 * 60_000,
+  });
 
-  const openSpecies = async () => {
-    const { data: sp } = await supabase
-      .from("species")
-      .select("id, resource_id")
-      .or(`common_name.ilike.${value},name.ilike.${value}`)
-      .maybeSingle();
-    if (sp) {
-      open({ type: "species", id: sp.id, resourceId: sp.resource_id || undefined, label: value });
-    }
+  const openSpecies = () => {
+    const sp = resolveSpecies(species, value, data.latinName);
+    if (sp) open({ type: "species", id: sp.id, resourceId: sp.resource_id || undefined, label: value });
+    else toast.info(`There is no species page for ${value} yet.`);
   };
 
   return (
