@@ -124,7 +124,9 @@ while the export writes `bbqs:<slot>`, so only 9 of 139 paths match (#422).
 | `bbqs_kg.py` | `BBQSKnowledgeGraph` — one class wrapping the exporter, validator and reasoner as methods (`export()`, `validate()`, `reason()`, `run()`), taking/returning `pathlib.Path`. `export.py`/`validate.py`/`reason.py`/`main.py` are thin `click` CLIs over it (each also takes `--help`). |
 | `export.py` | Exporter CLI: Supabase `resources` spine → instance TTL (`export/bbqs.ttl`, tracked; commit anon exports only). |
 | `requirements.txt` / `requirements-generate.txt` | Pinned deps: the harness (export, validate, quality) / plus linkml for the CI drift check. |
-| `roundtrip.py` | Round trip: how much of the database a (fresh) export carries, cell by cell → `export/roundtrip.json` (see [Round trip](#round-trip-the-graph-must-be-able-to-rebuild-the-database)). |
+| `roundtrip.py` | Round trip: how much of the database a (fresh) export carries, cell by cell → `export/roundtrip.json` (see [Round trip](#round-trip-the-graph-must-be-able-to-rebuild-the-database)). `--full` measures the full-access export. |
+| `table_map.yaml` / `table_map.py` | Every table and view in `public`: in the graph (class, attributes, link), provenance, or out with a reason; each in-graph column's slot and visibility, derived from live grants and RLS (see [Every table, both ways](#every-table-both-ways-522)). |
+| `full_export.py` / `rebuild.py` | The full-access export (git-ignored `export/full/`, never committed) and the KG → DB rebuild that diffs it with production. `prod_read.py` is their read-only access, through the Supabase CLI. |
 | `ci_check.py` | The CI gate: fixtures, export vs `quality_baseline.json`, generated-artifact drift (see [CI gate](#ci-gate)). |
 | `quality.py` | Quality evaluation: structure metrics, competency questions, shape coverage, violations → `export/quality.json` + `browser/index.html` (see [Quality evaluation](#quality-evaluation)). |
 | `competency_questions.yaml` | The fixed questions the graph must answer, each with its SPARQL and the access level it needs. |
@@ -281,9 +283,39 @@ investigator, dandiset and software names or descriptions differ between their d
 spine. On an anon key this covers the public projection only; RLS-hidden rows and columns need a
 full-access run.
 
+### Every table, both ways (#522)
+
+`table_map.yaml` lists all 78 tables and 22 views in `public`: 49 tables in the graph (class,
+attributes of a spine node, or link), 3 provenance relations whose form is still open (#522 OQ1:
+`field_provenance`, `field_provenance_current`, `data_audit_log`), 27 tables out with a reason, and
+the other 21 views with the tables they read. Each mapped column names its slot and its visibility
+(of the 500 in-graph columns: 340 public, 44 members, 116 curators).
+Visibility is never typed in: `python kg/table_map.py refresh` derives it from the live grants and RLS
+policies (a view's column counts for the base column it shows), and `check` compares the manifest
+with the live catalog and with what anon and a signed-in member actually see.
+`tests/guards/kg-table-map` fails when a migration adds a table, view or mapped column the manifest
+doesn't list, and when the committed anon export holds a slot that only members- or curators-only
+columns feed.
+
+```bash
+python kg/full_export.py dump && python kg/full_export.py export   # read-only, via the Supabase CLI
+python kg/roundtrip.py --full                                       # cell by cell
+python kg/rebuild.py                                                # graph -> rows, diffed with production
+```
+
+**2026-12-08:** 64,617 of 64,617 non-null cells of the 49 in-graph tables (8,394 rows) are carried,
+and all 8,394 rows rebuild from the graph identical to the rows exported. Provenance, counted apart:
+2,373,372 of 2,373,372 cells (198,621 rows), all rebuilt identical. Both measures go RED when the graph
+drops a slot or the array order (`kg/test_full_export.py`, which CI runs on a fixture).
+
+The full export holds members- and curators-only data, so it stays in `export/full/` (git-ignored;
+`tests/guards/kg-full-export-not-committed` fails on a tracked copy). Loading the rebuilt rows into
+Postgres (`rebuild.py --load DSN`) needs an empty Postgres and `psql`, neither of which this machine
+has yet; `--sql` writes the schema copy and the rows without one.
+
 ## Not yet built
 
 - **Phase 5 cleanup**: remove the orphan `resources` rows the backfill left (~14 `investigator` + 1 `grant` that point at no table row); add an insert trigger so new rows get a `resource_id` automatically; and once `types.ts` is regenerated, promote the 6 backfilled `resource_type` values from PROPOSED → shipped in the LinkML (the parity guard will flag it).
-- **Full-access export**: run with a key that can read investigators / field_provenance / working-group detail; map `field_provenance` → PROV (needed by shapes 5 and 12).
+- **Full-access export**: built without a key ([Every table, both ways](#every-table-both-ways-522)); the shapes don't run on it yet, and whether `field_provenance` goes in as PROV (shapes 5 and 12) waits on #522 OQ1.
 - **`owl:disjointWith` axioms**: no longer needed for #1/#3, which SHACL now enforces (`OneClassPerNodeShape`). #411's axioms, the distinct-node declaration and its reasoner failing cases are the starting point if the reasoner gets a real job, e.g. once the Marr layer adds inference chains.
 - **Data fixes in Supabase, not exporter changes:** the two non-URI values in URI fields (`Job.external_url` with two links; EMBER's `Project.website` holding a sentence — see above), and one investigator whose `name` has an email address appended, which puts the address in the public export.
