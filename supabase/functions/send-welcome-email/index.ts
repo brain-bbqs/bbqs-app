@@ -36,7 +36,8 @@ Deno.serve(async (req) => {
   if (denied) return denied;
 
   try {
-    const { to, name, role } = await req.json();
+    // invited_by / grant_number: set by pi-team when a PI adds someone to their grant's team (#549).
+    const { to, name, role, invited_by, grant_number } = await req.json();
     if (!to || typeof to !== "string") {
       return new Response(JSON.stringify({ error: "Missing 'to'" }), {
         status: 400,
@@ -60,6 +61,11 @@ Deno.serve(async (req) => {
     const researchBlurb = isNonResearch
       ? `<p>You're all set. You can sign in any time to access the consortium portal.</p>`
       : `<p>Once you sign in you can complete your profile, link your grant, and fill out your project's data questionnaire. Your working-group and mailing-list access is being set up automatically.</p>`;
+    const inviter = typeof invited_by === "string" ? invited_by.trim() : "";
+    const grant = typeof grant_number === "string" ? grant_number.trim() : "";
+    const invitedLine = inviter
+      ? `<p>${escapeHtml(inviter)} added you to ${grant ? `the <strong>${escapeHtml(grant)}</strong> team` : "their team"} on BBQS.</p>`
+      : "";
 
     const html = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #1a1a1a;">
@@ -69,6 +75,7 @@ Deno.serve(async (req) => {
         <div style="padding: 28px; background: #f7f8fa; border-radius: 0 0 8px 8px;">
           <p>Hi ${displayName},</p>
           <p>Welcome to the <strong>Brain Behavior Quantification &amp; Synchronization (BBQS)</strong> consortium! Your member profile has been created.</p>
+          ${invitedLine}
           ${researchBlurb}
           <p>Sign in via Globus using this email address (<code>${toHtml}</code>):</p>
           <p style="text-align: center; margin: 28px 0;">

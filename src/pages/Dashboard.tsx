@@ -13,10 +13,10 @@ import { MyProjectsWidget } from "@/components/dashboard/widgets/MyProjectsWidge
 import { DashboardHero } from "@/components/dashboard/DashboardHero";
 import { DashboardSetup } from "@/components/dashboard/DashboardSetup";
 import { WorkingGroupMembersWidget } from "@/components/dashboard/widgets/WorkingGroupMembersWidget";
-import { WorkingGroupFeedWidget } from "@/components/dashboard/widgets/WorkingGroupFeedWidget";
 import { ConsortiumOverviewWidget } from "@/components/dashboard/widgets/ConsortiumOverviewWidget";
+import { MyTeamPanel } from "@/components/dashboard/MyTeamPanel";
 import { MemberProfileEditor } from "@/components/profile/MemberProfileEditor";
-import { ArrowDown, ArrowUp, LayoutDashboard, RotateCcw, Settings2 } from "lucide-react";
+import { ArrowDown, ArrowUp, LayoutDashboard, RotateCcw, Settings2, UserCog } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Dashboard() {
@@ -92,14 +92,10 @@ export default function Dashboard() {
     switch (key) {
       case "consortium_overview":
         return <ConsortiumOverviewWidget />;
-      case "my_profile":
-        return <MemberProfileEditor embedded />;
       case "my_projects":
         return <MyProjectsWidget investigatorId={investigatorId} />;
       case "working_group_members":
         return <WorkingGroupMembersWidget workingGroups={workingGroups} investigatorId={investigatorId} />;
-      case "working_group_feed":
-        return <WorkingGroupFeedWidget workingGroups={workingGroups} />;
       default:
         return null;
     }
@@ -107,7 +103,7 @@ export default function Dashboard() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      <PageMeta title="Dashboard" description="Your personalized BBQS dashboard of projects and working group activity." />
+      <PageMeta title="Dashboard" description="Your BBQS dashboard: your team, your profile and your projects." />
 
       <DashboardHero
         investigatorId={investigatorId}
@@ -115,6 +111,18 @@ export default function Dashboard() {
         fullName={profile?.full_name}
         email={profile?.email ?? user?.email}
       />
+
+      {/* Fixed above the customizable widgets (#549): My team for PIs, then everyone's profile. */}
+      <MyTeamPanel />
+      <Card className="mb-6">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <UserCog className="h-4 w-4 text-primary" />
+            My profile
+          </CardTitle>
+        </CardHeader>
+        <CardContent><MemberProfileEditor embedded /></CardContent>
+      </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
