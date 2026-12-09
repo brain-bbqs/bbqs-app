@@ -430,10 +430,11 @@ async function seedGrantEntities(supabase: any, grantNumber: string, projectData
     }));
   await syncReporterPis(supabase, grantId, grantNumber, reporterPis);
 
-  // 5. Ensure project metadata row exists
+  // 5. Ensure project metadata row exists, with RePORTER's awardee organization (step 3) as its
+  // organization_id. Filled only where empty, so a curator's choice is never overwritten.
   const { data: existingProject } = await supabase
     .from("projects")
-    .select("id")
+    .select("id, organization_id")
     .eq("grant_number", grantNumber)
     .maybeSingle();
 
@@ -443,8 +444,16 @@ async function seedGrantEntities(supabase: any, grantNumber: string, projectData
       .insert({
         grant_number: grantNumber,
         grant_id: grantId,
+        organization_id: orgId,
       });
     console.log(`Created project metadata for ${grantNumber}`);
+  } else if (orgId && !existingProject.organization_id) {
+    const { error: orgErr } = await supabase
+      .from("projects")
+      .update({ organization_id: orgId })
+      .eq("id", existingProject.id)
+      .is("organization_id", null);
+    if (orgErr) console.error(`Failed to set ${grantNumber}'s awardee organization:`, orgErr.message);
   }
 }
 
