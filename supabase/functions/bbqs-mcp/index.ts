@@ -834,15 +834,17 @@ app.all("/bbqs-mcp/*", async (c) => {
 
   // Step-up gate. Peek the JSON-RPC body BEFORE the transport runs, so a call above the caller's
   // tier is refused at the HTTP layer with a proper challenge instead of executing.
+  // No challenge names a scope: curator rights come from the account's role, and Supabase Auth
+  // refuses any scope outside its own list, which turns a reconnect into "Couldn't connect".
   if (req.method === "POST") {
     const tier = requiredTier(bodyText);
     if (tier === "curator" && !caller?.isCurator) {
       await logRefused(jwt, caller ? "not a curator" : "not signed in");
       return caller
         ? c.json({ error: "insufficient_scope", error_description: `${caller.email} is not a BBQS curator.` },
-            403, challenge({ error: "insufficient_scope", scope: "curator" }))
+            403, challenge({ error: "insufficient_scope" }))
         : c.json({ error: "unauthorized", error_description: "Sign in as a BBQS curator to use this tool." },
-            401, challenge({ scope: "curator" }));
+            401, challenge());
     }
     if (tier === "member" && !caller) {
       await logRefused(jwt, "not signed in");
