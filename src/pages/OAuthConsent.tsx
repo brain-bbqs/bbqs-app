@@ -39,7 +39,7 @@ export default function OAuthConsent() {
   const [error, setError] = useState<ConsentProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [done, setDone] = useState<{ approved: boolean; url: string } | null>(null);
+  const [done, setDone] = useState<{ approved: boolean; url: string; earlier?: boolean } | null>(null);
 
   useEffect(() => {
     if (authLoading) return;
@@ -65,7 +65,10 @@ export default function OAuthConsent() {
         if (e) throw e;
         // Already consented to these scopes — Supabase hands back a redirect instead of details.
         if (data && "redirect_url" in data) {
-          window.location.href = (data as { redirect_url: string }).redirect_url;
+          const url = (data as { redirect_url: string }).redirect_url;
+          // A claude:// hand-off leaves this tab open, so it must say the connection went through.
+          setDone({ approved: true, url, earlier: true });
+          window.location.assign(url);
           return;
         }
         setDetails(data as Details);
@@ -109,7 +112,7 @@ export default function OAuthConsent() {
             </div>
             <CardDescription>
               {done.approved
-                ? "Claude Code can now act as you in BBQS. Return to your terminal — it should already show the connection as authorized."
+                ? `${done.earlier ? "You approved this app before, so it is connected without asking again. " : ""}Claude can now act as you in BBQS. Return to Claude — it should already show the connection as authorized.`
                 : "Nothing was granted. You can close this tab."}
             </CardDescription>
           </CardHeader>
@@ -120,12 +123,12 @@ export default function OAuthConsent() {
                   If your terminal is still waiting, finish the hand-off here:
                 </p>
                 <Button asChild className="w-full">
-                  <a href={done.url}>Return to Claude Code</a>
+                  <a href={done.url}>Return to Claude</a>
                 </Button>
               </>
             )}
             {!done.url && (
-              <p className="text-xs text-muted-foreground">You can close this tab and return to Claude Code.</p>
+              <p className="text-xs text-muted-foreground">You can close this tab and return to Claude.</p>
             )}
           </CardContent>
         </Card>
