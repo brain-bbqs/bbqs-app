@@ -185,11 +185,11 @@ export default function Species() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("species_candidates" as any)
-        .select("grant_number, candidate, common_name, evidence, confidence, note");
+        .select("grant_number, candidate, common_name, evidence, source, confidence, note");
       if (error) throw error;
       return (data ?? []) as unknown as {
         grant_number: string; candidate: string; common_name: string | null;
-        evidence: string; confidence: string; note: string | null;
+        evidence: string; source: string; confidence: string; note: string | null;
       }[];
     },
   });
@@ -414,7 +414,7 @@ export default function Species() {
                   {(candidatesByGrant.get(coreGrantNumber(n.grant)) ?? []).map((c) => (
                     <span key={c.candidate} className="inline-flex items-baseline gap-1.5">
                       <Badge className="text-[10px] font-normal">
-                        abstract suggests {c.candidate}
+                        {/abstract/i.test(c.source) ? "abstract" : "a curator"} suggests {c.candidate}
                         {c.common_name ? ` (${c.common_name})` : ""}
                       </Badge>
                       {c.confidence === "needs_choice" && (

@@ -188,4 +188,29 @@ bid:fo-b a bbqs:FundingOpportunity ;
   bbqs:fon "RFA-XX-27-002" ;
   bbqs:url "https://grants.nih.gov/grants/guide/rfa-files/RFA-XX-27-002.html"^^xsd:anyURI .
 
-# #24 — proj-1, proj-no-prov and proj-renumbered (above) are three awards with three grant numbers
+# #26 — the project marked not human studies only the ferret; a project that studies people says so
+bid:proj-not-human a bbqs:Project ;
+  bbqs:name "A project on interacting ferrets" ;
+  bbqs:grant_number "R34DA000003" ;
+  bbqs:studies_human false ;
+  bbqs:studies_species bid:sp-ferret .
+bid:proj-human a bbqs:Project ;
+  bbqs:name "A deep brain stimulation trial" ;
+  bbqs:grant_number "U01MH000004" ;
+  bbqs:studies_human true ;
+  bbqs:studies_species bid:sp-human .
+bid:sp-human a bbqs:Species ;
+  bbqs:name "Human" ;
+  bbqs:aliases "Homo sapiens" , "humans" .
+bid:sp-ferret a bbqs:Species ;
+  bbqs:name "Ferret" ;
+  bbqs:aliases "Mustela putorius furo" .
+bid:prov-h a bbqs:ProvenanceRecord ;
+  bbqs:prov_entity_table "projects" ; bbqs:prov_entity_column "study_species" ; bbqs:prov_entity_id "proj-not-human" ;
+  bbqs:prov_value_text "Mustela putorius furo" ; bbqs:prov_source_class bid:sc-basic .
+bid:prov-i a bbqs:ProvenanceRecord ;
+  bbqs:prov_entity_table "projects" ; bbqs:prov_entity_column "study_species" ; bbqs:prov_entity_id "proj-human" ;
+  bbqs:prov_value_text "Homo sapiens" ; bbqs:prov_source_class bid:sc-basic .
+
+# #24 — proj-1, proj-no-prov, proj-renumbered, proj-not-human and proj-human (above) are five
+# awards with five grant numbers

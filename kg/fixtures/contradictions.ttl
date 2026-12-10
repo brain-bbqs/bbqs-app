@@ -183,6 +183,23 @@ bid:pub-rev-y a bbqs:Publication ;
   bbqs:title "The other of two papers linked both ways" ;
   bbqs:revision_of bid:pub-rev-x .
 
+# #26 — a project marked not human that studies the Homo sapiens Species node (its ferret link is
+# fine, so only the human one may be reported)
+bid:proj-not-human a bbqs:Project ;
+  bbqs:name "A project on interacting ferrets" ;
+  bbqs:grant_number "R34DA000003" ;
+  bbqs:studies_human false ;
+  bbqs:studies_species bid:sp-ferret , bid:sp-human .
+bid:sp-human a bbqs:Species ;
+  bbqs:name "Human" ;
+  bbqs:aliases "Homo sapiens" , "humans" .
+bid:sp-ferret a bbqs:Species ;
+  bbqs:name "Ferret" ;
+  bbqs:aliases "Mustela putorius furo" .
+bid:prov-h a bbqs:ProvenanceRecord ;
+  bbqs:prov_entity_table "projects" ; bbqs:prov_entity_column "study_species" ; bbqs:prov_entity_id "proj-not-human" ;
+  bbqs:prov_value_text "Homo sapiens, Mustela putorius furo" ; bbqs:prov_source_class bid:sc-curator .
+
 # duplicates() — one identifier in two spellings is one key (kg/identity_keys.json), so each pair
 # below is a possible duplicate although no exact-match shape fires on it. One pair per identifier
 # kg/quality.py compares; ci_check.py fails if one of them stops being found.
