@@ -60,6 +60,16 @@ verify_jwt = false
 [functions.sync-member-groups]
 verify_jwt = false
 
+# Called with the service key (an sb_secret_ key, not a JWT) by pi-team; checks its caller itself.
+[functions.send-welcome-email]
+verify_jwt = false
+
+[functions.harvest-grant-methods-multihop]
+verify_jwt = false
+
+[functions.report-critical-error]
+verify_jwt = false
+
 [functions.analytics-summary]
 verify_jwt = false
 

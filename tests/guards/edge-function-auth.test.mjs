@@ -60,6 +60,9 @@ const NO_JWT_REVIEWED = new Set([
   "elevenlabs-conversation-token", "state-privacy-scan", "verify-affiliations", "auth-notify", "security-audit",
   "assistant-router", "harvester-tick", "personality-score-worker", "interactional-terms",
   "cohort-mental-model-summary", "relational-cohesion", "device-knowledge-seed",
+  // 2026-12-10: called with the sb_secret_ service key, which the gateway's JWT check refuses
+  // (service-calls-skip-gateway-jwt). Each checks its caller itself; the last two were already off in prod.
+  "send-welcome-email", "harvest-grant-methods-multihop", "report-critical-error",
 ]);
 
 test("no new function turns off JWT verification without review", () => {
