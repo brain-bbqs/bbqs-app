@@ -265,7 +265,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
   });
 
   T("list_species", {
-    description: "Every species studied across BBQS, one row per species with its distinct project count: the same list as brain-bbqs.org/species. Recorded labels are resolved through the species vocabulary, so 'Humans', 'Human' and 'Humans (Pediatric)' all count under Homo sapiens; `labels` keeps each label as recorded, with its grants, so population qualifiers are not lost. Values in the species field that name no species are listed under `notSpecies` by kind (placeholder, category, unmapped = not in the vocabulary yet, none = nothing recorded), with any species candidates from the grant abstract. Public; no sign-in.",
+    description: "Every species studied across BBQS, one row per species with its distinct project count: the same list as brain-bbqs.org/species. Recorded labels are resolved through the species vocabulary, so 'Humans', 'Human' and 'Humans (Pediatric)' all count under Homo sapiens; `labels` keeps each label as recorded, with its grants, so population qualifiers are not lost. Values in the species field that name no species are listed under `notSpecies` by kind (placeholder, category, unmapped = not in the vocabulary yet, none = nothing recorded), with any species candidates, each with its evidence and source (a grant-abstract quote, or a curator's review). Public; no sign-in.",
     parameters: obj({}),
     handler: async () => text(await listSpecies(ANON)),
   });
@@ -607,7 +607,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
   });
 
   T("confirm_species_candidate", {
-    description: "[curator] Confirm a project's species from its species candidates -- for a project whose study_species holds a category or placeholder ('Rodents', 'Freely moving animals'). Each candidate comes from the grant abstract with the quote that supports it (the species_candidates table; list_species shows them). Writes projects.study_species and records provenance in your name with that quote. replace=false ADDS the species, for a project that studies more than one (predator and prey; flies and fish). THE tool for \"set this project's species\" -- do not write SQL.",
+    description: "[curator] Confirm a project's species from its species candidates -- for a project whose study_species holds a category or placeholder ('Rodents', 'Freely moving animals'). Each candidate carries its evidence (the species_candidates table; list_species shows them): a verbatim grant-abstract quote, or a curator's review, which a different curator must confirm. Writes projects.study_species and records provenance in your name with that evidence. Refuses a candidate you proposed, an abstract quote that is no longer in the abstract, and a species that resolves to Homo sapiens on a project with study_human = false. replace=false ADDS the species, for a project that studies more than one (predator and prey; flies and fish). THE tool for \"set this project's species\" -- do not write SQL.",
     parameters: obj({
       grant_number: { type: "string", description: "core grant number, e.g. R34DA059512" },
       candidate: { type: "string", description: "the candidate exactly as listed, e.g. Mus musculus" },
