@@ -41,9 +41,13 @@ const CORS = {
 const BASE = `${SUPABASE_URL}/functions/v1/bbqs-mcp`;
 const RESOURCE = `${BASE}/mcp`;
 const RESOURCE_METADATA = `${BASE}/.well-known/oauth-protected-resource`;
+// Every challenge names these. A client reuses the scope it saved from an earlier challenge when a
+// new one names none, and Supabase Auth refuses any scope outside its own list (a saved "curator"
+// broke claude.ai's reconnect). Curator rights come from the account's role, not from a scope.
+const SCOPES = ["openid", "email"];
 
 function challenge(extra?: Record<string, string>) {
-  const parts = [`Bearer resource_metadata="${RESOURCE_METADATA}"`];
+  const parts = [`Bearer resource_metadata="${RESOURCE_METADATA}"`, `scope="${SCOPES.join(" ")}"`];
   for (const [k, v] of Object.entries(extra ?? {})) parts.push(`${k}="${v}"`);
   return { ...CORS, "WWW-Authenticate": parts.join(", ") };
 }
@@ -796,7 +800,7 @@ app.get("/bbqs-mcp/.well-known/oauth-protected-resource", (c) =>
     resource: RESOURCE,
     authorization_servers: [`${SUPABASE_URL}/auth/v1`],
     bearer_methods_supported: ["header"],
-    scopes_supported: ["openid", "email"],
+    scopes_supported: SCOPES,
     resource_name: "BBQS knowledge graph",
     resource_documentation: "https://brain-bbqs.org/",
   }, 200, CORS));
@@ -834,8 +838,6 @@ app.all("/bbqs-mcp/*", async (c) => {
 
   // Step-up gate. Peek the JSON-RPC body BEFORE the transport runs, so a call above the caller's
   // tier is refused at the HTTP layer with a proper challenge instead of executing.
-  // No challenge names a scope: curator rights come from the account's role, and Supabase Auth
-  // refuses any scope outside its own list, which turns a reconnect into "Couldn't connect".
   if (req.method === "POST") {
     const tier = requiredTier(bodyText);
     if (tier === "curator" && !caller?.isCurator) {
