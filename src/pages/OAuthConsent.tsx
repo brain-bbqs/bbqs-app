@@ -32,7 +32,7 @@ type Details = {
 export default function OAuthConsent() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const authorizationId = params.get("authorization_id") ?? "";
 
   const [details, setDetails] = useState<Details | null>(null);
@@ -179,7 +179,11 @@ export default function OAuthConsent() {
           </div>
           <CardDescription>
             Signed in as <span className="font-medium text-foreground">{details.user.email}</span>.
-            Anything it does will be recorded under your name.
+            Anything it does will be recorded under your name. Not you?{" "}
+            <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => signOut()}>
+              Sign out
+            </button>
+            , sign in with your own account, then connect again from the app.
           </CardDescription>
         </CardHeader>
 

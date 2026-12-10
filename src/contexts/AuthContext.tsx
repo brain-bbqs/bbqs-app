@@ -64,7 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     if (preview && !session) return;
-    await supabase.auth.signOut();
+    // Local: a global sign-out also ends the account's MCP connections (Claude), which are sessions too.
+    await supabase.auth.signOut({ scope: "local" });
     // Revoke Globus session so the next login prompts for identity selection
     window.location.href = "https://auth.globus.org/v2/web/logout?redirect_uri=" + encodeURIComponent(window.location.origin + "/auth");
   };
