@@ -2,7 +2,7 @@
 // the chat agent had its own). Mirrors send-access-approved-email (Resend). Called by the
 // onboard wizard after onboard_member succeeds; on success the wizard marks the
 // welcome_email checklist step done via set_onboarding_step.
-import { escapeHtml, requireCuratorOrService } from "../_shared/auth.ts";
+import { bearerOf, escapeHtml, requireCuratorOrService } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -119,11 +119,13 @@ Deno.serve(async (req) => {
     // MCP, cron) does it, not only the wizard. A failure is reported, never fatal: the email went.
     let stepMarked = false;
     try {
+      // An sb_secret_ key is not a JWT: the gateway takes it only as the apikey itself.
+      const bearer = bearerOf(req);
       const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/mark_welcome_email_sent`, {
         method: "POST",
         headers: {
-          apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "",
-          Authorization: req.headers.get("Authorization") ?? "",
+          apikey: bearer.startsWith("sb_") ? bearer : Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+          Authorization: `Bearer ${bearer}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ _email: to }),

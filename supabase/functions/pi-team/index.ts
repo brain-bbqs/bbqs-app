@@ -123,7 +123,9 @@ Deno.serve(async (req) => {
       invited_by: me?.name ?? null,
       grant_number: team?.grant_number ?? null,
     });
-    return r.ok && r.body?.success !== false;
+    if (r.ok && r.body?.success !== false) return true;
+    console.error("send-welcome-email failed:", r.status, JSON.stringify(r.body));
+    return false;
   };
 
   try {
