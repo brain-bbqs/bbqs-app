@@ -41,9 +41,13 @@ const CORS = {
 const BASE = `${SUPABASE_URL}/functions/v1/bbqs-mcp`;
 const RESOURCE = `${BASE}/mcp`;
 const RESOURCE_METADATA = `${BASE}/.well-known/oauth-protected-resource`;
+// Every challenge names these. A client reuses the scope it saved from an earlier challenge when a
+// new one names none, and Supabase Auth refuses any scope outside its own list (a saved "curator"
+// broke claude.ai's reconnect). Curator rights come from the account's role, not from a scope.
+const SCOPES = ["openid", "email"];
 
 function challenge(extra?: Record<string, string>) {
-  const parts = [`Bearer resource_metadata="${RESOURCE_METADATA}"`];
+  const parts = [`Bearer resource_metadata="${RESOURCE_METADATA}"`, `scope="${SCOPES.join(" ")}"`];
   for (const [k, v] of Object.entries(extra ?? {})) parts.push(`${k}="${v}"`);
   return { ...CORS, "WWW-Authenticate": parts.join(", ") };
 }
@@ -261,7 +265,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
   });
 
   T("list_species", {
-    description: "Every species studied across BBQS, with project counts. Public; no sign-in.",
+    description: "Every species studied across BBQS, one row per species with its distinct project count: the same list as brain-bbqs.org/species. Recorded labels are resolved through the species vocabulary, so 'Humans', 'Human' and 'Humans (Pediatric)' all count under Homo sapiens; `labels` keeps each label as recorded, with its grants, so population qualifiers are not lost. Values in the species field that name no species are listed under `notSpecies` by kind (placeholder, category, unmapped = not in the vocabulary yet, none = nothing recorded), with any species candidates from the grant abstract. Public; no sign-in.",
     parameters: obj({}),
     handler: async () => text(await listSpecies(ANON)),
   });
@@ -796,7 +800,7 @@ app.get("/bbqs-mcp/.well-known/oauth-protected-resource", (c) =>
     resource: RESOURCE,
     authorization_servers: [`${SUPABASE_URL}/auth/v1`],
     bearer_methods_supported: ["header"],
-    scopes_supported: ["openid", "email"],
+    scopes_supported: SCOPES,
     resource_name: "BBQS knowledge graph",
     resource_documentation: "https://brain-bbqs.org/",
   }, 200, CORS));
@@ -840,9 +844,9 @@ app.all("/bbqs-mcp/*", async (c) => {
       await logRefused(jwt, caller ? "not a curator" : "not signed in");
       return caller
         ? c.json({ error: "insufficient_scope", error_description: `${caller.email} is not a BBQS curator.` },
-            403, challenge({ error: "insufficient_scope", scope: "curator" }))
+            403, challenge({ error: "insufficient_scope" }))
         : c.json({ error: "unauthorized", error_description: "Sign in as a BBQS curator to use this tool." },
-            401, challenge({ scope: "curator" }));
+            401, challenge());
     }
     if (tier === "member" && !caller) {
       await logRefused(jwt, "not signed in");

@@ -8,6 +8,13 @@
 // (the email-free public view) — NEVER investigator_directory / investigators. The raw
 // projects.metadata blob (internal onboarding fields) is never fetched or returned.
 
+import {
+  aggregateSpecies,
+  type ProjectSpeciesRow,
+  type SpeciesCandidate,
+  type SpeciesList,
+} from "./species-list.ts";
+
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
@@ -39,7 +46,6 @@ export type PublicProject = {
   website: string | null;
   investigators: PublicInvestigator[];
 };
-export type SpeciesAggregate = { species: string; projectCount: number; projects: string[] };
 
 const enc = encodeURIComponent;
 const asArray = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
@@ -172,20 +178,23 @@ export async function getProject(grantNumber: string, auth: KgAuth): Promise<Pub
   return all.find((p) => p.grant_number === grantNumber) ?? null;
 }
 
-export async function listSpecies(auth: KgAuth): Promise<{ species: SpeciesAggregate[] }> {
-  const projects = await loadProjects(auth);
-  const map = new Map<string, SpeciesAggregate>();
-  for (const p of projects) {
-    for (const sp of p.study_species) {
-      const key = sp.trim();
-      if (!key) continue;
-      const agg = map.get(key) ?? { species: key, projectCount: 0, projects: [] };
-      agg.projectCount++;
-      agg.projects.push(p.title ?? p.grant_number);
-      map.set(key, agg);
-    }
-  }
-  return { species: [...map.values()].sort((a, b) => b.projectCount - a.projectCount) };
+export async function listSpecies(auth: KgAuth): Promise<SpeciesList> {
+  const [rows, projects, candidates] = await Promise.all([
+    kgGet<ProjectSpeciesRow[]>(
+      "project_species?select=project_id,grant_number,recorded_value,canonical_name,kind,common_name,note&limit=5000",
+      auth,
+    ),
+    kgGet<{ grant_number: string | null; grants: { title: string | null } | null }[]>(
+      "projects?select=grant_number,grants(title)&limit=1000",
+      auth,
+    ),
+    kgGet<SpeciesCandidate[]>(
+      "species_candidates?select=grant_number,candidate,common_name,evidence,confidence&limit=1000",
+      auth,
+    ).catch(() => [] as SpeciesCandidate[]),
+  ]);
+  const titles = new Map(projects.map((p) => [p.grant_number ?? "", p.grants?.title ?? null]));
+  return aggregateSpecies(rows, (gn) => titles.get(gn), candidates);
 }
 
 // ── Embedding (OpenRouter, unified model) — shared with rag.ts ───────────────
