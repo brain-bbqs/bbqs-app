@@ -177,12 +177,39 @@ class RoundTrip:
                 "links": links, "links_carried": links_carried, "tables": tables}
 
 
+def full_main(data_file, json_path):
+    """--full: every non-null cell of every in-graph table (kg/table_map.yaml) against the full export."""
+    import full_export
+    data_file = data_file or full_export.OUT
+    json_path = json_path or full_export.FULL / "roundtrip.full.json"
+    if full_export.FULL.resolve() not in json_path.resolve().parents:
+        raise SystemExit(f"a full-access report stays under {full_export.FULL} (git-ignored), not {json_path}")
+    m = full_export.Manifest()
+    prov = [t for t in m.provenance if (full_export.ROWS / f"{t}.jsonl").exists()] if full_export.PROV_OUT.exists() else []
+    g = full_export.read_nt(data_file, *([full_export.PROV_OUT] if prov else []))
+    rep = {"graph": full_export.measure(g, m)}
+    if prov:   # its form is #522 OQ1: counted apart, so either answer leaves the graph's number alone
+        rep["provenance"] = full_export.measure(g, m, tables=prov)
+    json_path.write_text(json.dumps(rep, indent=1), encoding="utf-8")
+    for part, r in rep.items():
+        label = "in-graph tables" if part == "graph" else "provenance, form pending (#522 OQ1), not in the graph's count"
+        click.echo(f"\n{label}: {r['carried']:,} of {r['cells']:,} non-null cells carried ({r['pct']}%)")
+        for name, t in r["tables"].items():
+            short = [f"{c} {d['carried']}/{d['cells']}" for c, d in t["columns"].items() if d["carried"] < d["cells"]]
+            click.echo(f"{name:30} rows {t['rows']:>6}  noded {t['noded']:>6}  cells {t['carried']:>7}/{t['cells']:<7} "
+                       f"{str(t['pct']) + '%':>6}  short: {', '.join(short) if short else '-'}")
+
+
 @click.command()
 @click.argument("data_file", type=click.Path(exists=True, dir_okay=False, path_type=Path), required=False)
-@click.option("--json", "json_path", type=click.Path(dir_okay=False, path_type=Path),
-              default=HERE / "export" / "roundtrip.json", show_default=True)
-def main(data_file, json_path):
+@click.option("--json", "json_path", type=click.Path(dir_okay=False, path_type=Path), default=None,
+              help="default: export/roundtrip.json; with --full, export/full/roundtrip.full.json")
+@click.option("--full", is_flag=True, help="measure the full-access export (kg/full_export.py) instead of anon")
+def main(data_file, json_path, full):
     """Measure how much of the database DATA_FILE carries, cell by cell."""
+    if full:
+        return full_main(data_file, json_path)
+    json_path = json_path or HERE / "export" / "roundtrip.json"
     rep = RoundTrip(data_file).report()
     json_path.write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
     click.echo(f"overall: {rep['carried']:,} of {rep['cells']:,} fact cells carried ({rep['pct']}%); "
