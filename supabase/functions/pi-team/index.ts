@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
   const asService = (fn: string, payload: unknown) =>
     fetch(`${url}/functions/v1/${fn}`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${serviceKey}`, apikey: anonKey, "Content-Type": "application/json" },
+      // The same key in both headers: the gateway refuses two different keys ("Conflicting API keys").
+      headers: { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey, "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     }).then(async (r) => ({ ok: r.ok, status: r.status, body: await r.json().catch(() => null) }));
 

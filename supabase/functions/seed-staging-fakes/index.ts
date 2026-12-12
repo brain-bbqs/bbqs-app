@@ -191,14 +191,18 @@ Deno.serve(async (req) => {
 
     // ── 7. Projects ──
     log.push("Seeding projects…");
-    const projRows = (grants ?? []).slice(0, PROD_COUNTS.projects).map((g: any) => ({
-      grant_id: g.id,
-      grant_number: g.grant_number,
-      study_human: faker.datatype.boolean(),
-      study_species: faker.helpers.arrayElements(["mouse", "rat", "macaque", "human", "zebrafish"], { min: 1, max: 2 }),
-      keywords: faker.helpers.arrayElements(["calcium imaging", "behavior", "RNA-seq", "MRI", "ephys"], { min: 1, max: 4 }),
-      website: faker.internet.url(),
-    }));
+    const projRows = (grants ?? []).slice(0, PROD_COUNTS.projects).map((g: any) => {
+      const species = faker.helpers.arrayElements(["mouse", "rat", "macaque", "human", "zebrafish"], { min: 1, max: 2 });
+      return {
+        grant_id: g.id,
+        grant_number: g.grant_number,
+        // trg_projects_human_species_guard refuses human species with study_human = false.
+        study_human: species.includes("human") || faker.datatype.boolean(),
+        study_species: species,
+        keywords: faker.helpers.arrayElements(["calcium imaging", "behavior", "RNA-seq", "MRI", "ephys"], { min: 1, max: 4 }),
+        website: faker.internet.url(),
+      };
+    });
     await supabase.from("projects").insert(projRows);
 
     // ── 8. Publications ──
