@@ -200,12 +200,15 @@ class KGQuality:
     DEFAULT_BENCHMARK = HERE / "export" / "benchmark.json"    # written by kg/bench_mcp_server.py --json
     DEFAULT_PLAN = HERE / "isolated_plan.json"                 # what settles each isolated node, and who
     DEFAULT_GUARDS = HERE / "export" / "guards.json"           # written by kg/guards.py: the last run of every suite
+    DEFAULT_SYNC = HERE / "export" / "sync.json"               # written by kg/sync.py: this graph against the database
     MCP_TESTS = HERE / "test_mcp_server.py"
 
     def __init__(self, data_file=None, access="anon", tbox_file=None, cq_file=None, shape_files=None,
-                 source=None, cq_proposed_file=None, benchmark_file=None, plan_file=None, guards_file=None):
+                 source=None, cq_proposed_file=None, benchmark_file=None, plan_file=None, guards_file=None,
+                 sync_file=None):
         self.data_file = Path(data_file) if data_file else self.DEFAULT_DATA
         self.guards_file = Path(guards_file) if guards_file else self.DEFAULT_GUARDS
+        self.sync_file = Path(sync_file) if sync_file else self.DEFAULT_SYNC
         self.benchmark_file = Path(benchmark_file) if benchmark_file else self.DEFAULT_BENCHMARK
         self.plan_file = Path(plan_file) if plan_file else self.DEFAULT_PLAN
         self.access = access
@@ -312,9 +315,10 @@ class KGQuality:
 
     # ---- competency questions ---------------------------------------------------------------------
 
-    def competency(self, cq_file=None, question_set="adopted") -> list[dict]:
+    def competency(self, cq_file=None, question_set="adopted", limit=ROW_LIMIT) -> list[dict]:
         """Ask every question in a file. A question with `reads: absence` asks what is missing ("which
-        X has no Y"): no rows means nothing is, so it is "none", not "empty"."""
+        X has no Y"): no rows means nothing is, so it is "none", not "empty". `limit` is how many
+        rows of each answer are kept (None: all of them, which kg/sync.py compares)."""
         spec = yaml.safe_load(Path(cq_file or self.cq_file).read_text(encoding="utf-8"))
         prologue = "".join(f"PREFIX {k}: <{v}>\n" for k, v in spec["prefixes"].items())
         results = []
@@ -330,7 +334,7 @@ class KGQuality:
                 row["columns"] = [str(v) for v in res.vars]
                 all_rows = [[None if v is None else str(v) for v in r] for r in res]
                 row["row_count"] = len(all_rows)
-                row["rows"] = all_rows[:ROW_LIMIT]
+                row["rows"] = all_rows[:limit]
             if unmodeled:
                 row["status"] = "unmodeled"
             elif row["row_count"] >= q.get("min_rows", 1):
@@ -984,6 +988,24 @@ class KGQuality:
         section["names_removed"] = scrubber.count
         return section
 
+    # ---- sync --------------------------------------------------------------------------------------
+
+    def sync(self, sync_file=None) -> dict | None:
+        """What kg/sync.py measured, for the Sync tab: how far this graph is from the database. Nothing
+        is measured again here. None when there is no such file, when it is not such a record, or when
+        the record was measured on another export: that says nothing about this one."""
+        path = Path(sync_file) if sync_file else self.sync_file
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(doc, dict) or (doc.get("kind"), doc.get("version")) != ("bbqs-sync", 1):
+            return None
+        measured = doc.get("graph")
+        if not isinstance(measured, dict) or measured.get("sha256") != file_sha256(self.data_file):
+            return None
+        return doc
+
     # ---- report ------------------------------------------------------------------------------------
 
     def report(self) -> dict:
@@ -1013,6 +1035,7 @@ class KGQuality:
             "revision_links": self.revision_links(),
             "traversals": self.traversals(),
             "guards": self.guards(),
+            "sync": self.sync(),
         }
 
     @staticmethod
@@ -1076,6 +1099,11 @@ class KGQuality:
             lines += ["", f"guards: {t['files']} files, {t['checks']} checks: {t['pass']} pass, {t['fail']} fail"
                           f" ({t['passing']} files pass, {t['failing']} fail, {t['changed']} changed since the run, "
                           f"{t['unrecorded']} not run); recorded {rec.get('recorded_at', 'never')} at {rec.get('commit', '-')}"]
+        sy = report.get("sync")
+        if sy:
+            c, q = sy["cells"], sy["questions"]
+            lines += ["", f"sync: {sy['pct']}% of {c['total']:,} database facts in this graph ({c['stale']:,} behind, "
+                          f"{c['not_exported']:,} not carried); {q['changed']} of {q['total']} questions would change"]
         lines += ["", f"SHACL validation shapes (violations: {report['violation_count']}, warnings: {report.get('warning_count', 0)}):"]
         for sh in report["shapes"]:
             absent = f" (absent: {', '.join(sh['missing_inputs'])})" if sh["missing_inputs"] else ""
@@ -1103,12 +1131,16 @@ class KGQuality:
 @click.option("--guards", "guards_path", type=click.Path(dir_okay=False, path_type=Path), default=None,
               help="What `python kg/guards.py` recorded, for the Guards tab (default: kg/export/guards.json; "
                    "without one every guard is listed as not run).")
+@click.option("--sync", "sync_path", type=click.Path(dir_okay=False, path_type=Path), default=None,
+              help="What `python kg/sync.py` recorded, for the Sync tab (default: kg/export/sync.json; "
+                   "without one the page has no Sync tab).")
 @click.option("--internal", "internal_paths", type=click.Path(exists=True, dir_okay=False, path_type=Path),
               multiple=True,
               help="Internal records for the artifact copy: the meeting notes (kg/meetings.py, the Meetings "
                    "tab) and the device list (kg/devices.py, the Devices tab). May be given once for each. "
                    "Embedded in the --fragment only, which must be written outside the repository.")
-def main(data_file, access, json_path, html_path, fragment_path, source, benchmark_path, guards_path, internal_paths):
+def main(data_file, access, json_path, html_path, fragment_path, source, benchmark_path, guards_path, sync_path,
+         internal_paths):
     """Measure DATA_FILE (default kg/export/bbqs.ttl) and build the entity browser from it."""
     internal = None
     if internal_paths:
@@ -1120,7 +1152,8 @@ def main(data_file, access, json_path, html_path, fragment_path, source, benchma
             if inside_repo(path):
                 raise click.UsageError(f"{what} {path} is inside the repository. These records are internal: "
                                        "keep them, and any page built with them, outside it.")
-    kg = KGQuality(data_file, access=access, source=source, benchmark_file=benchmark_path, guards_file=guards_path)
+    kg = KGQuality(data_file, access=access, source=source, benchmark_file=benchmark_path, guards_file=guards_path,
+                   sync_file=sync_path)
     report = kg.report()
     if internal_paths:
         linkers = {"bbqs-meetings": kg.link_people, "bbqs-devices": kg.link_devices}
@@ -1140,9 +1173,14 @@ def main(data_file, access, json_path, html_path, fragment_path, source, benchma
                                        "attributed to the consortium, not to named people: build the records with "
                                        "kg/internal_package.py, which names nobody.")
             internal[kind] = kg.anonymize(linkers[kind](doc))
+    # The Sync tab's fingerprints (sync.live) are for the live check, which needs a connector: they
+    # go into the artifact fragment only, as the public page has none.
+    public = dict(report)
+    if report["sync"]:
+        public["sync"] = {k: v for k, v in report["sync"].items() if k != "live"}
     json_path.parent.mkdir(parents=True, exist_ok=True)
-    json_path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    KGQuality.render_html(report, html_path)                  # never the internal records
+    json_path.write_text(json.dumps(public, ensure_ascii=False, indent=1), encoding="utf-8")
+    KGQuality.render_html(public, html_path)                  # never the internal records
     if fragment_path:
         KGQuality.render_html(report, fragment_path, standalone=False, internal=internal)
     click.echo(KGQuality.summary(report))

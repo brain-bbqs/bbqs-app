@@ -417,6 +417,52 @@ const store = {
   set(k, v) { try { localStorage.setItem("bbqs-inspector:" + k, JSON.stringify(v)); } catch {} },
 };
 
+// <sync-fingerprint>
+// The fingerprint of a database value, for the Sync tab: the same rules as kg/sync.py, so a row read now
+// can be compared with what the build recorded. tests/guards/kg-sync-fingerprint holds the two together
+// and runs this block on its own, so nothing in it may use the rest of the page.
+const SYNC_SCHEME = "enc1/fnv1a32-utf16";
+function syncNum(x) {
+  if (!Number.isFinite(x)) return "inf";
+  let r = String(x);
+  const neg = r.startsWith("-");
+  if (neg) r = r.slice(1);
+  const at = r.indexOf("e");
+  const mant = at < 0 ? r : r.slice(0, at);
+  let e = at < 0 ? 0 : parseInt(r.slice(at + 1), 10);
+  const dot = mant.indexOf(".");
+  const whole = dot < 0 ? mant : mant.slice(0, dot), frac = dot < 0 ? "" : mant.slice(dot + 1);
+  const digits = (whole + frac).replace(/^0+/, "");
+  e -= frac.length;
+  if (!digits) return "0";
+  const kept = digits.replace(/0+$/, "");
+  e += digits.length - kept.length;
+  return (neg ? "-" : "") + kept + "e" + e;
+}
+function syncEnc(v) {
+  if (v === null || v === undefined) return "n";
+  if (v === true) return "t";
+  if (v === false) return "f";
+  if (typeof v === "number") return "d" + syncNum(v) + ";";
+  if (typeof v === "string") return "s" + v.length + ":" + v;
+  if (Array.isArray(v)) return "a" + v.length + ":" + v.map(syncEnc).sort().join("");
+  if (typeof v !== "object") throw new TypeError("not a JSON value");
+  const keys = Object.keys(v).sort();
+  return "o" + keys.length + ":" + keys.map(k => syncEnc(k) + syncEnc(v[k])).join("");
+}
+function syncHash(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+const syncPrint = v => syncHash(syncEnc(v));
+function syncEmpty(v) {
+  if (v === null || v === undefined || v === "") return true;
+  if (Array.isArray(v)) return v.every(syncEmpty);
+  return typeof v === "object" && Object.keys(v).length === 0;
+}
+// </sync-fingerprint>
+
 function noData() {
   $("#view").innerHTML = `<p class="empty">No report embedded. Run <code>python kg/quality.py</code> to build this page.</p>`;
 }
