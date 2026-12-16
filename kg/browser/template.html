@@ -349,6 +349,44 @@
   details.gd-class[open] > summary { margin-bottom: 6px; }
   .gd-foot { overflow-wrap: anywhere; }
   pre.gd-run { background: var(--sunk); border: 1px solid var(--line); border-radius: 4px; padding: 10px; margin: 0; overflow-x: auto; }
+  /* the Sync tab */
+  .sy { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); }
+  .sy > section { display: grid; gap: 10px; min-width: 0; }
+  .sysum { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 16px 40px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+  .sysum > .kv { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; }
+  .syfig { display: grid; gap: 6px; max-width: 24ch; }
+  .syfig b { font: 600 56px/1 var(--f-display); font-variant-numeric: proportional-nums; white-space: nowrap; }
+  .sychart { display: grid; gap: 14px; min-width: 0; }
+  /* A segmented bar: parts in proportion to their counts, never under 4px, 2px (thin: 1px) of surface between them.
+     A part prints its share from 8% up, but not where the part is too narrow to hold it (a phone). */
+  .sybar { display: flex; gap: 2px; height: 28px; }
+  .sybar > span { flex-basis: 0; min-width: 4px; container-type: inline-size; }
+  .sybar b { display: block; padding-left: 8px; color: var(--surface); font: 600 12px/28px var(--f-body); white-space: nowrap; }
+  @container (max-width: 48px) { .sybar b { display: none; } }
+  .sybar > span:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+  .sybar > span:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+  .sybar.thin { height: 8px; gap: 1px; min-width: 120px; }
+  .sylegend { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px 24px; }
+  .sylegend > div { display: grid; gap: 2px; align-content: start; }
+  .sylegend .syname { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .bar.syna { background: var(--na-soft); }
+  .bar.syna i { background: var(--na); }
+  details.q.syrec > summary { grid-template-columns: minmax(0, 1fr) auto; }
+  details.q.syrec td:first-child { min-width: 22ch; }   /* a slot name on one line, where there is room */
+  details.q.syrec td + td { overflow-wrap: anywhere; }
+  td.synodes { min-width: 24ch; }   /* on a phone this table scrolls; the node names keep a readable width */
+  td.sycols { background: var(--sunk); padding: 8px 10px 10px 28px; }
+  .sylive { display: grid; gap: 10px; min-width: 0; }
+  .sylive h3 { margin: 4px 0 0; }
+  .sylive td:nth-child(2) { min-width: 24ch; }   /* on a phone this table scrolls; a record keeps a readable width */
+  .sylive td code { white-space: nowrap; }
+  @media (max-width: 720px) {
+    .sysum, .sysum > .kv { grid-template-columns: minmax(0, 1fr); }
+    .sysum > .kv dt:not(:first-child) { margin-top: 6px; }
+    /* A record's table fits the card: its headings wrap, and a slot name after an underscore. */
+    details.q.syrec th { white-space: normal; }
+    details.q.syrec td:first-child { min-width: 0; }
+  }
 </style>
 
 <div class="wrap">
@@ -462,6 +500,94 @@ function syncEmpty(v) {
   return typeof v === "object" && Object.keys(v).length === 0;
 }
 // </sync-fingerprint>
+// <sync-live>
+// The live check of the Sync tab: one table as a curator reads it now, against what the build recorded
+// for it (kg/sync.py live()). tests/guards/kg-sync-live runs this block with the one above and nothing
+// else, on what kg/sync.py writes, so it may use only those and its own arguments.
+const SYNC_ID = "https://brain-bbqs.org/id/";
+// A row's node, as the exporter names it. A removed row is known by its key alone.
+function syncNode(t, key, row) {
+  if (t.node === "id" || t.node === "role") return SYNC_ID + (t.node === "role" ? "role/" : "") + key;
+  return t.node && row && !syncEmpty(row[t.node]) ? SYNC_ID + row[t.node] : null;
+}
+// t: one table of the record's live.tables; rows: the table read now; since: measured_at in ms.
+// Returns the rows added, removed, now hidden and no longer hidden; the cells changed in rows still
+// there ({key, node, col, kind, value}); the rows only this viewer can read (a count); and, for a table
+// with fact cells, total and inSync: its facts now, and those in sync at the build and unchanged. Only
+// the columns the graph carries are read (kg/sync.py live()), so a change in any other is not seen.
+function syncCompare(t, rows, since) {
+  const out = { added: [], removed: [], hidden: [], unhidden: [], cells: [], notPublic: 0, total: null, inSync: null };
+  const prints = row => t.cols.map(c => syncEmpty(row[c]) ? "--------" : syncPrint(row[c])).join("");
+  if (!t.key) {
+    // No key to tell rows apart by: the rows as a multiset.
+    const left = new Map();
+    for (const p of t.rows) left.set(p, (left.get(p) || 0) + 1);
+    for (const row of rows) {
+      const p = syncPrint(Object.fromEntries(t.cols.map(c => [c, row[c] ?? null])));
+      if (left.get(p)) left.set(p, left.get(p) - 1); else out.added.push({ key: null, node: null });
+    }
+    for (const n of left.values()) for (let i = 0; i < n; i++) out.removed.push({ key: null, node: null });
+    return out;
+  }
+  const facts = t.kinds.includes("f") || t.unread > 0, hideAt = t.cols.indexOf(t.hide), HIDDEN = syncPrint(true);
+  const at = (s, i) => s.slice(8 * i, 8 * i + 8);                 // column i's fingerprint in a row's prints
+  const wasHidden = rec => hideAt >= 0 && at(rec, hideAt) === HIDDEN;
+  // The facts of the columns the record leaves out cannot be read again: they count as they were.
+  if (facts) { out.total = t.unread; out.inSync = 0; }
+  const seen = new Set();
+  for (const row of rows) {
+    const key = String(row[t.key]), rec = Object.hasOwn(t.rows, key) ? t.rows[key] : null, now = prints(row);
+    const hidden = hideAt >= 0 && row[t.hide] === true, then = rec !== null && wasHidden(rec);
+    const entry = { key, node: syncNode(t, key, row) };
+    seen.add(key);
+    if (rec === null) {
+      // A row the build did not read: added since, or one the public key could not read. Clocks differ a little.
+      if (t.created && !(Date.parse(row[t.created]) > since - 120000)) { out.notPublic++; continue; }
+      if (hidden) continue;
+      out.added.push(entry);
+    } else if (hidden || then) {
+      // Hidden rows are not exported: only a change of the flag itself is one.
+      if (hidden !== then) out[hidden ? "hidden" : "unhidden"].push(entry);
+      if (hidden) continue;
+    } else {
+      t.cols.forEach((c, i) => { if (at(now, i) !== at(rec, i)) out.cells.push({ ...entry, col: c, kind: t.kinds[i], value: row[c] }); });
+    }
+    if (facts) t.cols.forEach((c, i) => {
+      const mark = rec ? rec[8 * t.cols.length + 1 + i] : "-";
+      // An empty cell marked behind is one the database emptied while the graph still holds a value for it.
+      if (t.kinds[i] !== "f" || (syncEmpty(row[c]) && mark !== "s")) return;
+      out.total++;
+      if (mark === "i" && at(now, i) === at(rec, i)) out.inSync++;
+    });
+  }
+  for (const key of Object.keys(t.rows)) {
+    // A row hidden at the build was never in the graph, so its removal changes nothing.
+    if (!seen.has(key) && !wasHidden(t.rows[key])) out.removed.push({ key, node: syncNode(t, key, null) });
+  }
+  return out;
+}
+// Whether a changed cell reaches the graph. entry: the table's line in the record's tables. The record
+// fingerprints a fact column only when the graph carries some of its cells, so a change in any other
+// cannot be seen here; a structural column always reaches it.
+function syncReaches(entry, cell) {
+  const c = cell.kind === "f" && entry.columns ? entry.columns[cell.col] : null;
+  return cell.kind !== "f" || !c || c.in_sync + c.stale > 0;
+}
+// The slots and classes a table's changes feed: a changed fact cell its column's slots (the table's
+// when the column lists none), any other change all the table feeds.
+function syncFed(entry, diff) {
+  const fed = new Set(), feeds = entry.feeds || { slots: [], classes: [] };
+  const all = [...feeds.slots, ...feeds.classes, ...(entry.classes || [])];
+  for (const c of diff.cells.filter(c => syncReaches(entry, c))) {
+    const slots = c.kind === "f" && entry.columns && entry.columns[c.col] ? entry.columns[c.col].slots : [];
+    for (const s of c.kind === "f" && slots.length ? slots : all) fed.add(s);
+  }
+  if (diff.added.length || diff.removed.length || diff.hidden.length || diff.unhidden.length) for (const s of all) fed.add(s);
+  return fed;
+}
+// The questions that read something a change feeds: they may answer differently.
+const syncMayChange = (fed, questions) => questions.filter(q => (q.terms || []).some(term => fed.has(term)));
+// </sync-live>
 
 function noData() {
   $("#view").innerHTML = `<p class="empty">No report embedded. Run <code>python kg/quality.py</code> to build this page.</p>`;
@@ -487,6 +613,10 @@ const PLAN_ORDER = ["script", "prefilled", "curator", "developer", "owner", "non
 // The Guards tab (kg/quality.py guards): every guard in tests/guards and every other suite CI runs, as
 // each describes itself, paired by file and sha256 with the last run kg/guards.py recorded.
 const GD = REPORT.guards && Array.isArray(REPORT.guards.suites) && REPORT.guards.guards ? REPORT.guards : null;
+// The Sync tab (kg/sync.py, embedded by kg/quality.py --sync): this graph against the database. null when
+// the page was built without a record, or the record was measured on another export: then there is no tab.
+const SY = REPORT.sync && REPORT.sync.kind === "bbqs-sync" ? REPORT.sync : null;
+const syPct = v => v == null ? "—" : `${Number(v).toFixed(1)}%`;          // a percentage as recorded, one decimal
 const CLASSES = Object.keys(S.per_class).sort((a, b) =>
   Object.keys(AREA_NAME).indexOf(areaOf(a)) - Object.keys(AREA_NAME).indexOf(areaOf(b)) || a.localeCompare(b));
 const shapeViol = {};
@@ -494,10 +624,12 @@ const shapeWarn = {};
 const isWarn = v => v.severity === "warning";
 for (const e of ENT) for (const v of e.violations) { const m = isWarn(v) ? shapeWarn : shapeViol; m[v.shape] = (m[v.shape] || 0) + 1; }
 
+// How long ago, in words: the build stamp's, and the Sync tab's for its measurement.
+const ago = hours => hours < 1 ? "under an hour ago" : hours < 48 ? `${Math.round(hours)} h ago` : `${Math.round(hours / 24)} days ago`;
 (function stamp() {
   const built = REPORT.built_at ? new Date(REPORT.built_at) : null;
   const hours = built ? (Date.now() - built.getTime()) / 36e5 : null;
-  const age = hours == null ? "" : hours < 1 ? "under an hour ago" : hours < 48 ? `${Math.round(hours)} h ago` : `${Math.round(hours / 24)} days ago`;
+  const age = hours == null ? "" : ago(hours);
   const sha = (REPORT.commit || "").split(" ")[0];
   const commit = /^[0-9a-f]{7,}$/.test(sha)
     ? `<a href="https://github.com/brain-bbqs/bbqs-app/commit/${sha}" target="_blank" rel="noopener">${esc(REPORT.commit)}</a>` : esc(REPORT.commit || "unknown commit");
@@ -518,6 +650,8 @@ for (const e of ENT) for (const v of e.violations) { const m = isWarn(v) ? shape
     [fmt(S.edges), "links between nodes", ""],
     [`${fmt(S.isolated)}`, `isolated nodes (${isoPct}%)`, isoPct > 25 ? "bad" : isoPct > 5 ? "warn" : "ok"],
     [fmt(S.components), `connected pieces · largest ${fmt(S.largest_component)}`, S.components > 20 ? "warn" : "ok"],
+    ...(SY ? [[syPct(SY.pct), `database facts in this graph · ${SY.cells.stale ? `${fmt(SY.cells.stale)} behind` : "none behind"}`,
+               SY.cells.stale || SY.statements.graph_only || SY.statements.database_only ? "warn" : "ok"]] : []),
     [`${answered}/${cq.length}`, scored.length < cq.length ? `questions answered (${scoredAnswered}/${scored.length} scored by the CI gate)` : "questions answered",
      answered === cq.length ? "ok" : answered >= cq.length / 2 ? "warn" : "bad"],
     [`${ex}/${REPORT.shapes.length}`, "shapes with data to check", ex === REPORT.shapes.length ? "ok" : "warn"],
@@ -543,6 +677,7 @@ const TABS = [
   ...(PUBS ? [["publications", "Publications", PUBS.count]] : []),
   ...(MT ? [["meetings", "Meetings", MT.meetings.length]] : []),
   ...(DV ? [["devices", "Devices", DV.devices.length]] : []),
+  ...(SY ? [["sync", "Sync", syPct(SY.pct)]] : []),
   ["questions", "Questions", CQS.length + [MT, DV].reduce((n, s) => n + (s && Array.isArray(s.questions) ? s.questions.length : 0), 0)],
   ["shapes", "Shapes", REPORT.shapes.length],
   ["structure", "Structure", CLASSES.length],
@@ -1024,7 +1159,7 @@ function renderQuestions() {
         : q.status === "none" ? `<p>This question lists what has something missing, and this export lists nothing: every one has it recorded.</p>` : "";
       const fb = RV.qflags.has(q.id) ? `<span class="pill flag" title="Feedback left on this question">feedback</span>` : "";
       return `<details class="q" data-cq="${q.id}" ${qOpen.has(q.id) ? "open" : ""}><summary><span class="id">${q.id}</span><span>${esc(q.question)}</span>
-        <span class="right">${fb}<span class="rc">${q.status === "unmodeled" ? "not run" : q.row_count + " rows"}</span><span class="pill ${s.cls}" title="${s.tip}">${s.text}</span></span></summary>
+        <span class="right">${fb}${SY && SY.questions.rows.some(r => r.id === q.id && r.set === q.set) ? `<span class="pill warn" title="Its answer differs on a fresh export: see the Sync tab">changes on re-export</span>` : ""}<span class="rc">${q.status === "unmodeled" ? "not run" : q.row_count + " rows"}</span><span class="pill ${s.cls}" title="${s.tip}">${s.text}</span></span></summary>
         <div class="body">${why}${table}${questionFlagHTML(q)}<pre>${esc(q.sparql)}</pre></div></details>`;
     }).join("")}</div>`;
     }).join("");
@@ -1122,19 +1257,21 @@ let pFilter = "all", pQ = "";
 const pOpen = new Set();
 
 const TEXT = { mcp: null, server: "BBQS-MCP", state: "idle", msg: "", rows: null, at: null, bodies: new Map() };
+// The connector, for the Publications tab's text and the Sync tab's live check.
 async function initText() {
-  if (!PUBS || !window.claude || typeof window.claude.use !== "function") return;
+  if (!(PUBS || (SY && SY.live)) || !window.claude || typeof window.claude.use !== "function") return;
   const m = await window.claude.use("mcp");
   if (!m) return;
   TEXT.mcp = m;
-  if (tab === "publications") render();
+  if (tab === "publications" || tab === "sync") render();
 }
-function mcpMessage(err) {
+// what: how to get access, and what failed, for what was being read (the text, by default).
+function mcpMessage(err, what = { add: "read the text here. It answers curators, and only admins see the text.", failed: "The text" }) {
   const code = err && err.code, s = TEXT.server;
   switch (code) {
     case "needs_reauth": return `Reconnect ${s} in claude.ai Settings → Connectors, then try again.`;
     case "server_not_connected": case "server_not_found":
-      return `Add the ${s} connector in claude.ai Settings → Connectors to read the text here. It answers curators, and only admins see the text.`;
+      return `Add the ${s} connector in claude.ai Settings → Connectors to ${what.add}`;
     case "selection_required": return `You have more than one connector named ${s}. Choose one when claude.ai asks, then try again.`;
     case "not_in_manifest": return `${s} is turned off for this page for you. Allow it from this page's Permissions menu, then reload.`;
     case "consent_required": return `${s} isn't allowed on this page for you yet. Allow it when the page asks, then try again.`;
@@ -1142,7 +1279,7 @@ function mcpMessage(err) {
     case "not_granted": case "capability_disabled": case "capability_removed": return "This view can't use connectors.";
     case "tool_error": return `${s} refused: ${String(err.message || "no reason given").replace(/^Error:\s*/, "")}`;
     case "server_unavailable": case "upstream_error": case "rate_limited": return `${s} didn't answer. Try again in a moment.`;
-    default: return `The text couldn't be read (${code || "unknown error"}).`;
+    default: return `${what.failed} couldn't be read (${code || "unknown error"}).`;
   }
 }
 async function kgQuery(path, staleTime, refresh = false) {
@@ -3473,6 +3610,256 @@ $("#view").addEventListener("click", e => {
 $("#view").addEventListener("input", e => { if (e.target.id === "gdq" && !e.isComposing) { gdQ = e.target.value; gdUpdate(); } });
 $("#view").addEventListener("compositionend", e => { if (e.target.id === "gdq") { gdQ = e.target.value; gdUpdate(); } });
 
+// ---- sync --------------------------------------------------------------------------------------
+// How far this graph is from the database, as kg/sync.py measured it (SY). Each fact, one filled-in
+// cell of the tables the exporter reads, is in sync, behind or not carried. Nothing is measured here,
+// and no value is shown that the record does not hold: of a cell the graph lacks it keeps no value.
+const SY_STATUS = [
+  ["in_sync", "In sync", "ok", "This graph says what the database says."],
+  ["stale", "Behind", "warn", "The database changed after this graph was exported. A fresh export brings these in."],
+  ["not_exported", "Not carried", "na", "The exporter does not write these. A fresh export does not help; the exporter or the schema has to change (issue #451)."],
+];
+const SY_STATE = { changed: ["warn", "changed"], new: ["warn", "new in the database"], gone: ["bad", "no longer in the database"] };
+const syOpen = new Set();                 // the records, questions and tables the reader opened
+let syState = "all", syAllCols = false;
+// A share printed from its count, so it never reads 0.0% for some, or 100.0% for less than all.
+function syShare(n, total) {
+  const s = total ? (100 * n / total).toFixed(1) : "0.0";
+  return n && s === "0.0" ? "under 0.1%" : n < total && s === "100.0" ? "over 99.9%" : `${s}%`;
+}
+// One whole split into the three statuses, in the legend's order; a part at zero is left out. The tall
+// bar prints a part's share inside it from 8% up, where the text fits.
+function syBarHTML(c, total, tall) {
+  return SY_STATUS.filter(([k]) => c[k] > 0).map(([k, name, cls]) => {
+    const share = syShare(c[k], total);
+    return `<span style="flex-grow:${Number(c[k])};background:var(--${cls})" title="${name}: ${fmt(c[k])} facts, ${share}">${tall && c[k] >= 0.08 * total ? `<b>${share}</b>` : ""}</span>`;
+  }).join("");
+}
+const syRef = (id, label) => BY_ID.has(id) ? refLink(id) : esc(label);
+const syValues = vs => vs.length ? vs.map(v => typeof v === "string" ? esc(v) : syRef(v.id, v.label)).join("<br>") : `<span class="muted">—</span>`;
+// The live check: the same tables read again through the viewer's BBQS-MCP connector, compared with
+// the fingerprints the build recorded (the <sync-live> block). Nothing read is stored. SYL.found holds,
+// per table, what syncCompare gave or { error }; SYL.at, when each answer was read.
+const SYL = { state: "idle", msg: "", done: 0, reading: "", found: null, at: [] };
+const SY_LINE = new Map((SY ? SY.tables : []).map(t => [t.table, t]));
+const SYNC_READ = { add: "check the database here. It answers curators.", failed: "The database" };
+const syErr = e => e instanceof SyntaxError ? notRows : e && e.code ? mcpMessage(e, SYNC_READ) : String(e && e.message || e);
+async function syncRead(name, refresh) {
+  const t = SY.live.tables[name], rows = [];
+  let pages = 0, most = Infinity;
+  for (;;) {
+    const { rows: got, at } = await kgQuery(`${t.path}&order=${t.order}&limit=${t.page}&offset=${rows.length}`, 60000, refresh);
+    SYL.at.push(at);
+    // Only an empty page ends a table: the server may cap a page below what was asked.
+    if (!got.length) return syncCompare(t, rows, Date.parse(SY.measured_at));
+    if (!pages) most = Math.ceil((t.count + 2000) / got.length) + 3;
+    if (++pages >= most) throw new Error(`more rows than expected after ${pages} pages`);
+    rows.push(...got);
+  }
+}
+async function syncCheck() {
+  if (SYL.state === "loading") return;
+  const refresh = !!SYL.found, names = Object.keys(SY.live.tables), found = new Map();
+  const shown = () => { if (tab === "sync") render(); };
+  // The button is disabled while reading, which drops its focus: give it back once the button is live again.
+  const back = document.activeElement && document.activeElement.id === "sylive";
+  const done = () => {
+    shown();
+    const el = back && document.activeElement === document.body && document.getElementById("sylive");
+    if (el) el.focus();
+  };
+  Object.assign(SYL, { state: "loading", msg: "", done: 0, reading: names[0], found: null, at: [] });
+  shown();
+  // One table alone first: a viewer who is not a curator is refused by that call, and the rest is not sent.
+  try { found.set(names[0], await syncRead(names[0], refresh)); } catch (e) {
+    Object.assign(SYL, { state: "error", msg: syErr(e) });
+    return done();
+  }
+  SYL.done = 1; shown();
+  const queue = names.slice(1);
+  await Promise.all([0, 1, 2, 3].map(async () => {             // four tables at a time
+    while (queue.length) {
+      const name = queue.shift();
+      SYL.reading = name;
+      try { found.set(name, await syncRead(name, refresh)); } catch (e) { found.set(name, { error: syErr(e) }); }
+      SYL.done++; shown();
+    }
+  }));
+  Object.assign(SYL, { state: "ready", found: new Map(names.map(n => [n, found.get(n)])) });
+  done();
+}
+const syNow = v => {
+  if (syncEmpty(v)) return `<span class="muted">—</span>`;
+  const text = typeof v === "string" ? v : JSON.stringify(v);
+  return esc(text.length > 120 ? text.slice(0, 119) + "…" : text);
+};
+function syncResultHTML() {
+  const failed = [...SYL.found].filter(([, d]) => d.error), fed = new Set(), lines = [];
+  const n = { total: 0, inSync: 0, changed: 0, cells: 0, added: 0, removed: 0, hidden: 0, unhidden: 0, notPublic: 0 };
+  for (const [name, d] of SYL.found) {
+    if (d.error) continue;
+    const line = SY_LINE.get(name) || {}, reach = d.cells.filter(c => syncReaches(line, c));
+    n.total += d.total || 0; n.inSync += d.inSync || 0; n.notPublic += d.notPublic;
+    n.cells += reach.length; n.changed += new Set(reach.map(c => c.key)).size;
+    for (const k of ["added", "removed", "hidden", "unhidden"]) n[k] += d[k].length;
+    for (const s of syncFed(line, d)) fed.add(s);
+    const at = (e, what, value) => lines.push({ name, e, what, value });
+    if (!SY.live.tables[name].key) {
+      if (d.added.length || d.removed.length) at(null, `${gPlural(d.added.length, "row")} added, ${fmt(d.removed.length)} removed`);
+      continue;
+    }
+    for (const c of reach) at(c, `<code class="mono">${esc(c.col)}</code> changed`, syNow(c.value));
+    for (const [k, what] of [["added", "row added"], ["removed", "row removed"], ["hidden", "now hidden"], ["unhidden", "no longer hidden"]]) for (const e of d[k]) at(e, what);
+  }
+  const record = e => !e ? `<span class="muted">—</span>` : e.node && BY_ID.has(e.node) ? refLink(e.node) : `<code class="mono">${esc(e.key)}</code>`;
+  const when = iso => esc(new Date(iso).toISOString().slice(0, 16).replace("T", " "));
+  const kv = [
+    ...(lines.length ? [["Rows", `${fmt(n.changed)} changed, ${fmt(n.added)} added, ${fmt(n.removed)} removed${n.hidden ? `, ${fmt(n.hidden)} now hidden` : ""}${n.unhidden ? `, ${fmt(n.unhidden)} no longer hidden` : ""}.`],
+      ["Cells", `${gPlural(n.cells, "cell")} changed that ${n.cells === 1 ? "reaches" : "reach"} the graph.`]] : []),
+    ...(n.notPublic ? [["Not public", `${gPlural(n.notPublic, "row")} you can read that the public key could not. They are left out.`]] : []),
+    ...(failed.length ? [["Not read", `${gPlural(failed.length, "table")} could not be read, and ${failed.length === 1 ? "is" : "are"} left out.`]] : []),
+  ];
+  const qs = syncMayChange(fed, CQS), LIST = 100;
+  return `<div class="sylive">
+    <p style="margin:0"><b>${syShare(SY.cells.in_sync, SY.cells.total)}</b> when this was measured (${when(SY.measured_at)} UTC) → <b>${syShare(n.inSync, n.total)}</b> now</p>
+    <p class="note" style="margin:0">A fact counts as in sync now when it was in sync at the measurement and the database still holds the same value. Checked ${when(Math.min(...SYL.at))} UTC.</p>
+    ${lines.length ? "" : `<p style="margin:0">Nothing that reaches the graph has changed since the measurement.</p>`}
+    ${kv.length ? `<dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>` : ""}
+    ${failed.map(([name, d]) => `<div class="viol w"><span>${esc(name)} could not be read: ${esc(d.error)}</span></div>`).join("")}
+    ${lines.length ? `<div class="tbl"><table><thead><tr><th>Table</th><th>Record</th><th>What</th><th>The database has now</th></tr></thead><tbody>${lines.slice(0, LIST).map(l =>
+      `<tr><td class="mono">${esc(l.name)}</td><td>${record(l.e)}</td><td>${l.what}</td><td>${l.value || ""}</td></tr>`).join("")}</tbody></table></div>
+      ${lines.length > LIST ? `<p class="note" style="margin:0">The list leaves out ${fmt(lines.length - LIST)} more.</p>` : ""}` : ""}
+    <h3>Questions that read something that changed (they may answer differently)</h3>
+    ${qs.length ? `<div class="row">${qs.map(q => `<span class="pill warn" title="${esc(q.question)}">${esc(q.id)}</span>`).join("")}</div>` : `<p class="note" style="margin:0">None.</p>`}
+  </div>`;
+}
+function syncLiveHTML() {
+  if (!SY.live) return "";
+  if (!TEXT.mcp) return `<p class="note" style="margin:0">Opened in the claude.ai artifact viewer, this page lets a curator check the database as it is now.</p>`;
+  if (SY.live.scheme !== SYNC_SCHEME) return `<p class="note" style="margin:0">This page and its record were built with different fingerprint rules, so the live check is off.</p>`;
+  const tables = Object.keys(SY.live.tables).length, loading = SYL.state === "loading";
+  const status = loading ? `Reading ${esc(SYL.reading)}… ${SYL.done} of ${tables} tables`
+    : SYL.state === "error" ? esc(SYL.msg) : SYL.found ? `Read ${[...SYL.found.values()].filter(d => !d.error).length} of ${tables} tables.` : "";
+  return `<section><h2>The database now</h2><div class="flagbox">
+    <span class="note" style="margin:0">Read the same ${tables} tables again through your <b>${esc(TEXT.server)}</b> connector and see what changed since the measurement. It answers curators, and nothing read is stored in this page.</span>
+    <div class="row"><button class="btn" id="sylive" ${loading ? "disabled" : ""}>${SYL.found ? "Check again" : "Check the database now"}</button>
+      <span class="note" role="status" style="margin:0">${status}</span></div>
+    ${SYL.state === "ready" ? syncResultHTML() : ""}
+  </div></section>`;
+}
+
+function syChangesHTML() {
+  const ch = SY.changes, by = {}, from = new Map();
+  if (!ch.total) return `<p class="empty">Nothing is out of date; this graph says exactly what a fresh export would say.</p>`;
+  for (const r of ch.rows) by[r.state] = (by[r.state] || 0) + 1;
+  for (const r of SY.stale.rows) { if (!from.has(r.node)) from.set(r.node, new Set()); from.get(r.node).add(`${r.table}.${r.column}`); }
+  const states = ["changed", "new", "gone"].filter(k => by[k]);
+  const cards = ch.rows.filter(r => syState === "all" || r.state === syState).map(r => {
+    const k = "c:" + r.node, [cls, text] = SY_STATE[r.state], cols = from.get(r.node);
+    const what = BY_ID.has(r.node) ? refLink(r.node)
+      : `${esc(r.label)} <code class="mono">${esc(shortId(r.node))}</code> <span class="pill cls" style="color:${colorOf(r.class)}">${esc(r.class)}</span>`;
+    return `<details class="q syrec" data-syopen="${esc(k)}"${syOpen.has(k) ? " open" : ""}><summary><span>${what}</span><span class="right"><span class="pill ${cls}">${text}</span></span></summary>
+      <div class="body"><div class="tbl"><table><thead><tr><th>Slot</th><th>This graph has</th><th>The database has</th></tr></thead><tbody>${r.slots.map(s =>
+        `<tr><td class="mono">${esc(s.slot).replace(/_/g, "_<wbr>")}${s.more ? ` <span class="note">and ${fmt(s.more)} more values</span>` : ""}</td><td>${syValues(s.graph)}</td><td>${syValues(s.database)}</td></tr>`).join("")}</tbody></table></div>
+      ${cols ? `<p class="note" style="margin:0">From: ${[...cols].map(esc).join(", ")}</p>` : ""}</div></details>`;
+  }).join("");
+  return `<p style="margin:0">${gPlural(ch.total, "record")} out of date, with ${gPlural(SY.cells.stale, "fact")} behind. A fresh export adds ${gPlural(SY.statements.database_only, "statement")} and removes ${fmt(SY.statements.graph_only)}.</p>
+    ${states.length > 1 ? `<div class="filters" role="group" aria-label="Which records">${["all", ...states].map(k =>
+      `<button id="sy-state-${k}" data-systate="${k}" aria-pressed="${syState === k}">${k === "all" ? "All" : k[0].toUpperCase() + k.slice(1)} · ${k === "all" ? ch.rows.length : by[k]}</button>`).join("")}</div>` : ""}
+    <div class="qgroup">${cards}</div>
+    ${ch.total > ch.rows.length ? `<p class="note" style="margin:0">The list leaves out ${gPlural(ch.total - ch.rows.length, "more record")}.</p>` : ""}`;
+}
+function syQueriesHTML() {
+  const qs = SY.questions.rows, shapes = SY.shapes.rows;
+  if (!qs.length && !shapes.length) return `<p class="empty">No question or shape would answer differently on a fresh export.</p>`;
+  const pill = k => `<span class="pill ${STATUS[k].cls}" title="${STATUS[k].tip}">${STATUS[k].text}</span>`;
+  const rows = (label, found, n, columns) => `<h3>${label} · ${fmt(n)}</h3><div class="tbl"><table><thead><tr>${columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${found.map(r => `<tr>${r.map(v => `<td>${cell(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    ${n > found.length ? `<p class="note" style="margin:0">Showing the first ${found.length} of ${fmt(n)}.</p>` : ""}`;
+  const cards = qs.map(q => {
+    const k = "q:" + q.id;
+    return `<details class="q" data-syopen="${esc(k)}"${syOpen.has(k) ? " open" : ""}><summary><span class="id">${esc(q.id)}</span><span>${esc(q.question)}</span>
+      <span class="right"><span class="rc">+${fmt(q.added)} −${fmt(q.removed)} rows</span>${q.status_graph !== q.status_fresh ? `${pill(q.status_graph)} → ${pill(q.status_fresh)}` : ""}</span></summary>
+      <div class="body">${q.added ? rows("Rows a fresh export adds", q.added_rows, q.added, q.columns) : ""}${q.removed ? rows("Rows a fresh export drops", q.removed_rows, q.removed, q.columns) : ""}${q.added || q.removed ? "" : `<p class="note">The rows are the same; only the status changes.</p>`}</div></details>`;
+  }).join("");
+  const table = shapes.length ? `<div class="tbl"><table><thead><tr><th>Shape</th><th>Severity</th><th class="num">Results now</th><th class="num">After a fresh export</th><th>Nodes</th></tr></thead><tbody>${shapes.map(s =>
+    `<tr><td class="mono">${esc(s.shape)}</td><td><span class="pill ${s.severity === "violation" ? "bad" : "warn"}">${esc(s.severity)}</span></td><td class="num">${fmt(s.graph)}</td><td class="num">${fmt(s.fresh)}</td>
+      <td class="synodes">${[["Cleared", s.cleared], ["Newly failing", s.appeared]].filter(([, ns]) => ns.length).map(([what, ns]) => `${what}: ${ns.map(n => syRef(n.node, n.label)).join(", ")}`).join("<br>")}</td></tr>`).join("")}</tbody></table></div>` : "";
+  return `<p style="margin:0;max-width:78ch">Each competency question and validation shape was asked of this graph and of a fresh export; ${fmt(SY.questions.changed)} of the ${fmt(SY.questions.total)} questions and ${gPlural(SY.shapes.changed, "shape")} answer differently.</p>
+    ${cards ? `<div class="qgroup">${cards}</div>` : ""}${table}`;
+}
+function syGapsHTML() {
+  const gaps = SY.tables.flatMap(t => Object.entries(t.columns || {}).filter(([, c]) => c.not_exported > 0)
+    .map(([col, c]) => ({ name: `${t.table}.${col}`, n: c.not_exported, of: c.cells }))).sort((a, b) => b.n - a.n);
+  if (!gaps.length) return `<p class="empty">The exporter writes every fact it reads.</p>`;
+  return `<p style="margin:0;max-width:78ch">The exporter does not write the facts in these columns, so a fresh export does not help; the exporter or the schema has to change (issue #451).</p>
+    <div class="tbl"><table><thead><tr><th>Column</th><th class="num">Facts not carried</th><th class="num">Share of its facts</th><th></th></tr></thead><tbody>${(syAllCols ? gaps : gaps.slice(0, 12)).map(g =>
+      `<tr><td class="mono">${esc(g.name)}</td><td class="num">${fmt(g.n)}</td><td class="num">${syShare(g.n, g.of)}</td><td><div class="bar syna"><i style="width:${(100 * g.n / g.of).toFixed(1)}%"></i></div></td></tr>`).join("")}</tbody></table></div>
+    ${gaps.length > 12 ? `<button class="linkbtn more" id="sy-allcols" data-syall="1">${syAllCols ? "Show the first 12" : `Show all ${gaps.length}`}</button>` : ""}`;
+}
+function syTablesHTML() {
+  return `<p class="note" style="margin:0">The bars use the colors of the legend at the top. Open a table to see its columns.</p>
+    <div class="tbl"><table><thead><tr><th>Table</th><th class="num">Rows</th><th class="num">Facts</th><th class="num">In sync</th><th></th><th class="num">Behind</th><th class="num">Not carried</th></tr></thead><tbody>${SY.tables.map((t, i) => {
+      const pills = (SY.truncated.includes(t.table) ? ` <span class="pill bad">read cut short</span>` : "")
+        + (t.hidden ? ` <span class="pill na" title="Rows a curator hid. The site and the graph leave them out on purpose, and their facts are not counted.">${fmt(t.hidden)} hidden</span>` : "");
+      const plain = text => `<tr><td>${esc(t.table)}${pills}</td><td class="num">${t.rows == null ? "" : fmt(t.rows)}</td><td colspan="5" class="muted">${text}</td></tr>`;
+      if (!t.measured) return plain(`not counted${t.feeds.slots.length ? ` · feeds ${t.feeds.slots.map(esc).join(", ")}` : ""}`);
+      if (!t.readable) return plain(`not readable with the public key (${esc(t.error)})`);
+      if (!t.rows) return plain("empty");
+      if (t.links != null) return plain(`${fmt(t.in_sync)} of ${fmt(t.links)} links in this graph${t.stale ? `, ${fmt(t.stale)} behind` : ""}${t.not_exported ? `, ${fmt(t.not_exported)} not carried` : ""}`);
+      if (!t.cells) return plain("no fact columns; it only links rows");
+      const k = "t:" + t.table, open = syOpen.has(k);
+      return `<tr><td><button class="linkbtn" id="sy-t-${i}" data-sytable="${esc(k)}" aria-expanded="${open}"><span aria-hidden="true">${open ? "▾" : "▸"}</span> ${esc(t.table)}</button>${pills}</td>
+        <td class="num">${fmt(t.rows)}</td><td class="num">${fmt(t.cells)}</td><td class="num">${syShare(t.in_sync, t.cells)}</td>
+        <td><div class="sybar thin" aria-hidden="true">${syBarHTML(t, t.cells)}</div></td><td class="num">${fmt(t.stale)}</td><td class="num">${fmt(t.not_exported)}</td></tr>
+        ${open ? `<tr><td colspan="7" class="sycols"><table><thead><tr><th>Column</th><th class="num">Facts</th><th class="num">In sync</th><th class="num">Behind</th><th class="num">Not carried</th><th>Slots that carry it</th></tr></thead><tbody>${Object.entries(t.columns).map(([col, c]) =>
+          `<tr><td class="mono">${esc(col)}</td><td class="num">${fmt(c.cells)}</td><td class="num">${fmt(c.in_sync)}</td><td class="num">${fmt(c.stale)}</td><td class="num">${fmt(c.not_exported)}</td>
+            <td class="mono">${c.slots.length ? c.slots.map(esc).join(", ") : `<span class="muted">${c.in_sync + c.stale ? "its class (rdf:type)" : "—"}</span>`}</td></tr>`).join("")}</tbody></table></td></tr>` : ""}`;
+    }).join("")}</tbody></table></div>`;
+}
+function renderSync() {
+  const c = SY.cells, s = SY.statements, at = new Date(SY.measured_at), hours = (Date.now() - at) / 36e5;
+  const age = hours > 36 ? ` <span class="pill warn" title="The database may have changed since then">measured ${Math.round(hours / 24)} days ago</span>` : `, ${esc(ago(hours))}`;
+  const kv = [
+    ["Up to date", `<b>${syPct(s.pct)}</b> ${s.graph_only || s.database_only
+      ? `${fmt(s.shared)} of ${fmt(s.shared + s.graph_only + s.database_only)} statements match a fresh export; ${fmt(s.database_only)} to add, ${fmt(s.graph_only)} to remove; ${gPlural(SY.nodes.new, "new record")}, ${fmt(SY.nodes.gone)} gone.`
+      : "This graph says exactly what a fresh export would say."}`],
+    ["After a fresh export", `<b>${syPct(SY.pct_after_export)}</b> The figure the project board reports as “Database facts carried in the graph” (goal 95%, issue #451).`],
+    ...(SY.links.total ? [["Links", `${fmt(SY.links.in_sync)} of ${fmt(SY.links.total)} rows of the link tables are in this graph.`]] : []),
+    ...(SY.truncated.length ? [["Read cut short", `${SY.truncated.map(t => `<span class="pill bad">${esc(t)}</span>`).join(" ")} The database holds more rows than were read, so the figures leave the rest out.`]] : []),
+    ...(Object.keys(SY.unreadable).length ? [["Not readable", `${Object.entries(SY.unreadable).map(([t, why]) => `<span class="pill bad" title="${esc(why)}">${esc(t)}</span>`).join(" ")} The public key could not read these, so the figures leave them out.`]] : []),
+  ];
+  $("#view").innerHTML = `<div class="sy">
+    <p class="intro">This tab compares the graph on this page, <span class="mono">${esc(REPORT.source || REPORT.data_file)}</span>, with the database as the public key read it on ${esc(at.toISOString().slice(0, 16).replace("T", " "))} UTC${age}. A fact is one filled-in cell of the tables the exporter reads, or one the database emptied while this graph still holds its value; ids, links between tables and timestamps are not counted.</p>
+    <div class="sysum">
+      <div class="syfig"><b>${syPct(SY.pct)}</b><span>of ${fmt(c.total)} database facts are in this graph</span></div>
+      <div class="sychart">
+        <div class="sybar" role="img" aria-label="${SY_STATUS.map(([k, name]) => `${name}: ${fmt(c[k])} facts, ${syShare(c[k], c.total)}`).join("; ")}">${syBarHTML(c, c.total, true)}</div>
+        <div class="sylegend">${SY_STATUS.map(([k, name, cls, what]) => `<div><span class="syname"><i class="swatch" style="color:var(--${cls})"></i><b>${name}</b> ${fmt(c[k])} · ${syShare(c[k], c.total)}</span><span class="note">${what}</span></div>`).join("")}</div>
+      </div>
+      <dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    </div>
+    ${syncLiveHTML()}
+    <section><h2>What is out of date</h2>${syChangesHTML()}</section>
+    <section><h2>Queries subject to change</h2>${syQueriesHTML()}</section>
+    <section><h2>What the graph does not carry</h2>${syGapsHTML()}</section>
+    <section><h2>By table</h2>${syTablesHTML()}</section>
+  </div>`;
+}
+$("#view").addEventListener("toggle", e => {
+  const d = tab === "sync" && e.target.closest && e.target.closest("details[data-syopen]");
+  if (d) d.open ? syOpen.add(d.dataset.syopen) : syOpen.delete(d.dataset.syopen);
+}, true);
+$("#view").addEventListener("click", e => {
+  const b = tab === "sync" && e.target.closest("[data-systate], [data-syall], [data-sytable], #sylive");
+  if (!b) return;
+  if (b.id === "sylive") return syncCheck();
+  if (b.dataset.systate) syState = b.dataset.systate;
+  else if (b.dataset.syall) syAllCols = !syAllCols;
+  else syOpen.has(b.dataset.sytable) ? syOpen.delete(b.dataset.sytable) : syOpen.add(b.dataset.sytable);
+  render();
+});
+
 function render() {
   // A live flag update re-renders while someone may be typing: put focus and caret back.
   const a = document.activeElement, focusId = a && a.id;
@@ -3482,7 +3869,7 @@ function render() {
   renderTabs();
   try { history.replaceState(null, "", "#" + tab); } catch {}
   const views = { entities: renderEntities, graph: renderGraph, traversals: renderTraversals, questions: renderQuestions, shapes: renderShapes,
-                  structure: renderStructure, guards: renderGuards,
+                  structure: renderStructure, guards: renderGuards, sync: renderSync,
                   publications: renderPublications, meetings: renderMeetings, devices: renderDevices,
                   flags: RV.db ? renderFlags : renderEntities };
   tvStop();                                                    // a drawing of the Traversals tab may be moving

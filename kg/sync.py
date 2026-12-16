@@ -8,21 +8,25 @@ Three things are compared, each read once:
   a fresh graph  the exporter run on those same rows, written to Turtle and parsed back
 
 Every fact cell the round trip counts (kg/roundtrip.py: its tables, its rules, its code) is then
-`in_sync` (the graph carries the value), `stale` (it does not, the fresh graph does: the database
-changed since the export) or `not_exported` (neither does: the exporter never writes it). The
-headline is in_sync / cells. For a fresh export that is the round trip's own percentage, the
-project board's "Database facts carried in the graph" (#451).
+`in_sync` (the graph carries the value, and on those slots nothing the fresh graph lacks), `stale`
+(it does not, the fresh graph does: the database changed since the export) or `not_exported`
+(neither does: the exporter never writes it). A cell the database emptied while the graph still
+holds a value for it counts too, as stale. The headline is in_sync / cells. For a fresh export
+that is the round trip's own percentage, the project board's "Database facts carried in the
+graph" (#451).
 
 Also recorded: the statements the two graphs do not share, by node; the competency questions and
 SHACL results that differ between them; the slots and classes each table feeds (measured: the
-export is run again with the table's rows withheld); and a fingerprint of every cell read, so the
-page can read the same tables later through a curator's connector and say what changed since.
+export is run again with the table's rows withheld); and a fingerprint of each cell in a column
+that carries something, so the page can read the same tables later through a curator's connector
+and say what changed since.
 
     python kg/sync.py [DATA_FILE] [--json OUT]      # kg/export/bbqs.ttl -> kg/export/sync.json
 
 Always the public key, whatever SUPABASE_KEY says: the record is public, so it measures the public
 projection. Of a row it keeps the id, and of a cell the value only when a graph carries it: a cell
-the exporter leaves out is counted and fingerprinted, never copied.
+the exporter leaves out is counted, never copied. Its fingerprint is kept only when its column has
+a cell in sync or behind, and of a row a curator hid only the flag's.
 """
 import contextlib
 import io
@@ -189,7 +193,11 @@ class Snapshot(BBQSKnowledgeGraph):
 # ---- the measure ----------------------------------------------------------------------------------
 
 def pct(part, whole):
-    return round(100 * part / whole, 1) if whole else None
+    """One decimal, never 100.0 for less than all or 0.0 for some (the page's syShare says "over 99.9%"
+    and "under 0.1%" there)."""
+    if not whole:
+        return None
+    return min(max(round(100 * part / whole, 1), 0.1 if part else 0.0), 99.9 if part < whole else 100.0)
 
 
 def status(here, fresh) -> str:
@@ -249,12 +257,28 @@ class Sync:
                       if rows and name in rt.TABLES and name not in rt.LINKS}
 
     def judged(self, name, rows):
-        """The rows of a table whose cells are counted, judged against this graph and the fresh one."""
-        for (row, node, has, hidden, cells), (_, _, fresh_has, _, fresh_cells) in zip(
-                self.before.checked(name, rows), self.after.checked(name, rows)):
-            yield Row(row, node, has, fresh_has, hidden,
-                      [Cell(column, value, carried, fresh_carried, slots)
-                       for (column, value, carried, _), (_, _, fresh_carried, slots) in zip(cells, fresh_cells)])
+        """The rows of a table whose cells are counted, judged against this graph and the fresh one.
+        The round trip asks only whether the graph holds the database's values. In sync also needs
+        the graph to hold nothing more on those slots than a fresh export: a value the database
+        removed would linger. A cell the database emptied is behind too while the graph still holds
+        a value on its column's slots and a fresh export holds none: such a cell is added, empty."""
+        g, f = self.graph.graph, self.fresh.graph
+
+        def held(kg, node, slots):
+            return {(p, o) for p in slots for o in kg.objects(node, p)}
+
+        pairs = list(zip(self.before.checked(name, rows), self.after.checked(name, rows)))
+        column_slots = defaultdict(set)            # a column's slots, from the cells a fresh export carries
+        for _, (_, _, _, _, fresh_cells) in pairs:
+            for column, _, _, slots in fresh_cells:
+                column_slots[column] |= slots
+        for (row, node, has, hidden, cells), (_, _, fresh_has, _, fresh_cells) in pairs:
+            found = [Cell(column, value, carried and held(g, node, slots) == held(f, node, slots), fresh_carried, slots)
+                     for (column, value, carried, _), (_, _, fresh_carried, slots) in zip(cells, fresh_cells)]
+            filled = {c.column for c in found}
+            found += [Cell(column, row.get(column), False, True, slots) for column, slots in column_slots.items()
+                      if has and column not in filled and held(g, node, slots) and not held(f, node, slots)]
+            yield Row(row, node, has, fresh_has, hidden, found)
 
     def named(self, node) -> dict:
         """A node's class and label as this graph has them, or the fresh one when it is not here."""
@@ -282,7 +306,8 @@ class Sync:
         # counted, not copied (see the top).
         columns = {c: {**d, "slots": slot_names(d["slots"])} for c, d in sorted(cols.items())}
         total = {k: sum(d[k] for d in columns.values()) for k in ("cells", *STATUSES)}
-        self.agree(name, "cells", total["cells"], sum(c.fresh for r in judged for c in r.cells))
+        emptied = sum(empty(c.value) for r in judged for c in r.cells)       # the round trip does not count these
+        self.agree(name, "cells", total["cells"] - emptied, sum(c.fresh for r in judged for c in r.cells) - emptied)
         return {**({"hidden": sum(r.hidden for r in judged)} if name in rt.HIDEABLE else {}),
                 "noded": sum(r.here for r in judged), "new_rows": sum(r.fresh and not r.here for r in judged),
                 **total, "pct": pct(total["in_sync"], total["cells"]),
@@ -315,7 +340,8 @@ class Sync:
         return out
 
     def stale(self) -> dict:
-        """Every cell the database changed since the export: what it holds now, what this graph holds."""
+        """Every cell the database changed since the export: what it holds now ("" when it emptied the
+        cell), what this graph holds."""
         g, rows = self.graph, []
         for name, judged in self.cells.items():
             for r in judged:
@@ -325,8 +351,8 @@ class Sync:
                     have = rt.node_values(g.graph, r.node) if r.here else set()
                     held = sorted({g.label(o) if o in g.types else str(o)
                                    for p in c.slots - {RDF.type} for o in g.graph.objects(r.node, p)})
-                    text = c.value if isinstance(c.value, str) else json.dumps(c.value, ensure_ascii=False,
-                                                                               sort_keys=True)
+                    text = ("" if empty(c.value) else c.value if isinstance(c.value, str)
+                            else json.dumps(c.value, ensure_ascii=False, sort_keys=True))
                     rows.append({"table": name, "row": r.row.get("id"), "node": str(r.node), **self.named(r.node),
                                  "column": c.column, "database": text[:160],
                                  "missing": [v[:80] for v in rt.cell_values(c.value) if v not in have][:6],
@@ -412,8 +438,9 @@ class Sync:
 
     def live(self) -> dict:
         """What the page needs to read the same tables later and say what changed: for each table the
-        read to make, and a fingerprint of every cell read. Only a table that had rows: one the public
-        key reads as empty may be a private one, and a curator's read of it would return its rows."""
+        read to make, and a fingerprint of each cell in a column that carries something. Only a table
+        that had rows: one the public key reads as empty may be a private one, and a curator's read of
+        it would return its rows."""
         tables = {}
         for name, rows in self.rows.items():
             if not rows:
@@ -423,11 +450,24 @@ class Sync:
             key = "id" if "id" in cols else None
             created = "created_at" if "created_at" in read else None
             judged = self.cells.get(name)                  # a table whose cells are counted, or None
+            hide = "hidden" if name in rt.HIDEABLE else None
+            # A fingerprint of a value the graph never holds would keep the value (a flag, a small
+            # number, a name in a dictionary), so: of a counted table, its keys and the columns with a
+            # cell in sync or behind; of a link table, its link; of a table the round trip does not
+            # count, the columns the exporter asks it for, which are the rows as read.
+            if judged:
+                carry = {c.column for r in judged for c in r.cells if c.here or c.fresh}
+                cols = [c for c in cols if c in rt.STRUCTURAL or c in carry or c == hide]
+            elif name in rt.LINKS:
+                link = {local(t) for t in rt.LINKS[name]({c: c for c in cols})}
+                cols = [c for c in cols if c == key or c in link]
             if key:
                 # Per row: each column's fingerprint, then each column's status (i, s or n; - for none).
+                # Of a hidden row only the flag: the graph holds nothing of it.
                 marks = ([{c.column: status(c.here, c.fresh)[0] for c in r.cells} for r in judged]
                          if judged else [{}] * len(rows))
-                found = {str(r["id"]): "".join("--------" if empty(r.get(c)) else fingerprint(r.get(c)) for c in cols)
+                found = {str(r["id"]): "".join("--------" if empty(r.get(c)) or (r.get(hide) is True and c != hide)
+                                               else fingerprint(r.get(c)) for c in cols)
                          + "|" + "".join(mark.get(c, "-") for c in cols) for r, mark in zip(rows, marks)}
             else:                                          # no key to tell rows apart by: the rows as a multiset
                 found = sorted(fingerprint({c: r.get(c) for c in cols}) for r in rows)
@@ -439,9 +479,11 @@ class Sync:
                 "path": f"{name}?select={','.join(cols + [created] if created else cols)}",
                 "order": key or ",".join(cols), "key": key, "created": created, "cols": cols,
                 "kinds": "".join("f" if judged and c not in rt.STRUCTURAL else "k" for c in cols),
-                "hide": "hidden" if name in rt.HIDEABLE else None,
+                "hide": hide,
                 "node": {BID["id"]: "id", BID["role/id"]: "role", BID["resource_id"]: "resource_id"}.get(node),
                 "count": len(rows),
+                # The facts in columns left out: never in sync, so the page counts them as they were.
+                "unread": sum(c.column not in cols for r in judged for c in r.cells) if judged else 0,
                 # Rows asked for at a time, so that one answer is about 150 KB of JSON.
                 "page": min(max(25, min(1000, int(150_000 / size))), len(rows) + 100),
                 "rows": found}
@@ -462,7 +504,8 @@ class Sync:
             "fresh": {"triples": len(self.fresh.graph), "nodes": len(self.fresh.types)},
             "cells": {"total": cells["cells"], **{k: cells[k] for k in STATUSES}},
             "pct": pct(cells["in_sync"], cells["cells"]),
-            # What a fresh export carries: the round trip's number for it, the board's measure.
+            # What a fresh export carries: the round trip's number for it, the board's measure (with
+            # the cells the database emptied since, which a fresh export settles, counted in).
             "pct_after_export": pct(after, cells["cells"]),
             "links": {"total": links["links"], **{k: links[k] for k in STATUSES}},
             "statements": {"shared": shared, "graph_only": len(self.only["graph"]),

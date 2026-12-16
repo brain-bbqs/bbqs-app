@@ -2,8 +2,9 @@ name: KG gate
 
 # Build phase 7 (kg/README.md). Runs on every PR so the `kg` check can be required, but only does
 # work when the change touches kg/ -- everything else passes in seconds. Fails on a regression
-# against kg/quality_baseline.json, never on a known gap. The fresh-export step reads live data,
-# so it reports without blocking: data can change under a PR that didn't touch the exporter.
+# against kg/quality_baseline.json, never on a known gap. The fresh-export step and the step that
+# measures the committed export against the database read live data, so they report without
+# blocking: data can change under a PR that didn't touch the exporter.
 on:
   pull_request:
   push:
@@ -34,7 +35,8 @@ jobs:
              || ! files=$(git diff --name-only "$base" HEAD); then
             echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if echo "$files" | grep -qE '^(kg/|\.github/workflows/kg\.yml$)'; then
+          # kg/test_sync.py holds kg/sync.py to the page's fixtures, so they are in scope too.
+          if echo "$files" | grep -qE '^(kg/|\.github/workflows/kg\.yml$|tests/guards/fixtures/kg-sync-[^/]*\.json$)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"; echo "No kg/ changes; nothing to check."
@@ -59,6 +61,10 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         run: python kg/test_anon_columns.py
 
+      - name: Sync measure tests
+        if: steps.scope.outputs.run == 'true'
+        run: python kg/test_sync.py
+
       - name: Exporter tests
         if: steps.scope.outputs.run == 'true'
         run: python kg/test_exporter.py
@@ -76,3 +82,11 @@ jobs:
           python kg/export.py /tmp/fresh.ttl
           python kg/ci_check.py --export /tmp/fresh.ttl | tee /tmp/fresh.txt
           { echo '### Fresh anon export vs baseline'; echo '```'; cat /tmp/fresh.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Committed export against the database (informational)
+        if: steps.scope.outputs.run == 'true'
+        continue-on-error: true
+        shell: bash                    # with pipefail: a failed measure fails the step, not hidden by tee
+        run: |
+          python kg/sync.py --json /tmp/sync.json | tee /tmp/sync.txt
+          { echo '### Committed export against the database'; echo '```'; cat /tmp/sync.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
