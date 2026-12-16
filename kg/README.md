@@ -283,6 +283,13 @@ The record also lists the statements the graph and a fresh export do not share, 
 competency questions and SHACL results a fresh export would change; and the slots and classes each
 table feeds.
 
+Each slot that differs is marked an entity difference (a value, or a record new or gone) or an edge
+(a link added or removed), with the database cell or link-table row it comes from, by key only. A
+column is named only for the slots it feeds (measured, as for tables); a link-table row is named by
+its two ends only for a link the database removed, so an added link no row holds names none. The
+Sync tab lists them under Entities and Edges, each with a read-only query to check it in the
+Supabase SQL editor.
+
 ```bash
 python kg/sync.py                                # kg/export/bbqs.ttl -> kg/export/sync.json
 python kg/quality.py --sync kg/export/sync.json  # the Graph Inspector with its Sync tab

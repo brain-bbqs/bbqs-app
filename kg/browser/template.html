@@ -374,6 +374,15 @@
   details.q.syrec > summary { grid-template-columns: minmax(0, 1fr) auto; }
   details.q.syrec td:first-child { min-width: 22ch; }   /* a slot name on one line, where there is room */
   details.q.syrec td + td { overflow-wrap: anywhere; }
+  tr.syfrom > td { padding-top: 0; }
+  .syrow { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .sysrc { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+  .sysrc .mono, .sy .intro .mono { overflow-wrap: anywhere; }
+  .syq { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
+  .syq code, pre.sysql { flex: 1; min-width: 0; background: var(--sunk); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre.sysql { margin: 0; }
+  .syedges { display: grid; gap: 8px; }
+  .syedge { display: grid; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
   td.synodes { min-width: 24ch; }   /* on a phone this table scrolls; the node names keep a readable width */
   td.sycols { background: var(--sunk); padding: 8px 10px 10px 28px; }
   .sylive { display: grid; gap: 10px; min-width: 0; }
@@ -3621,7 +3630,7 @@ const SY_STATUS = [
 ];
 const SY_STATE = { changed: ["warn", "changed"], new: ["warn", "new in the database"], gone: ["bad", "no longer in the database"] };
 const syOpen = new Set();                 // the records, questions and tables the reader opened
-let syState = "all", syAllCols = false;
+let syState = "all", syAllCols = false, syScript = "";
 // A share printed from its count, so it never reads 0.0% for some, or 100.0% for less than all.
 function syShare(n, total) {
   const s = total ? (100 * n / total).toFixed(1) : "0.0";
@@ -3748,26 +3757,74 @@ function syncLiveHTML() {
   </div></section>`;
 }
 
+// Where a difference comes from (kg/sync.py sources()): a cell, or a link table's row, by key. Its query
+// is built only from names and keys that pass these checks; a source that fails one gets no query.
+const SY_NAME = /^[a-z_][a-z0-9_]*$/, SY_KEY = /^[A-Za-z0-9_.:-]+$/;
+function sySql(c) {
+  const cols = c.columns || [...new Set([c.key, c.column])], where = c.columns ? Object.entries(c.row || {}) : [[c.key, c.row]];
+  const names = [c.table, ...cols, ...where.map(([k]) => k)];
+  if (!names.every(n => SY_NAME.test(String(n ?? ""))) || !where.every(([, v]) => SY_KEY.test(String(v ?? "")))) return null;
+  return `select ${cols.join(", ")} from public.${c.table} where ${where.map(([k, v]) => `${k} = '${v}'`).join(" and ")};`;
+}
+// The sources of one line, each with its query and a copy button. `gone`: a link the database removed,
+// whose link-table row the query should no longer find.
+function sySourcesHTML(sources, gone, state) {
+  if (!sources.length) return `<p class="note" style="margin:0">${state === "gone" ? "Its row is no longer in the database." : "The record names no database cell for this."}</p>`;
+  return `<ul class="sysrc">${sources.map(c => {
+    const sql = sySql(c);
+    const where = c.columns ? `${esc(c.table)} · ${Object.entries(c.row).map(([k, v]) => `${esc(k)} ${esc(v)}`).join(", ")}` : `${esc(c.table)}.${esc(c.column)} · ${esc(c.row)}`;
+    return `<li><span class="mono">${where}</span>${gone && c.columns ? ` <span class="note">should return no row</span>` : ""}
+      ${sql ? `<div class="syq"><code>${esc(sql)}</code><button class="btn ghost" data-sycopy="${esc(sql)}">Copy</button></div>` : ""}</li>`;
+  }).join("")}</ul>`;
+}
 function syChangesHTML() {
-  const ch = SY.changes, by = {}, from = new Map();
+  const ch = SY.changes, by = {};
   if (!ch.total) return `<p class="empty">Nothing is out of date; this graph says exactly what a fresh export would say.</p>`;
   for (const r of ch.rows) by[r.state] = (by[r.state] || 0) + 1;
-  for (const r of SY.stale.rows) { if (!from.has(r.node)) from.set(r.node, new Set()); from.get(r.node).add(`${r.table}.${r.column}`); }
-  const states = ["changed", "new", "gone"].filter(k => by[k]);
-  const cards = ch.rows.filter(r => syState === "all" || r.state === syState).map(r => {
-    const k = "c:" + r.node, [cls, text] = SY_STATE[r.state], cols = from.get(r.node);
+  const states = ["changed", "new", "gone"].filter(k => by[k]), shown = ch.rows.filter(r => syState === "all" || r.state === syState);
+  const script = new Map(), query = (r, s, sources) => {             // each query once, after a comment naming its record
+    for (const q of sources.map(sySql)) if (q && !script.has(q)) script.set(q, `-- ${[r.label, s.slot].map((t) => String(t).replace(/\s+/g, " ")).join(" (")})`);
+  };
+  let entities = 0;
+  const cards = shown.map(r => {
+    const slots = r.slots.filter(s => s.kind !== "edge");
+    if (!slots.length) return "";
+    entities += slots.length;
+    const k = "c:" + r.node, [cls, text] = SY_STATE[r.state];
     const what = BY_ID.has(r.node) ? refLink(r.node)
       : `${esc(r.label)} <code class="mono">${esc(shortId(r.node))}</code> <span class="pill cls" style="color:${colorOf(r.class)}">${esc(r.class)}</span>`;
+    for (const s of slots) query(r, s, s.source || []);
     return `<details class="q syrec" data-syopen="${esc(k)}"${syOpen.has(k) ? " open" : ""}><summary><span>${what}</span><span class="right"><span class="pill ${cls}">${text}</span></span></summary>
-      <div class="body"><div class="tbl"><table><thead><tr><th>Slot</th><th>This graph has</th><th>The database has</th></tr></thead><tbody>${r.slots.map(s =>
-        `<tr><td class="mono">${esc(s.slot).replace(/_/g, "_<wbr>")}${s.more ? ` <span class="note">and ${fmt(s.more)} more values</span>` : ""}</td><td>${syValues(s.graph)}</td><td>${syValues(s.database)}</td></tr>`).join("")}</tbody></table></div>
-      ${cols ? `<p class="note" style="margin:0">From: ${[...cols].map(esc).join(", ")}</p>` : ""}</div></details>`;
+      <div class="body"><div class="tbl"><table><thead><tr><th>Slot</th><th>This graph has</th><th>The database has</th></tr></thead><tbody>${slots.map(s =>
+        `<tr><td class="mono">${esc(s.slot).replace(/_/g, "_<wbr>")}${s.more ? ` <span class="note">and ${fmt(s.more)} more values</span>` : ""}</td><td>${syValues(s.graph)}</td><td>${syValues(s.database)}</td></tr>
+        <tr class="syfrom"><td colspan="3">${sySourcesHTML(s.source || [], false, r.state)}</td></tr>`).join("")}</tbody></table></div></div></details>`;
   }).join("");
+  const edges = shown.flatMap(r => r.slots.filter(s => s.kind === "edge").flatMap(s =>
+    [["database", "added"], ["graph", "removed"]].flatMap(([side, change]) => s[side].filter(v => typeof v !== "string").map(v => {
+      const sources = (s.source || []).filter(c => c.to === v.id);
+      query(r, s, sources);
+      return `<div class="syedge"><div><span class="pill ${change === "added" ? "warn" : "bad"}">${change}</span> ${syRef(r.node, r.label)} <span class="mono">—${esc(s.slot)}→</span> ${syRef(v.id, v.label)}</div>
+        ${sySourcesHTML(sources, change === "removed", r.state)}</div>`;
+    }))));
+  syScript = [`-- Read-only checks of the Sync tab's record measured ${String(SY.measured_at).replace(/\s+/g, " ")}`, ...[...script].map(([q, c]) => `${c}\n${q}`)].join("\n") + "\n";
   return `<p style="margin:0">${gPlural(ch.total, "record")} out of date, with ${gPlural(SY.cells.stale, "fact")} behind. A fresh export adds ${gPlural(SY.statements.database_only, "statement")} and removes ${fmt(SY.statements.graph_only)}.</p>
-    ${states.length > 1 ? `<div class="filters" role="group" aria-label="Which records">${["all", ...states].map(k =>
+    <p class="note" style="margin:0;max-width:78ch">Each difference names the database cell it comes from (table.column · row id) and a read-only query to run in the Supabase SQL editor.</p>
+    <div class="syrow">${states.length > 1 ? `<div class="filters" role="group" aria-label="Which records">${["all", ...states].map(k =>
       `<button id="sy-state-${k}" data-systate="${k}" aria-pressed="${syState === k}">${k === "all" ? "All" : k[0].toUpperCase() + k.slice(1)} · ${k === "all" ? ch.rows.length : by[k]}</button>`).join("")}</div>` : ""}
-    <div class="qgroup">${cards}</div>
+      ${script.size ? `<button class="btn ghost" id="sy-copyall" data-sycopyall="1">Copy all queries</button>` : ""}</div>
+    <pre class="sysql" id="sy-script" hidden>${esc(syScript)}</pre>
+    <h3>Entities · ${fmt(entities)}</h3>
+    <p class="note" style="margin:0">Records new or gone, and values that differ.</p>
+    ${cards ? `<div class="qgroup">${cards}</div>` : `<p class="empty">None.</p>`}
+    <h3>Edges · ${fmt(edges.length)}</h3>
+    <p class="note" style="margin:0">Links between two records that a fresh export adds or removes.</p>
+    ${edges.length ? `<div class="syedges">${edges.join("")}</div>` : `<p class="empty">None.</p>`}
     ${ch.total > ch.rows.length ? `<p class="note" style="margin:0">The list leaves out ${gPlural(ch.total - ch.rows.length, "more record")}.</p>` : ""}`;
+}
+// Copy a query. Where the clipboard is refused, select its text so the reader can copy it by hand.
+function syCopy(b, text, el) {
+  const pick = () => { if (el) { el.hidden = false; getSelection().selectAllChildren(el); } b.textContent = "Selected"; };
+  try { navigator.clipboard.writeText(text).then(() => { b.textContent = "Copied"; }, pick); } catch { pick(); }
 }
 function syQueriesHTML() {
   const qs = SY.questions.rows, shapes = SY.shapes.rows;
@@ -3851,9 +3908,11 @@ $("#view").addEventListener("toggle", e => {
   if (d) d.open ? syOpen.add(d.dataset.syopen) : syOpen.delete(d.dataset.syopen);
 }, true);
 $("#view").addEventListener("click", e => {
-  const b = tab === "sync" && e.target.closest("[data-systate], [data-syall], [data-sytable], #sylive");
+  const b = tab === "sync" && e.target.closest("[data-systate], [data-syall], [data-sytable], [data-sycopy], [data-sycopyall], #sylive");
   if (!b) return;
   if (b.id === "sylive") return syncCheck();
+  if (b.dataset.sycopy) return syCopy(b, b.dataset.sycopy, b.previousElementSibling);
+  if (b.dataset.sycopyall) return syCopy(b, syScript, $("#sy-script"));
   if (b.dataset.systate) syState = b.dataset.systate;
   else if (b.dataset.syall) syAllCols = !syAllCols;
   else syOpen.has(b.dataset.sytable) ? syOpen.delete(b.dataset.sytable) : syOpen.add(b.dataset.sytable);

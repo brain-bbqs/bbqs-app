@@ -36,8 +36,10 @@ import quality  # noqa: E402
 import roundtrip  # noqa: E402
 import sync  # noqa: E402
 from bbqs_kg import BID  # noqa: E402
-from test_exporter import (AUTH_UID, DATASET_SPECIES_TABLES, JOB_BARE, JOB_ROW_ORG, JOB_TEXT, LINK_RESOURCES,  # noqa: E402
-                           LINK_TABLES, RESOURCES, SECRET_EMAIL, SECRET_NAME, FakePostgrest, export, uid)
+from test_exporter import (AUTH_UID, BENCHMARK, CALL, CALL_ID, DATASET, DATASET_SPECIES_TABLES,  # noqa: E402
+                           FUNDER_TABLES, GRANT_ID, JOB_BARE, JOB_ROW_ORG, JOB_TEXT, LINK_RESOURCES, LINK_TABLES,
+                           MODEL, OLU, OLU_ID, ORG_A, ORG_A_ID, ORG_B, ORG_B_ID, PAT, PAT_ID, PROJECT, RESOURCES,
+                           SECRET_EMAIL, SECRET_NAME, FakePostgrest, export, uid)
 
 VECTORS = HERE.parent / "tests" / "guards" / "fixtures" / "kg-sync-vectors.json"
 LIVE = HERE.parent / "tests" / "guards" / "fixtures" / "kg-sync-live.json"
@@ -146,7 +148,9 @@ class OneValueChanged(unittest.TestCase):
     def test_the_statements_differ_on_that_slot_of_that_node(self):
         self.assertEqual(self.record["changes"]["rows"],
                          [{"node": str(BID[JOB_ROW_ORG]), "class": "Job", "label": "Data engineer", "state": "changed",
-                           "slots": [{"slot": "job_type", "graph": ["engineer"], "database": ["faculty"]}]}])
+                           "slots": [{"slot": "job_type", "kind": "entity", "graph": ["engineer"], "database": ["faculty"],
+                                      "source": [{"table": "public_jobs", "column": "job_type", "key": "id",
+                                                  "row": "10000000" + JOB_ROW_ORG[8:]}]}]}])
 
     def test_the_graph_carries_less_than_a_fresh_export_would(self):
         self.assertLess(self.record["pct"], self.record["pct_after_export"])
@@ -184,6 +188,94 @@ class ARowAddedOrDeleted(unittest.TestCase):
         self.assertEqual(record["nodes"]["gone"], 1)
         self.assertEqual([(r["node"], r["state"]) for r in record["changes"]["rows"]], [(str(BID[JOB_BARE]), "gone")])
         self.assertEqual(record["stale"]["rows"], [])
+
+
+def slot_of(record, node, slot) -> dict:
+    """The entry for one slot of one node in the record's `changes`."""
+    row = next(r for r in record["changes"]["rows"] if r["node"] == str(node))
+    return next(s for s in row["slots"] if s["slot"] == slot)
+
+
+class WhereADifferenceComesFrom(unittest.TestCase):
+    """Each slot that differs is an entity difference or an edge, with the database cells or link-table
+    rows behind it, named by table, column and key: what a curator asks the database to check it."""
+
+    def test_links_added_and_removed_in_resource_links_name_the_row_by_its_two_ends(self):
+        links = [r for r in LINK_TABLES["resource_links"] if r["subject_id"] != MODEL]
+        record, _ = measured(LINK_TABLES, {**LINK_TABLES, "resource_links": links + [
+            {"subject_id": BENCHMARK, "predicate": "evaluates", "object_id": MODEL}]})
+        ends = ["subject_id", "object_id"]
+        self.assertEqual(slot_of(record, BID[MODEL], "trained_on"),
+                         {"slot": "trained_on", "kind": "edge", "graph": [{"id": str(BID[DATASET]), "label": "Pose dataset"}],
+                          "database": [], "source": [{"table": "resource_links", "columns": ends, "to": str(BID[DATASET]),
+                                                      "row": {"subject_id": MODEL, "predicate": "trained_on", "object_id": DATASET}}]})
+        self.assertEqual(slot_of(record, BID[BENCHMARK], "evaluates")["source"],
+                         [{"table": "resource_links", "columns": ends, "to": str(BID[MODEL]),
+                           "row": {"subject_id": BENCHMARK, "predicate": "evaluates", "object_id": MODEL}}])
+
+    def test_links_added_and_removed_in_a_join_table_name_the_row_by_its_two_ids(self):
+        def joined(*pairs):
+            return {**LINK_TABLES, "investigator_organizations": [
+                {"id": uid(310 + i), "investigator_id": inv, "organization_id": org} for i, (inv, org) in enumerate(pairs)]}
+
+        record, _ = measured(joined((PAT_ID, ORG_A_ID), (OLU_ID, ORG_B_ID)), joined((PAT_ID, ORG_B_ID), (OLU_ID, ORG_B_ID)))
+        cols = ["organization_id", "investigator_id"]
+        gone, added = slot_of(record, BID[ORG_A], "members"), slot_of(record, BID[ORG_B], "members")
+        self.assertEqual((gone["kind"], gone["database"]), ("edge", []))
+        self.assertEqual(gone["source"], [{"table": "investigator_organizations", "columns": cols, "to": str(BID[PAT]),
+                                           "row": {"organization_id": ORG_A_ID, "investigator_id": PAT_ID}}])
+        self.assertEqual(added["source"], [{"table": "investigator_organizations", "columns": cols, "to": str(BID[PAT]),
+                                            "row": {"organization_id": ORG_B_ID, "investigator_id": PAT_ID}}])
+
+    def test_a_new_role_names_the_row_that_mints_it_and_the_cell_its_link_comes_from(self):
+        role = uid(301)
+        record, _ = measured(LINK_TABLES, {**LINK_TABLES, "grant_investigators": [
+            {"id": role, "investigator_id": PAT_ID, "grant_id": None, "role": "pi", "role_source": "curator"}]})
+        node = BID["role/" + role]
+        self.assertEqual(slot_of(record, node, "rdf:type")["source"],
+                         [{"table": "grant_investigators", "column": "id", "key": "id", "row": role}])
+        self.assertEqual(slot_of(record, node, "project_role")["source"],
+                         [{"table": "grant_investigators", "column": "role", "key": "id", "row": role}])
+        held = slot_of(record, node, "held_by")
+        self.assertEqual((held["kind"], held["source"]), ("edge", [
+            {"table": "grant_investigators", "column": "investigator_id", "key": "id", "row": role, "to": str(BID[PAT])}]))
+
+    def test_a_new_record_names_its_spine_row_and_a_gone_one_names_nothing(self):
+        org = uid(201)
+        record, _ = measured(LINK_TABLES, {**LINK_TABLES, "resources": [
+            r for r in LINK_TABLES["resources"] if r["id"] != JOB_BARE] + [
+            {"id": org, "resource_type": "organization", "name": "C COLLEGE"}]})
+        self.assertEqual(slot_of(record, BID[org], "rdf:type"),
+                         {"slot": "rdf:type", "kind": "entity", "graph": [], "database": ["ResearchOrganization"],
+                          "source": [{"table": "resources", "column": "resource_type", "key": "id", "row": org}]})
+        gone = next(r for r in record["changes"]["rows"] if r["node"] == str(BID[JOB_BARE]))
+        self.assertEqual((gone["state"], [s["source"] for s in gone["slots"]]), ("gone", [[]] * len(gone["slots"])))
+
+    def test_a_column_of_the_own_row_is_a_source_only_of_the_slots_its_cells_carry(self):
+        # The call's resources.organization_id names the organization it is part_of_org, not its funder.
+        then = {**FUNDER_TABLES, "funding_opportunity_orgs": [r for r in FUNDER_TABLES["funding_opportunity_orgs"]
+                if not (r["funding_opportunity_id"] == CALL_ID and r["organization_id"] == ORG_A_ID)]}
+        record, _ = measured(then, FUNDER_TABLES)
+        self.assertEqual([s.get("table") for s in slot_of(record, BID[CALL], "funding_org")["source"]],
+                         ["funding_opportunity_orgs"])
+
+    def test_an_added_link_no_row_holds_names_no_row(self):
+        # Set one is funded through its own award_numbers; grant_dandisets holds only Set two.
+        ds, ds2, ds_id, ds2_id = uid(401), uid(402), uid(411), uid(412)
+
+        def tables(award):
+            sets = [{"id": ds, "resource_type": "dataset", "name": "Set one"},
+                    {"id": ds2, "resource_type": "dataset", "name": "Set two"}]
+            return {**FUNDER_TABLES, "resources": FUNDER_TABLES["resources"] + sets,
+                    "dandisets": [{"id": ds_id, "resource_id": ds, "dandiset_id": "000001", "name": "Set one",
+                                   "award_numbers": award},
+                                  {"id": ds2_id, "resource_id": ds2, "dandiset_id": "000002", "name": "Set two",
+                                   "award_numbers": []}],
+                    "grant_dandisets": [{"id": uid(421), "grant_id": GRANT_ID, "dandiset_id": ds2_id}]}
+
+        record, _ = measured(tables([]), tables(["R01XX000001"]))
+        self.assertNotIn("grant_dandisets",
+                         [s.get("table") for s in slot_of(record, BID[PROJECT], "funded_datasets")["source"]])
 
 
 class AColumnTheExporterNeverWrites(unittest.TestCase):

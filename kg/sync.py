@@ -44,7 +44,7 @@ from rdflib import URIRef
 from rdflib.namespace import RDF
 
 import roundtrip as rt
-from bbqs_kg import BID, HERE, TYPE_CLASS, BBQSKnowledgeGraph
+from bbqs_kg import BID, HERE, RESOURCE_LINK_SLOTS, TYPE_CLASS, BBQSKnowledgeGraph
 from quality import KGQuality, file_sha256, local, shown
 
 STATUSES = ("in_sync", "stale", "not_exported")
@@ -152,7 +152,7 @@ class Snapshot(BBQSKnowledgeGraph):
         super().__init__(key=key)
         self.at = datetime.now(timezone.utc).isoformat(timespec="seconds")      # when the reading began
         self.read = {}                 # table -> {select: rows}
-        self.withheld = None           # the table a copy made by without() serves as empty
+        self.withheld = None           # the table a copy made by without() serves as empty, or (table, column)
 
     def fetch(self, table, select="*"):
         """As the exporter's fetch(), asking the network once for each (table, select). A select is
@@ -165,6 +165,8 @@ class Snapshot(BBQSKnowledgeGraph):
             wider = next((rows for rows in held.values() if rows and set(columns) <= set(rows[0])), None)
             held[select] = (super().fetch(table, select) if wider is None
                             else [{c: r.get(c) for c in columns} for r in wider])
+        if isinstance(self.withheld, tuple) and self.withheld[0] == table:     # that column emptied
+            return [dict(r, **{self.withheld[1]: None}) if self.withheld[1] in r else r for r in held[select]]
         return held[select]
 
     def reported(self, table):
@@ -183,10 +185,10 @@ class Snapshot(BBQSKnowledgeGraph):
         except (OSError, ValueError):                  # refused or unreachable, or no total in the header
             return None
 
-    def without(self, table):
-        """A copy that serves one table as empty and asks the network for nothing new."""
+    def without(self, table, column=None):
+        """A copy that serves one table (or one column of it) as empty and asks the network for nothing new."""
         other = Snapshot()
-        other.read, other.withheld = self.read, table
+        other.read, other.withheld = self.read, table if column is None else (table, column)
         return other
 
 
@@ -246,6 +248,15 @@ class Sync:
                     differ = base ^ set(less.graph)
                     self.feeds[name] = {"slots": slot_names(p for _, p, _ in differ),
                                         "classes": sorted({local(o) for _, p, o in differ if p == RDF.type})}
+                # The same for each column of a node's row that names another row: the slots it links by.
+                self.links_by = {}
+                for name in self.reported:
+                    row = self.rows[name][0]
+                    named = set(row) & rt.STRUCTURAL - {"id", "resource_id"}
+                    for column in named if name in rt.NODE_OF or "resource_id" in row else ():
+                        less = self.db.without(name, column)
+                        less.export(Path(folder) / "less.ttl")
+                        self.links_by[name, column] = set(slot_names(p for _, p, _ in base ^ set(less.graph)))
             self.fresh = KGQuality(fresh)
         self.graph = KGQuality(self.data_file)
         self.only = {"graph": set(self.graph.graph) - set(self.fresh.graph),
@@ -360,9 +371,78 @@ class Sync:
                                  "new_row": not r.here})
         return {"total": len(rows), "rows": rows[:400]}
 
+    def sources(self):
+        """Where in the database a statement the two graphs do not share comes from, as keys alone.
+        Returns source_of(node, slot, obj, gone): for a literal (obj None) the cells behind it, each
+        {table, column, key, row}; for a link to obj, also the cell of the node's own row that names
+        obj's row, and the row of a link table that names both ends, {table, columns, row: {column:
+        id}}. A column is a source only of the slots its cells carry. A link table's row is found by
+        its two ids only for a link the database removed (gone): the row that is gone, which asked
+        for returns nothing. What is not found is left out, never guessed."""
+        cells, rows_of, ids = defaultdict(list), defaultdict(list), defaultdict(set)
+        carries = defaultdict(set, self.links_by)  # a column's slots: from its cells, or measured (links_by)
+        for name, judged in self.cells.items():
+            for r in judged:
+                for c in r.cells:
+                    carries[name, c.column] |= set(slot_names(c.slots))
+                    if status(c.here, c.fresh) == "stale" and r.row.get("id") is not None:
+                        for p in c.slots:
+                            cells[r.node, "rdf:type" if p == RDF.type else local(p)].append(
+                                {"table": name, "column": c.column, "key": "id", "row": str(r.row["id"])})
+        for name, rows in self.rows.items():
+            for row in rows:
+                n = self.after.node_for(name, row) if row.get("id") is not None else None
+                if n is not None:
+                    rows_of[n].append((name, row))
+                    ids[str(row["id"])].add((name, n))
+        # The tables whose rows are links, not nodes: each column that names rows, and their tables.
+        links = {}
+        for name, rows in self.rows.items():
+            if rows and name in self.feeds and all(self.after.node_for(name, r) is None for r in rows):
+                named = defaultdict(set)
+                for r in rows:
+                    for c, v in r.items():
+                        named[c] |= {t for t, _ in ids.get(str(v), ())} if c != "id" else set()
+                if name in rt.LINKS:              # its two ends, in order, and the column naming its slot
+                    s, p, o = (local(t) for t in rt.LINKS[name]({c: c for c in rows[0]}))
+                    links[name] = (named, [(s, o)], rows, p)
+                else:
+                    links[name] = (named, [(a, b) for a in named for b in named if a != b and named[a] and named[b]], rows, None)
+
+        def source_of(node, slot, obj=None, gone=False):
+            out = [dict(c, to=str(obj)) if obj is not None else c for c in cells.get((node, slot), [])]
+            if obj is None:
+                if slot == "rdf:type" and not out:            # a node minted from its own row
+                    out = [{"table": t, "column": "id", "key": "id", "row": str(r["id"])}
+                           for t, r in rows_of.get(node, []) if t in rt.NODE_OF]
+                return out
+            out += [{"table": t, "column": c, "key": "id", "row": str(r["id"]), "to": str(obj)}
+                    for t, r in rows_of.get(node, []) for c, v in r.items()
+                    if slot in carries[t, c] and v is not None and any(n == obj for _, n in ids.get(str(v), ()))]
+            for name, (named, pairs, rows, p) in links.items():
+                # A row of resource_links (LINKS) names its slot, one of those the exporter writes from it.
+                if slot not in (RESOURCE_LINK_SLOTS if p else self.feeds[name]["slots"]):
+                    continue
+                ends = [(a, str(x["id"]), b, str(y["id"])) for a, b in pairs
+                        for t, x in rows_of.get(node, []) if t in named[a]
+                        for u, y in rows_of.get(obj, []) if u in named[b]]
+                held = [e for e in ends if any(str(r.get(e[0])) == e[1] and str(r.get(e[2])) == e[3]
+                                               and (not p or r.get(p) == slot) for r in rows)]
+                found = held or (ends if gone else [])           # a row by its two ends: only one that is gone
+                if len(found) == 1:
+                    a, x, b, y = found[0]
+                    out.append({"table": name, "columns": [a, b], "to": str(obj),
+                                "row": {a: x, **({p: slot} if p else {}), b: y}})
+            return out
+
+        return source_of
+
     def changes(self) -> dict:
         """The statements the two graphs do not share, by the node they are about: gone from the
-        database, changed, or new in it. A value is a literal's text, or a linked node's id and label."""
+        database, changed, or new in it. A value is a literal's text, or a linked node's id and label.
+        Each slot is an entity difference (a literal, or the node's class) or an edge (a link to
+        another node), with its source: the database cells and link-table rows behind it (sources())."""
+        source_of = self.sources()
         by_node = defaultdict(lambda: defaultdict(lambda: {"graph": [], "database": []}))
         for side, kg in (("graph", self.graph), ("database", self.fresh)):
             for s, p, o in self.only[side]:
@@ -376,9 +456,14 @@ class Sync:
             for slot, sides in sorted(slots.items()):
                 values = {side: sorted(found, key=lambda v: (v["label"], v["id"]) if isinstance(v, dict) else (v, ""))
                           for side, found in sides.items()}
-                more = sum(max(0, len(found) - 8) for found in values.values())
-                listed.append({"slot": slot, **{side: found[:8] for side, found in values.items()},
-                               **({"more": more} if more else {})})
+                more = sum(max(0, len(vs) - 8) for vs in values.values())
+                listed_values = {side: vs[:8] for side, vs in values.items()}
+                linked = [(side, v["id"]) for side, vs in listed_values.items() for v in vs if isinstance(v, dict)]
+                source = ([c for side, o in linked for c in source_of(node, slot, URIRef(o), side == "graph")]
+                          if linked else source_of(node, slot))
+                listed.append({"slot": slot, "kind": "edge" if linked else "entity", **listed_values,
+                               **({"more": more} if more else {}),
+                               "source": list({json.dumps(c, sort_keys=True): c for c in source}.values())})
             rows.append({"node": str(node), **self.named(node),
                          "state": "new" if fresh and not here else "gone" if here and not fresh else "changed",
                          "slots": listed})
