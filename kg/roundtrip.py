@@ -63,11 +63,14 @@ NODE_OF = {
 TABLES = ["resources", "grants", "projects", "grant_investigators", "investigators_public", "organizations",
           "publications", "dandisets", "software_tools", "funding_opportunities", "announcements",
           "public_jobs", "species", "device_models", "device_categories", "device_manufacturers",
-          "investigator_organizations", "project_publications", "grant_dandisets", "resource_links"]
+          "investigator_organizations", "project_publications", "grant_dandisets", "resource_links",
+          "public_job_posters"]
 # table -> the one triple a row of a link table stands for. One line per link table that names its
 # two ends by resources.id; the older join tables name them by detail-table ids, and are not here yet.
+# resource_links names its slot in a column (predicate); public_job_posters has one slot, posted_by.
 LINKS = {
     "resource_links": lambda r: (BID[r["subject_id"]], BBQS[r["predicate"]], BID[r["object_id"]]),
+    "public_job_posters": lambda r: (BID[r["job_resource_id"]], BBQS.posted_by, BID[r["poster_resource_id"]]),
 }
 # Tables whose rows a curator can hide (`hidden`, with a reason): a hidden row is left out of the site
 # and the graph on purpose, so it is counted as hidden, not as a row whose cells the graph dropped.

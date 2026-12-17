@@ -38,7 +38,7 @@ import roundtrip  # noqa: E402
 import sync  # noqa: E402
 from bbqs_kg import BID  # noqa: E402
 from test_exporter import (AUTH_UID, BENCHMARK, CALL, CALL_ID, DATASET, DATASET_SPECIES_TABLES,  # noqa: E402
-                           FUNDER_TABLES, GRANT_ID, JOB_BARE, JOB_ROW_ORG, JOB_TEXT, LINK_RESOURCES, LINK_TABLES,
+                           FUNDER_TABLES, GRANT_ID, JOB_BARE, JOB_ROW_ORG, JOB_SPINE_ORG, JOB_TEXT, LINK_RESOURCES, LINK_TABLES,
                            MODEL, OLU, OLU_ID, ORG_A, ORG_A_ID, ORG_B, ORG_B_ID, PAT, PAT_ID, PROJECT, RESOURCES,
                            SECRET_EMAIL, SECRET_NAME, SPECIES_TAXON_ID_TABLES, TX_FISH, TX_MOUSE, FakePostgrest,
                            export, uid)
@@ -214,6 +214,24 @@ class WhereADifferenceComesFrom(unittest.TestCase):
         self.assertEqual(slot_of(record, BID[BENCHMARK], "evaluates")["source"],
                          [{"table": "resource_links", "columns": ends, "to": str(BID[MODEL]),
                            "row": {"subject_id": BENCHMARK, "predicate": "evaluates", "object_id": MODEL}}])
+
+    def test_a_poster_link_counts_as_a_link_and_names_its_row_by_the_two_spine_ids(self):
+        # public_job_posters (#575): a link table whose slot is fixed (posted_by), not named by a column.
+        record = measured(LINK_TABLES)[0]
+        line = table(record, "public_job_posters")
+        self.assertEqual((line["links"], line["in_sync"], line["feeds"]),
+                         (4, 1, {"slots": ["posted_by"], "classes": []}))
+        self.assertNotIn("columns", line)
+        record, _ = measured(LINK_TABLES, {**LINK_TABLES, "public_job_posters": [
+            {"job_resource_id": JOB_ROW_ORG, "poster_resource_id": PAT}]})
+        ends = ["job_resource_id", "poster_resource_id"]
+        self.assertEqual(slot_of(record, BID[JOB_SPINE_ORG], "posted_by"),
+                         {"slot": "posted_by", "kind": "edge", "graph": [{"id": str(BID[PAT]), "label": "Pat Poster"}],
+                          "database": [], "source": [{"table": "public_job_posters", "columns": ends, "to": str(BID[PAT]),
+                                                      "row": {"job_resource_id": JOB_SPINE_ORG, "poster_resource_id": PAT}}]})
+        self.assertEqual(slot_of(record, BID[JOB_ROW_ORG], "posted_by")["source"],
+                         [{"table": "public_job_posters", "columns": ends, "to": str(BID[PAT]),
+                           "row": {"job_resource_id": JOB_ROW_ORG, "poster_resource_id": PAT}}])
 
     def test_links_added_and_removed_in_a_join_table_name_the_row_by_its_two_ids(self):
         def joined(*pairs):

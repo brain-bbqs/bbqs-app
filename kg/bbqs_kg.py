@@ -612,8 +612,20 @@ class BBQSKnowledgeGraph:
             proj, ds = grant_node.get(gd.get("grant_id")), dandi_node.get(gd.get("dandiset_id"))
             if proj is not None and ds is not None:
                 g.add((proj, BBQS["funded_datasets"], ds))
-        # Who posted each job (public_job_posters) is not exported: making posters public reverses
-        # 20260515233153 and is waiting on a decision (#520).
+        # Who posted each job (public_job_posters, 20261117170000, #575): the job's spine row and its
+        # poster's investigator spine row, and nothing else (jobs.posted_by, an auth user id, and the
+        # contact fields stay hidden). Written from a Job node to an Investigator node only; a row
+        # whose end is no node, or a node of another class, is skipped. A view that is not there yet
+        # (its migration not applied) or that anon may not read gives no rows and a note.
+        poster_links = poster_skipped = 0
+        for jp in self.fetch("public_job_posters", "job_resource_id,poster_resource_id"):
+            job = BID[jp["job_resource_id"]] if jp.get("job_resource_id") else None
+            poster = BID[jp["poster_resource_id"]] if jp.get("poster_resource_id") else None
+            if spine_class.get(job) == "Job" and spine_class.get(poster) == "Investigator":
+                g.add((job, BBQS["posted_by"], poster))
+                poster_links += 1
+            else:
+                poster_skipped += 1
 
         # ---- 4. Reified per-project role (grant_investigators) ----
         roles = 0
@@ -649,10 +661,13 @@ class BBQSKnowledgeGraph:
         print(f"uses_software links (project_software_tools): {software_links}"
               + (f", {software_skipped} skipped (an end that is not a node)" if software_skipped else "")
               + (f", {software_other} with a relation other than uses (not written)" if software_other else ""))
+        print(f"posted_by links (public_job_posters): {poster_links}"
+              + (f", {poster_skipped} skipped (an end that is not a node)" if poster_skipped else ""))
         print(f"dataset_species links (dandisets.species): {len(species_links)}"
               + (f", {len(species_unnamed)} value(s) that name no species node (not written): "
                  + ", ".join(species_unnamed) if species_unnamed else ""))
         for table, lost in (("public_jobs", "job details (kind, place, expiry, link, institution text)"),
+                            ("public_job_posters", "posted_by"),
                             ("announcements", "announcement content or link"),
                             ("funding_opportunity_orgs", "funding_org"),
                             ("project_software_tools", "uses_software"),

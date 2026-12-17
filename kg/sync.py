@@ -405,7 +405,9 @@ class Sync:
                         named[c] |= {t for t, _ in ids.get(str(v), ())} if c != "id" else set()
                 if name in rt.LINKS:              # its two ends, in order, and the column naming its slot
                     s, p, o = (local(t) for t in rt.LINKS[name]({c: c for c in rows[0]}))
-                    links[name] = (named, [(s, o)], rows, p)
+                    # A table with one slot (public_job_posters: posted_by) names it in no column: its
+                    # slot is what it feeds, as for a join table.
+                    links[name] = (named, [(s, o)], rows, p if p in rows[0] else None)
                 else:
                     links[name] = (named, [(a, b) for a in named for b in named if a != b and named[a] and named[b]], rows, None)
 
@@ -421,6 +423,7 @@ class Sync:
                     if slot in carries[t, c] and v is not None and any(n == obj for _, n in ids.get(str(v), ()))]
             for name, (named, pairs, rows, p) in links.items():
                 # A row of resource_links (LINKS) names its slot, one of those the exporter writes from it.
+                # Any other link table feeds the slots measured for it.
                 if slot not in (RESOURCE_LINK_SLOTS if p else self.feeds[name]["slots"]):
                     continue
                 ends = [(a, str(x["id"]), b, str(y["id"])) for a, b in pairs

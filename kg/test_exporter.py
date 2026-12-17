@@ -5,10 +5,10 @@
 
 Nothing leaves the machine: urllib.request.urlopen is replaced by a PostgREST in miniature that
 serves the rows each test gives it, and answers for a missing or refused table the way PostgREST
-does. What is checked is the graph export() writes: jobs from the public_jobs view (and no poster:
-public_job_posters is not exported), the link-don't-copy rule for a job's institution, that nothing
-private is written whatever a view hands over, and that a view that is missing or refused is
-skipped with a note instead of failing the export. The stand-in serves the objects anon reads column
+does. What is checked is the graph export() writes: jobs from the public_jobs view, who posted each
+one from public_job_posters (a link to an Investigator node, #575), the link-don't-copy rule for a
+job's institution, that nothing private is written whatever a view hands over, and that a view that
+is missing or refused is skipped with a note instead of failing the export. The stand-in serves the objects anon reads column
 by column (20261117190000) as PostgREST does: select=* or a private column is refused, so the
 exporter must name public columns (PUBLIC_COLUMNS). The competency questions about jobs (CQ18,
 CQ35, CQ36, CQ37) are then asked of that graph, so a question and the exporter cannot drift apart.
@@ -574,13 +574,49 @@ class TheInstitution(unittest.TestCase):
         self.assertEqual(objects(g, JOB_TEXT, "job_institution"), set())
 
 
-class NoPosterIsExported(unittest.TestCase):
-    """Who posted a job is not exported until making posters public is decided (#520)."""
+class WhoPostedAJob(unittest.TestCase):
+    """public_job_posters (20261117170000) pairs a job's spine row with its poster's investigator
+    spine row, and nothing else. posted_by is written only from a Job node to an Investigator node:
+    a row whose poster is no person, whose job is no job, or whose end is no node writes nothing. A
+    view that is missing or refused is skipped with a note, and the rest of the export goes on (#575)."""
 
-    def test_no_posted_by_link(self):
-        _, g, _, fake = export()
-        self.assertEqual(set(g.subject_objects(BBQS.posted_by)), set())
-        self.assertNotIn("public_job_posters", fake.selects)
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export()
+
+    def test_the_valid_row_is_a_link_from_the_job_to_its_poster(self):
+        self.assertEqual(set(self.g.subject_objects(BBQS.posted_by)), {(BID[JOB_SPINE_ORG], BID[PAT])})
+        self.assertIn("posted_by links (public_job_posters): 1, 3 skipped (an end that is not a node)", self.said)
+
+    def test_the_bad_rows_write_nothing(self):
+        for job in (JOB_TEXT, NOT_A_JOB, uid(99)):              # poster not a person; not a job; no such job
+            self.assertEqual(objects(self.g, job, "posted_by"), set(), job)
+        self.assertEqual(set(self.g.subjects(BBQS.posted_by, BID[ORG_A])), set())
+        self.assertEqual(set(self.g.subjects(BBQS.posted_by, BID[OLU])), set())
+
+    def test_only_the_two_columns_are_asked_for(self):
+        self.assertEqual(self.fake.selects["public_job_posters"], ["job_resource_id,poster_resource_id"])
+
+    def test_a_missing_or_refused_view_is_skipped_with_a_note(self):
+        for kind, reason in (("missing", "HTTP 404 42P01"), ("refused", "HTTP 401 42501")):
+            kg, g, said, _ = export(**{kind: {"public_job_posters"}})
+            self.assertEqual(kg.unreadable["public_job_posters"], reason, kind)
+            self.assertIn(f"public_job_posters not readable ({reason}): no posted_by in this export", said)
+            self.assertIn("posted_by links (public_job_posters): 0", said)
+            self.assertEqual(set(g.subject_objects(BBQS.posted_by)), set(), kind)
+            self.assertEqual(len(set(g.subjects(RDF.type, BBQS.Job))), 6, kind)            # the rest is there
+            self.assertEqual(objects(g, JOB_SPINE_ORG, "job_type"), {Literal("postdoc")}, kind)
+
+    def test_the_round_trip_counts_the_poster_links_as_links(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bbqs.ttl"
+            self.g.serialize(destination=str(path), format="turtle")
+            env = {"SUPABASE_URL": "https://stand-in.invalid", "SUPABASE_KEY": "anon-key"}
+            with mock.patch("urllib.request.urlopen", FakePostgrest(TABLES)), mock.patch.dict(os.environ, env), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                table = RoundTrip(path).table("public_job_posters")
+        self.assertEqual((table["rows"], table["links"], table["carried"]), (4, 4, 1))
+        self.assertNotIn("cells", table)
 
 
 class NothingPrivate(unittest.TestCase):
@@ -1149,8 +1185,8 @@ class TheQuestionsReadWhatTheExporterWrites(unittest.TestCase):
     def test_cq36_counts_the_kinds(self):
         self.assertEqual(self.rows("CQ36"), [("engineer", 2), ("phd", 1), ("postdoc", 1), ("research_scientist", 1)])
 
-    def test_cq37_finds_no_poster_while_posters_are_not_exported(self):
-        self.assertEqual(self.rows("CQ37"), [])
+    def test_cq37_names_the_poster_of_the_one_job_with_a_poster_link(self):
+        self.assertEqual(self.rows("CQ37"), [("Postdoc in vision", "Pat Poster")])
 
 
 class AQuestionThatListsExceptions(unittest.TestCase):
