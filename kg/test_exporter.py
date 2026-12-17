@@ -14,7 +14,9 @@ exporter must name public columns (PUBLIC_COLUMNS). The competency questions abo
 CQ35, CQ36, CQ37) are then asked of that graph, so a question and the exporter cannot drift apart.
 The curated links in resource_links (a published paper's revision_of its preprint among them) are
 written only between two nodes and only for a predicate the schema has, an ORCID is written in
-its one form whatever case its X has, and kg/roundtrip.py counts those links as links.
+its one form whatever case its X has, and kg/roundtrip.py counts those links as links. A
+publication's authors, citations, RCR and keywords are written in their slots' datatypes, and an
+author_orcids cell counts as carried when every author's ORCID is linked from the paper (#577).
 """
 import contextlib
 import io
@@ -30,7 +32,7 @@ from pathlib import Path
 from unittest import mock
 
 import yaml
-from rdflib import Literal, URIRef
+from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, XSD
 
 HERE = Path(__file__).resolve().parent
@@ -222,6 +224,35 @@ DATASET_SPECIES_TABLES = {
         {"id": uid(124), "resource_id": DS_PLAIN, "dandiset_id": "000904", "name": "A record with no species", "species": None},
         {"id": uid(125), "resource_id": None, "dandiset_id": "000905", "name": "A hidden upload (no node)",
          "species": ["Mus musculus - House mouse"], "hidden": True},
+    ],
+}
+
+
+# publications (#577): the author string, the citation count, the RCR and the keywords, in the shapes the
+# live rows have: citations an int (0 for most papers), rcr an int 0 or a float, keywords a list, and
+# author_orcids a list of {name, orcid} objects.
+PAPER, PAPER_CITED, PAPER_BARE = (uid(n) for n in range(131, 134))
+ORCID_ONE, ORCID_TWO = "0000-0002-1825-0097", "0000-0001-5109-3700"
+PUBLICATION_TABLES = {
+    "resources": RESOURCES + [
+        {"id": PAPER, "resource_type": "publication", "name": "A paper no one has cited yet"},
+        {"id": PAPER_CITED, "resource_type": "publication", "name": "A cited paper"},
+        {"id": PAPER_BARE, "resource_type": "publication", "name": "A paper with none of the four"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "publications": [
+        {"id": uid(141), "resource_id": PAPER, "title": "A paper no one has cited yet",
+         "authors": "First Author, Second Author, Outside Coauthor", "citations": 0, "rcr": 0,
+         "keywords": ["behavior", "pose estimation"],
+         "author_orcids": [{"name": "First Author", "orcid": ORCID_ONE},
+                           {"name": "Second Author", "orcid": f"https://orcid.org/{ORCID_TWO}"}]},
+        {"id": uid(142), "resource_id": PAPER_CITED, "title": "A cited paper",
+         "authors": "First Author", "citations": 12, "rcr": 1.37, "keywords": [],
+         "author_orcids": [{"name": "First Author", "orcid": ORCID_ONE},
+                           {"name": "An Author With No ORCID", "orcid": None}]},     # nothing to link that one by
+        {"id": uid(143), "resource_id": PAPER_BARE, "title": "A paper with none of the four",
+         "authors": None, "citations": None, "rcr": None, "keywords": None, "author_orcids": []},
     ],
 }
 
@@ -652,6 +683,71 @@ class WhatADatasetIsAbout(unittest.TestCase):
         owl = (Path(__file__).resolve().parent / "bbqs.owl.ttl").read_text(encoding="utf8")
         self.assertRegex(schema, r"(?m)^  dataset_species:\s.*range: Species")
         self.assertIn("bbqs:dataset_species a owl:ObjectProperty", owl)
+
+
+class PublicationFacts(unittest.TestCase):
+    """publications (#577): the author string, citations, RCR and keywords are written, each in the
+    datatype the schema gives its slot, and an author_orcids cell counts as carried when every author's
+    ORCID is linked from the paper. The author's name is carried by `authors`, not copied from
+    author_orcids."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=PUBLICATION_TABLES)
+
+    def test_the_author_string_is_written_as_it_is(self):
+        self.assertEqual(objects(self.g, PAPER, "authors"), {Literal("First Author, Second Author, Outside Coauthor")})
+        self.assertEqual(objects(self.g, PAPER_CITED, "authors"), {Literal("First Author")})
+
+    def test_citations_are_integers_and_zero_is_written(self):
+        self.assertEqual(objects(self.g, PAPER, "citations"), {Literal(0)})
+        self.assertEqual(objects(self.g, PAPER_CITED, "citations"), {Literal(12)})
+        for o in objects(self.g, PAPER, "citations") | objects(self.g, PAPER_CITED, "citations"):
+            self.assertEqual(o.datatype, XSD.integer)
+
+    def test_rcr_is_a_float_whether_the_database_holds_an_int_or_a_float(self):
+        self.assertEqual(objects(self.g, PAPER, "rcr"), {Literal(0.0, datatype=XSD.float)})
+        self.assertEqual(objects(self.g, PAPER_CITED, "rcr"), {Literal(1.37, datatype=XSD.float)})
+
+    def test_each_keyword_is_one_literal(self):
+        self.assertEqual(objects(self.g, PAPER, "keywords"), {Literal("behavior"), Literal("pose estimation")})
+        self.assertEqual(objects(self.g, PAPER_CITED, "keywords"), set())
+
+    def test_a_paper_with_none_of_the_four_writes_none_of_them(self):
+        for slot in ("authors", "citations", "rcr", "keywords", "author_orcids"):
+            self.assertEqual(objects(self.g, PAPER_BARE, slot), set(), slot)
+
+    def test_author_orcids_are_links_and_no_name_is_copied_from_them(self):
+        self.assertEqual(objects(self.g, PAPER, "author_orcids"),
+                         {URIRef(f"https://orcid.org/{ORCID_ONE}"), URIRef(f"https://orcid.org/{ORCID_TWO}")})
+        self.assertEqual(objects(self.g, PAPER_CITED, "author_orcids"), {URIRef(f"https://orcid.org/{ORCID_ONE}")})
+        names = {"First Author", "Second Author", "An Author With No ORCID"}
+        self.assertEqual({(s, p, o) for s, p, o in self.g if isinstance(o, Literal) and str(o) in names},
+                         {(BID[PAPER_CITED], BBQS.authors, Literal("First Author"))})   # the author string, nothing else
+
+    def measured(self, graph):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(PUBLICATION_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            return RoundTrip(graph=graph, kg=self.kg).table("publications")["columns"]
+
+    def test_the_round_trip_counts_the_four_as_carried(self):
+        columns = self.measured(self.g)
+        self.assertEqual({c: (columns[c]["cells"], columns[c]["carried"]) for c in ("authors", "citations", "rcr", "keywords")},
+                         {"authors": (2, 2), "citations": (2, 2), "rcr": (2, 2), "keywords": (1, 1)})
+
+    def test_an_author_orcids_cell_is_carried_when_every_orcid_is_linked(self):
+        # PAPER: both ORCIDs are linked, so the cell is carried. PAPER_CITED: one author has no ORCID,
+        # so nothing on the node stands for that author and the cell is not carried.
+        orcids = self.measured(self.g)["author_orcids"]
+        self.assertEqual((orcids["cells"], orcids["carried"]), (2, 1))
+
+    def test_it_is_not_carried_when_one_orcid_is_not_linked(self):
+        less = Graph()
+        for t in self.g:
+            less.add(t)
+        less.remove((BID[PAPER], BBQS.author_orcids, URIRef(f"https://orcid.org/{ORCID_TWO}")))
+        orcids = self.measured(less)["author_orcids"]
+        self.assertEqual((orcids["cells"], orcids["carried"]), (2, 0))
 
 
 class TheQuestionsReadWhatTheExporterWrites(unittest.TestCase):

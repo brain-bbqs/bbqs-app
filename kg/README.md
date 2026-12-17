@@ -331,11 +331,19 @@ Run it on a fresh export: an older file makes every value edited since look drop
 
 **2026-11-04, anon, fresh export: 4,505 of 6,283 fact cells carried (71.7%)**; 73.6% on 2026-10-21 and 63% on 2026-09-30. The dip is the 20 dandisets rows added 2026-11-03, a table the graph carries at 23%; no table's own rate fell by more than a point. A
 cell the exporter writes as a link (`working_groups` → `member_of_group`, an ORCID → its orcid.org IRI)
-counts as carried when the linked node's name, or the IRI's id, equals the value.
+counts as carried when the linked node's name, or the IRI's id, equals the value. A
+`publications.author_orcids` cell holds `{name, orcid}` objects: it counts as carried when every
+item's ORCID IRI is linked from the paper (`RESOLVED_ORCIDS`), the names being carried once, in
+`authors`.
+
+**#577 (2026-12-17, anon, fresh export):** `publications` now carries `authors`, `citations`
+(xsd:integer, a 0 written), `rcr` (xsd:float, the int 0s too) and one `keywords` literal each:
+523 → 842 of 842 cells (62.1% → 100%), 4,383 → 4,702 of 5,041 cells overall (86.9% → 93.3%),
+570 triples added. `AuthorOrcidResolvesShape` stays at 147 warnings: no ORCID triple changed.
 
 | Carried in full | Mostly carried | Largely dropped | Not in the graph at all |
 |---|---|---|---|
-| `grants`, `grant_investigators`, `organizations`; nearly: `investigators_public` 99%, `software_tools` 99% | `device_manufacturers` 95%, `resources` 80% (`metadata`), `projects` 71%, `device_categories` 67%, `funding_opportunities` 66%, `publications` 62% (authors, citations, keywords) | `announcements` 43%, `species` 41% (order/family/genus), `device_models` 27%, `dandisets` 23% | — |
+| `grants`, `grant_investigators`, `organizations`, `publications` (since #577); nearly: `investigators_public` 99%, `software_tools` 99% | `device_manufacturers` 95%, `resources` 80% (`metadata`), `projects` 71%, `device_categories` 67%, `funding_opportunities` 66% | `announcements` 43%, `species` 41% (order/family/genus), `device_models` 27%, `dandisets` 23% | — |
 
 The join tables (`investigator_organizations`, `project_publications`, `grant_dandisets`) are now
 written as links (`members` 95, `produced` 89, `funded_datasets` 2). `roundtrip.py` doesn't count

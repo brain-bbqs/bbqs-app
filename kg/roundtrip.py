@@ -81,6 +81,14 @@ RESOLVED_FORMS = {
                                lambda v: [v] + [half.strip() for half in v.split(" - ") if half.strip()]),
 }
 
+# (table, column) -> the predicate the exporter links each item of the cell by, as the item's ORCID IRI.
+# publications.author_orcids holds {name, orcid} objects; the exporter writes each ORCID as a link and
+# the names once, in `authors`. The cell is carried when every item's ORCID IRI is linked from the
+# node; an item with no ORCID has nothing to be linked by, so its cell is not carried.
+RESOLVED_ORCIDS = {
+    ("publications", "author_orcids"): BBQS.author_orcids,
+}
+
 
 def cell_values(v):
     """The value(s) a cell contributes, normalised for comparison."""
@@ -167,6 +175,12 @@ class RoundTrip:
                     answers = {str(label).strip().casefold() for o in self.g.objects(n, pred)
                                for p2 in (BBQS.name, BBQS.common_name, BBQS.aliases) for label in self.g.objects(o, p2)}
                     found = [any(f.casefold() in answers for f in forms(x)) for x in vals]
+                    cells.append((c, v, all(found), {pred} if any(found) else set()))
+                elif (name, c) in RESOLVED_ORCIDS and has:
+                    pred = RESOLVED_ORCIDS[(name, c)]
+                    linked = set(self.g.objects(n, pred))
+                    items = v if isinstance(v, list) else [v]
+                    found = [BBQSKnowledgeGraph.orcid_iri(x) in linked for x in items if x not in (None, "", {})]
                     cells.append((c, v, all(found), {pred} if any(found) else set()))
                 else:
                     cells.append((c, v, has and all(x in have for x in vals),

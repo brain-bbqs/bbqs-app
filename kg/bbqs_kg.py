@@ -398,6 +398,14 @@ class BBQSKnowledgeGraph:
             self.add(n, "pmid", pub.get("pmid"))
             self.add(n, "journal", pub.get("journal"))
             self.add(n, "year", pub.get("year"), cast=None)
+            # #577: the author string (the names; author_orcids above links the ORCIDs), the citation
+            # count (xsd:integer, a 0 written like any count), the RCR (range float: the database holds
+            # an int 0 for most papers and a float for the rest, so both are cast) and each keyword.
+            self.add(n, "authors", pub.get("authors"))
+            self.add(n, "citations", pub.get("citations"), cast=None)
+            self.add(n, "rcr", pub.get("rcr"), cast=float, datatype=XSD.float)
+            for kw in pub.get("keywords") or []:
+                self.add(n, "keywords", kw)
 
         tool_node = {}
         for st in self.fetch("software_tools"):
