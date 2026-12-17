@@ -7,8 +7,11 @@
 -- Guards. Nothing is deleted unless the spine row has that id, that name and that type, and every
 -- investigator on it is named 'Test User' or 'Test PI'. A spine row of that id with another name, an
 -- investigator with another name, or any grant-roster row stops the file. An investigator with a login
--- (investigators.user_id set) also stops it: removing an account (auth.users, profiles, user_roles) is
--- not this file's job, so an admin removes the account first and runs this again.
+-- (investigators.user_id names an account that exists in auth.users) also stops it: removing an
+-- account is not this file's job, so an admin deletes it (Authentication -> Users) and runs this
+-- again. The check is that the account exists, not that user_id is set, because the delete rule of
+-- investigators.user_id predates the migrations: once the account is gone, a user_id left behind
+-- names nothing and does not stop the file. (Found 2026-12-17: the test record had a login.)
 --
 -- What goes, in this order (each delete rule checked in supabase/migrations on 2026-12-17):
 --   investigator_organizations  FK to investigators ON DELETE CASCADE (20260810130000); deleted first anyway
@@ -24,7 +27,7 @@
 -- Google Group membership is not changed by this file: run group_audit afterwards.
 --
 -- Read-only preview to run first (expect one row: Test PI, has_login false, roster_rows 0):
---   SELECT i.id, i.name, r.name AS spine_name, i.user_id IS NOT NULL AS has_login,
+--   SELECT i.id, i.name, r.name AS spine_name, EXISTS (SELECT 1 FROM auth.users u WHERE u.id = i.user_id) AS has_login,
 --          (SELECT count(*) FROM public.grant_investigators gi WHERE gi.investigator_id = i.id) AS roster_rows
 --     FROM public.resources r
 --     LEFT JOIN public.investigators i ON i.resource_id = r.id
@@ -62,9 +65,11 @@ BEGIN
   SELECT coalesce(array_agg(i.id), '{}') INTO _invs FROM public.investigators i WHERE i.resource_id = _rid;
 
   SELECT string_agg(i.id::text, ', ') INTO _bad
-    FROM public.investigators i WHERE i.id = ANY (_invs) AND i.user_id IS NOT NULL;
+    FROM public.investigators i
+   WHERE i.id = ANY (_invs)
+     AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = i.user_id);
   IF _bad IS NOT NULL THEN
-    RAISE EXCEPTION 'Investigator % has a login (investigators.user_id is set); nothing deleted', _bad
+    RAISE EXCEPTION 'Investigator % has a login (its investigators.user_id names an account in auth.users); nothing deleted', _bad
       USING HINT = 'Remove that account first (auth.users, profiles, user_roles), then run this file again. Deleting an account is not this migration''s job.';
   END IF;
 
