@@ -180,6 +180,7 @@ check; see [shape coverage](#quality-evaluation). Today 7 of 16 shapes have data
 | 18 | A grade-1 (curator) provenance claim is never contradicted by a grade-3 (harvested) claim on the same field | harvested value disagrees with a manually-verified one (field_provenance is append-only) | SHACL SPARQL | **live** (no targets — same RLS gate as #12) |
 | 20 | Every award identifier on a Project names the same award as its `grant_number` (`name`, `reporter_project_num`, `nih_link`, `external_url`) | a renumbering updated `grants` but not `resources` | SHACL SPARQL | **live** (2 hits: BARD.CC's `name` and `external_url` still say U24MH136628) |
 | 19 | A node cannot exist with zero provenance claims | a node with no `field_provenance` row at all ("unknown" is a value, not an absence) | SHACL SPARQL | **live** (scoped to `Project`; no targets on anon export — same RLS gate as #12) |
+| 26 | A Project whose `studies_human` is false has no `studies_species` link to the Homo sapiens Species node | humans added to a project marked not human (R34DA061924, 2026-11-03) | SHACL SPARQL (`NotHumanStudiesNoHumansShape`); the database refuses the write (`trg_projects_human_species_guard`, 20261210120000) | **live** (1 hit on the committed 2026-12-08 export, R34DA061924, corrected in the database 2026-12-10; 0 on a fresh export) |
 
 ## Quality evaluation
 

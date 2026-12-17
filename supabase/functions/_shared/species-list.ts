@@ -17,6 +17,7 @@ export type SpeciesCandidate = {
   candidate: string;
   common_name: string | null;
   evidence: string;
+  source: string;
   confidence: string;
 };
 
@@ -72,7 +73,7 @@ export function aggregateSpecies(
         note: r.note,
         candidates: candidates
           .filter((c) => core(c.grant_number) === core(r.grant_number))
-          .map(({ candidate, common_name, evidence, confidence }) => ({ candidate, common_name, evidence, confidence })),
+          .map(({ candidate, common_name, evidence, source, confidence }) => ({ candidate, common_name, evidence, source, confidence })),
       });
       continue;
     }

@@ -189,7 +189,7 @@ export async function listSpecies(auth: KgAuth): Promise<SpeciesList> {
       auth,
     ),
     kgGet<SpeciesCandidate[]>(
-      "species_candidates?select=grant_number,candidate,common_name,evidence,confidence&limit=1000",
+      "species_candidates?select=grant_number,candidate,common_name,evidence,source,confidence&limit=1000",
       auth,
     ).catch(() => [] as SpeciesCandidate[]),
   ]);

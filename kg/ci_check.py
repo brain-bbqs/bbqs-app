@@ -73,6 +73,8 @@ RED_EXPECTED = {
         "GradedProvenancePrecedenceShape": {("prov-c", "prov-c")},
         "HeldByResolvesShape": {("role-dangling", "ghost-investigator"), ("role-two", "")},
         "MechanismMatchesGrantNumberShape": {("proj-1", "proj-1")},
+        # #26: the human link only; the same project's ferret link is fine
+        "NotHumanStudiesNoHumansShape": {("proj-not-human", "sp-human")},
         "NodeHasProvenanceShape": {("proj-a", "proj-a"), ("proj-b", "proj-b"), ("proj-award-a", "proj-award-a"),
                                    ("proj-award-b", "proj-award-b"), ("proj-no-prov", "proj-no-prov")},
         "OneClassPerNodeShape": {("dual-1", "bbqs:ResearchOrganization")},

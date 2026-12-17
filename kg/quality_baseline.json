@@ -1,5 +1,7 @@
 {
-  "violations": {},
+  "violations": {
+    "NotHumanStudiesNoHumansShape": 1
+  },
   "warnings": {
     "AuthorOrcidResolvesShape": 147
   },
@@ -48,6 +50,7 @@
     "FonUniquePerCallShape",
     "HeldByResolvesShape",
     "MechanismMatchesGrantNumberShape",
+    "NotHumanStudiesNoHumansShape",
     "OneClassPerNodeShape",
     "OneRolePerPersonPerGrantShape",
     "OrcidUniquePerPersonShape",

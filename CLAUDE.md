@@ -89,7 +89,9 @@ allow-lists.
   `brain-bbqs.org` CNAME by Pages.
 - **Migrations are applied MANUALLY** in the Supabase SQL editor for `vpexxhfpvghlejljwpvt`; they are
   never `db push`ed. Deliver them to the user as a PowerShell clipboard command, not a repo path:
-  `Get-Content "<abs path>.sql" -Raw | Set-Clipboard`. Long SQL inline is a last resort.
+  `Get-Content "<abs path>.sql" -Raw -Encoding UTF8 | Set-Clipboard`. Without `-Encoding UTF8`,
+  PowerShell 5.1 reads the file as Windows-1252 and every non-ASCII character arrives mangled. Long SQL
+  inline is a last resort.
 - **Edge functions** deploy per-function: `supabase functions deploy <name> --project-ref
   vpexxhfpvghlejljwpvt`. Each has a HAND-WRITTEN CORS allow-list — `tests/guards/cors-header-parity`
   exists because that is easy to get wrong.

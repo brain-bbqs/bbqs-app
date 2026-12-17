@@ -473,3 +473,28 @@ bbqs:RevisionOfLinksTwoPublicationsShape
       }
     """ ;
   ] .
+
+# ── Invariant #26 — a Project marked not human studies no humans ──────────────
+# studies_human false and a studies_species link to the Homo sapiens Species node (the node that
+# carries "Homo sapiens" as its name or an alias: species_aliases' canonical name, which the exporter
+# writes onto the node) say opposite things about one project. The database refuses such a write
+# (trg_projects_human_species_guard, 20261210120000); this also catches an export taken before that,
+# and a new alias that resolves an old label to humans.
+bbqs:NotHumanStudiesNoHumansShape
+  a sh:NodeShape ;
+  sh:targetClass bbqs:Project ;
+  sh:sparql [
+    sh:message "studies_human is false, but this Project studies_species {?value}, the Homo sapiens Species node (#26)." ;
+    sh:prefixes bbqs:prefixes ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this bbqs:studies_human ?human ; bbqs:studies_species ?value .
+        FILTER(?human = false)
+        ?value a bbqs:Species .
+        FILTER EXISTS {
+          { ?value bbqs:name ?n } UNION { ?value bbqs:aliases ?n }
+          FILTER(LCASE(STR(?n)) = "homo sapiens")
+        }
+      }
+    """ ;
+  ] .
