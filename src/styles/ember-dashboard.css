@@ -1,0 +1,159 @@
+/* EMBER dashboard (/ember). Ported from the BBQS Metadata Explorer mock, scoped to .ember-dash so it
+   cannot restyle the rest of the site. Light by default; the site's .dark class switches the palette. */
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+.ember-dash {
+  --bg: #F1F4F3; --surface: #FFFFFF; --surface-2: #E8EEEC; --line: #D3DCD9;
+  --ink: #15232F; --ink-2: #485862; --accent: #1F6F78; --accent-ink: #FFFFFF; --accent-soft: #DAEAE7;
+  --h0: #EDF3F1; --h1: #C3DFDA; --h2: #86BFB8; --h3: #469A93; --h4: #1F6F78;
+  --h1-ink: #15232F; --h2-ink: #15232F; --h3-ink: #FFFFFF; --h4-ink: #FFFFFF;
+  --s0: #BFDDD8; --s1: #479A93; --s2: #174F57;
+  --font-display: 'EB Garamond', Georgia, serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45;
+  min-height: 100%;
+}
+.dark .ember-dash {
+  --bg: #0E181C; --surface: #15242A; --surface-2: #1C2F36; --line: #2A4048;
+  --ink: #E7EEF0; --ink-2: #9DB2BB; --accent: #62C6BE; --accent-ink: #0E181C; --accent-soft: #1D3A3F;
+  --h0: #1A2B31; --h1: #24494C; --h2: #2F7270; --h3: #4BA39D; --h4: #8ADBD3;
+  --h1-ink: #E7EEF0; --h2-ink: #E7EEF0; --h3-ink: #0E181C; --h4-ink: #0E181C;
+  --s0: #2F7270; --s1: #62C6BE; --s2: #B8EFE9;
+  color-scheme: dark;
+}
+.ember-dash *, .ember-dash *::before, .ember-dash *::after { box-sizing: border-box; }
+.ember-dash button, .ember-dash input, .ember-dash select { font: inherit; color: inherit; }
+.ember-dash h1, .ember-dash h2, .ember-dash h3, .ember-dash p { margin: 0; }
+.ember-dash .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ember-dash :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ember-dash a { color: var(--accent); }
+
+.ember-dash .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.ember-dash .topbar-in { max-width: 1360px; margin-inline: auto; padding: 12px clamp(16px, 3vw, 32px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.ember-dash .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ember-dash .brand h1 { font-family: var(--font-display); font-size: 27px; font-weight: 600; letter-spacing: 0.2px; }
+.ember-dash .brand span { color: var(--ink-2); font-size: 13px; }
+.ember-dash .live { background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.4px; padding: 4px 10px; border-radius: 999px; }
+.ember-dash .tabs { display: flex; gap: 4px; margin-inline-start: auto; }
+.ember-dash .tab { border: 0; background: none; padding: 8px 14px; border-radius: 8px; color: var(--ink-2); cursor: pointer; font-weight: 500; }
+.ember-dash .tab[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+.ember-dash .tab:hover { background: var(--surface-2); }
+.ember-dash .tab[aria-selected="true"]:hover { background: var(--accent-soft); }
+
+.ember-dash .shell { max-width: 1360px; margin-inline: auto; padding: 20px clamp(16px, 3vw, 32px) 48px; display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 28px; align-items: start; }
+.ember-dash .rail { position: sticky; top: 72px; max-height: calc(100vh - 92px); overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding-inline-end: 4px; }
+.ember-dash .rail-head { display: flex; align-items: center; justify-content: space-between; }
+.ember-dash .rail-head h2 { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+.ember-dash .link { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 2px 0; font-weight: 500; }
+.ember-dash .link:hover { text-decoration: underline; }
+.ember-dash .search { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.ember-dash .facet { display: flex; flex-direction: column; gap: 6px; }
+.ember-dash .facet h3 { font-size: 13px; font-weight: 600; }
+.ember-dash .opt { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; }
+.ember-dash .opt input { margin: 0; accent-color: var(--accent); width: 16px; height: 16px; }
+.ember-dash .opt .cnt { color: var(--ink-2); font-size: 12px; }
+.ember-dash .opt.zero { opacity: 0.45; }
+.ember-dash .range { display: flex; flex-direction: column; gap: 4px; }
+.ember-dash .range label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+.ember-dash .range input { width: 100%; accent-color: var(--accent); }
+.ember-dash .rail-toggle { display: none; }
+
+.ember-dash .view { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.ember-dash .lede { display: flex; flex-direction: column; gap: 4px; }
+.ember-dash .lede h2 { font-family: var(--font-display); font-size: 30px; font-weight: 600; line-height: 1.15; text-wrap: balance; }
+.ember-dash .lede p { color: var(--ink-2); max-width: 72ch; }
+.ember-dash .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.ember-dash .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.ember-dash .stat b { font-family: var(--font-mono); font-weight: 500; font-size: 28px; line-height: 1.1; }
+.ember-dash .stat span { color: var(--ink-2); font-size: 13px; }
+.ember-dash .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ember-dash .panel h3 { font-size: 16px; font-weight: 600; }
+.ember-dash .panel .sub { color: var(--ink-2); font-size: 13px; margin-top: -8px; }
+.ember-dash .grid2b { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+
+.ember-dash .hm-wrap { overflow-x: auto; }
+.ember-dash .hm { display: grid; grid-template-columns: minmax(150px, 190px) repeat(6, minmax(76px, 1fr)); gap: 3px; min-width: 680px; }
+.ember-dash .hm .colh { font-size: 12px; color: var(--ink-2); font-weight: 600; text-align: center; padding: 2px 2px 6px; align-self: end; }
+.ember-dash .hm .rowh { display: flex; flex-direction: column; justify-content: center; padding: 2px 8px 2px 0; }
+.ember-dash .hm .rowh b { font-weight: 600; font-size: 14px; }
+.ember-dash .hm .rowh span { color: var(--ink-2); font-size: 12px; }
+.ember-dash .cell { border: 0; border-radius: 6px; min-height: 44px; font-family: var(--font-mono); font-size: 12.5px; cursor: pointer; background: var(--h0); color: var(--ink-2); }
+.ember-dash .cell.l1 { background: var(--h1); color: var(--h1-ink); }
+.ember-dash .cell.l2 { background: var(--h2); color: var(--h2-ink); }
+.ember-dash .cell.l3 { background: var(--h3); color: var(--h3-ink); }
+.ember-dash .cell.l4 { background: var(--h4); color: var(--h4-ink); }
+.ember-dash .cell:hover, .ember-dash .cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.ember-dash .cell.empty { cursor: default; outline: none; }
+.ember-dash .legend { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 12px; }
+.ember-dash .legend i { width: 28px; height: 10px; border-radius: 3px; display: inline-block; }
+
+.ember-dash .bars { display: flex; flex-direction: column; gap: 10px; }
+.ember-dash .bar-row { display: grid; grid-template-columns: minmax(96px, 170px) 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+.ember-dash .bar-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ember-dash .bar-track { height: 12px; background: var(--surface-2); border-radius: 0 6px 6px 0; }
+.ember-dash .bar-fill { height: 12px; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 2px; }
+.ember-dash .stage-bar { display: flex; height: 26px; gap: 2px; border-radius: 6px; overflow: hidden; }
+.ember-dash .stage-bar div { min-width: 3px; }
+.ember-dash .stage-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+.ember-dash .stage-key span { display: inline-flex; align-items: center; gap: 6px; }
+.ember-dash .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.ember-dash .scatter-wrap { position: relative; overflow-x: auto; }
+.ember-dash .scatter-wrap svg { width: 100%; height: auto; display: block; min-width: 560px; }
+.ember-dash .scatter-wrap text { fill: var(--ink-2); font-family: var(--font-body); font-size: 11px; }
+.ember-dash .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.4; max-width: 240px; z-index: 5; }
+.ember-dash .key { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--ink-2); font-size: 12.5px; align-items: center; }
+.ember-dash .key span { display: inline-flex; align-items: center; }
+.ember-dash .key svg { vertical-align: middle; margin-inline-end: 6px; }
+.ember-dash .foot { color: var(--ink-2); font-size: 12.5px; max-width: 90ch; }
+
+.ember-dash .toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.ember-dash .toolbar .sum { color: var(--ink-2); }
+.ember-dash .toolbar .sum b { color: var(--ink); font-weight: 600; }
+.ember-dash .sort { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; }
+.ember-dash .sort select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.ember-dash .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ember-dash .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); color: var(--accent); border: 0; padding: 4px 10px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+.ember-dash .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.ember-dash .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ember-dash .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ember-dash .sp { font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+.ember-dash .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; }
+.ember-dash .card h3 { font-size: 16px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.ember-dash .card h3 a { color: inherit; text-decoration: none; }
+.ember-dash .card h3 a:hover { color: var(--accent); }
+.ember-dash .mods { display: flex; flex-wrap: wrap; gap: 6px; }
+.ember-dash .mod { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--ink); }
+.ember-dash .mod.sync { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.ember-dash .ctx { color: var(--ink-2); font-size: 13px; }
+.ember-dash .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-block: 1px solid var(--line); padding-block: 10px; }
+.ember-dash .trio div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ember-dash .trio b { font-family: var(--font-mono); font-weight: 500; font-size: 19px; }
+.ember-dash .trio span { font-size: 12px; color: var(--ink-2); }
+.ember-dash .meter { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-2); }
+.ember-dash .meter-row { display: flex; justify-content: space-between; }
+.ember-dash .meter-track { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.ember-dash .meter-fill { height: 100%; background: var(--accent); border-radius: 0 3px 3px 0; }
+.ember-dash .card-foot { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ink-2); }
+.ember-dash details.more summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 500; }
+.ember-dash details.more dl { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12.5px; }
+.ember-dash details.more dt { color: var(--ink-2); }
+.ember-dash details.more dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ember-dash .none { padding: 40px 16px; text-align: center; color: var(--ink-2); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; }
+.ember-dash .err { padding: 24px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.ember-dash .skel { background: var(--surface-2); border-radius: 12px; animation: ember-pulse 1.4s ease-in-out infinite; }
+@keyframes ember-pulse { 50% { opacity: 0.55; } }
+
+@media (max-width: 1000px) { .ember-dash .grid2b { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .ember-dash .shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ember-dash .rail { position: static; max-height: none; overflow: visible; display: none; }
+  .ember-dash .rail.open { display: flex; }
+  .ember-dash .rail-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; cursor: pointer; font-weight: 500; width: fit-content; }
+  .ember-dash .tabs { margin-inline-start: 0; }
+  .ember-dash .lede h2 { font-size: 25px; }
+}
+@media (max-width: 600px) { .ember-dash .brand span { display: none; } .ember-dash .brand h1 { font-size: 22px; } }
+@media (prefers-reduced-motion: no-preference) { .ember-dash .cell, .ember-dash .chip, .ember-dash .tab { transition: background 0.12s, filter 0.12s; } }
+@media (prefers-reduced-motion: reduce) { .ember-dash .skel { animation: none; } }

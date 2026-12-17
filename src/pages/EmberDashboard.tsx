@@ -1,105 +1,135 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Database, ExternalLink, SlidersHorizontal, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { selectWithOptionalColumns } from "@/lib/optionalColumns";
 import { formatBytes } from "@/lib/formatBytes";
 import { PageMeta } from "@/components/PageMeta";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
+import "@/styles/ember-dashboard.css";
 
 // EMBER dashboard: what the consortium has deposited in EMBER (dandi.emberarchive.org), read live from
 // EMBER's public API in the visitor's browser (it answers CORS for any origin). No key is sent: every
 // dataset shown is public, and a key would add its owner's embargoed datasets to a public page.
 // From our own database come only the two things EMBER does not know: which dandisets a curator has
 // hidden as test uploads (set_dandiset_hidden, #506) and which BBQS grant each is linked to.
-// Layout follows the BBQS Metadata Explorer mock: overview first, then a filterable list.
+//
+// Layout and styling are the BBQS Metadata Explorer mock's (src/styles/ember-dashboard.css). EMBER's
+// metadata has no recording hours, so storage takes the place of hours; it records a data type for
+// few datasets, so the six data types and a missing species are inferred from the NWB types,
+// techniques, keywords and name, and the page says so.
 
 const EMBER_WEB = "https://dandi.emberarchive.org";
 const EMBER_API = "https://api-dandi.emberarchive.org/api";
-type Row = {
-  dandiset_id: string;
-  name: string;
-  description: string | null;
-  contact_name: string | null;
-  file_count: number | null;
-  size_bytes: number | null;
-  license: string | null;
-  access: string | null;
-  species: string[];
-  award_numbers: string[];
-  version: string;
-  approaches: string[];
-  measurement_techniques: string[];
-  variables_measured: string[];
-  data_standards: string[];
-  number_of_subjects: number | null;
-  number_of_samples: number | null;
-  ember_created: string | null;
-  ember_modified: string | null;
-};
-type GrantLink = { grant_number: string; title: string | null; matched_award: string | null };
-type Item = Row & {
-  speciesL: string[];
-  approachL: string[];
-  techniqueL: string[];
-  standardL: string[];
-  status: "Published" | "Draft";
-  grants: GrantLink[];
-};
 
-// "Mus musculus - House mouse" -> "House mouse"; "behavioral approach" -> "Behavioral".
-const speciesLabel = (s: string) => {
-  const parts = s.split(" - ");
-  const label = (parts.length > 1 ? parts.slice(1).join(" - ") : s).trim();
-  return label.charAt(0).toUpperCase() + label.slice(1);
-};
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const approachLabel = (s: string) => cap(s.replace(/\s+approach$/i, "").trim());
-const techniqueLabel = (s: string) => cap(s.replace(/\s+technique$/i, "").trim());
-const standardLabel = (s: string) => s.replace(/^Neurodata Without Borders \(NWB\)$/i, "NWB").replace(/^Brain Imaging Data Structure \(BIDS\)$/i, "BIDS");
-const uniq = (xs: string[]) => Array.from(new Set(xs));
-const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
+const SPECIES = ["Human", "Mouse", "Rat", "Gerbil", "Songbird", "Fish", "Fly", "Ferret", "Sheep", "Other model"] as const;
+const NOT_RECORDED = "Not recorded";
+const MODS = [
+  { k: "video", label: "Video / pose" }, { k: "audio", label: "Audio / vocal" }, { k: "neural", label: "Neural recording" },
+  { k: "imaging", label: "Optical imaging" }, { k: "physio", label: "Physiology" }, { k: "wearable", label: "Wearables / EMA" },
+] as const;
+type ModKey = (typeof MODS)[number]["k"];
+const MODL = Object.fromEntries(MODS.map((m) => [m.k, m.label])) as Record<ModKey, string>;
+const STAGES = ["Uncurated", "Curated", "Published"] as const;
+type Stage = (typeof STAGES)[number];
 
-type FacetKey = "species" | "approach" | "technique" | "standard" | "status" | "linked";
-const FACETS: { key: FacetKey; title: string; get: (d: Item) => string[] }[] = [
-  { key: "species", title: "Species", get: (d) => d.speciesL },
-  { key: "approach", title: "Data type", get: (d) => d.approachL },
-  { key: "technique", title: "Measurement technique", get: (d) => d.techniqueL },
-  { key: "standard", title: "Data standard", get: (d) => d.standardL },
-  { key: "status", title: "Status", get: (d) => [d.status] },
-  { key: "linked", title: "BBQS project", get: (d) => [d.grants.length ? "Linked to a project" : "Not linked"] },
+// Species: EMBER's NCBI names first, then the dataset's own words when EMBER records none.
+// Animals first: "participating labs" in a mouse dataset's description must not make it human.
+const SPECIES_RE: [string, RegExp][] = [
+  ["Mouse", /\b(mus musculus|mouse|mice|murine)\b/i],
+  ["Rat", /\b(rattus|rats?)\b/i],
+  ["Gerbil", /\b(meriones|gerbils?)\b/i],
+  ["Songbird", /\b(taeniopygia|songbirds?|zebra finch(es)?|finch(es)?|birds?)\b/i],
+  ["Fish", /\b(danio|zebrafish|fish|cichlids?)\b/i],
+  ["Fly", /\b(drosophila|fruit fl(y|ies)|flies)\b/i],
+  ["Ferret", /\b(mustela|ferrets?)\b/i],
+  ["Sheep", /\b(ovis|sheep)\b/i],
+  ["Other model", /\b(bees?|apis|octopus|marmoset|macaque|monkeys?|bats?|voles?|cuttlefish)\b/i],
+  ["Human", /\b(homo sapiens|humans?|patients?|participants|people|iEEG|ECoG)\b/i],
 ];
-type Sel = Record<FacetKey, Set<string>>;
-const emptySel = (): Sel => ({ species: new Set(), approach: new Set(), technique: new Set(), standard: new Set(), status: new Set(), linked: new Set() });
+const MOD_RE: Record<ModKey, RegExp> = {
+  neural: /ElectricalSeries|\bLFP\b|\bUnits\b|SpikeEventSeries|electrophysiolog|\biEEG\b|\bEEG\b|\bMEG\b|neuropixel|spik(e|ing)|single.unit/i,
+  imaging: /ImagingPlane|PlaneSegmentation|TwoPhotonSeries|OnePhotonSeries|Fluorescence|calcium|imaging|miniscope|photometry/i,
+  video: /ImageSeries|PoseEstimation|video|\bpose\b|DeepLabCut|SLEAP|tracking|open.field|camera|behavio(u)?r/i,
+  audio: /Acoustic|audio|vocali[sz]ation|vocal|ultrasonic|microphone|birdsong/i,
+  physio: /\bEMG\b|\bECG\b|\bEKG\b|heart|respirat|breath|sniff|physiolog|body temperature/i,
+  wearable: /wearable|\boura\b|apple watch|smartwatch|accelerometer|actigraph|\bEMA\b/i,
+};
 
 type Named = Array<{ name?: string }> | undefined;
-type ApiVersionRef = { version: string; name: string; asset_count: number; size: number } | null;
+type ApiVersionRef = { version: string; name: string; asset_count: number; size: number; status: string } | null;
 type ApiDandiset = {
   identifier: string; created: string; modified: string; contact_person: string; embargo_status: string;
   draft_version: ApiVersionRef; most_recent_published_version: ApiVersionRef;
 };
 type ApiVersion = {
-  name?: string; description?: string; license?: string[]; access?: Array<{ status?: string }>;
+  name?: string; description?: string; license?: string[]; keywords?: string[];
   contributor?: Array<{ awardNumber?: string }>;
   assetsSummary?: {
-    numberOfFiles?: number; numberOfBytes?: number; numberOfSubjects?: number; numberOfSamples?: number;
+    numberOfFiles?: number; numberOfBytes?: number; numberOfSubjects?: number;
     species?: Named; approach?: Named; measurementTechnique?: Named; dataStandard?: Named;
     variableMeasured?: Array<string | { value?: string }>;
   };
 };
+type GrantLink = { grant_number: string; title: string | null };
+type Item = {
+  id: string; name: string; description: string; contact: string | null;
+  files: number; bytes: number; n: number | null; perSubject: number | null;
+  species: string; speciesInferred: boolean; human: boolean;
+  mods: ModKey[]; techniques: string[]; standards: string[]; variables: string[]; keywords: string[];
+  stage: Stage; version: string; license: string | null; awards: string[]; meta: number;
+  modified: string | null; grants: GrantLink[];
+};
+
+const uniq = <T,>(xs: T[]) => Array.from(new Set(xs));
+const names = (xs: Named) => uniq((xs || []).map((x) => (x?.name || "").trim()).filter(Boolean));
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const techniqueLabel = (s: string) => cap(s.replace(/\s+technique$/i, "").trim());
+const standardLabel = (s: string) => s.replace(/^Neurodata Without Borders \(NWB\)$/i, "NWB").replace(/^Brain Imaging Data Structure \(BIDS\)$/i, "BIDS");
+const CORE_AWARD = /\d?([A-Z]\d{2}[A-Z]{2}\d{6})/;   // R34DA059723, as ember-dandiset-sync matches grants
+const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
+const short = (b: number) => formatBytes(b).replace(".0 ", " ");
 
 async function getJson<T>(url: string): Promise<T> {
   const r = await fetch(url, { headers: { Accept: "application/json" } });
   if (!r.ok) throw new Error(`EMBER API ${r.status} for ${url.replace(EMBER_API, "")}`);
   return r.json();
 }
-const names = (xs: Named) => uniq((xs || []).map((x) => (x?.name || "").trim()).filter(Boolean));
-const CORE_AWARD = /\d?([A-Z]\d{2}[A-Z]{2}\d{6})/;   // R34DA059723, as ember-dandiset-sync matches grants
+
+function toItem(d: ApiDandiset, v: ApiVersion, tag: string): Item {
+  const a = v.assetsSummary || {};
+  const ref = d.most_recent_published_version || d.draft_version;
+  const emberSpecies = names(a.species).filter((s) => !/unidentified/i.test(s));
+  const variables = uniq((a.variableMeasured || []).map((x) => (typeof x === "string" ? x : x?.value || "")).filter(Boolean));
+  const techniques = names(a.measurementTechnique);
+  const keywords = (v.keywords || []).map((k) => k.trim()).filter(Boolean);
+  const words = [v.name || ref?.name || "", keywords.join(" "), (v.description || "").slice(0, 600)].join(" ");
+  const pick = (text: string) => SPECIES_RE.find(([, re]) => re.test(text))?.[0];
+  const recorded = emberSpecies.length ? pick(emberSpecies.join(" ")) ?? "Other model" : undefined;
+  const species = recorded ?? pick(words) ?? NOT_RECORDED;
+  const evidence = [variables.join(" "), techniques.join(" "), names(a.approach).join(" "), words].join(" ");
+  const mods = MODS.map((m) => m.k).filter((k) => MOD_RE[k].test(evidence));
+  const awards = uniq((v.contributor || []).flatMap((c) => String(c.awardNumber || "").split(/[;,]+/))
+    .map((x) => CORE_AWARD.exec(x.toUpperCase().replace(/\s+/g, ""))?.[1]).filter((x): x is string => !!x));
+  const bytes = a.numberOfBytes ?? ref?.size ?? 0;
+  const n = a.numberOfSubjects ?? null;
+  const stage: Stage = d.most_recent_published_version ? "Published" : d.draft_version?.status === "Valid" ? "Curated" : "Uncurated";
+  // Metadata completeness: the share of the fields a reuser looks for that EMBER actually has.
+  const present = [emberSpecies.length, names(a.approach).length, techniques.length, variables.length, n, keywords.length,
+    (v.description || "").length >= 100, v.license?.length, awards.length, names(a.dataStandard).length];
+  return {
+    id: d.identifier, name: v.name || ref?.name || `EMBER ${d.identifier}`, description: v.description || "",
+    contact: d.contact_person || null, files: a.numberOfFiles ?? ref?.asset_count ?? 0, bytes, n,
+    perSubject: n ? bytes / n : null, species, speciesInferred: !recorded && species !== NOT_RECORDED,
+    human: species === "Human", mods, techniques: techniques.map(techniqueLabel),
+    standards: names(a.dataStandard).map(standardLabel), variables, keywords, stage, version: tag,
+    license: v.license?.[0]?.replace(/^spdx:/, "") || null, awards,
+    meta: Math.round((present.filter(Boolean).length / present.length) * 100),
+    modified: d.modified || null, grants: [],
+  };
+}
 
 /** Every public EMBER dandiset, with its latest version's metadata (published, else the draft). */
-async function fetchEmber(): Promise<Row[]> {
+async function fetchEmber(): Promise<Item[]> {
   const list: ApiDandiset[] = [];
   let url: string | null = `${EMBER_API}/dandisets/?page_size=100&draft=true&empty=false&embargoed=false`;
   while (url) {
@@ -108,63 +138,36 @@ async function fetchEmber(): Promise<Row[]> {
     url = page.next;
   }
   const open = list.filter((d) => d.embargo_status === "OPEN");
-  const rows: Row[] = new Array(open.length);
+  const out: Item[] = new Array(open.length);
   let next = 0;
   const worker = async () => {
     while (next < open.length) {
       const i = next++;
       const d = open[i];
-      const ref = d.most_recent_published_version || d.draft_version;
-      const tag = ref?.version || "draft";
+      const tag = (d.most_recent_published_version || d.draft_version)?.version || "draft";
       const v = await getJson<ApiVersion>(`${EMBER_API}/dandisets/${d.identifier}/versions/${tag}/`).catch(() => ({} as ApiVersion));
-      const a = v.assetsSummary || {};
-      const awards = (v.contributor || []).flatMap((c) => String(c.awardNumber || "").split(/[;,]+/))
-        .map((x) => CORE_AWARD.exec(x.toUpperCase().replace(/\s+/g, ""))?.[1]).filter((x): x is string => !!x);
-      rows[i] = {
-        dandiset_id: d.identifier,
-        name: v.name || ref?.name || `EMBER ${d.identifier}`,
-        description: v.description || null,
-        contact_name: d.contact_person || null,
-        file_count: a.numberOfFiles ?? ref?.asset_count ?? null,
-        size_bytes: a.numberOfBytes ?? ref?.size ?? null,
-        license: v.license?.[0] || null,
-        access: v.access?.[0]?.status || null,
-        species: names(a.species),
-        award_numbers: uniq(awards),
-        version: tag,
-        approaches: names(a.approach),
-        measurement_techniques: names(a.measurementTechnique),
-        variables_measured: uniq((a.variableMeasured || []).map((x) => (typeof x === "string" ? x : x?.value || "")).filter(Boolean)),
-        data_standards: names(a.dataStandard),
-        number_of_subjects: a.numberOfSubjects ?? null,
-        number_of_samples: a.numberOfSamples ?? null,
-        ember_created: d.created || null,
-        ember_modified: d.modified || null,
-      };
+      out[i] = toItem(d, v, tag);
     }
   };
   await Promise.all(Array.from({ length: Math.min(6, open.length) }, worker));
-  return rows;
+  return out;
 }
 
-/** From our database: hidden test uploads and grant links, keyed by dandiset id. Optional: if either
- *  read fails the dashboard still shows EMBER, just without hiding or links. */
+/** From our database: hidden test uploads and grant links, keyed by dandiset id. */
 async function fetchLocal() {
   const [mirror, links] = await Promise.all([
     selectWithOptionalColumns<{ id: string; dandiset_id: string; hidden?: boolean }[]>(
       "dandisets", "id, dandiset_id", ["hidden"], (q) => q.eq("instance", "ember")),
-    supabase.from("grant_dandisets").select("dandiset_id, matched_award, grant:grants(grant_number, title)"),
+    supabase.from("grant_dandisets").select("dandiset_id, grant:grants(grant_number, title)"),
   ]);
   const idToDandiset = new Map((mirror.data || []).map((m) => [m.id, m.dandiset_id]));
   const hidden = new Set((mirror.data || []).filter((m) => m.hidden === true).map((m) => m.dandiset_id));
   const grants = new Map<string, GrantLink[]>();
-  type LinkRow = { dandiset_id: string; matched_award: string | null; grant: { grant_number: string; title: string | null } | null };
+  type LinkRow = { dandiset_id: string; grant: GrantLink | null };
   for (const l of (links.data as unknown as LinkRow[]) || []) {
     const ds = idToDandiset.get(l.dandiset_id);
     if (!ds || !l.grant?.grant_number) continue;
-    const list = grants.get(ds) || [];
-    list.push({ grant_number: l.grant.grant_number, title: l.grant.title, matched_award: l.matched_award });
-    grants.set(ds, list);
+    grants.set(ds, [...(grants.get(ds) || []), { grant_number: l.grant.grant_number, title: l.grant.title }]);
   }
   return { hidden, grants };
 }
@@ -174,401 +177,416 @@ function useEmberData() {
     queryKey: ["ember-dashboard-live"],
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const [rows, local] = await Promise.all([fetchEmber(), fetchLocal().catch(() => ({ hidden: new Set<string>(), grants: new Map<string, GrantLink[]>() }))]);
-      const items: Item[] = rows.filter((r) => !local.hidden.has(r.dandiset_id)).map((r) => ({
-        ...r,
-        speciesL: uniq(r.species.map(speciesLabel)),
-        approachL: uniq(r.approaches.map(approachLabel)),
-        techniqueL: uniq(r.measurement_techniques.map(techniqueLabel)),
-        standardL: uniq(r.data_standards.map(standardLabel)),
-        status: r.version !== "draft" ? "Published" : "Draft",
-        grants: local.grants.get(r.dandiset_id) || [],
-      }));
-      return { items, hiddenCount: rows.length - items.length, fetchedAt: new Date().toISOString() };
+      const [rows, local] = await Promise.all([
+        fetchEmber(),
+        fetchLocal().catch(() => ({ hidden: new Set<string>(), grants: new Map<string, GrantLink[]>() })),
+      ]);
+      const items = rows.filter((r) => !local.hidden.has(r.id)).map((r) => ({ ...r, grants: local.grants.get(r.id) || [] }));
+      return { items, hiddenCount: rows.length - items.length, fetchedAt: new Date() };
     },
   });
 }
 
-function counts(list: Item[], get: (d: Item) => string[]) {
-  const m = new Map<string, number>();
-  for (const d of list) for (const v of get(d)) m.set(v, (m.get(v) || 0) + 1);
-  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-}
+// ---------- filters ----------
+type FacetKey = "species" | "mod" | "stage" | "linked";
+const FACETS: { key: FacetKey; title: string; opts: { v: string; l: string }[]; get: (d: Item) => string[] }[] = [
+  { key: "species", title: "Species", opts: [...SPECIES, NOT_RECORDED].map((s) => ({ v: s, l: s })), get: (d) => [d.species] },
+  { key: "mod", title: "Data type", opts: MODS.map((m) => ({ v: m.k, l: m.label })), get: (d) => d.mods },
+  { key: "stage", title: "Pipeline stage", opts: STAGES.map((s) => ({ v: s, l: s })), get: (d) => [d.stage] },
+  { key: "linked", title: "BBQS project", opts: [{ v: "yes", l: "Linked to a project" }, { v: "no", l: "Not linked" }], get: (d) => [d.grants.length ? "yes" : "no"] },
+];
+type Sel = Record<FacetKey, Set<string>>;
+const emptySel = (): Sel => ({ species: new Set(), mod: new Set(), stage: new Set(), linked: new Set() });
+// The mock's log slider: 0..100 -> 0 or 1..~400.
+const sliderVal = (v: number) => (v ? Math.round(Math.pow(10, (v / 100) * 2.6)) : 0);
 
 export default function EmberDashboard() {
   const { data, isLoading, error } = useEmberData();
-  const [view, setView] = useState<"overview" | "datasets">("overview");
+  const [view, setView] = useState<"overview" | "datasets">(() => (location.hash === "#datasets" ? "datasets" : "overview"));
   const [sel, setSel] = useState<Sel>(emptySel);
   const [q, setQ] = useState("");
-  const [includeEmpty, setIncludeEmpty] = useState(false);
-  const [sort, setSort] = useState<SortKey>("size");
+  const [minN, setMinN] = useState(0);
+  const [multi, setMulti] = useState(false);
+  const [sort, setSort] = useState<SortKey>("bytes");
   const [railOpen, setRailOpen] = useState(false);
-
-  const all = data?.items || [];
+  const all = useMemo(() => data?.items ?? [], [data]);
 
   const matches = (d: Item, skip?: FacetKey) => {
-    if (!includeEmpty && !(d.file_count && d.file_count > 0)) return false;
     for (const f of FACETS) {
       if (f.key === skip || sel[f.key].size === 0) continue;
       if (!f.get(d).some((v) => sel[f.key].has(v))) return false;
     }
+    if (minN && (d.n ?? 0) < minN) return false;
+    if (multi && d.mods.length < 2) return false;
     if (q) {
-      const hay = `${d.name} ${d.dandiset_id} ${d.contact_name || ""} ${d.speciesL.join(" ")} ${d.grants.map((g) => g.grant_number).join(" ")}`.toLowerCase();
+      const hay = `${d.name} ${d.id} ${d.contact || ""} ${d.species} ${d.keywords.join(" ")} ${d.grants.map((g) => g.grant_number).join(" ")}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   };
-  const list = useMemo(() => all.filter((d) => matches(d)), [all, sel, q, includeEmpty]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = all.filter((d) => matches(d));
+  const nActive = FACETS.reduce((n, f) => n + sel[f.key].size, 0) + (q ? 1 : 0) + (minN ? 1 : 0) + (multi ? 1 : 0);
 
-  const toggle = (key: FacetKey, v: string) =>
-    setSel((s) => {
-      const next = { ...s, [key]: new Set(s[key]) };
-      if (next[key].has(v)) next[key].delete(v);
-      else next[key].add(v);
-      return next;
-    });
-  const nActive = FACETS.reduce((n, f) => n + sel[f.key].size, 0) + (q ? 1 : 0) + (includeEmpty ? 1 : 0);
-  const reset = () => { setSel(emptySel()); setQ(""); setIncludeEmpty(false); };
-  const showCell = (species: string, approach: string) => {
+  const show = (v: "overview" | "datasets") => {
+    setView(v);
+    try { history.replaceState(null, "", `#${v}`); } catch { /* sandboxed */ }
+  };
+  const toggle = (key: FacetKey, v: string) => setSel((s) => {
+    const next = { ...s, [key]: new Set(s[key]) };
+    if (next[key].has(v)) next[key].delete(v); else next[key].add(v);
+    return next;
+  });
+  const reset = () => { setSel(emptySel()); setQ(""); setMinN(0); setMulti(false); };
+  const showCell = (species: string, mod: string) => {
     const s = emptySel();
-    s.species.add(species);
-    s.approach.add(approach);
-    setSel(s);
-    setView("datasets");
-    window.scrollTo(0, 0);
+    s.species.add(species); s.mod.add(mod);
+    setSel(s); show("datasets"); window.scrollTo(0, 0);
   };
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 py-8">
-      <PageMeta title="EMBER Dashboard" description="What the BBQS consortium has deposited in the EMBER archive: data types, species, files and linked projects." />
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2"><Database className="h-6 w-6" />EMBER Dashboard</h1>
-          <p className="text-muted-foreground">
-            Live from the <a className="text-primary hover:underline" href={EMBER_WEB} target="_blank" rel="noreferrer">EMBER archive</a> API
-            {data ? ` · fetched ${new Date(data.fetchedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : ""}
-            {data?.hiddenCount ? ` · ${data.hiddenCount} test upload${data.hiddenCount === 1 ? "" : "s"} hidden` : ""}
-          </p>
+    <div className="ember-dash">
+      <PageMeta title="EMBER Dashboard" description="What the BBQS consortium has deposited in the EMBER archive: data types, species, storage and linked projects, live from EMBER's API." />
+      <header className="topbar">
+        <div className="topbar-in">
+          <div className="brand"><h1>EMBER Dashboard</h1><span>Brain Behavior Quantification and Synchronization</span></div>
+          <span className="live">
+            LIVE · EMBER API{data ? ` · ${data.fetchedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : ""}
+          </span>
+          <div className="tabs" role="tablist" aria-label="Views">
+            <button className="tab" role="tab" aria-selected={view === "overview"} onClick={() => show("overview")}>Overview</button>
+            <button className="tab" role="tab" aria-selected={view === "datasets"} onClick={() => show("datasets")}>Datasets</button>
+          </div>
         </div>
-        <div role="tablist" aria-label="Views" className="flex gap-1 rounded-lg bg-muted p-1">
-          {(["overview", "datasets"] as const).map((v) => (
-            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
-              className={`px-4 py-1.5 rounded-md text-sm font-medium capitalize ${view === v ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
-              {v}
-            </button>
-          ))}
-        </div>
+      </header>
+
+      <div className="shell">
+        <button className="rail-toggle" aria-expanded={railOpen} onClick={() => setRailOpen((o) => !o)}>
+          Filters <span className="num">{nActive ? `(${nActive})` : ""}</span>
+        </button>
+        <aside className={`rail${railOpen ? " open" : ""}`} aria-label="Filters">
+          <div className="rail-head"><h2>Filters</h2><button className="link" onClick={reset}>Reset all</button></div>
+          <input className="search" type="search" placeholder="Search title, contact, ID or grant" aria-label="Search datasets"
+            value={q} onChange={(e) => setQ(e.target.value.trim().toLowerCase())} />
+          {FACETS.map((f) => {
+            const base = all.filter((d) => matches(d, f.key));
+            return (
+              <div className="facet" role="group" aria-label={f.title} key={f.key}>
+                <h3>{f.title}</h3>
+                {f.opts.map((o) => {
+                  const c = base.filter((d) => f.get(d).includes(o.v)).length;
+                  const on = sel[f.key].has(o.v);
+                  if (o.v === NOT_RECORDED && !c && !on) return null;
+                  return (
+                    <label key={o.v} className={`opt${c === 0 && !on ? " zero" : ""}`}>
+                      <input type="checkbox" checked={on} onChange={() => toggle(f.key, o.v)} />
+                      <span>{o.l}</span><span className="cnt num">{c}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            );
+          })}
+          <div className="range">
+            <label htmlFor="ember-minN"><span>Participants or animals</span><span className="num">{minN ? `≥ ${minN}` : "any"}</span></label>
+            <input id="ember-minN" type="range" min={0} max={100} step={1} defaultValue={0} key={minN ? "set" : "reset"}
+              onChange={(e) => setMinN(sliderVal(+e.target.value))} />
+          </div>
+          <label className="opt" style={{ gridTemplateColumns: "18px 1fr" }}>
+            <input type="checkbox" checked={multi} onChange={(e) => setMulti(e.target.checked)} /><span>Synchronized multimodal only</span>
+          </label>
+        </aside>
+
+        <main>
+          {error ? (
+            <div className="err">Could not reach the EMBER API: {(error as Error).message}</div>
+          ) : isLoading || !data ? (
+            <section className="view" aria-busy="true">
+              <div className="skel" style={{ height: 70 }} /><div className="skel" style={{ height: 90 }} /><div className="skel" style={{ height: 420 }} />
+            </section>
+          ) : view === "overview" ? (
+            <Overview list={list} total={all.length} hidden={data.hiddenCount} filtered={nActive > 0} onCell={showCell} />
+          ) : (
+            <Datasets list={list} sort={sort} setSort={setSort} sel={sel} toggle={toggle}
+              chips={{ q, minN, multi }} clear={{ q: () => setQ(""), minN: () => setMinN(0), multi: () => setMulti(false) }} />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+// ---------- overview ----------
+function Overview({ list, total, hidden, filtered, onCell }: { list: Item[]; total: number; hidden: number; filtered: boolean; onCell: (s: string, m: string) => void }) {
+  const bytes = list.reduce((s, d) => s + d.bytes, 0);
+  const humans = list.filter((d) => d.human).reduce((s, d) => s + (d.n || 0), 0);
+  const animals = list.filter((d) => !d.human && d.species !== NOT_RECORDED).reduce((s, d) => s + (d.n || 0), 0);
+  const nsp = new Set(list.map((d) => d.species).filter((s) => s !== NOT_RECORDED)).size;
+
+  const cells = new Map<string, number>();
+  let max = 0;
+  for (const d of list) for (const m of d.mods) {
+    const k = `${d.species}|${m}`, v = (cells.get(k) || 0) + d.bytes;
+    cells.set(k, v); max = Math.max(max, v);
+  }
+  const rows: string[] = [...SPECIES, ...(list.some((d) => d.species === NOT_RECORDED) ? [NOT_RECORDED] : [])];
+
+  const techBytes = new Map<string, number>();
+  for (const d of list) for (const t of d.techniques) techBytes.set(t, (techBytes.get(t) || 0) + d.bytes);
+  const tech = [...techBytes.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const techMax = Math.max(1, ...tech.map((t) => t[1]));
+
+  const stageBytes = STAGES.map((s) => list.filter((d) => d.stage === s).reduce((t, d) => t + d.bytes, 0));
+  const stageTot = stageBytes.reduce((a, b) => a + b, 0);
+
+  return (
+    <section className="view">
+      <div className="lede">
+        <h2>{list.length ? `${short(bytes)} of behavior data deposited across ${nsp} species` : "No datasets match these filters"}</h2>
+        <p>
+          {filtered
+            ? `Showing the filtered selection of ${list.length} of ${total} datasets. Clear filters to see everything in EMBER.`
+            : "A live snapshot of what the consortium has deposited in EMBER so far: which data types, from which species, and how much of each."}
+        </p>
+      </div>
+      <div className="stats">
+        <div className="stat"><b>{short(bytes)}</b><span>stored</span></div>
+        <div className="stat"><b>{fmt(humans)}</b><span>human participants</span></div>
+        <div className="stat"><b>{fmt(animals)}</b><span>animal subjects</span></div>
+        <div className="stat"><b>{nsp}</b><span>species</span></div>
+        <div className="stat"><b>{list.length}</b><span>datasets</span></div>
       </div>
 
-      {error ? (
-        <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-6 text-sm">Could not load EMBER datasets: {(error as Error).message}</div>
-      ) : isLoading ? (
-        <div className="space-y-4"><Skeleton className="h-24 w-full" /><Skeleton className="h-72 w-full" /></div>
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] items-start">
-          <Button variant="outline" size="sm" className="lg:hidden w-fit" onClick={() => setRailOpen((o) => !o)} aria-expanded={railOpen}>
-            <SlidersHorizontal className="h-4 w-4 mr-2" />Filters{nActive ? ` (${nActive})` : ""}
-          </Button>
-          <aside aria-label="Filters" className={`${railOpen ? "flex" : "hidden"} lg:flex flex-col gap-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto pr-1`}>
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Filters</h2>
-              {nActive > 0 && <button className="text-sm text-primary hover:underline" onClick={reset}>Reset all</button>}
-            </div>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value.trim().toLowerCase())} placeholder="Search name, ID, contact or grant"
-              aria-label="Search datasets" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
-            {FACETS.map((f) => {
-              const base = all.filter((d) => matches(d, f.key));
-              const opts = counts(all, f.get).map(([v]) => v);
-              if (!opts.length) return null;
-              const c = new Map(counts(base, f.get));
+      <div className="panel">
+        <h3>What data, from which species</h3>
+        <p className="sub">Data stored by species and data type. Select a cell to list those datasets. Synchronized datasets count in every data type they contain.</p>
+        <div className="hm-wrap">
+          <div className="hm">
+            <div />
+            {MODS.map((m) => <div className="colh" key={m.k}>{m.label}</div>)}
+            {rows.map((sp) => {
+              const rs = list.filter((d) => d.species === sp);
+              const n = rs.reduce((s, d) => s + (d.n || 0), 0), b = rs.reduce((s, d) => s + d.bytes, 0);
               return (
-                <div key={f.key} role="group" aria-label={f.title} className="flex flex-col gap-1">
-                  <h3 className="text-sm font-semibold">{f.title}</h3>
-                  {opts.slice(0, f.key === "technique" || f.key === "species" ? 12 : 20).map((v) => {
-                    const n = c.get(v) || 0, on = sel[f.key].has(v);
+                <Fragment key={sp}>
+                  <div className="rowh">
+                    <b>{sp}</b>
+                    <span className="num">{!rs.length ? "no data" : n ? `${fmt(n)} ${sp === "Human" ? "people" : sp === NOT_RECORDED ? "subjects" : "animals"} · ${short(b / n)} each` : `${rs.length} dataset${rs.length === 1 ? "" : "s"} · ${short(b)}`}</span>
+                  </div>
+                  {MODS.map((m) => {
+                    const v = cells.get(`${sp}|${m.k}`) || 0;
+                    if (!v) return <button key={m.k} className="cell empty" disabled aria-label={`${sp}, ${m.label}: no data`}>·</button>;
+                    const lvl = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(v / max) * 4)));
                     return (
-                      <label key={v} className={`grid grid-cols-[16px_1fr_auto] items-center gap-2 py-0.5 text-sm cursor-pointer ${n === 0 && !on ? "opacity-45" : ""}`}>
-                        <input type="checkbox" checked={on} onChange={() => toggle(f.key, v)} className="accent-primary h-4 w-4" />
-                        <span className="truncate" title={v}>{v}</span>
-                        <span className="text-xs text-muted-foreground font-mono tabular-nums">{n}</span>
-                      </label>
+                      <button key={m.k} className={`cell l${lvl}`} onClick={() => onCell(sp, m.k)} aria-label={`${sp}, ${m.label}: ${formatBytes(v)}. Show datasets`}>
+                        {short(v)}
+                      </button>
                     );
                   })}
-                </div>
+                </Fragment>
               );
             })}
-            <label className="flex items-center gap-2 text-sm cursor-pointer">
-              <input type="checkbox" checked={includeEmpty} onChange={(e) => setIncludeEmpty(e.target.checked)} className="accent-primary h-4 w-4" />
-              Include dandisets with no files yet
-            </label>
-          </aside>
-
-          <main className="min-w-0 flex flex-col gap-5">
-            {view === "overview" ? (
-              <Overview list={list} total={all.filter((d) => includeEmpty || (d.file_count ?? 0) > 0).length}  onCell={showCell} filtered={nActive > 0} />
-            ) : (
-              <Datasets list={list} sort={sort} setSort={setSort} sel={sel} toggle={toggle} q={q} clearQ={() => setQ("")} />
-            )}
-          </main>
+          </div>
         </div>
-      )}
-    </div>
-  );
-}
-
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="rounded-xl border border-border bg-card px-4 py-3 flex flex-col gap-0.5">
-      <b className="font-mono font-medium text-2xl tabular-nums leading-tight">{value}</b>
-      <span className="text-xs text-muted-foreground">{label}</span>
-    </div>
-  );
-}
-
-function Panel({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-xl border border-border bg-card p-5 flex flex-col gap-3 min-w-0">
-      <div>
-        <h3 className="font-semibold">{title}</h3>
-        {sub && <p className="text-xs text-muted-foreground mt-0.5">{sub}</p>}
+        <div className="legend"><span>Less data</span>{[1, 2, 3, 4].map((i) => <i key={i} style={{ background: `var(--h${i})` }} />)}<span>More data</span></div>
       </div>
-      {children}
+
+      <div className="grid2b">
+        <div className="panel">
+          <h3>How it was measured</h3>
+          <p className="sub">Data stored by measurement technique</p>
+          <div className="bars">
+            {tech.length ? tech.map(([l, v]) => (
+              <div className="bar-row" key={l}>
+                <span title={l}>{l}</span>
+                <div className="bar-track"><div className="bar-fill" style={{ width: `${(v / techMax) * 100}%` }} /></div>
+                <span className="num">{short(v)}</span>
+              </div>
+            )) : <p className="sub" style={{ marginTop: 0 }}>No measurement techniques recorded for this selection.</p>}
+          </div>
+        </div>
+        <div className="panel">
+          <h3>How far along</h3>
+          <p className="sub">Share of stored data by pipeline stage</p>
+          <div className="stage-bar">
+            {STAGES.map((s, i) => <div key={s} title={s} style={{ flex: stageBytes[i] || 0.001, background: `var(--s${i})` }} />)}
+          </div>
+          <div className="stage-key">
+            {STAGES.map((s, i) => (
+              <span key={s}><span className="dot" style={{ background: `var(--s${i})` }} />{s} <b className="num">{stageTot ? Math.round((stageBytes[i] / stageTot) * 100) : 0}%</b></span>
+            ))}
+          </div>
+          <p className="sub" style={{ marginTop: 0 }}>Uncurated: draft not yet valid in EMBER. Curated: draft passes validation. Published: has a published version.</p>
+        </div>
+      </div>
+
+      <Scatter list={list} />
+      <p className="foot">
+        Live from EMBER's API. EMBER records no recording hours, so storage stands in for them; data types, and species where EMBER records none, are
+        inferred from each dataset's NWB types, measurement techniques, keywords and title. Human counts are participants; all other species are counted as animals.
+        {hidden ? ` ${hidden} test upload${hidden === 1 ? "" : "s"} hidden by a curator ${hidden === 1 ? "is" : "are"} left out.` : ""}
+      </p>
     </section>
   );
 }
 
-function Bars({ rows, format = fmt }: { rows: [string, number][]; format?: (v: number) => string }) {
-  const max = Math.max(1, ...rows.map((r) => r[1]));
-  if (!rows.length) return <p className="text-sm text-muted-foreground">No data in this selection.</p>;
+function Scatter({ list }: { list: Item[] }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [tip, setTip] = useState<{ d: Item; left: number; top: number } | null>(null);
+  const pts = list.filter((d) => d.n && d.perSubject);
+  const W = 760, H = 360, L = 64, B = 44, Tp = 14, Rr = 16;
+  const xs = pts.map((d) => d.n as number), ys = pts.map((d) => d.perSubject as number);
+  const x0 = 0, x1 = Math.max(2, Math.ceil(Math.log10(Math.max(10, ...xs))));
+  const y0 = Math.floor(Math.log10(Math.min(1e6, ...ys))), y1 = Math.ceil(Math.log10(Math.max(1e9, ...ys)));
+  const X = (v: number) => L + ((Math.log10(v) - x0) / (x1 - x0)) * (W - L - Rr);
+  const Y = (v: number) => H - B - ((Math.log10(v) - y0) / (y1 - y0)) * (H - B - Tp);
+  const xt: number[] = [];
+  for (let e = x0; e <= x1; e++) { xt.push(10 ** e); if (e < x1) xt.push(3 * 10 ** e); }
+  const yt: number[] = [];
+  for (let e = y0; e <= y1; e++) yt.push(10 ** e);
+  const maxB = Math.max(1, ...pts.map((d) => d.bytes));
+  const decimal = (b: number) => { const u = ["B", "KB", "MB", "GB", "TB", "PB"]; let i = 0; while (b >= 1000 && i < u.length - 1) { b /= 1000; i++; } return `${Math.round(b)} ${u[i]}`; };
+
+  const showTip = (d: Item, el: Element) => {
+    const wr = wrap.current?.getBoundingClientRect(), er = el.getBoundingClientRect();
+    if (!wr) return;
+    let left = er.left - wr.left + er.width / 2 + 12;
+    if (left + 250 > wr.width) left = Math.max(0, er.left - wr.left - 252);
+    setTip({ d, left, top: Math.max(0, er.top - wr.top - 8) });
+  };
+
   return (
-    <div className="flex flex-col gap-2">
-      {rows.map(([label, v]) => (
-        <div key={label} className="grid grid-cols-[minmax(96px,170px)_1fr_auto] items-center gap-3 text-sm">
-          <span className="truncate" title={label}>{label}</span>
-          <div className="h-3 rounded-r bg-muted"><div className="h-3 rounded-r bg-primary min-w-[2px]" style={{ width: `${(v / max) * 100}%` }} /></div>
-          <span className="font-mono text-xs tabular-nums text-muted-foreground">{format(v)}</span>
-        </div>
-      ))}
+    <div className="panel">
+      <h3>Breadth and depth</h3>
+      <p className="sub">Each dataset by number of participants or animals and data stored per individual. Bubble area shows total storage.</p>
+      <div className="scatter-wrap" ref={wrap}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Scatter plot of datasets by subjects and data stored per subject" onMouseLeave={() => setTip(null)}>
+          {yt.map((v) => (
+            <g key={`y${v}`}>
+              <line x1={L} x2={W - Rr} y1={Y(v)} y2={Y(v)} stroke="var(--line)" strokeWidth={1} />
+              <text x={L - 8} y={Y(v) + 4} textAnchor="end">{decimal(v)}</text>
+            </g>
+          ))}
+          {xt.map((v) => (
+            <g key={`x${v}`}>
+              <line x1={X(v)} x2={X(v)} y1={Tp} y2={H - B} stroke="var(--line)" strokeWidth={1} strokeDasharray="2 4" />
+              <text x={X(v)} y={H - B + 18} textAnchor="middle">{v.toLocaleString("en-US")}</text>
+            </g>
+          ))}
+          <text x={(L + W - Rr) / 2} y={H - 6} textAnchor="middle">Participants or animals per dataset</text>
+          <text transform={`translate(14 ${(H - B + Tp) / 2}) rotate(-90)`} textAnchor="middle">Data stored per individual</text>
+          {[...pts].sort((a, b) => b.bytes - a.bytes).map((d) => {
+            const r = 5 + Math.sqrt(d.bytes / maxB) * 15;
+            return (
+              <circle key={d.id} tabIndex={0} cx={X(d.n as number)} cy={Y(d.perSubject as number)} r={r.toFixed(1)}
+                {...(d.human
+                  ? { fill: "var(--surface)", fillOpacity: 0.15, stroke: "var(--ink)", strokeWidth: 2 }
+                  : { fill: "var(--accent)", fillOpacity: 0.55, stroke: "var(--accent)", strokeWidth: 1.5 })}
+                onMouseEnter={(e) => showTip(d, e.currentTarget)} onFocus={(e) => showTip(d, e.currentTarget)} onBlur={() => setTip(null)}>
+                <title>{`${d.species}: ${d.name}`}</title>
+              </circle>
+            );
+          })}
+        </svg>
+        {tip && (
+          <div className="tip" style={{ left: tip.left, top: tip.top }}>
+            <b>{tip.d.species}</b> · DANDI:{tip.d.id}<br />{tip.d.name}<br />
+            <span className="num">{fmt(tip.d.n || 0)} {tip.d.human ? "participants" : "animals"} · {short(tip.d.bytes)} · {short(tip.d.perSubject || 0)} each</span>
+          </div>
+        )}
+      </div>
+      <div className="key">
+        <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="var(--accent)" fillOpacity="0.55" stroke="var(--accent)" strokeWidth="1.5" /></svg>Animal subjects</span>
+        <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--ink)" strokeWidth="2" /></svg>Human participants</span>
+        {list.length > pts.length && <span>{list.length - pts.length} dataset{list.length - pts.length === 1 ? "" : "s"} without a subject count not shown</span>}
+      </div>
     </div>
   );
 }
 
-function Overview({ list, total, onCell, filtered }: { list: Item[]; total: number; onCell: (s: string, a: string) => void; filtered: boolean }) {
-  const files = list.reduce((s, d) => s + (d.file_count || 0), 0);
-  const bytes = list.reduce((s, d) => s + (d.size_bytes || 0), 0);
-  const subjects = list.reduce((s, d) => s + (d.number_of_subjects || 0), 0);
-  const species = counts(list, (d) => d.speciesL);
-  const grants = new Set(list.flatMap((d) => d.grants.map((g) => g.grant_number)));
-  const published = list.filter((d) => d.status === "Published").length;
-
-  // Heatmap: species (rows) x data type (columns), dandiset counts.
-  const rowsSp = species.slice(0, 10).map(([s]) => s);
-  const colsAp = counts(list, (d) => d.approachL).slice(0, 7).map(([a]) => a);
-  const cell = new Map<string, number>();
-  let cellMax = 0;
-  for (const d of list) for (const s of d.speciesL) for (const a of d.approachL) {
-    const k = `${s}|${a}`, v = (cell.get(k) || 0) + 1;
-    cell.set(k, v);
-    cellMax = Math.max(cellMax, v);
-  }
-
-  // Deposits per year, from EMBER's creation date.
-  const years = new Map<string, number>();
-  for (const d of list) if (d.ember_created) { const y = d.ember_created.slice(0, 4); years.set(y, (years.get(y) || 0) + 1); }
-  const yearRows = [...years.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-
-  return (
-    <>
-      <div className="flex flex-col gap-1">
-        <h2 className="text-2xl font-semibold leading-tight text-balance">
-          {list.length ? `${fmt(list.length)} datasets, ${formatBytes(bytes)} across ${species.length} species` : "No datasets match these filters"}
-        </h2>
-        <p className="text-sm text-muted-foreground max-w-[72ch]">
-          {filtered
-            ? `Showing ${list.length} of ${total} datasets. Reset the filters to see everything in EMBER.`
-            : "What the consortium has deposited in EMBER so far: which data types, from which species, how much, and which BBQS projects it comes from."}
-        </p>
-      </div>
-      <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
-        <Stat value={fmt(list.length)} label="datasets" />
-        <Stat value={fmt(files)} label="files" />
-        <Stat value={formatBytes(bytes)} label="stored" />
-        <Stat value={fmt(subjects)} label="subjects" />
-        <Stat value={String(species.length)} label="species" />
-        <Stat value={String(grants.size)} label="BBQS projects linked" />
-      </div>
-
-      <Panel title="What data, from which species" sub="Number of datasets by species and data type. Select a cell to list those datasets. A dataset counts in every data type it contains.">
-        {!colsAp.length || !rowsSp.length ? (
-          <p className="text-sm text-muted-foreground">No data types recorded for this selection.</p>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <div className="grid gap-[3px] min-w-[640px]" style={{ gridTemplateColumns: `minmax(130px,170px) repeat(${colsAp.length}, minmax(72px,1fr))` }}>
-                <div />
-                {colsAp.map((a) => <div key={a} className="text-xs font-semibold text-muted-foreground text-center self-end pb-1.5 px-0.5">{a}</div>)}
-                {rowsSp.map((s) => (
-                  <Fragment key={s}>
-                    <div className="flex flex-col justify-center pr-2">
-                      <b className="text-sm font-semibold truncate" title={s}>{s}</b>
-                      <span className="text-xs text-muted-foreground font-mono">{((n) => `${n} dataset${n === 1 ? "" : "s"}`)(list.filter((d) => d.speciesL.includes(s)).length)}</span>
-                    </div>
-                    {colsAp.map((a) => {
-                      const v = cell.get(`${s}|${a}`) || 0;
-                      if (!v) return <div key={a} aria-label={`${s}, ${a}: none`} className="rounded-md min-h-[40px] bg-muted/60 text-muted-foreground grid place-items-center text-xs">·</div>;
-                      const lvl = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(v / cellMax) * 4)));
-                      return (
-                        <button key={a} onClick={() => onCell(s, a)} aria-label={`${s}, ${a}: ${v} datasets. Show datasets`}
-                          className={`rounded-md min-h-[40px] font-mono text-xs hover:outline hover:outline-2 hover:outline-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground ${lvl >= 3 ? "text-primary-foreground" : "text-foreground"}`}
-                          style={{ background: `hsl(var(--primary) / ${[0, 0.18, 0.4, 0.7, 1][lvl]})` }}>
-                          {v}
-                        </button>
-                      );
-                    })}
-                  </Fragment>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>Fewer</span>
-              {[0.18, 0.4, 0.7, 1].map((o) => <i key={o} className="inline-block h-2.5 w-7 rounded-sm" style={{ background: `hsl(var(--primary) / ${o})` }} />)}
-              <span>More datasets</span>
-            </div>
-          </>
-        )}
-      </Panel>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Panel title="How it was measured" sub="Datasets by measurement technique (top 10)">
-          <Bars rows={counts(list, (d) => d.techniqueL).slice(0, 10)} />
-        </Panel>
-        <Panel title="Where the bytes are" sub="Storage by species (top 8)">
-          <Bars rows={species.slice(0, 8).map(([s]) => [s, list.filter((d) => d.speciesL.includes(s)).reduce((t, d) => t + (d.size_bytes || 0), 0)] as [string, number])} format={formatBytes} />
-        </Panel>
-        <Panel title="How far along" sub="Published versions versus drafts">
-          {(
-            <>
-              <div className="flex h-6 gap-0.5 rounded-md overflow-hidden" role="img" aria-label={`${published} published, ${list.length - published} draft`}>
-                <div className="bg-primary min-w-[3px]" style={{ flex: published || 0.001 }} />
-                <div className="bg-primary/30 min-w-[3px]" style={{ flex: list.length - published || 0.001 }} />
-              </div>
-              <div className="flex gap-4 text-sm">
-                <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary" />Published <b className="font-mono">{published}</b></span>
-                <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary/30" />Draft <b className="font-mono">{list.length - published}</b></span>
-              </div>
-            </>
-          )}
-        </Panel>
-        <Panel title="When it arrived" sub="Datasets created in EMBER, by year">
-          <Bars rows={yearRows} />
-        </Panel>
-      </div>
-      <Panel title="Data standards" sub="Formats the files follow">
-        <Bars rows={counts(list, (d) => d.standardL)} />
-      </Panel>
-      <p className="text-xs text-muted-foreground max-w-[90ch]">
-        Counts come from EMBER's own asset summaries, fetched live. Test uploads a curator has hidden are left out, and so are dandisets with no files unless you include them.
-        A dataset is linked to a BBQS project when its <code>contributor.awardNumber</code> matches the project's grant.
-      </p>
-    </>
-  );
-}
-
-type SortKey = "size" | "files" | "subjects" | "modified" | "id";
-function Datasets({ list, sort, setSort, sel, toggle, q, clearQ }: {
-  list: Item[]; sort: SortKey; setSort: (s: SortKey) => void; sel: Sel; toggle: (k: FacetKey, v: string) => void; q: string; clearQ: () => void;
+// ---------- datasets ----------
+type SortKey = "bytes" | "n" | "per" | "meta" | "new";
+function Datasets({ list, sort, setSort, sel, toggle, chips, clear }: {
+  list: Item[]; sort: SortKey; setSort: (s: SortKey) => void; sel: Sel; toggle: (k: FacetKey, v: string) => void;
+  chips: { q: string; minN: number; multi: boolean }; clear: Record<"q" | "minN" | "multi", () => void>;
 }) {
-  const key: Record<string, (d: Item) => number | string> = {
-    size: (d) => d.size_bytes || 0,
-    files: (d) => d.file_count || 0,
-    subjects: (d) => d.number_of_subjects || 0,
-    modified: (d) => d.ember_modified || "",
-    id: (d) => d.dandiset_id,
+  const key: Record<SortKey, (d: Item) => number | string> = {
+    bytes: (d) => d.bytes, n: (d) => d.n || 0, per: (d) => d.perSubject || 0, meta: (d) => d.meta, new: (d) => d.modified || "",
   };
-  const sorted = [...list].sort((a, b) => {
-    const x = key[sort](a), y = key[sort](b);
-    return sort === "id" ? String(x).localeCompare(String(y)) : x < y ? 1 : x > y ? -1 : 0;
-  });
-  const bytes = list.reduce((s, d) => s + (d.size_bytes || 0), 0);
+  const sorted = [...list].sort((a, b) => { const x = key[sort](a), y = key[sort](b); return x < y ? 1 : x > y ? -1 : 0; });
+  const bytes = list.reduce((s, d) => s + d.bytes, 0), people = list.reduce((s, d) => s + (d.n || 0), 0);
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground"><b className="text-foreground">{list.length}</b> datasets · <b className="text-foreground font-mono">{formatBytes(bytes)}</b></p>
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">Sort by
-          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground">
-            <option value="size">Size</option>
-            <option value="files">Files</option>
-            <option value="subjects">Subjects</option>
-            <option value="modified">Recently modified</option>
-            <option value="id">Dandiset ID</option>
+    <section className="view">
+      <div className="toolbar">
+        <p className="sum"><b>{list.length}</b> datasets · <b className="num">{short(bytes)}</b> stored · <b className="num">{fmt(people)}</b> individuals</p>
+        <label className="sort">Sort by
+          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+            <option value="bytes">Total storage</option>
+            <option value="n">Participants or animals</option>
+            <option value="per">Storage per individual</option>
+            <option value="meta">Metadata completeness</option>
+            <option value="new">Recently updated</option>
           </select>
         </label>
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        {FACETS.flatMap((f) => [...sel[f.key]].map((v) => (
-          <button key={f.key + v} onClick={() => toggle(f.key, v)} className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2.5 py-1 text-xs hover:bg-primary/15">
-            {f.title}: {v}<X className="h-3 w-3" />
-          </button>
+      <div className="chips">
+        {FACETS.flatMap((f) => f.opts.filter((o) => sel[f.key].has(o.v)).map((o) => (
+          <button className="chip" key={f.key + o.v} onClick={() => toggle(f.key, o.v)}>{f.title}: {o.l} ×</button>
         )))}
-        {q && <button onClick={clearQ} className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2.5 py-1 text-xs">Search: {q}<X className="h-3 w-3" /></button>}
+        {chips.minN > 0 && <button className="chip" onClick={clear.minN}>At least {chips.minN} individuals ×</button>}
+        {chips.multi && <button className="chip" onClick={clear.multi}>Synchronized only ×</button>}
+        {chips.q && <button className="chip" onClick={clear.q}>Search: {chips.q} ×</button>}
       </div>
-      {!sorted.length ? (
-        <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-muted-foreground">No datasets match. Remove a filter to widen the results.</div>
-      ) : (
-        <div className="grid gap-3.5 grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))]">
-          {sorted.map((d) => <DatasetCard key={d.dandiset_id} d={d} />)}
-        </div>
-      )}
-    </>
+      <div className="cards">
+        {sorted.length ? sorted.map((d) => <Card key={d.id} d={d} />)
+          : <div className="none" style={{ gridColumn: "1/-1" }}>No datasets match. Remove a filter to widen the results.</div>}
+      </div>
+    </section>
   );
 }
 
-function DatasetCard({ d }: { d: Item }) {
-  const url = `${EMBER_WEB}/dandiset/${d.dandiset_id}`;
-  const neurosift = `https://neurosift.app/dandiset/${d.dandiset_id}?dandisetVersion=${d.version}&staging=ember`;
+function Card({ d }: { d: Item }) {
+  const url = `${EMBER_WEB}/dandiset/${d.id}`;
+  const neurosift = `https://neurosift.app/dandiset/${d.id}?dandisetVersion=${d.version}&staging=ember`;
   return (
-    <article className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3 min-w-0">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-primary truncate">{d.speciesL.join(" · ") || "Species not recorded"}</span>
-        <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-xs whitespace-nowrap">{d.status}</span>
+    <article className="card">
+      <div className="card-top">
+        <span className="sp" title={d.speciesInferred ? "Inferred from the dataset's title and keywords" : undefined}>{d.species}{d.speciesInferred ? " *" : ""}</span>
+        <span className="pill"><span className="dot" style={{ background: `var(--s${STAGES.indexOf(d.stage)})` }} />{d.stage}</span>
       </div>
-      <h3 className="font-semibold leading-snug text-balance">
-        <a href={url} target="_blank" rel="noreferrer" className="hover:text-primary inline-flex items-start gap-1">{d.name}<ExternalLink className="h-3 w-3 mt-1 opacity-60 shrink-0" /></a>
-      </h3>
-      {(d.approachL.length > 0 || d.standardL.length > 0) && (
-        <div className="flex flex-wrap gap-1.5">
-          {d.approachL.map((a) => <span key={a} className="rounded-md bg-muted px-2 py-0.5 text-xs">{a}</span>)}
-          {d.standardL.map((s) => <span key={s} className="rounded-md bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium">{s}</span>)}
+      <h3><a href={url} target="_blank" rel="noreferrer">{d.name}</a></h3>
+      {(d.mods.length > 0 || d.standards.length > 0) && (
+        <div className="mods">
+          {d.mods.map((m) => <span className="mod" key={m}>{MODL[m]}</span>)}
+          {d.mods.length > 1 && <span className="mod sync">Synchronized</span>}
+          {d.standards.map((s) => <span className="mod" key={s}>{s}</span>)}
         </div>
       )}
-      <div className="grid grid-cols-3 gap-2 border-y border-border py-2.5">
-        <div className="flex flex-col"><b className="font-mono font-medium text-lg tabular-nums">{d.number_of_subjects != null ? fmt(d.number_of_subjects) : "—"}</b><span className="text-xs text-muted-foreground">subjects</span></div>
-        <div className="flex flex-col"><b className="font-mono font-medium text-lg tabular-nums">{d.file_count != null ? fmt(d.file_count) : "—"}</b><span className="text-xs text-muted-foreground">files</span></div>
-        <div className="flex flex-col"><b className="font-mono font-medium text-lg tabular-nums">{formatBytes(d.size_bytes)}</b><span className="text-xs text-muted-foreground">stored</span></div>
+      {d.techniques.length > 0 && <p className="ctx">{d.techniques.slice(0, 3).join(" · ")}</p>}
+      <div className="trio">
+        <div><b>{d.n != null ? fmt(d.n) : "—"}</b><span>{d.human ? "participants" : d.species === NOT_RECORDED ? "subjects" : "animals"}</span></div>
+        <div><b>{short(d.bytes)}</b><span>stored</span></div>
+        <div><b>{d.perSubject ? short(d.perSubject) : "—"}</b><span>per {d.human ? "person" : d.species === NOT_RECORDED ? "subject" : "animal"}</span></div>
       </div>
-      {d.grants.length > 0 && (
-        <p className="text-xs text-muted-foreground">
-          BBQS project:{" "}
-          {d.grants.map((g, i) => (
-            <span key={g.grant_number}>{i > 0 && ", "}<Link to={`/projects/${encodeURIComponent(g.grant_number)}/profile`} className="text-primary hover:underline font-mono">{g.grant_number}</Link></span>
-          ))}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="font-mono">DANDI:{d.dandiset_id}{d.contact_name ? ` · ${d.contact_name}` : ""}</span>
-        <a href={neurosift} target="_blank" rel="noreferrer" className="text-primary hover:underline">Neurosift →</a>
+      <div className="meter">
+        <div className="meter-row"><span>Metadata completeness</span><span className="num">{d.meta}%</span></div>
+        <div className="meter-track"><div className="meter-fill" style={{ width: `${d.meta}%` }} /></div>
       </div>
-      <details className="text-xs">
-        <summary className="cursor-pointer text-primary font-medium">Metadata details</summary>
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-          {d.techniqueL.length > 0 && <><dt className="text-muted-foreground">Techniques</dt><dd className="break-words">{d.techniqueL.join(", ")}</dd></>}
-          {d.variables_measured.length ? <><dt className="text-muted-foreground">Variables</dt><dd className="break-words">{d.variables_measured.join(", ")}</dd></> : null}
-          {d.number_of_samples != null && <><dt className="text-muted-foreground">Samples</dt><dd className="font-mono">{fmt(d.number_of_samples)}</dd></>}
-          <dt className="text-muted-foreground">Version</dt><dd>{d.version}</dd>
-          <dt className="text-muted-foreground">License</dt><dd className="break-words">{d.license?.replace(/^spdx:/, "") || "—"}</dd>
-          <dt className="text-muted-foreground">Access</dt><dd>{d.access?.replace(/^dandi:/, "").replace(/([a-z])([A-Z])/g, "$1 $2") || "—"}</dd>
-          {d.award_numbers.length ? <><dt className="text-muted-foreground">Awards</dt><dd className="font-mono break-words">{d.award_numbers.join(", ")}</dd></> : null}
-          {d.ember_modified && <><dt className="text-muted-foreground">Modified</dt><dd>{new Date(d.ember_modified).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</dd></>}
+      <div className="card-foot">
+        <span className="num">DANDI:{d.id}{d.contact ? ` · ${d.contact}` : ""}</span>
+        <span className="pill">{d.grants.length ? d.grants.map((g) => g.grant_number).join(", ") : "Public access"}</span>
+      </div>
+      <details className="more">
+        <summary>Metadata details</summary>
+        <dl>
+          <dt>Files</dt><dd className="num">{fmt(d.files)}</dd>
+          {d.variables.length > 0 && <><dt>NWB types</dt><dd>{d.variables.join(", ")}</dd></>}
+          {d.keywords.length > 0 && <><dt>Keywords</dt><dd>{d.keywords.join(", ")}</dd></>}
+          <dt>Version</dt><dd>{d.version}</dd>
+          <dt>License</dt><dd>{d.license || "—"}</dd>
+          {d.awards.length > 0 && <><dt>Awards</dt><dd className="num">{d.awards.join(", ")}</dd></>}
+          {d.grants.map((g) => <Fragment key={g.grant_number}><dt>BBQS project</dt><dd><Link to={`/projects/${encodeURIComponent(g.grant_number)}/profile`}>{g.grant_number}</Link></dd></Fragment>)}
+          <dt>Explore</dt><dd><a href={neurosift} target="_blank" rel="noreferrer">Neurosift</a> · <a href={url} target="_blank" rel="noreferrer">EMBER</a></dd>
+          {d.modified && <><dt>Updated</dt><dd>{new Date(d.modified).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</dd></>}
         </dl>
       </details>
     </article>
