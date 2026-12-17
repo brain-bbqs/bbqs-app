@@ -18,7 +18,8 @@ its one form whatever case its X has, and kg/roundtrip.py counts those links as 
 publication's authors, citations, RCR and keywords are written in their slots' datatypes, and an
 author_orcids cell counts as carried when every author's ORCID is linked from the paper (#577).
 A dandiset's license and access are written as stored, its file count and size as xsd:integer,
-and a hidden dandiset writes nothing (#578).
+and a hidden dandiset writes nothing (#578). A funding call's due dates, tags, participating
+organizations, budget and notes are written one literal per item, the budget as xsd:float (#580).
 """
 import contextlib
 import io
@@ -289,6 +290,30 @@ DANDISET_FACT_TABLES = {
         {"id": uid(165), "resource_id": DS_HIDDEN_RID, "dandiset_id": "000915", "name": "Hidden, resource id kept",
          "license": "spdx:CC0-1.0", "access": "dandi:OpenAccess", "file_count": 3, "size_bytes": 4096,
          "award_numbers": ["R34DA059510"], "hidden": True},
+    ],
+}
+
+
+# funding_opportunities (#580): the due dates, relevance tags, participating organizations, budget and
+# notes, in the shapes the live rows have: due_dates a list of {date, type} objects, the tags and the
+# organizations lists of strings, budget_ceiling a JSON number (an int or a float), notes free text.
+CALL_FULL, CALL_BARE = (uid(n) for n in range(171, 173))
+DUE_DATES = [{"type": "standard", "date": "2027-02-05"}, {"date": "2027-06-05", "type": "AIDS"}]
+CALL_FACT_TABLES = {
+    "resources": RESOURCES + [
+        {"id": CALL_FULL, "resource_type": "funding", "name": "A call with all six"},
+        {"id": CALL_BARE, "resource_type": "funding", "name": "A call with none of the six"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "funding_opportunities": [
+        {"id": uid(181), "resource_id": CALL_FULL, "fon": "RFA-XX-27-101", "due_dates": DUE_DATES,
+         "relevance_tags": ["behavior", "neuroethics"], "participating_orgs": ["NINDS", "National Institute of Mental Health"],
+         "budget_ceiling": 500000, "budget_floor": 125000.5,
+         "notes": "Forecast replaced by the published notice; questions go to the program mailbox."},
+        {"id": uid(182), "resource_id": CALL_BARE, "fon": "RFA-XX-27-102", "due_dates": [],
+         "relevance_tags": None, "participating_orgs": [], "budget_ceiling": None, "budget_floor": None,
+         "notes": ""},
     ],
 }
 
@@ -770,6 +795,58 @@ class WhatADandisetHolds(unittest.TestCase):
         slots = set(classes["Dataset"]["slots"]) | set(classes["Dandiset"]["slots"])
         self.assertLessEqual(set(self.FOUR), slots)
         self.assertEqual(classes["Dandiset"]["is_a"], "Dataset")
+
+
+class WhatAFundingCallSays(unittest.TestCase):
+    """funding_opportunities (#580): each due date is one literal, the JSON of its object with sorted
+    keys (the form kg/roundtrip.py compares); each relevance tag and each participating organization
+    is one literal, as written; the budget is xsd:float, the range its slots give it; the notes go to
+    the `notes` slot. A call with none of them writes none of them, and the round trip counts each
+    column as carried."""
+
+    SIX = ("due_dates", "relevance_tags", "participating_orgs", "budget_ceiling", "budget_floor", "notes")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=CALL_FACT_TABLES)
+
+    def test_each_due_date_is_one_literal_of_its_sorted_json(self):
+        self.assertEqual(objects(self.g, CALL_FULL, "due_dates"),
+                         {Literal(json.dumps(d, sort_keys=True)) for d in DUE_DATES})
+        self.assertIn(Literal('{"date": "2027-02-05", "type": "standard"}'), objects(self.g, CALL_FULL, "due_dates"))
+
+    def test_each_tag_and_each_organization_is_one_literal_as_written(self):
+        self.assertEqual(objects(self.g, CALL_FULL, "relevance_tags"), {Literal("behavior"), Literal("neuroethics")})
+        self.assertEqual(objects(self.g, CALL_FULL, "participating_orgs"),
+                         {Literal("NINDS"), Literal("National Institute of Mental Health")})
+
+    def test_the_budget_is_a_float_whether_the_database_holds_an_int_or_a_float(self):
+        self.assertEqual(objects(self.g, CALL_FULL, "budget_ceiling"), {Literal(500000.0, datatype=XSD.float)})
+        self.assertEqual(objects(self.g, CALL_FULL, "budget_floor"), {Literal(125000.5, datatype=XSD.float)})
+
+    def test_the_notes_go_to_their_own_slot(self):
+        self.assertEqual(objects(self.g, CALL_FULL, "notes"),
+                         {Literal("Forecast replaced by the published notice; questions go to the program mailbox.")})
+
+    def test_a_call_with_none_of_the_six_writes_none_of_them(self):
+        for slot in self.SIX:
+            self.assertEqual(objects(self.g, CALL_BARE, slot), set(), slot)
+
+    def test_the_round_trip_counts_the_six_as_carried(self):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(CALL_FACT_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            columns = RoundTrip(graph=self.g, kg=self.kg).table("funding_opportunities")["columns"]
+        self.assertEqual({c: (columns[c]["cells"], columns[c]["carried"]) for c in self.SIX},
+                         {c: (1, 1) for c in self.SIX})
+
+    def test_the_schema_declares_notes_and_due_dates_is_multivalued(self):
+        schema = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))
+        self.assertLessEqual(set(self.SIX), set(schema["classes"]["FundingOpportunity"]["slots"]))
+        self.assertIn("notes", schema["slots"])
+        self.assertIs(schema["slots"]["due_dates"].get("multivalued"), True)
+        self.assertEqual(schema["slots"]["budget_ceiling"]["range"], "float")
+        owl = (HERE / "bbqs.owl.ttl").read_text(encoding="utf8")
+        self.assertRegex(owl, r"bbqs:notes a owl:DatatypeProperty")
 
 
 class PublicationFacts(unittest.TestCase):

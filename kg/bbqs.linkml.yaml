@@ -454,7 +454,8 @@ classes:
       NB: table needs resource_id backfill to enter the spine.
     slots: [fon, activity_code, eligible_activity_codes, opportunity_type,
             budget_floor, budget_ceiling, due_dates, open_date, posted_date,
-            expiration_date, participating_orgs, purpose, relevance_tags, status, url, funding_org]
+            expiration_date, participating_orgs, purpose, relevance_tags, status, url, funding_org,
+            notes]
     unique_keys:
       funding_fon:
         unique_key_slots: [fon]
@@ -711,13 +712,14 @@ slots:
   opportunity_type: { description: "funding_opportunities.announcement_type — the notice type (e.g. NOFO, RFA, PA), not a category of the Announcement class." }
   budget_floor: { range: float }
   budget_ceiling: { range: float }
-  due_dates:   { description: "JSON of application due dates." }
+  due_dates:   { multivalued: true, description: "One application due date: the JSON of its {date, type} object from funding_opportunities.due_dates, keys sorted (#580)." }
   open_date:   { range: date }
   posted_date: { range: date }
   expiration_date: { range: date }
   participating_orgs: { multivalued: true }
   purpose:     { description: "Free-text statement of the funding opportunity's purpose." }
   relevance_tags: { multivalued: true }
+  notes:       { description: "funding_opportunities.notes as written: the curators' free-text notes on the call (#580)." }
   status:      { description: "Current lifecycle status of the funding opportunity (e.g. open, closed, forecasted)." }
   url:         { slot_uri: schema:url, range: uriorcurie }
 

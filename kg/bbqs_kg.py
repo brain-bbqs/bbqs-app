@@ -431,6 +431,19 @@ class BBQSKnowledgeGraph:
             self.add(n, "url", fo.get("url"), datatype=XSD.anyURI)
             for code in fo.get("eligible_activity_codes") or []:
                 self.add(n, "eligible_activity_codes", code)
+            # #580: one literal per due date, the JSON of its {date, type} object with sorted keys (the
+            # form kg/roundtrip.py compares); each relevance tag and each participating organization as
+            # written (the funding_org links say who pays; these are the names the notice gives); the
+            # budget as xsd:float, its slots' range, an int cast too; the notes in their own slot.
+            due = fo.get("due_dates")
+            for item in due if isinstance(due, list) else [due]:
+                self.add(n, "due_dates", json.dumps(item, sort_keys=True) if isinstance(item, dict) else item)
+            for col in ("relevance_tags", "participating_orgs"):
+                for value in fo.get(col) or []:
+                    self.add(n, col, value)
+            for col in ("budget_ceiling", "budget_floor"):
+                self.add(n, col, fo.get(col), cast=float, datatype=XSD.float)
+            self.add(n, "notes", fo.get("notes"))
 
         # Jobs: what the job board shows anyone, from the public_jobs view (the jobs table itself is not
         # anon-readable; its contact fields and posted_by are hidden on purpose, 20260515233153, and
