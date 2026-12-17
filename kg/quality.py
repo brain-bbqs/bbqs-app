@@ -21,11 +21,12 @@ the Traversals tab what kg/bench_mcp_server.py measured about the ways the MCP s
     python kg/quality.py data.ttl --access full
     # writes kg/export/quality.json and kg/browser/index.html (self-contained, open it directly)
 
-The artifact build can also carry the working-group meeting records (kg/meetings.py), which are
-internal: `--internal` embeds them in the `--fragment` only, written outside the repository, and
-never in --html or --json, which the public site and the repo carry.
+The artifact build can also carry the device list (kg/devices.py), which is internal: `--internal`
+embeds it in the `--fragment` only, written outside the repository, and never in --html or --json,
+which the public site and the repo carry. Meeting records are refused: they do not belong in the
+Inspector or the knowledge graph (the owner's decision, 2026-12-17).
 
-    python kg/quality.py --fragment /elsewhere/inspector.html --internal /elsewhere/meetings.json
+    python kg/quality.py --fragment /elsewhere/inspector.html --internal /elsewhere/devices.json
 
 Requires rdflib, pyshacl, PyYAML, click (all in kg/.venv).
 """
@@ -177,7 +178,7 @@ def fold_name(name) -> str:
     return " ".join(text.replace(".", " ").casefold().split())
 
 
-# First-name forms the meeting notes use that are not a prefix of the name the graph holds.
+# Short first-name forms that are not a prefix of the name the graph holds.
 NAME_FORMS = {"joe": "joseph", "liz": "elizabeth", "lizzy": "elizabeth"}
 
 
@@ -732,12 +733,12 @@ class KGQuality:
             })
         return {"count": len(rows), "checks": dict(Counter(c for r in rows for c in r["checks"])), "rows": rows}
 
-    def match_person(self, name: str, first_name_alone: bool = True) -> tuple[list[str], str | None]:
+    def match_person(self, name: str) -> tuple[list[str], str | None]:
         """The Investigator nodes that are the person named, and how that was decided: the same name,
         and the same first and last name (both, so a person the graph holds twice, once with a middle
         name, links to both nodes); failing those, the same last name with the first name shortened
-        ("Alex" for Alexander, "Joe" for Joseph); or, for a first name alone, the one investigator
-        who has it. More than one node means the graph holds the person twice."""
+        ("Alex" for Alexander, "Joe" for Joseph). A first name alone matches nobody. More than one
+        node means the graph holds the person twice."""
         if not hasattr(self, "_investigators"):
             self._investigators = [(n, fold_name(self.label(n)).split()) for n, c in self.types.items()
                                    if c == "Investigator"]
@@ -767,23 +768,7 @@ class KGQuality:
             hits = [n for n, x in self._investigators if rule(w, x)]
             if hits:
                 return sorted(str(n) for n in hits), how
-        hits = [n for n, x in self._investigators if first_name_alone and len(w) == 1 and x[:1] == w]
-        if len(hits) == 1:
-            return [str(hits[0])], "first name only: the notes give no last name, and one investigator has it"
         return [], None
-
-    def link_people(self, internal: dict) -> dict:
-        """Tie each person the meeting records name to the Investigator nodes that are the same person
-        (match_person says how)."""
-        for person in internal.get("people") or []:
-            person.pop("investigators", None)
-            person.pop("match", None)
-            if person.get("not_a_person"):          # a shared account (kg/internal_package.py): never an investigator
-                continue
-            hits, how = self.match_person(person.get("name", ""))
-            if hits:
-                person["investigators"], person["match"] = hits, how
-        return internal
 
     def anonymize(self, doc: dict) -> dict:
         """Nobody is named in the internal records (the owner's decision, 2026-11-23). The builder
@@ -798,12 +783,11 @@ class KGQuality:
                 if c in ("ResearchOrganization", "WorkingGroup", "Device", "DeviceManufacturer", "DeviceCategory", "SoftwareTool",
                          "Species", "Dataset", "FundingOpportunity")
                 for pred in ("name", "common_name", "model_name", "aliases") for v in g.objects(n, BBQS[pred])]
-        kept += [m.get("group", "") for m in doc.get("meetings") or []] + [a.get("institution", "") for a in doc.get("awards") or []]
+        kept += [a.get("institution", "") for a in doc.get("awards") or []]
         for d in doc.get("devices") or []:
             kept += [d.get("name", ""), d.get("brand_stated", ""), d.get("category", ""), *d.get("sensor", []), *d.get("tools", []),
                      *((d.get("ai_predicted") or {}).values())]
-        groups = sorted(({m.get("group", "") for m in doc.get("meetings") or []}
-                         | {str(v) for n, c in self.types.items() if c == "WorkingGroup" for v in g.objects(n, BBQS.name)}) - {""})
+        groups = sorted({str(v) for n, c in self.types.items() if c == "WorkingGroup" for v in g.objects(n, BBQS.name)} - {""})
         scrubber = pr.NameScrubber(people, [k for k in kept if k and len(k) >= 3], groups)
         doc = scrubber.scrub_document(doc)
         doc["names_removed"] = int(doc.get("names_removed") or 0) + scrubber.count
@@ -815,8 +799,24 @@ class KGQuality:
         first name alone is not enough there, and a name the source marks for checking, in
         parentheses with VERIFY or "likely", is left out because fold_name drops the parenthesis);
         and each maker or model named to the device catalog's DeviceManufacturer or Device node of
-        the same name. A match says that a name is in the catalog, not that the device is checked."""
+        the same name. A match says that a name is in the catalog, not that the device is checked.
+        What the list drew from the meeting notes and transcripts is dropped first (the owner's
+        decision, 2026-12-17): the mention lines, the discussion, question D4, the T3 and TR tiers
+        and their evidence, and each award's status."""
         g = self.graph
+        for key in ("mention_lines", "discussion"):
+            doc.pop(key, None)
+        for tier in ("T3", "TR"):
+            (doc.get("tiers") or {}).pop(tier, None)
+        doc["evidence"] = [e for e in doc.get("evidence") or [] if e.get("tier") not in ("T3", "TR")]
+        kept = {e.get("id") for e in doc["evidence"]}
+        doc["questions"] = [q for q in doc.get("questions") or [] if q.get("id") != "D4"]
+        for award in doc.get("awards") or []:
+            award.pop("status", None)
+        for d in doc.get("devices") or []:
+            d.pop("mentions", None)
+            d["tiers"] = [t for t in d.get("tiers") or [] if t not in ("T3", "TR")]
+            d["evidence"] = [i for i in d.get("evidence") or [] if i in kept]
 
         def core(grant) -> str:              # 1R34DA059716-01 -> R34DA059716
             m = re.search(r"[A-Z]\d{2}[A-Z]{2}\d{6}", str(grant).upper())
@@ -832,11 +832,11 @@ class KGQuality:
 
         spoken = {}
         for text in {d.get("presenter", "") for d in doc.get("devices") or []} | \
-                    {e.get("speaker", "") for e in (doc.get("evidence") or []) + (doc.get("discussion") or [])}:
+                    {e.get("speaker", "") for e in doc.get("evidence") or []}:
             cleaned = re.sub(r"\(.*?\)", " ", text or "")
             found = []
             for m in re.finditer(r"\b[A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){1,2}\b", cleaned):
-                hits, how = self.match_person(m.group(0), first_name_alone=False)
+                hits, how = self.match_person(m.group(0))
                 if hits and all(h not in {x for f in found for x in f["investigators"]} for h in hits):
                     found.append({"as_written": m.group(0), "investigators": hits, "match": how})
             if found:
@@ -1042,7 +1042,7 @@ class KGQuality:
     def render_html(report: dict, out_path: Path, standalone: bool = True, internal: dict | None = None) -> Path:
         """Inline the report into browser/template.html. The template is a body fragment (the form
         an Artifact publish wants); standalone=True adds the doctype + metas a local file needs.
-        `internal` (meeting records, kg/meetings.py) fills the second placeholder; without it the
+        `internal` (the device list, kg/devices.py) fills the second placeholder; without it the
         page carries none. Both are filled in one pass over the template, so text inside one payload
         is never read as a placeholder."""
         template = KGQuality.TEMPLATE.read_text(encoding="utf-8")
@@ -1136,9 +1136,9 @@ class KGQuality:
                    "without one the page has no Sync tab).")
 @click.option("--internal", "internal_paths", type=click.Path(exists=True, dir_okay=False, path_type=Path),
               multiple=True,
-              help="Internal records for the artifact copy: the meeting notes (kg/meetings.py, the Meetings "
-                   "tab) and the device list (kg/devices.py, the Devices tab). May be given once for each. "
-                   "Embedded in the --fragment only, which must be written outside the repository.")
+              help="Internal records for the artifact copy: the device list (kg/devices.py, the Devices tab). "
+                   "Embedded in the --fragment only, which must be written outside the repository. Meeting "
+                   "records are refused.")
 def main(data_file, access, json_path, html_path, fragment_path, source, benchmark_path, guards_path, sync_path,
          internal_paths):
     """Measure DATA_FILE (default kg/export/bbqs.ttl) and build the entity browser from it."""
@@ -1156,14 +1156,17 @@ def main(data_file, access, json_path, html_path, fragment_path, source, benchma
                    sync_file=sync_path)
     report = kg.report()
     if internal_paths:
-        linkers = {"bbqs-meetings": kg.link_people, "bbqs-devices": kg.link_devices}
+        linkers = {"bbqs-devices": kg.link_devices}
         internal = {}
         for path in internal_paths:
             doc = json.loads(path.read_text(encoding="utf-8"))
             kind = doc.get("kind") if isinstance(doc, dict) else None
+            if isinstance(kind, str) and "meeting" in kind:
+                raise click.UsageError(f"--internal {path} holds meeting records (kind {kind!r}). They do not belong "
+                                       "in the Inspector or the knowledge graph: only the device list is accepted.")
             if kind not in linkers:
-                raise click.UsageError(f"--internal {path} is not meeting records or a device list "
-                                       f"(its kind is {kind!r}; kg/internal_package.py writes them).")
+                raise click.UsageError(f"--internal {path} is not a device list "
+                                       f"(its kind is {kind!r}; kg/internal_package.py writes it).")
             if kind in internal:
                 raise click.UsageError(f"--internal was given two files of kind {kind}.")
             if doc.get("anonymous") is not True:

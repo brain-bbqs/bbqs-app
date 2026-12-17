@@ -1,15 +1,18 @@
-// Guard: the working-group meeting notes and the device list reach the Graph Inspector only in the
-// artifact build, never the repo or the public site.
+// Guard: the device list reaches the Graph Inspector only in the artifact build, never the repo or
+// the public site; and the working-group meeting records reach it not at all.
 //
-// WHY (2026-11-16). The Inspector gained a Meetings tab: lessons, disagreements and decisions from
-// the working-group notes, each tied to the person the notes attribute it to. Those notes are
-// internal, and so is the device list (2026-11-16), which names who spoke to each device. The same
-// template builds three pages: kg/browser/index.html (committed),
+// WHY (2026-11-16). The Inspector gained a Meetings tab built from the working-group notes, and a
+// Devices tab built from the device list (2026-11-16), which names who spoke to each device. Both are
+// internal. The same template builds three pages: kg/browser/index.html (committed),
 // /kg/inspector/ on the public site (publish.yml, daily), and the fragment published to the
-// claude.ai artifact that the consortium shares. Only the last may carry the notes, and the page
-// embeds whatever it is given, so one stray `--internal` in a workflow, or one rebuild of the
-// committed copy with the notes, would publish them. kg/quality.py refuses an in-repo target; this
-// checks what that refusal can't see: the committed copy, the workflows, and stray notes files.
+// claude.ai artifact that the consortium shares. Only the last may carry the device list, and the
+// page embeds whatever it is given, so one stray `--internal` in a workflow, or one rebuild of the
+// committed copy with it, would publish it. kg/quality.py refuses an in-repo target; this checks
+// what that refusal can't see: the committed copy, the workflows, and stray records files.
+// WHY (2026-12-17). The owner decided meeting records do not belong in the Inspector or the
+// knowledge graph, so the Meetings tab, its review flags ("meeting_flags") and the "bbqs-meetings"
+// reader were removed. The last test keeps them from coming back; the marker checks still keep any
+// copy of the records out of the repository.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -91,4 +94,11 @@ test("no raw copy of the notes or the device list is committed", () => {
   };
   walk(ROOT);
   assert.deepEqual(hits, [], "the notes and the device list belong outside the repository");
+});
+
+test("the Inspector has no Meetings tab and reads no meeting records", () => {
+  const tpl = read("kg/browser/template.html"), quality = read("kg/quality.py");
+  assert.doesNotMatch(tpl, /meeting_flags/, "kg/browser/template.html reads or writes the meeting_flags collection");
+  assert.doesNotMatch(tpl, /bbqs-meetings|\["meetings",\s*"Meetings"|renderMeetings/, "kg/browser/template.html has a Meetings tab");
+  assert.doesNotMatch(quality, /bbqs-meetings|link_people/, "kg/quality.py still accepts meeting records for --internal");
 });
