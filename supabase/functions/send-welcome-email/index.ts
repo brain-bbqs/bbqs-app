@@ -58,10 +58,15 @@ Deno.serve(async (req) => {
     const toHtml = escapeHtml(to);
     const isNonResearch = NON_RESEARCH.has(String(role || "").toLowerCase());
     const subject = "Welcome to the BBQS Consortium";
+    const inviter = typeof invited_by === "string" ? invited_by.trim() : "";
+    // Signing in lands on /dashboard (Auth.tsx afterSignIn), which opens with My team for a PI.
+    // `role` arrives as a token from some callers and a free-text label from others, so the PI
+    // paragraph is addressed to PIs instead of being chosen by role. A PI's invitee is never a PI.
+    const dashboardLine = `<p>Signing in takes you to your BBQS dashboard, where you can complete your profile and see your projects. Your working-group and mailing-list access is being set up automatically.</p>`;
+    const piLine = `<p><strong>PIs:</strong> your dashboard opens with <strong>My team</strong>, where you onboard your own lab. Add a member and they receive their invite and BBQS access automatically; you can resend an invite or remove someone at any time. Please also complete your project's data questionnaire, linked from your project under <strong>My projects</strong>.</p>`;
     const researchBlurb = isNonResearch
       ? `<p>You're all set. You can sign in any time to access the consortium portal.</p>`
-      : `<p>Once you sign in you can complete your profile, link your grant, and fill out your project's data questionnaire. Your working-group and mailing-list access is being set up automatically.</p>`;
-    const inviter = typeof invited_by === "string" ? invited_by.trim() : "";
+      : inviter ? dashboardLine : dashboardLine + piLine;
     const grant = typeof grant_number === "string" ? grant_number.trim() : "";
     const invitedLine = inviter
       ? `<p>${escapeHtml(inviter)} added you to ${grant ? `the <strong>${escapeHtml(grant)}</strong> team` : "their team"} on BBQS.</p>`
