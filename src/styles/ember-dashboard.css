@@ -1,27 +1,21 @@
-/* EMBER dashboard (/ember). Ported from the BBQS Metadata Explorer mock, scoped to .ember-dash so it
-   cannot restyle the rest of the site. Light by default; the site's .dark class switches the palette. */
-@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
-
+/* EMBER dashboard (/ember). Layout ported from the BBQS Metadata Explorer mock, scoped to .ember-dash so it
+   cannot restyle the rest of the site. Colors and fonts come from the site's own theme tokens (index.css),
+   so the page follows the site's palette and its light/dark toggle instead of carrying a second theme.
+   Every data color is the theme's primary at a different strength: one hue, light to strong. */
 .ember-dash {
-  --bg: #F1F4F3; --surface: #FFFFFF; --surface-2: #E8EEEC; --line: #D3DCD9;
-  --ink: #15232F; --ink-2: #485862; --accent: #1F6F78; --accent-ink: #FFFFFF; --accent-soft: #DAEAE7;
-  --h0: #EDF3F1; --h1: #C3DFDA; --h2: #86BFB8; --h3: #469A93; --h4: #1F6F78;
-  --h1-ink: #15232F; --h2-ink: #15232F; --h3-ink: #FFFFFF; --h4-ink: #FFFFFF;
-  --s0: #BFDDD8; --s1: #479A93; --s2: #174F57;
-  --font-display: 'EB Garamond', Georgia, serif;
-  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --bg: hsl(var(--background)); --surface: hsl(var(--card)); --surface-2: hsl(var(--muted)); --line: hsl(var(--border));
+  --ink: hsl(var(--foreground)); --ink-2: hsl(var(--muted-foreground));
+  --accent: hsl(var(--primary)); --accent-ink: hsl(var(--primary-foreground)); --accent-soft: hsl(var(--primary) / 0.12);
+  --h0: hsl(var(--muted)); --h1: hsl(var(--primary) / 0.2); --h2: hsl(var(--primary) / 0.42); --h3: hsl(var(--primary) / 0.7); --h4: hsl(var(--primary));
+  --h1-ink: hsl(var(--foreground)); --h2-ink: hsl(var(--foreground)); --h3-ink: hsl(var(--primary-foreground)); --h4-ink: hsl(var(--primary-foreground));
+  --s0: hsl(var(--primary) / 0.3); --s1: hsl(var(--primary) / 0.62); --s2: hsl(var(--primary));
+  --font-display: inherit;
+  --font-body: inherit;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45;
   min-height: 100%;
 }
-.dark .ember-dash {
-  --bg: #0E181C; --surface: #15242A; --surface-2: #1C2F36; --line: #2A4048;
-  --ink: #E7EEF0; --ink-2: #9DB2BB; --accent: #62C6BE; --accent-ink: #0E181C; --accent-soft: #1D3A3F;
-  --h0: #1A2B31; --h1: #24494C; --h2: #2F7270; --h3: #4BA39D; --h4: #8ADBD3;
-  --h1-ink: #E7EEF0; --h2-ink: #E7EEF0; --h3-ink: #0E181C; --h4-ink: #0E181C;
-  --s0: #2F7270; --s1: #62C6BE; --s2: #B8EFE9;
-  color-scheme: dark;
-}
+.dark .ember-dash { color-scheme: dark; }
 .ember-dash *, .ember-dash *::before, .ember-dash *::after { box-sizing: border-box; }
 .ember-dash button, .ember-dash input, .ember-dash select { font: inherit; color: inherit; }
 .ember-dash h1, .ember-dash h2, .ember-dash h3, .ember-dash p { margin: 0; }
@@ -32,7 +26,7 @@
 .ember-dash .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
 .ember-dash .topbar-in { max-width: 1360px; margin-inline: auto; padding: 12px clamp(16px, 3vw, 32px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
 .ember-dash .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.ember-dash .brand h1 { font-family: var(--font-display); font-size: 27px; font-weight: 600; letter-spacing: 0.2px; }
+.ember-dash .brand h1 { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.2px; }
 .ember-dash .brand span { color: var(--ink-2); font-size: 13px; }
 .ember-dash .live { background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.4px; padding: 4px 10px; border-radius: 999px; }
 .ember-dash .tabs { display: flex; gap: 4px; margin-inline-start: auto; }
@@ -61,7 +55,7 @@
 
 .ember-dash .view { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .ember-dash .lede { display: flex; flex-direction: column; gap: 4px; }
-.ember-dash .lede h2 { font-family: var(--font-display); font-size: 30px; font-weight: 600; line-height: 1.15; text-wrap: balance; }
+.ember-dash .lede h2 { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.15; text-wrap: balance; }
 .ember-dash .lede p { color: var(--ink-2); max-width: 72ch; }
 .ember-dash .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .ember-dash .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
