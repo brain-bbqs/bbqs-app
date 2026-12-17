@@ -419,6 +419,17 @@ class BBQSKnowledgeGraph:
             self.add(n, "language", st.get("language"))
             self.add(n, "software_license", st.get("license"))
             self.add(n, "version", st.get("version"))
+        # Announcements (#582): the post's body and its link, read by the public columns (PUBLIC_COLUMNS;
+        # posted_by stays hidden). The link is written as stored, a site path ("/jobs") included: a relative
+        # reference is a lexically valid xsd:anyURI. link_text and is_external_link are how the site renders
+        # the link (roundtrip.NOT_FACTS) and are not written. A missing or refused view writes neither.
+        for an in self.fetch("announcements"):
+            rid = an.get("resource_id")
+            if not rid:
+                continue
+            n = BID[rid]
+            self.add(n, "content", an.get("content"))
+            self.add(n, "link", (an.get("link") or "").strip() or None, datatype=XSD.anyURI)
         fund_node = {}
         for fo in self.fetch("funding_opportunities"):
             rid = fo.get("resource_id")
@@ -627,6 +638,7 @@ class BBQSKnowledgeGraph:
               + (f", {len(species_unnamed)} value(s) that name no species node (not written): "
                  + ", ".join(species_unnamed) if species_unnamed else ""))
         for table, lost in (("public_jobs", "job details (kind, place, expiry, link, institution text)"),
+                            ("announcements", "announcement content or link"),
                             ("funding_opportunity_orgs", "funding_org"),
                             ("project_software_tools", "uses_software"),
                             ("resource_links", "curated links (" + ", ".join(sorted(RESOURCE_LINK_SLOTS)) + ")")):

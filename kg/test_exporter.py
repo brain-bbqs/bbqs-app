@@ -21,6 +21,7 @@ A dandiset's license and access are written as stored, its file count and size a
 and a hidden dandiset writes nothing (#578). A funding call's due dates, tags, participating
 organizations, budget and notes are written one literal per item, the budget as xsd:float (#580).
 A species' order, family and genus are written as strings, and a null writes nothing (#581).
+An announcement's body and link are written, a site path as it is, the link as xsd:anyURI (#582).
 """
 import contextlib
 import io
@@ -336,6 +337,31 @@ SPECIES_TAXON_TABLES = {
         {"id": uid(202), "resource_id": SP_NO_GENUS, "name": "Marmoset", "common_name": "Common Marmoset",
          "taxonomy_class": "Mammalia", "taxonomy_order": "Primates", "taxonomy_family": "Callitrichidae",
          "taxonomy_genus": None},
+    ],
+}
+
+
+# announcements (#582): the post's body and its link, read column by column (PUBLIC_COLUMNS). A link is
+# an absolute URL or a site path ("/jobs"), written as it is either way; link_text and is_external_link
+# are how the site renders the link (roundtrip.NOT_FACTS) and are not written.
+ANN_ABS, ANN_REL, ANN_BARE = (uid(n) for n in range(211, 214))
+ANN_BODY = "The spring meeting is open for registration; posters are due a month before."
+ANNOUNCEMENT_TABLES = {
+    "resources": RESOURCES + [
+        {"id": ANN_ABS, "resource_type": "announcement", "name": "Spring meeting",
+         "external_url": "https://meeting.example.org/spring"},
+        {"id": ANN_REL, "resource_type": "announcement", "name": "Jobs board"},
+        {"id": ANN_BARE, "resource_type": "announcement", "name": "A post with neither"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "announcements": [
+        {"id": uid(221), "resource_id": ANN_ABS, "title": "Spring meeting", "content": ANN_BODY,
+         "link": "https://meeting.example.org/spring", "link_text": "Register", "is_external_link": True},
+        {"id": uid(222), "resource_id": ANN_REL, "title": "Jobs board", "content": "New positions are posted.",
+         "link": "/jobs", "link_text": "See the jobs", "is_external_link": False},
+        {"id": uid(223), "resource_id": ANN_BARE, "title": "A post with neither", "content": "", "link": None,
+         "link_text": None, "is_external_link": False},
     ],
 }
 
@@ -907,6 +933,58 @@ class ASpeciesTaxonomy(unittest.TestCase):
     def test_the_schema_gives_a_species_the_three_slots(self):
         classes = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))["classes"]
         self.assertLessEqual(set(self.THREE), set(classes["Species"]["slots"]))
+
+
+class WhatAnAnnouncementSays(unittest.TestCase):
+    """announcements (#582): the body goes to `content` as a string and the link to `link` as
+    xsd:anyURI, a site path ("/jobs") as it is. link_text and is_external_link are not written. A view
+    that is missing or refused is skipped with a note, and the round trip counts both as carried."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=ANNOUNCEMENT_TABLES)
+
+    def test_the_view_is_read_by_its_public_columns(self):
+        self.assertIn("announcements", self.fake.asked)
+        self.assertEqual(set(self.fake.selects["announcements"]), {PUBLIC_COLUMNS["announcements"]})
+
+    def test_the_body_is_the_string_as_stored(self):
+        self.assertEqual(objects(self.g, ANN_ABS, "content"), {Literal(ANN_BODY)})
+        self.assertEqual(objects(self.g, ANN_REL, "content"), {Literal("New positions are posted.")})
+
+    def test_the_link_is_an_any_uri_and_a_site_path_is_kept_as_it_is(self):
+        self.assertEqual(objects(self.g, ANN_ABS, "link"),
+                         {Literal("https://meeting.example.org/spring", datatype=XSD.anyURI)})
+        self.assertEqual(objects(self.g, ANN_REL, "link"), {Literal("/jobs", datatype=XSD.anyURI)})
+
+    def test_a_post_with_neither_writes_neither(self):
+        self.assertEqual(objects(self.g, ANN_BARE, "content"), set())
+        self.assertEqual(objects(self.g, ANN_BARE, "link"), set())
+
+    def test_the_link_text_and_external_flag_are_not_written(self):
+        for slot in ("link_text", "is_external_link"):
+            self.assertEqual(set(self.g.subject_objects(BBQS[slot])), set(), slot)
+
+    def test_the_round_trip_counts_content_and_link_as_carried(self):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(ANNOUNCEMENT_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            columns = RoundTrip(graph=self.g, kg=self.kg).table("announcements")["columns"]
+        self.assertEqual({c: (columns[c]["cells"], columns[c]["carried"]) for c in ("content", "link")},
+                         {"content": (2, 2), "link": (2, 2)})
+
+    def test_a_missing_or_refused_view_is_skipped_with_a_note(self):
+        for kind, reason in (("missing", "HTTP 404 42P01"), ("refused", "HTTP 401 42501")):
+            kg, g, said, _ = export(tables=ANNOUNCEMENT_TABLES, **{kind: {"announcements"}})
+            self.assertEqual(kg.unreadable["announcements"], reason)
+            self.assertIn(f"announcements not readable ({reason})", said)
+            self.assertEqual(set(g.subject_objects(BBQS.content)), set(), kind)
+            self.assertEqual(set(g.subjects(RDF.type, BBQS.Announcement)),                # the spine stays
+                             set(self.g.subjects(RDF.type, BBQS.Announcement)), kind)
+
+    def test_the_schema_gives_an_announcement_both_slots(self):
+        schema = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))
+        self.assertLessEqual({"content", "link"}, set(schema["classes"]["Announcement"]["slots"]))
+        self.assertEqual(schema["slots"]["link"]["range"], "uriorcurie")
 
 
 class PublicationFacts(unittest.TestCase):
