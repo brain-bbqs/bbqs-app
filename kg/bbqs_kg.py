@@ -163,6 +163,17 @@ class BBQSKnowledgeGraph:
         key = orcid_key(value) if value else None
         return URIRef(f"https://orcid.org/{key}") if key else None
 
+    NCBI_TAXON = re.compile(r"NCBITaxon:([1-9][0-9]*)")
+    NCBI_TAXON_IRI = "http://purl.obolibrary.org/obo/NCBITaxon_"
+
+    @classmethod
+    def ncbi_taxon_iri(cls, value):
+        """'NCBITaxon:9606' -> <http://purl.obolibrary.org/obo/NCBITaxon_9606>, the IRI the schema's
+        NCBITaxon prefix expands to. Only that exact form, the one species.ncbi_taxon_id's CHECK allows
+        (20261217190000); any other value, a null or a missing column gives None (#593)."""
+        m = cls.NCBI_TAXON.fullmatch(value) if isinstance(value, str) else None
+        return URIRef(cls.NCBI_TAXON_IRI + m.group(1)) if m else None
+
     @staticmethod
     def core_award(value):
         """'1R34DA059723-01' / 'R34DA059723' -> 'R34DA059723', the form grants.grant_number holds
@@ -252,7 +263,12 @@ class BBQSKnowledgeGraph:
             n = BID[rid]
             species_rows.append((n, sp))
             self.add(n, "common_name", sp.get("common_name"))
-            self.add(n, "taxonomy_class", sp.get("taxonomy_class"))
+            for rank in ("taxonomy_class", "taxonomy_order", "taxonomy_family", "taxonomy_genus"):
+                self.add(n, rank, sp.get(rank))   # xsd:string; a null rank writes nothing (#581)
+            # The NCBI taxon as its OBO IRI. Before the migration adds the column the key is absent, and a
+            # value of any other form is not guessed at: both write nothing (#593).
+            if self.ncbi_taxon_iri(sp.get("ncbi_taxon_id")):
+                g.add((n, BBQS["ncbi_taxon_id"], self.ncbi_taxon_iri(sp["ncbi_taxon_id"])))
             for key in (sp.get("name"), sp.get("common_name")):
                 if key:
                     species_by_name.setdefault(key.strip().lower(), n)
@@ -398,6 +414,14 @@ class BBQSKnowledgeGraph:
             self.add(n, "pmid", pub.get("pmid"))
             self.add(n, "journal", pub.get("journal"))
             self.add(n, "year", pub.get("year"), cast=None)
+            # #577: the author string (the names; author_orcids above links the ORCIDs), the citation
+            # count (xsd:integer, a 0 written like any count), the RCR (range float: the database holds
+            # an int 0 for most papers and a float for the rest, so both are cast) and each keyword.
+            self.add(n, "authors", pub.get("authors"))
+            self.add(n, "citations", pub.get("citations"), cast=None)
+            self.add(n, "rcr", pub.get("rcr"), cast=float, datatype=XSD.float)
+            for kw in pub.get("keywords") or []:
+                self.add(n, "keywords", kw)
 
         tool_node = {}
         for st in self.fetch("software_tools"):
@@ -410,6 +434,17 @@ class BBQSKnowledgeGraph:
             self.add(n, "language", st.get("language"))
             self.add(n, "software_license", st.get("license"))
             self.add(n, "version", st.get("version"))
+        # Announcements (#582): the post's body and its link, read by the public columns (PUBLIC_COLUMNS;
+        # posted_by stays hidden). The link is written as stored, a site path ("/jobs") included: a relative
+        # reference is a lexically valid xsd:anyURI. link_text and is_external_link are how the site renders
+        # the link (roundtrip.NOT_FACTS) and are not written. A missing or refused view writes neither.
+        for an in self.fetch("announcements"):
+            rid = an.get("resource_id")
+            if not rid:
+                continue
+            n = BID[rid]
+            self.add(n, "content", an.get("content"))
+            self.add(n, "link", (an.get("link") or "").strip() or None, datatype=XSD.anyURI)
         fund_node = {}
         for fo in self.fetch("funding_opportunities"):
             rid = fo.get("resource_id")
@@ -423,6 +458,19 @@ class BBQSKnowledgeGraph:
             self.add(n, "url", fo.get("url"), datatype=XSD.anyURI)
             for code in fo.get("eligible_activity_codes") or []:
                 self.add(n, "eligible_activity_codes", code)
+            # #580: one literal per due date, the JSON of its {date, type} object with sorted keys (the
+            # form kg/roundtrip.py compares); each relevance tag and each participating organization as
+            # written (the funding_org links say who pays; these are the names the notice gives); the
+            # budget as xsd:float, its slots' range, an int cast too; the notes in their own slot.
+            due = fo.get("due_dates")
+            for item in due if isinstance(due, list) else [due]:
+                self.add(n, "due_dates", json.dumps(item, sort_keys=True) if isinstance(item, dict) else item)
+            for col in ("relevance_tags", "participating_orgs"):
+                for value in fo.get(col) or []:
+                    self.add(n, col, value)
+            for col in ("budget_ceiling", "budget_floor"):
+                self.add(n, col, fo.get(col), cast=float, datatype=XSD.float)
+            self.add(n, "notes", fo.get("notes"))
 
         # Jobs: what the job board shows anyone, from the public_jobs view (the jobs table itself is not
         # anon-readable; its contact fields and posted_by are hidden on purpose, 20260515233153, and
@@ -531,9 +579,18 @@ class BBQSKnowledgeGraph:
         dandi_node = {}
         species_links, species_unnamed = set(), []
         for d in self.fetch("dandisets"):
-            if not d.get("resource_id"):
+            # A hidden row has no resources row (20261105120000), so no resource_id; the hidden check
+            # is belt and braces, matching roundtrip.HIDEABLE, should one ever keep its resource_id.
+            if not d.get("resource_id") or d.get("hidden") is True:
                 continue
             n = dandi_node[d["id"]] = BID[d["resource_id"]]
+            # License and access as the CURIE strings the DANDI sync stores ("spdx:CC-BY-4.0",
+            # "dandi:OpenAccess"), not expanded to IRIs (#578). The counts as xsd:integer: Literal(int)
+            # has no size limit, and a live size_bytes is above 2^31. 0 is written.
+            self.add(n, "license", d.get("license"))
+            self.add(n, "access", d.get("access"))
+            self.add(n, "file_count", d.get("file_count"), cast=None)
+            self.add(n, "size_bytes", d.get("size_bytes"), cast=None)
             for award in d.get("award_numbers") or []:       # the dataset's own award claim
                 self.add(n, "award_numbers", award)
                 proj = gn_node.get(self.core_award(award))
@@ -555,8 +612,20 @@ class BBQSKnowledgeGraph:
             proj, ds = grant_node.get(gd.get("grant_id")), dandi_node.get(gd.get("dandiset_id"))
             if proj is not None and ds is not None:
                 g.add((proj, BBQS["funded_datasets"], ds))
-        # Who posted each job (public_job_posters) is not exported: making posters public reverses
-        # 20260515233153 and is waiting on a decision (#520).
+        # Who posted each job (public_job_posters, 20261117170000, #575): the job's spine row and its
+        # poster's investigator spine row, and nothing else (jobs.posted_by, an auth user id, and the
+        # contact fields stay hidden). Written from a Job node to an Investigator node only; a row
+        # whose end is no node, or a node of another class, is skipped. A view that is not there yet
+        # (its migration not applied) or that anon may not read gives no rows and a note.
+        poster_links = poster_skipped = 0
+        for jp in self.fetch("public_job_posters", "job_resource_id,poster_resource_id"):
+            job = BID[jp["job_resource_id"]] if jp.get("job_resource_id") else None
+            poster = BID[jp["poster_resource_id"]] if jp.get("poster_resource_id") else None
+            if spine_class.get(job) == "Job" and spine_class.get(poster) == "Investigator":
+                g.add((job, BBQS["posted_by"], poster))
+                poster_links += 1
+            else:
+                poster_skipped += 1
 
         # ---- 4. Reified per-project role (grant_investigators) ----
         roles = 0
@@ -592,10 +661,14 @@ class BBQSKnowledgeGraph:
         print(f"uses_software links (project_software_tools): {software_links}"
               + (f", {software_skipped} skipped (an end that is not a node)" if software_skipped else "")
               + (f", {software_other} with a relation other than uses (not written)" if software_other else ""))
+        print(f"posted_by links (public_job_posters): {poster_links}"
+              + (f", {poster_skipped} skipped (an end that is not a node)" if poster_skipped else ""))
         print(f"dataset_species links (dandisets.species): {len(species_links)}"
               + (f", {len(species_unnamed)} value(s) that name no species node (not written): "
                  + ", ".join(species_unnamed) if species_unnamed else ""))
         for table, lost in (("public_jobs", "job details (kind, place, expiry, link, institution text)"),
+                            ("public_job_posters", "posted_by"),
+                            ("announcements", "announcement content or link"),
                             ("funding_opportunity_orgs", "funding_org"),
                             ("project_software_tools", "uses_software"),
                             ("resource_links", "curated links (" + ", ".join(sorted(RESOURCE_LINK_SLOTS)) + ")")):

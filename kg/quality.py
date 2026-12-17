@@ -5,7 +5,7 @@ Four measurements, one report:
 
   structure   -- nodes/edges per class, connected components, isolated nodes, dangling IRIs, and the
                  class->predicate->class edge matrix (which links actually exist)
-  competency  -- runs kg/competency_questions.yaml; each question is answered / empty / n/a / unmodeled
+  competency  -- runs kg/competency_questions.yaml; each question is answered / empty / n/a (internal build only) / unmodeled
                  (or "none" for a question that asks what is missing, when nothing is). A file of
                  questions proposed but not adopted yet, competency_questions_proposed.yaml, is run too
                  when there is one, for the Inspector only: the gate (ci_check.py) scores the adopted file
@@ -21,11 +21,12 @@ the Traversals tab what kg/bench_mcp_server.py measured about the ways the MCP s
     python kg/quality.py data.ttl --access full
     # writes kg/export/quality.json and kg/browser/index.html (self-contained, open it directly)
 
-The artifact build can also carry the working-group meeting records (kg/meetings.py), which are
-internal: `--internal` embeds them in the `--fragment` only, written outside the repository, and
-never in --html or --json, which the public site and the repo carry.
+The artifact build can also carry the device list (kg/devices.py), which is internal: `--internal`
+embeds it in the `--fragment` only, written outside the repository, and never in --html or --json,
+which the public site and the repo carry. Meeting records are refused: they do not belong in the
+Inspector or the knowledge graph (the owner's decision, 2026-12-17).
 
-    python kg/quality.py --fragment /elsewhere/inspector.html --internal /elsewhere/meetings.json
+    python kg/quality.py --fragment /elsewhere/inspector.html --internal /elsewhere/devices.json
 
 Requires rdflib, pyshacl, PyYAML, click (all in kg/.venv).
 """
@@ -50,6 +51,16 @@ from identity_keys import is_preprint as preprint_by
 HERE = Path(__file__).resolve().parent
 BBQS = Namespace("https://brain-bbqs.org/schema#")
 BID = "https://brain-bbqs.org/id/"
+# Shapes that read what anon cannot: #15 an email, #12, #18 and #19 provenance. They run only in the
+# internal, full-access build (decided 2026-12-17, #575), so on an anon export shape_exercise() calls
+# them internal-only instead of leaving them to read as missing data. Whether one is exercised, which
+# the gate counts, does not change.
+INTERNAL_ONLY_SHAPES = frozenset(BBQS[n] for n in (
+    "EmailUniquePerPersonShape",            # 15
+    "ConflictingVerifiedProvenanceShape",   # 12
+    "GradedProvenancePrecedenceShape",      # 18
+    "NodeHasProvenanceShape",               # 19
+))
 
 LABEL_PREDICATES = ("name", "title", "label", "common_name", "model_name")
 # The identifiers duplicates() compares, each folded by its rule in kg/identity_keys.py: the rule the
@@ -177,7 +188,7 @@ def fold_name(name) -> str:
     return " ".join(text.replace(".", " ").casefold().split())
 
 
-# First-name forms the meeting notes use that are not a prefix of the name the graph holds.
+# Short first-name forms that are not a prefix of the name the graph holds.
 NAME_FORMS = {"joe": "joseph", "liz": "elizabeth", "lizzy": "elizabeth"}
 
 
@@ -200,12 +211,15 @@ class KGQuality:
     DEFAULT_BENCHMARK = HERE / "export" / "benchmark.json"    # written by kg/bench_mcp_server.py --json
     DEFAULT_PLAN = HERE / "isolated_plan.json"                 # what settles each isolated node, and who
     DEFAULT_GUARDS = HERE / "export" / "guards.json"           # written by kg/guards.py: the last run of every suite
+    DEFAULT_SYNC = HERE / "export" / "sync.json"               # written by kg/sync.py: this graph against the database
     MCP_TESTS = HERE / "test_mcp_server.py"
 
     def __init__(self, data_file=None, access="anon", tbox_file=None, cq_file=None, shape_files=None,
-                 source=None, cq_proposed_file=None, benchmark_file=None, plan_file=None, guards_file=None):
+                 source=None, cq_proposed_file=None, benchmark_file=None, plan_file=None, guards_file=None,
+                 sync_file=None):
         self.data_file = Path(data_file) if data_file else self.DEFAULT_DATA
         self.guards_file = Path(guards_file) if guards_file else self.DEFAULT_GUARDS
+        self.sync_file = Path(sync_file) if sync_file else self.DEFAULT_SYNC
         self.benchmark_file = Path(benchmark_file) if benchmark_file else self.DEFAULT_BENCHMARK
         self.plan_file = Path(plan_file) if plan_file else self.DEFAULT_PLAN
         self.access = access
@@ -312,9 +326,11 @@ class KGQuality:
 
     # ---- competency questions ---------------------------------------------------------------------
 
-    def competency(self, cq_file=None, question_set="adopted") -> list[dict]:
+    def competency(self, cq_file=None, question_set="adopted", limit=ROW_LIMIT) -> list[dict]:
         """Ask every question in a file. A question with `reads: absence` asks what is missing ("which
-        X has no Y"): no rows means nothing is, so it is "none", not "empty"."""
+        X has no Y"): no rows means nothing is, so it is "none", not "empty". One with `reads: exceptions` lists
+        the exceptions to a rule: no rows is "none" only while every term it reads is in the data. `limit` is how many
+        rows of each answer are kept (None: all of them, which kg/sync.py compares)."""
         spec = yaml.safe_load(Path(cq_file or self.cq_file).read_text(encoding="utf-8"))
         prologue = "".join(f"PREFIX {k}: <{v}>\n" for k, v in spec["prefixes"].items())
         results = []
@@ -330,7 +346,7 @@ class KGQuality:
                 row["columns"] = [str(v) for v in res.vars]
                 all_rows = [[None if v is None else str(v) for v in r] for r in res]
                 row["row_count"] = len(all_rows)
-                row["rows"] = all_rows[:ROW_LIMIT]
+                row["rows"] = all_rows[:limit]
             if unmodeled:
                 row["status"] = "unmodeled"
             elif row["row_count"] >= q.get("min_rows", 1):
@@ -338,6 +354,10 @@ class KGQuality:
             elif q["access"] == "full" and self.access == "anon":
                 row["status"] = "n/a"
             elif q.get("reads") == "absence":
+                row["status"] = "none"
+            elif q.get("reads") == "exceptions" and all(self._present(t) for t in terms):
+                # No exceptions is an answer only when the rule's own data is there: with no
+                # bbqs:project_role at all, CQ24 would also return no rows, and that is missing data.
                 row["status"] = "none"
             else:
                 row["status"] = "empty"
@@ -395,6 +415,7 @@ class KGQuality:
                 "checks": sorted(terms),
                 "missing_inputs": missing,
                 "exercised": bool(targets) and checking,
+                "internal_only": self.access == "anon" and shape in INTERNAL_ONLY_SHAPES,
             })
         return out
 
@@ -728,12 +749,12 @@ class KGQuality:
             })
         return {"count": len(rows), "checks": dict(Counter(c for r in rows for c in r["checks"])), "rows": rows}
 
-    def match_person(self, name: str, first_name_alone: bool = True) -> tuple[list[str], str | None]:
+    def match_person(self, name: str) -> tuple[list[str], str | None]:
         """The Investigator nodes that are the person named, and how that was decided: the same name,
         and the same first and last name (both, so a person the graph holds twice, once with a middle
         name, links to both nodes); failing those, the same last name with the first name shortened
-        ("Alex" for Alexander, "Joe" for Joseph); or, for a first name alone, the one investigator
-        who has it. More than one node means the graph holds the person twice."""
+        ("Alex" for Alexander, "Joe" for Joseph). A first name alone matches nobody. More than one
+        node means the graph holds the person twice."""
         if not hasattr(self, "_investigators"):
             self._investigators = [(n, fold_name(self.label(n)).split()) for n, c in self.types.items()
                                    if c == "Investigator"]
@@ -763,23 +784,7 @@ class KGQuality:
             hits = [n for n, x in self._investigators if rule(w, x)]
             if hits:
                 return sorted(str(n) for n in hits), how
-        hits = [n for n, x in self._investigators if first_name_alone and len(w) == 1 and x[:1] == w]
-        if len(hits) == 1:
-            return [str(hits[0])], "first name only: the notes give no last name, and one investigator has it"
         return [], None
-
-    def link_people(self, internal: dict) -> dict:
-        """Tie each person the meeting records name to the Investigator nodes that are the same person
-        (match_person says how)."""
-        for person in internal.get("people") or []:
-            person.pop("investigators", None)
-            person.pop("match", None)
-            if person.get("not_a_person"):          # a shared account (kg/internal_package.py): never an investigator
-                continue
-            hits, how = self.match_person(person.get("name", ""))
-            if hits:
-                person["investigators"], person["match"] = hits, how
-        return internal
 
     def anonymize(self, doc: dict) -> dict:
         """Nobody is named in the internal records (the owner's decision, 2026-11-23). The builder
@@ -794,12 +799,11 @@ class KGQuality:
                 if c in ("ResearchOrganization", "WorkingGroup", "Device", "DeviceManufacturer", "DeviceCategory", "SoftwareTool",
                          "Species", "Dataset", "FundingOpportunity")
                 for pred in ("name", "common_name", "model_name", "aliases") for v in g.objects(n, BBQS[pred])]
-        kept += [m.get("group", "") for m in doc.get("meetings") or []] + [a.get("institution", "") for a in doc.get("awards") or []]
+        kept += [a.get("institution", "") for a in doc.get("awards") or []]
         for d in doc.get("devices") or []:
             kept += [d.get("name", ""), d.get("brand_stated", ""), d.get("category", ""), *d.get("sensor", []), *d.get("tools", []),
                      *((d.get("ai_predicted") or {}).values())]
-        groups = sorted(({m.get("group", "") for m in doc.get("meetings") or []}
-                         | {str(v) for n, c in self.types.items() if c == "WorkingGroup" for v in g.objects(n, BBQS.name)}) - {""})
+        groups = sorted({str(v) for n, c in self.types.items() if c == "WorkingGroup" for v in g.objects(n, BBQS.name)} - {""})
         scrubber = pr.NameScrubber(people, [k for k in kept if k and len(k) >= 3], groups)
         doc = scrubber.scrub_document(doc)
         doc["names_removed"] = int(doc.get("names_removed") or 0) + scrubber.count
@@ -811,8 +815,24 @@ class KGQuality:
         first name alone is not enough there, and a name the source marks for checking, in
         parentheses with VERIFY or "likely", is left out because fold_name drops the parenthesis);
         and each maker or model named to the device catalog's DeviceManufacturer or Device node of
-        the same name. A match says that a name is in the catalog, not that the device is checked."""
+        the same name. A match says that a name is in the catalog, not that the device is checked.
+        What the list drew from the meeting notes and transcripts is dropped first (the owner's
+        decision, 2026-12-17): the mention lines, the discussion, question D4, the T3 and TR tiers
+        and their evidence, and each award's status."""
         g = self.graph
+        for key in ("mention_lines", "discussion"):
+            doc.pop(key, None)
+        for tier in ("T3", "TR"):
+            (doc.get("tiers") or {}).pop(tier, None)
+        doc["evidence"] = [e for e in doc.get("evidence") or [] if e.get("tier") not in ("T3", "TR")]
+        kept = {e.get("id") for e in doc["evidence"]}
+        doc["questions"] = [q for q in doc.get("questions") or [] if q.get("id") != "D4"]
+        for award in doc.get("awards") or []:
+            award.pop("status", None)
+        for d in doc.get("devices") or []:
+            d.pop("mentions", None)
+            d["tiers"] = [t for t in d.get("tiers") or [] if t not in ("T3", "TR")]
+            d["evidence"] = [i for i in d.get("evidence") or [] if i in kept]
 
         def core(grant) -> str:              # 1R34DA059716-01 -> R34DA059716
             m = re.search(r"[A-Z]\d{2}[A-Z]{2}\d{6}", str(grant).upper())
@@ -828,11 +848,11 @@ class KGQuality:
 
         spoken = {}
         for text in {d.get("presenter", "") for d in doc.get("devices") or []} | \
-                    {e.get("speaker", "") for e in (doc.get("evidence") or []) + (doc.get("discussion") or [])}:
+                    {e.get("speaker", "") for e in doc.get("evidence") or []}:
             cleaned = re.sub(r"\(.*?\)", " ", text or "")
             found = []
             for m in re.finditer(r"\b[A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){1,2}\b", cleaned):
-                hits, how = self.match_person(m.group(0), first_name_alone=False)
+                hits, how = self.match_person(m.group(0))
                 if hits and all(h not in {x for f in found for x in f["investigators"]} for h in hits):
                     found.append({"as_written": m.group(0), "investigators": hits, "match": how})
             if found:
@@ -984,6 +1004,24 @@ class KGQuality:
         section["names_removed"] = scrubber.count
         return section
 
+    # ---- sync --------------------------------------------------------------------------------------
+
+    def sync(self, sync_file=None) -> dict | None:
+        """What kg/sync.py measured, for the Sync tab: how far this graph is from the database. Nothing
+        is measured again here. None when there is no such file, when it is not such a record, or when
+        the record was measured on another export: that says nothing about this one."""
+        path = Path(sync_file) if sync_file else self.sync_file
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(doc, dict) or (doc.get("kind"), doc.get("version")) != ("bbqs-sync", 1):
+            return None
+        measured = doc.get("graph")
+        if not isinstance(measured, dict) or measured.get("sha256") != file_sha256(self.data_file):
+            return None
+        return doc
+
     # ---- report ------------------------------------------------------------------------------------
 
     def report(self) -> dict:
@@ -1013,13 +1051,14 @@ class KGQuality:
             "revision_links": self.revision_links(),
             "traversals": self.traversals(),
             "guards": self.guards(),
+            "sync": self.sync(),
         }
 
     @staticmethod
     def render_html(report: dict, out_path: Path, standalone: bool = True, internal: dict | None = None) -> Path:
         """Inline the report into browser/template.html. The template is a body fragment (the form
         an Artifact publish wants); standalone=True adds the doctype + metas a local file needs.
-        `internal` (meeting records, kg/meetings.py) fills the second placeholder; without it the
+        `internal` (the device list, kg/devices.py) fills the second placeholder; without it the
         page carries none. Both are filled in one pass over the template, so text inside one payload
         is never read as a placeholder."""
         template = KGQuality.TEMPLATE.read_text(encoding="utf-8")
@@ -1076,10 +1115,16 @@ class KGQuality:
             lines += ["", f"guards: {t['files']} files, {t['checks']} checks: {t['pass']} pass, {t['fail']} fail"
                           f" ({t['passing']} files pass, {t['failing']} fail, {t['changed']} changed since the run, "
                           f"{t['unrecorded']} not run); recorded {rec.get('recorded_at', 'never')} at {rec.get('commit', '-')}"]
+        sy = report.get("sync")
+        if sy:
+            c, q = sy["cells"], sy["questions"]
+            lines += ["", f"sync: {sy['pct']}% of {c['total']:,} database facts in this graph ({c['stale']:,} behind, "
+                          f"{c['not_exported']:,} not carried); {q['changed']} of {q['total']} questions would change"]
         lines += ["", f"SHACL validation shapes (violations: {report['violation_count']}, warnings: {report.get('warning_count', 0)}):"]
         for sh in report["shapes"]:
             absent = f" (absent: {', '.join(sh['missing_inputs'])})" if sh["missing_inputs"] else ""
             state = ("exercised" + absent if sh["exercised"] else
+                     "internal build only" + absent if sh.get("internal_only") else
                      "vacuous" + absent if sh["missing_inputs"] else "vacuous (no targets)")
             lines.append(f"  {sh['shape']:<40} targets={sh['targets']:<4} {state}")
         return "\n".join(lines)
@@ -1088,7 +1133,7 @@ class KGQuality:
 @click.command()
 @click.argument("data_file", type=click.Path(exists=True, dir_okay=False, path_type=Path), required=False)
 @click.option("--access", type=click.Choice(["anon", "full"]), default="anon", show_default=True,
-              help="The key the export was made with; `access: full` questions are n/a on anon.")
+              help="The key the export was made with; on anon, `access: full` questions run only in the internal build.")
 @click.option("--json", "json_path", type=click.Path(dir_okay=False, path_type=Path),
               default=KGQuality.DEFAULT_JSON, show_default=True)
 @click.option("--html", "html_path", type=click.Path(dir_okay=False, path_type=Path),
@@ -1103,12 +1148,16 @@ class KGQuality:
 @click.option("--guards", "guards_path", type=click.Path(dir_okay=False, path_type=Path), default=None,
               help="What `python kg/guards.py` recorded, for the Guards tab (default: kg/export/guards.json; "
                    "without one every guard is listed as not run).")
+@click.option("--sync", "sync_path", type=click.Path(dir_okay=False, path_type=Path), default=None,
+              help="What `python kg/sync.py` recorded, for the Sync tab (default: kg/export/sync.json; "
+                   "without one the page has no Sync tab).")
 @click.option("--internal", "internal_paths", type=click.Path(exists=True, dir_okay=False, path_type=Path),
               multiple=True,
-              help="Internal records for the artifact copy: the meeting notes (kg/meetings.py, the Meetings "
-                   "tab) and the device list (kg/devices.py, the Devices tab). May be given once for each. "
-                   "Embedded in the --fragment only, which must be written outside the repository.")
-def main(data_file, access, json_path, html_path, fragment_path, source, benchmark_path, guards_path, internal_paths):
+              help="Internal records for the artifact copy: the device list (kg/devices.py, the Devices tab). "
+                   "Embedded in the --fragment only, which must be written outside the repository. Meeting "
+                   "records are refused.")
+def main(data_file, access, json_path, html_path, fragment_path, source, benchmark_path, guards_path, sync_path,
+         internal_paths):
     """Measure DATA_FILE (default kg/export/bbqs.ttl) and build the entity browser from it."""
     internal = None
     if internal_paths:
@@ -1120,17 +1169,21 @@ def main(data_file, access, json_path, html_path, fragment_path, source, benchma
             if inside_repo(path):
                 raise click.UsageError(f"{what} {path} is inside the repository. These records are internal: "
                                        "keep them, and any page built with them, outside it.")
-    kg = KGQuality(data_file, access=access, source=source, benchmark_file=benchmark_path, guards_file=guards_path)
+    kg = KGQuality(data_file, access=access, source=source, benchmark_file=benchmark_path, guards_file=guards_path,
+                   sync_file=sync_path)
     report = kg.report()
     if internal_paths:
-        linkers = {"bbqs-meetings": kg.link_people, "bbqs-devices": kg.link_devices}
+        linkers = {"bbqs-devices": kg.link_devices}
         internal = {}
         for path in internal_paths:
             doc = json.loads(path.read_text(encoding="utf-8"))
             kind = doc.get("kind") if isinstance(doc, dict) else None
+            if isinstance(kind, str) and "meeting" in kind:
+                raise click.UsageError(f"--internal {path} holds meeting records (kind {kind!r}). They do not belong "
+                                       "in the Inspector or the knowledge graph: only the device list is accepted.")
             if kind not in linkers:
-                raise click.UsageError(f"--internal {path} is not meeting records or a device list "
-                                       f"(its kind is {kind!r}; kg/internal_package.py writes them).")
+                raise click.UsageError(f"--internal {path} is not a device list "
+                                       f"(its kind is {kind!r}; kg/internal_package.py writes it).")
             if kind in internal:
                 raise click.UsageError(f"--internal was given two files of kind {kind}.")
             if doc.get("anonymous") is not True:
@@ -1140,9 +1193,14 @@ def main(data_file, access, json_path, html_path, fragment_path, source, benchma
                                        "attributed to the consortium, not to named people: build the records with "
                                        "kg/internal_package.py, which names nobody.")
             internal[kind] = kg.anonymize(linkers[kind](doc))
+    # The Sync tab's fingerprints (sync.live) are for the live check, which needs a connector: they
+    # go into the artifact fragment only, as the public page has none.
+    public = dict(report)
+    if report["sync"]:
+        public["sync"] = {k: v for k, v in report["sync"].items() if k != "live"}
     json_path.parent.mkdir(parents=True, exist_ok=True)
-    json_path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    KGQuality.render_html(report, html_path)                  # never the internal records
+    json_path.write_text(json.dumps(public, ensure_ascii=False, indent=1), encoding="utf-8")
+    KGQuality.render_html(public, html_path)                  # never the internal records
     if fragment_path:
         KGQuality.render_html(report, fragment_path, standalone=False, internal=internal)
     click.echo(KGQuality.summary(report))

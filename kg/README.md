@@ -20,7 +20,7 @@ This table is the running status of the whole effort, updated as each phase land
 | 4 | Generate OWL + boilerplate SHACL from the LinkML (`gen-owl`/`gen-shacl`) | **B** | **done**, with a gap: generated SHACL uses `slot_uri` IRIs the export doesn't, so it targets nothing (#422); `disjoint_with` → `owl:disjointWith` didn't emit |
 | 5 | Backfill migration — extend `resource_type` + add `resource_id` (species/devices/working-groups/funding/events/orgs/pubs) | **C** | **in progress** (backfill landed via #386; exporter now spine-sources every entity and the `project` double-node is resolved; remaining: orphan cleanup, `types.ts` regen → promote the 6 enum values, insert trigger) |
 | QA | Quality evaluation — the six [QA steps](#qa-steps): competency questions, structure, conformance, consistency, accuracy, coverage | — | **in progress** (steps 1, 2 and shape coverage live in `quality.py`, #420; 3 → #422; 5 and 6 planned) |
-| 6 | Full-access export + OWL reasoning — light up shapes #5/#12/#14–#19; HermiT consistency pass | — | **partial** (`reason()` added in #417; not gating, needs a Java runtime, no `owl:disjointWith` axioms yet; full-access export not run) |
+| 6 | Internal (full-access) build + OWL reasoning — light up shapes #5/#12/#14–#19; HermiT consistency pass | — | **partial** (`reason()` added in #417; not gating, needs a Java runtime, no `owl:disjointWith` axioms yet). Decided 2026-12-17 (#575): the provenance questions (CQ19, CQ30, CQ40) and shapes #12, #15, #18, #19 run in the internal build only; the public page says *internal build only* for them |
 | 7 | CI gate — run the harness on fixtures now, the exported graph later | **D** | **done** (`.github/workflows/kg.yml` + `ci_check.py`; the `dev` ruleset requires a PR, code-owner review for `kg/`, and the `kg` check, for everyone including admins, #423) |
 | 8 | Publish `/schema` + retire old surfaces — regenerate the tree from the LinkML, retire the old `/schema` data + `/data-model`, unhide when done | **E** | in progress (route admin-gated + WIP banner; tree regen pending) |
 | 9 | Spec artifacts in `../bbqs-agent/specs/` | **F** | planned |
@@ -94,9 +94,11 @@ seconds, so the `kg` check can be required). It fails on a **regression**, never
 5. `bbqs.owl.ttl` / `bbqs.shapes.gen.ttl` are what the pinned `gen-owl` / `gen-shacl` produce
    from `bbqs.linkml.yaml` (`--check-generated`).
 
-It also posts the `quality.py` summary to the run, and validates a fresh anon export without
-blocking (live data can change under a PR). When a change makes things better, the gate says so;
-run `python kg/ci_check.py --update-baseline` and commit the baseline so it can't slip back.
+It also posts the `quality.py` summary to the run, and validates a fresh anon export and measures
+the committed export against the database
+([Sync](#sync-is-this-graph-still-what-the-database-says)), both without blocking (live data can
+change under a PR). When a change makes things better, the gate says so; run
+`python kg/ci_check.py --update-baseline` and commit the baseline so it can't slip back.
 Proven RED: dropping the #19 `FILTER EXISTS` guard fails it (`NodeHasProvenanceShape fires 34x`).
 
 `.github/CODEOWNERS` makes `kg/` changes need the KG owner's review. The `dev` ruleset makes both binding: every change to `dev` goes through a PR, the `kg` check must pass, and a PR touching `kg/` needs code-owner approval. Repo admins are not exempt.
@@ -127,6 +129,7 @@ while the export writes `bbqs:<slot>`, so only 9 of 139 paths match (#422).
 | `roundtrip.py` | Round trip: how much of the database a (fresh) export carries, cell by cell → `export/roundtrip.json` (see [Round trip](#round-trip-the-graph-must-be-able-to-rebuild-the-database)). |
 | `ci_check.py` | The CI gate: fixtures, export vs `quality_baseline.json`, generated-artifact drift (see [CI gate](#ci-gate)). |
 | `quality.py` | Quality evaluation: structure metrics, competency questions, shape coverage, violations → `export/quality.json` + `browser/index.html` (see [Quality evaluation](#quality-evaluation)). |
+| `sync.py` | Sync: how far an export is from the database as it is now, fact by fact → `export/sync.json` (git-ignored), shown as the Graph Inspector's Sync tab (see [Sync](#sync-is-this-graph-still-what-the-database-says)). |
 | `competency_questions.yaml` | The fixed questions the graph must answer, each with its SPARQL and the access level it needs. |
 | `browser/template.html` | Graph Inspector page; `quality.py` inlines the report into it to make the self-contained `browser/index.html`. |
 | `shapes/validation.shapes.ttl` | Hand-written SHACL for the cross-field/cross-node **contradiction** checks (what gen-shacl can't produce). |
@@ -236,7 +239,7 @@ shows up after `dev` → `main`.
 |---|---|
 | Structure | 808 nodes, 868 links. **189 isolated (23%)**, in 214 connected pieces (largest 516). Links: `member_of_group` 268, `members` 136, `on_project` 128, `held_by` 126, `produced` 89, `manufacturer` 35, `device_category` 35, `studies_species` 32, `part_of_org` 15, `funded_datasets` 4. On 2026-09-30 it was 453 of 693 isolated (65%), with only the last four kinds. |
 | Competency questions | **16 of 19 answered** (was 6), 2 n/a on anon (jobs, provenance), 1 unmodeled (CQ14) |
-| Shape coverage | **12 of 16 shapes have data to check** (was 7). The other 4 need what anon can't read: `email` (#15) and provenance (#12, #18, #19). |
+| Shape coverage | **12 of 16 shapes have data to check** (was 7). The other 4 read what anon can't, `email` (#15) and provenance (#12, #18, #19), so they run in the internal build only (decided 2026-12-17, #575); the page labels them *internal build only*, not as missing data. |
 | Violations | 11: #7 ×6 (species), #20 ×2 and #1 ×1 (project identity), #10 ×2 (URLs). Plus 147 warnings from #17 (author ORCIDs outside BBQS), which are reported but don't fail the gate. |
 
 On 2026-09-30, ten questions came back empty because the exporter didn't turn anon-readable data
@@ -257,6 +260,74 @@ into links. #421 wrote these links:
 CQ14 (device categories per project) is **unmodeled**: `project_device_usage` has 131 anon rows,
 but the schema has no Project → DeviceCategory slot.
 
+### Sync: is this graph still what the database says?
+
+The round trip (below) asks how much of the database a fresh export carries. `sync.py` asks how far
+an export we already have is from the database as it is now. The export is usually the committed
+one, or the one a page was built from. It reads the database once, runs the exporter on those rows
+to get a fresh graph, and judges every fact cell the round trip counts by the round trip's own rule
+(`RoundTrip.checked()`):
+
+| Status | Meaning | What closes it |
+|---|---|---|
+| In sync | the graph carries the value, and on those slots holds nothing a fresh export lacks | nothing |
+| Behind | the graph does not carry it, or keeps a value the database removed, and a fresh export does: the database changed after the export | a fresh export |
+| Not carried | neither carries it: the exporter does not write it | a change to the exporter or the schema (#451); a fresh export does not help |
+
+A cell the database emptied counts as one fact behind while the graph still holds a value on its
+column's slots for that node and a fresh export holds none.
+
+The headline is the share of facts in sync. For a fresh export nothing is behind, so the headline is
+the round trip's own percentage, the project board's measure "Database facts carried in the graph".
+The record also lists the statements the graph and a fresh export do not share, by node; the
+competency questions and SHACL results a fresh export would change; and the slots and classes each
+table feeds.
+
+Each slot that differs is marked an entity difference (a value, or a record new or gone) or an edge
+(a link added or removed), with the database cell or link-table row it comes from, by key only. A
+column is named only for the slots it feeds (measured, as for tables); a link-table row is named by
+its two ends only for a link the database removed, so an added link no row holds names none. The
+Sync tab lists them under Entities and Edges, each with a read-only query to check it in the
+Supabase SQL editor.
+
+```bash
+python kg/sync.py                                # kg/export/bbqs.ttl -> kg/export/sync.json
+python kg/quality.py --sync kg/export/sync.json  # the Graph Inspector with its Sync tab
+python kg/test_sync.py                           # the measure on invented rows, offline; CI runs it
+```
+
+`quality.py` shows a record only when it was measured on the same export file. `sync.py` always
+reads with the public key in `src/integrations/supabase/client.ts`, whatever `SUPABASE_KEY` says,
+because the record is public. The record keeps a cell's value only when a graph carries it. The
+fingerprints the live check compares with are kept only for columns with a fact in sync or behind,
+and of a row a curator hid only for the flag: a fingerprint of a flag or a short id is as good as
+its value. So the live check cannot see a change in a column the graph never carries.
+
+Where it is reported:
+
+- The Graph Inspector's Sync tab. The daily build of the public Inspector
+  (https://brain-bbqs.org/kg/inspector/) measures the fresh export it is built from.
+- The KG gate's job summary, on every pull request that touches `kg/`, for the committed export.
+  Its first line, for the export committed on `dev` as measured on 2026-12-17:
+
+  ```
+  sync: 86.6% of 5,042 database facts in this graph (16 behind, 658 not carried); 86.9% after a fresh export
+  ```
+
+  Bookkeeping a table keeps for itself (`roundtrip.NOT_FACTS`: sync timestamps, the hide flag, a link's
+  matcher provenance) is not counted as a fact. Where only part of a column is bookkeeping
+  (`roundtrip.FACT_PART`), only that part is left out: a `resources.metadata` blob counts by its keys
+  that do not say where the row came from (an event's dates, a job's kind and place and a tool's ML tags
+  live nowhere else, and are not carried), and a dandiset's `api_url` and `neurosift_url` count only when
+  they name a published version, which no other column holds. A number or a boolean is carried only by
+  its column's own slot (`roundtrip.OWN_SLOT`), so a paper's citations of 0 cannot stand in for its RCR.
+  Measured this way on 2026-12-17 (anon, fresh export): 4,993 of 5,245 cells (95.2%), against
+  4,383 of 5,939 (73.8%) with every bookkeeping cell counted.
+
+- The artifact copy of the Inspector can read the database again from the page and say what changed
+  since the measurement. It reads through the viewer's BBQS-MCP connector, so the viewer must be a
+  curator.
+
 ### Round trip: the graph must be able to rebuild the database
 
 The target is a **one-to-one, lossless** mapping in both directions: every KG-backed row is one
@@ -266,11 +337,20 @@ Run it on a fresh export: an older file makes every value edited since look drop
 
 **2026-11-04, anon, fresh export: 4,505 of 6,283 fact cells carried (71.7%)**; 73.6% on 2026-10-21 and 63% on 2026-09-30. The dip is the 20 dandisets rows added 2026-11-03, a table the graph carries at 23%; no table's own rate fell by more than a point. A
 cell the exporter writes as a link (`working_groups` → `member_of_group`, an ORCID → its orcid.org IRI)
-counts as carried when the linked node's name, or the IRI's id, equals the value.
+counts as carried when the linked node's name, or the IRI's id, equals the value. A
+`publications.author_orcids` cell holds `{name, orcid}` objects: it counts as carried when every
+item's ORCID IRI is linked from the paper and its name, as stored, is in the paper's `authors`
+(`RESOLVED_ORCIDS`, without regard to case). The graph does not say which ORCID is whose; a name the
+database stores HTML-escaped (`&#xf3;`) is not in `authors`, and its cell is not carried.
+
+**#577 (2026-12-17, anon, fresh export):** `publications` now carries `authors`, `citations`
+(xsd:integer, a 0 written), `rcr` (xsd:float, the int 0s too) and one `keywords` literal each:
+523 → 842 of 842 cells (62.1% → 100%), 4,383 → 4,702 of 5,041 cells overall (86.9% → 93.3%),
+570 triples added. `AuthorOrcidResolvesShape` stays at 147 warnings: no ORCID triple changed.
 
 | Carried in full | Mostly carried | Largely dropped | Not in the graph at all |
 |---|---|---|---|
-| `grants`, `grant_investigators`, `organizations`; nearly: `investigators_public` 99%, `software_tools` 99% | `device_manufacturers` 95%, `resources` 80% (`metadata`), `projects` 71%, `device_categories` 67%, `funding_opportunities` 66%, `publications` 62% (authors, citations, keywords) | `announcements` 43%, `species` 41% (order/family/genus), `device_models` 27%, `dandisets` 23% | — |
+| `grants`, `grant_investigators`, `organizations`, `publications` (since #577); nearly: `investigators_public` 99%, `software_tools` 99% | `device_manufacturers` 95%, `resources` 80% (`metadata`), `projects` 71%, `device_categories` 67%, `funding_opportunities` 66% | `announcements` 43%, `species` 41% (order/family/genus), `device_models` 27%, `dandisets` 23% | — |
 
 The join tables (`investigator_organizations`, `project_publications`, `grant_dandisets`) are now
 written as links (`members` 95, `produced` 89, `funded_datasets` 2). `roundtrip.py` doesn't count

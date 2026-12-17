@@ -5,16 +5,27 @@
 
 Nothing leaves the machine: urllib.request.urlopen is replaced by a PostgREST in miniature that
 serves the rows each test gives it, and answers for a missing or refused table the way PostgREST
-does. What is checked is the graph export() writes: jobs from the public_jobs view (and no poster:
-public_job_posters is not exported), the link-don't-copy rule for a job's institution, that nothing
-private is written whatever a view hands over, and that a view that is missing or refused is
-skipped with a note instead of failing the export. The stand-in serves the objects anon reads column
+does. What is checked is the graph export() writes: jobs from the public_jobs view, who posted each
+one from public_job_posters (a link to an Investigator node, #575), the link-don't-copy rule for a
+job's institution, that nothing private is written whatever a view hands over, and that a view that
+is missing or refused is skipped with a note instead of failing the export. The stand-in serves the objects anon reads column
 by column (20261117190000) as PostgREST does: select=* or a private column is refused, so the
 exporter must name public columns (PUBLIC_COLUMNS). The competency questions about jobs (CQ18,
 CQ35, CQ36, CQ37) are then asked of that graph, so a question and the exporter cannot drift apart.
 The curated links in resource_links (a published paper's revision_of its preprint among them) are
 written only between two nodes and only for a predicate the schema has, an ORCID is written in
-its one form whatever case its X has, and kg/roundtrip.py counts those links as links.
+its one form whatever case its X has, and kg/roundtrip.py counts those links as links. A
+publication's authors, citations, RCR and keywords are written in their slots' datatypes, and an
+author_orcids cell counts as carried when every author's ORCID is linked from the paper and the name
+is in its authors (#577); a number is carried only by its own slot.
+A dandiset's license and access are written as stored, its file count and size as xsd:integer,
+and a hidden dandiset writes nothing (#578). A funding call's due dates, tags, participating
+organizations, budget and notes are written one literal per item, the budget as xsd:float (#580).
+A species' order, family and genus are written as strings, and a null writes nothing (#581).
+An announcement's body and link are written, a site path as it is, the link as xsd:anyURI (#582).
+A species' NCBI taxon id is written as its OBO NCBITaxon IRI, and a malformed or missing id writes
+nothing (#593). The provenance questions and shapes #12, #15, #18 and #19 read as internal build
+only on an anon export, not as missing data, and the gate counts the same (#575).
 """
 import contextlib
 import io
@@ -30,7 +41,7 @@ from pathlib import Path
 from unittest import mock
 
 import yaml
-from rdflib import Literal, URIRef
+from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, XSD
 
 HERE = Path(__file__).resolve().parent
@@ -226,6 +237,166 @@ DATASET_SPECIES_TABLES = {
 }
 
 
+# publications (#577): the author string, the citation count, the RCR and the keywords, in the shapes the
+# live rows have: citations an int (0 for most papers), rcr an int 0 or a float, keywords a list, and
+# author_orcids a list of {name, orcid} objects.
+PAPER, PAPER_CITED, PAPER_BARE = (uid(n) for n in range(131, 134))
+ORCID_ONE, ORCID_TWO = "0000-0002-1825-0097", "0000-0001-5109-3700"
+PUBLICATION_TABLES = {
+    "resources": RESOURCES + [
+        {"id": PAPER, "resource_type": "publication", "name": "A paper no one has cited yet"},
+        {"id": PAPER_CITED, "resource_type": "publication", "name": "A cited paper"},
+        {"id": PAPER_BARE, "resource_type": "publication", "name": "A paper with none of the four"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "publications": [
+        {"id": uid(141), "resource_id": PAPER, "title": "A paper no one has cited yet",
+         "authors": "First Author, Second Author, Outside Coauthor", "citations": 0, "rcr": 0,
+         "keywords": ["behavior", "pose estimation"],
+         "author_orcids": [{"name": "First Author", "orcid": ORCID_ONE},
+                           {"name": "Second Author", "orcid": f"https://orcid.org/{ORCID_TWO}"}]},
+        {"id": uid(142), "resource_id": PAPER_CITED, "title": "A cited paper",
+         "authors": "First Author", "citations": 12, "rcr": 1.37, "keywords": [],
+         "author_orcids": [{"name": "First Author", "orcid": ORCID_ONE},
+                           {"name": "An Author With No ORCID", "orcid": None}]},     # nothing to link that one by
+        {"id": uid(143), "resource_id": PAPER_BARE, "title": "A paper with none of the four",
+         "authors": None, "citations": None, "rcr": None, "keywords": None, "author_orcids": []},
+    ],
+}
+
+
+# dandisets (#578): the license, the access, the file count and the size, in the shapes the live rows
+# have: license and access the CURIE strings the DANDI sync stores, file_count an int that can be 0,
+# size_bytes an int above 2^31. A visible row with no resource_id (the case of two live EMBER
+# dandisets) has no node, so its cells cannot be carried; a hidden row is counted as hidden.
+DS_FULL, DS_EMPTY, DS_HIDDEN_RID = (uid(n) for n in range(151, 154))
+BIG_SIZE = 13339308874722
+DANDISET_FACT_TABLES = {
+    "resources": RESOURCES + [
+        {"id": DS_FULL, "resource_type": "dataset", "name": "A dandiset with all four"},
+        {"id": DS_EMPTY, "resource_type": "dataset", "name": "A dandiset with none of the four"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "dandisets": [
+        {"id": uid(161), "resource_id": DS_FULL, "dandiset_id": "000911", "name": "A dandiset with all four",
+         "license": "spdx:CC-BY-4.0", "access": "dandi:OpenAccess", "file_count": 0, "size_bytes": BIG_SIZE,
+         "hidden": False},
+        {"id": uid(162), "resource_id": DS_EMPTY, "dandiset_id": "000912", "name": "A dandiset with none of the four",
+         "license": None, "access": "", "file_count": None, "size_bytes": None, "hidden": False},
+        {"id": uid(163), "resource_id": None, "dandiset_id": "000913", "name": "Visible, but no resources row",
+         "license": "spdx:CC0-1.0", "access": "dandi:OpenAccess", "file_count": 4, "size_bytes": 1024,
+         "hidden": False},
+        {"id": uid(164), "resource_id": None, "dandiset_id": "000914", "name": "A hidden upload (no node)",
+         "license": "spdx:CC0-1.0", "access": "dandi:OpenAccess", "file_count": 2, "size_bytes": 2048,
+         "hidden": True},
+        # Hidden, yet still pointing at a resource id: the migration removes a hidden row's resources
+        # row, so this should not happen, and if it does the row must still write nothing.
+        {"id": uid(165), "resource_id": DS_HIDDEN_RID, "dandiset_id": "000915", "name": "Hidden, resource id kept",
+         "license": "spdx:CC0-1.0", "access": "dandi:OpenAccess", "file_count": 3, "size_bytes": 4096,
+         "award_numbers": ["R34DA059510"], "hidden": True},
+    ],
+}
+
+
+# funding_opportunities (#580): the due dates, relevance tags, participating organizations, budget and
+# notes, in the shapes the live rows have: due_dates a list of {date, type} objects, the tags and the
+# organizations lists of strings, budget_ceiling a JSON number (an int or a float), notes free text.
+CALL_FULL, CALL_BARE = (uid(n) for n in range(171, 173))
+DUE_DATES = [{"type": "standard", "date": "2027-02-05"}, {"date": "2027-06-05", "type": "AIDS"}]
+CALL_FACT_TABLES = {
+    "resources": RESOURCES + [
+        {"id": CALL_FULL, "resource_type": "funding", "name": "A call with all six"},
+        {"id": CALL_BARE, "resource_type": "funding", "name": "A call with none of the six"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "funding_opportunities": [
+        {"id": uid(181), "resource_id": CALL_FULL, "fon": "RFA-XX-27-101", "due_dates": DUE_DATES,
+         "relevance_tags": ["behavior", "neuroethics"], "participating_orgs": ["NINDS", "National Institute of Mental Health"],
+         "budget_ceiling": 500000, "budget_floor": 125000.5,
+         "notes": "Forecast replaced by the published notice; questions go to the program mailbox."},
+        {"id": uid(182), "resource_id": CALL_BARE, "fon": "RFA-XX-27-102", "due_dates": [],
+         "relevance_tags": None, "participating_orgs": [], "budget_ceiling": None, "budget_floor": None,
+         "notes": ""},
+    ],
+}
+
+
+# species (#581): the Linnaean order, family and genus, strings in the live rows. A row whose genus
+# is null (or empty) writes no genus triple; the other two still go.
+SP_FULL, SP_NO_GENUS = (uid(n) for n in range(191, 193))
+SPECIES_TAXON_TABLES = {
+    "resources": RESOURCES + [
+        {"id": SP_FULL, "resource_type": "species", "name": "House Mouse"},
+        {"id": SP_NO_GENUS, "resource_type": "species", "name": "Marmoset"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "species": [
+        {"id": uid(201), "resource_id": SP_FULL, "name": "Mouse", "common_name": "House Mouse",
+         "taxonomy_class": "Mammalia", "taxonomy_order": "Rodentia", "taxonomy_family": "Muridae",
+         "taxonomy_genus": "Mus"},
+        {"id": uid(202), "resource_id": SP_NO_GENUS, "name": "Marmoset", "common_name": "Common Marmoset",
+         "taxonomy_class": "Mammalia", "taxonomy_order": "Primates", "taxonomy_family": "Callitrichidae",
+         "taxonomy_genus": None},
+    ],
+}
+
+
+# announcements (#582): the post's body and its link, read column by column (PUBLIC_COLUMNS). A link is
+# an absolute URL or a site path ("/jobs"), written as it is either way; link_text and is_external_link
+# are how the site renders the link (roundtrip.NOT_FACTS) and are not written.
+ANN_ABS, ANN_REL, ANN_BARE = (uid(n) for n in range(211, 214))
+ANN_BODY = "The spring meeting is open for registration; posters are due a month before."
+ANNOUNCEMENT_TABLES = {
+    "resources": RESOURCES + [
+        {"id": ANN_ABS, "resource_type": "announcement", "name": "Spring meeting",
+         "external_url": "https://meeting.example.org/spring"},
+        {"id": ANN_REL, "resource_type": "announcement", "name": "Jobs board"},
+        {"id": ANN_BARE, "resource_type": "announcement", "name": "A post with neither"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "announcements": [
+        {"id": uid(221), "resource_id": ANN_ABS, "title": "Spring meeting", "content": ANN_BODY,
+         "link": "https://meeting.example.org/spring", "link_text": "Register", "is_external_link": True},
+        {"id": uid(222), "resource_id": ANN_REL, "title": "Jobs board", "content": "New positions are posted.",
+         "link": "/jobs", "link_text": "See the jobs", "is_external_link": False},
+        {"id": uid(223), "resource_id": ANN_BARE, "title": "A post with neither", "content": "", "link": None,
+         "link_text": None, "is_external_link": False},
+    ],
+}
+
+
+# species (#593): species.ncbi_taxon_id holds "NCBITaxon:<id>" (the migration's CHECK allows nothing
+# else). It is written as the OBO IRI http://purl.obolibrary.org/obo/NCBITaxon_<id>. A value of any
+# other form, a null, or a database with no such column (the migration not yet applied) writes nothing.
+TX_MOUSE, TX_FISH, TX_NULL = (uid(n) for n in range(231, 234))
+TX_BAD = [uid(n) for n in range(234, 241)]
+TX_MALFORMED = ["NCBITaxon:09606", "NCBITaxon:0", "ncbitaxon:9606", "9606", "NCBITaxon:7955\n",
+                " NCBITaxon:7955", "http://purl.obolibrary.org/obo/NCBITaxon_9606"]
+SPECIES_TAXON_ID_TABLES = {
+    "resources": RESOURCES + [
+        {"id": TX_MOUSE, "resource_type": "species", "name": "House Mouse"},
+        {"id": TX_FISH, "resource_type": "species", "name": "Zebrafish"},
+        {"id": TX_NULL, "resource_type": "species", "name": "Cricket"},
+    ] + [{"id": rid, "resource_type": "species", "name": f"Malformed {i}"} for i, rid in enumerate(TX_BAD)],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "species": [
+        {"id": uid(241), "resource_id": TX_MOUSE, "name": "Mouse", "common_name": "House Mouse",
+         "ncbi_taxon_id": "NCBITaxon:10090"},
+        {"id": uid(242), "resource_id": TX_FISH, "name": "Zebrafish", "common_name": "Zebrafish",
+         "ncbi_taxon_id": "NCBITaxon:7955"},
+        {"id": uid(243), "resource_id": TX_NULL, "name": "Cricket", "common_name": "Cricket", "ncbi_taxon_id": None},
+    ] + [{"id": uid(251 + i), "resource_id": rid, "name": f"Malformed {i}", "common_name": f"Malformed {i}",
+          "ncbi_taxon_id": bad} for i, (rid, bad) in enumerate(zip(TX_BAD, TX_MALFORMED))],
+}
+NCBI = "http://purl.obolibrary.org/obo/NCBITaxon_"
+
+
 class FakePostgrest:
     """GET <url>/rest/v1/<table>?select=... -> the rows given for that table, [] for any other.
     A table in `missing` answers as PostgREST does for one that does not exist (`code` 42P01, or
@@ -405,13 +576,49 @@ class TheInstitution(unittest.TestCase):
         self.assertEqual(objects(g, JOB_TEXT, "job_institution"), set())
 
 
-class NoPosterIsExported(unittest.TestCase):
-    """Who posted a job is not exported until making posters public is decided (#520)."""
+class WhoPostedAJob(unittest.TestCase):
+    """public_job_posters (20261117170000) pairs a job's spine row with its poster's investigator
+    spine row, and nothing else. posted_by is written only from a Job node to an Investigator node:
+    a row whose poster is no person, whose job is no job, or whose end is no node writes nothing. A
+    view that is missing or refused is skipped with a note, and the rest of the export goes on (#575)."""
 
-    def test_no_posted_by_link(self):
-        _, g, _, fake = export()
-        self.assertEqual(set(g.subject_objects(BBQS.posted_by)), set())
-        self.assertNotIn("public_job_posters", fake.selects)
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export()
+
+    def test_the_valid_row_is_a_link_from_the_job_to_its_poster(self):
+        self.assertEqual(set(self.g.subject_objects(BBQS.posted_by)), {(BID[JOB_SPINE_ORG], BID[PAT])})
+        self.assertIn("posted_by links (public_job_posters): 1, 3 skipped (an end that is not a node)", self.said)
+
+    def test_the_bad_rows_write_nothing(self):
+        for job in (JOB_TEXT, NOT_A_JOB, uid(99)):              # poster not a person; not a job; no such job
+            self.assertEqual(objects(self.g, job, "posted_by"), set(), job)
+        self.assertEqual(set(self.g.subjects(BBQS.posted_by, BID[ORG_A])), set())
+        self.assertEqual(set(self.g.subjects(BBQS.posted_by, BID[OLU])), set())
+
+    def test_only_the_two_columns_are_asked_for(self):
+        self.assertEqual(self.fake.selects["public_job_posters"], ["job_resource_id,poster_resource_id"])
+
+    def test_a_missing_or_refused_view_is_skipped_with_a_note(self):
+        for kind, reason in (("missing", "HTTP 404 42P01"), ("refused", "HTTP 401 42501")):
+            kg, g, said, _ = export(**{kind: {"public_job_posters"}})
+            self.assertEqual(kg.unreadable["public_job_posters"], reason, kind)
+            self.assertIn(f"public_job_posters not readable ({reason}): no posted_by in this export", said)
+            self.assertIn("posted_by links (public_job_posters): 0", said)
+            self.assertEqual(set(g.subject_objects(BBQS.posted_by)), set(), kind)
+            self.assertEqual(len(set(g.subjects(RDF.type, BBQS.Job))), 6, kind)            # the rest is there
+            self.assertEqual(objects(g, JOB_SPINE_ORG, "job_type"), {Literal("postdoc")}, kind)
+
+    def test_the_round_trip_counts_the_poster_links_as_links(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bbqs.ttl"
+            self.g.serialize(destination=str(path), format="turtle")
+            env = {"SUPABASE_URL": "https://stand-in.invalid", "SUPABASE_KEY": "anon-key"}
+            with mock.patch("urllib.request.urlopen", FakePostgrest(TABLES)), mock.patch.dict(os.environ, env), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                table = RoundTrip(path).table("public_job_posters")
+        self.assertEqual((table["rows"], table["links"], table["carried"]), (4, 4, 1))
+        self.assertNotIn("cells", table)
 
 
 class NothingPrivate(unittest.TestCase):
@@ -654,6 +861,333 @@ class WhatADatasetIsAbout(unittest.TestCase):
         self.assertIn("bbqs:dataset_species a owl:ObjectProperty", owl)
 
 
+class WhatADandisetHolds(unittest.TestCase):
+    """dandisets (#578): the license and access are written as the strings the database stores, the
+    file count and size as xsd:integer (0 written, a size above 2^31 exact), and kg/roundtrip.py counts
+    them as carried on every row that has a node. A hidden row writes nothing, even one that still
+    names a resource id."""
+
+    FOUR = ("license", "access", "file_count", "size_bytes")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=DANDISET_FACT_TABLES)
+
+    def test_license_and_access_are_the_strings_as_stored(self):
+        self.assertEqual(objects(self.g, DS_FULL, "license"), {Literal("spdx:CC-BY-4.0")})
+        self.assertEqual(objects(self.g, DS_FULL, "access"), {Literal("dandi:OpenAccess")})
+
+    def test_file_count_and_size_are_integers_zero_is_written_and_a_large_size_is_exact(self):
+        self.assertEqual(objects(self.g, DS_FULL, "file_count"), {Literal(0)})
+        self.assertEqual(objects(self.g, DS_FULL, "size_bytes"), {Literal(BIG_SIZE)})
+        for slot in ("file_count", "size_bytes"):
+            (o,) = objects(self.g, DS_FULL, slot)
+            self.assertEqual(o.datatype, XSD.integer, slot)
+        (size,) = objects(self.g, DS_FULL, "size_bytes")
+        self.assertEqual(size.toPython(), BIG_SIZE)
+
+    def test_a_dandiset_with_none_of_the_four_writes_none_of_them(self):
+        for slot in self.FOUR:
+            self.assertEqual(objects(self.g, DS_EMPTY, slot), set(), slot)
+
+    def test_a_hidden_row_writes_nothing_even_with_a_resource_id(self):
+        self.assertEqual(set(self.g.predicate_objects(BID[DS_HIDDEN_RID])), set())
+        for value in ("spdx:CC0-1.0", 2, 3, 4, 2048, 4096, 1024):
+            self.assertEqual(set(self.g.subjects(None, Literal(value))), set(), value)
+
+    def test_the_round_trip_counts_the_four_as_carried_on_noded_rows(self):
+        # 000911 is carried in all four; 000912 has nothing to carry; 000913 is visible but has no
+        # node, so its four cells are not carried; 000914 and 000915 are counted as hidden.
+        with mock.patch("urllib.request.urlopen", FakePostgrest(DANDISET_FACT_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            table = RoundTrip(graph=self.g, kg=self.kg).table("dandisets")
+        self.assertEqual((table["rows"], table["hidden"], table["noded"]), (5, 2, 2))
+        self.assertEqual({c: (table["columns"][c]["cells"], table["columns"][c]["carried"]) for c in self.FOUR},
+                         {c: (2, 1) for c in self.FOUR})
+
+    def test_the_schema_gives_a_dandiset_the_four_slots(self):
+        classes = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))["classes"]
+        slots = set(classes["Dataset"]["slots"]) | set(classes["Dandiset"]["slots"])
+        self.assertLessEqual(set(self.FOUR), slots)
+        self.assertEqual(classes["Dandiset"]["is_a"], "Dataset")
+
+
+class WhatAFundingCallSays(unittest.TestCase):
+    """funding_opportunities (#580): each due date is one literal, the JSON of its object with sorted
+    keys (the form kg/roundtrip.py compares); each relevance tag and each participating organization
+    is one literal, as written; the budget is xsd:float, the range its slots give it; the notes go to
+    the `notes` slot. A call with none of them writes none of them, and the round trip counts each
+    column as carried."""
+
+    SIX = ("due_dates", "relevance_tags", "participating_orgs", "budget_ceiling", "budget_floor", "notes")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=CALL_FACT_TABLES)
+
+    def test_each_due_date_is_one_literal_of_its_sorted_json(self):
+        self.assertEqual(objects(self.g, CALL_FULL, "due_dates"),
+                         {Literal(json.dumps(d, sort_keys=True)) for d in DUE_DATES})
+        self.assertIn(Literal('{"date": "2027-02-05", "type": "standard"}'), objects(self.g, CALL_FULL, "due_dates"))
+
+    def test_each_tag_and_each_organization_is_one_literal_as_written(self):
+        self.assertEqual(objects(self.g, CALL_FULL, "relevance_tags"), {Literal("behavior"), Literal("neuroethics")})
+        self.assertEqual(objects(self.g, CALL_FULL, "participating_orgs"),
+                         {Literal("NINDS"), Literal("National Institute of Mental Health")})
+
+    def test_the_budget_is_a_float_whether_the_database_holds_an_int_or_a_float(self):
+        self.assertEqual(objects(self.g, CALL_FULL, "budget_ceiling"), {Literal(500000.0, datatype=XSD.float)})
+        self.assertEqual(objects(self.g, CALL_FULL, "budget_floor"), {Literal(125000.5, datatype=XSD.float)})
+
+    def test_the_notes_go_to_their_own_slot(self):
+        self.assertEqual(objects(self.g, CALL_FULL, "notes"),
+                         {Literal("Forecast replaced by the published notice; questions go to the program mailbox.")})
+
+    def test_a_call_with_none_of_the_six_writes_none_of_them(self):
+        for slot in self.SIX:
+            self.assertEqual(objects(self.g, CALL_BARE, slot), set(), slot)
+
+    def test_the_round_trip_counts_the_six_as_carried(self):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(CALL_FACT_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            columns = RoundTrip(graph=self.g, kg=self.kg).table("funding_opportunities")["columns"]
+        self.assertEqual({c: (columns[c]["cells"], columns[c]["carried"]) for c in self.SIX},
+                         {c: (1, 1) for c in self.SIX})
+
+    def test_the_schema_declares_notes_and_due_dates_is_multivalued(self):
+        schema = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))
+        self.assertLessEqual(set(self.SIX), set(schema["classes"]["FundingOpportunity"]["slots"]))
+        self.assertIn("notes", schema["slots"])
+        self.assertIs(schema["slots"]["due_dates"].get("multivalued"), True)
+        self.assertEqual(schema["slots"]["budget_ceiling"]["range"], "float")
+        owl = (HERE / "bbqs.owl.ttl").read_text(encoding="utf8")
+        self.assertRegex(owl, r"bbqs:notes a owl:DatatypeProperty")
+
+
+class ASpeciesTaxonomy(unittest.TestCase):
+    """species (#581): the order, family and genus are written as xsd:string to the slots the schema
+    already has for them, beside the class that was written before. A null writes nothing, and the
+    round trip counts each column as carried."""
+
+    THREE = ("taxonomy_order", "taxonomy_family", "taxonomy_genus")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=SPECIES_TAXON_TABLES)
+
+    def test_order_family_and_genus_are_the_strings_as_stored(self):
+        self.assertEqual(objects(self.g, SP_FULL, "taxonomy_order"), {Literal("Rodentia")})
+        self.assertEqual(objects(self.g, SP_FULL, "taxonomy_family"), {Literal("Muridae")})
+        self.assertEqual(objects(self.g, SP_FULL, "taxonomy_genus"), {Literal("Mus")})
+        self.assertEqual(objects(self.g, SP_FULL, "taxonomy_class"), {Literal("Mammalia")})
+        for slot in self.THREE:
+            (o,) = objects(self.g, SP_FULL, slot)
+            self.assertIn(o.datatype, (None, XSD.string), slot)
+
+    def test_a_null_genus_writes_no_genus_and_the_rest_still_go(self):
+        self.assertEqual(objects(self.g, SP_NO_GENUS, "taxonomy_genus"), set())
+        self.assertEqual(objects(self.g, SP_NO_GENUS, "taxonomy_order"), {Literal("Primates")})
+        self.assertEqual(objects(self.g, SP_NO_GENUS, "taxonomy_family"), {Literal("Callitrichidae")})
+        self.assertEqual(len(set(self.g.subject_objects(BBQS.taxonomy_genus))), 1)
+
+    def test_the_round_trip_counts_the_three_as_carried(self):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(SPECIES_TAXON_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            columns = RoundTrip(graph=self.g, kg=self.kg).table("species")["columns"]
+        self.assertEqual({c: (columns[c]["cells"], columns[c]["carried"]) for c in self.THREE},
+                         {"taxonomy_order": (2, 2), "taxonomy_family": (2, 2), "taxonomy_genus": (1, 1)})
+
+    def test_the_schema_gives_a_species_the_three_slots(self):
+        classes = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))["classes"]
+        self.assertLessEqual(set(self.THREE), set(classes["Species"]["slots"]))
+
+
+class ASpeciesNcbiTaxonId(unittest.TestCase):
+    """species (#593): a "NCBITaxon:<id>" in ncbi_taxon_id is written as the species' OBO NCBITaxon IRI,
+    to the slot the schema already gives Species. Any other form, a null, or no such column at all
+    writes nothing, and the round trip counts the cell as carried by that IRI."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=SPECIES_TAXON_ID_TABLES)
+
+    def test_a_curie_is_written_as_the_obo_iri(self):
+        self.assertEqual(objects(self.g, TX_MOUSE, "ncbi_taxon_id"), {URIRef(NCBI + "10090")})
+        self.assertEqual(objects(self.g, TX_FISH, "ncbi_taxon_id"), {URIRef(NCBI + "7955")})
+
+    def test_a_null_or_malformed_value_writes_nothing(self):
+        for rid in [TX_NULL] + TX_BAD:
+            self.assertEqual(objects(self.g, rid, "ncbi_taxon_id"), set(), rid)
+        self.assertEqual(len(set(self.g.subject_objects(BBQS.ncbi_taxon_id))), 2)
+
+    def test_a_database_without_the_column_writes_nothing_and_still_exports_the_species(self):
+        before = {**SPECIES_TAXON_ID_TABLES,
+                  "species": [{k: v for k, v in r.items() if k != "ncbi_taxon_id"}
+                              for r in SPECIES_TAXON_ID_TABLES["species"]]}
+        _, g, _, _ = export(tables=before)
+        self.assertEqual(set(g.subject_objects(BBQS.ncbi_taxon_id)), set())
+        self.assertEqual(set(g.objects(BID[TX_MOUSE], BBQS.common_name)), {Literal("House Mouse")})
+
+    def test_the_round_trip_counts_a_written_id_as_carried_and_a_malformed_one_not(self):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(SPECIES_TAXON_ID_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            column = RoundTrip(graph=self.g, kg=self.kg).table("species")["columns"]["ncbi_taxon_id"]
+        self.assertEqual((column["cells"], column["carried"]), (2 + len(TX_MALFORMED), 2))
+
+    def test_the_schema_gives_a_species_the_slot_and_the_prefix_is_the_iri_written(self):
+        schema = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))
+        self.assertIn("ncbi_taxon_id", schema["classes"]["Species"]["slots"])
+        self.assertEqual(schema["prefixes"]["NCBITaxon"], NCBI)
+
+
+class WhatAnAnnouncementSays(unittest.TestCase):
+    """announcements (#582): the body goes to `content` as a string and the link to `link` as
+    xsd:anyURI, a site path ("/jobs") as it is. link_text and is_external_link are not written. A view
+    that is missing or refused is skipped with a note, and the round trip counts both as carried."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=ANNOUNCEMENT_TABLES)
+
+    def test_the_view_is_read_by_its_public_columns(self):
+        self.assertIn("announcements", self.fake.asked)
+        self.assertEqual(set(self.fake.selects["announcements"]), {PUBLIC_COLUMNS["announcements"]})
+
+    def test_the_body_is_the_string_as_stored(self):
+        self.assertEqual(objects(self.g, ANN_ABS, "content"), {Literal(ANN_BODY)})
+        self.assertEqual(objects(self.g, ANN_REL, "content"), {Literal("New positions are posted.")})
+
+    def test_the_link_is_an_any_uri_and_a_site_path_is_kept_as_it_is(self):
+        self.assertEqual(objects(self.g, ANN_ABS, "link"),
+                         {Literal("https://meeting.example.org/spring", datatype=XSD.anyURI)})
+        self.assertEqual(objects(self.g, ANN_REL, "link"), {Literal("/jobs", datatype=XSD.anyURI)})
+
+    def test_a_post_with_neither_writes_neither(self):
+        self.assertEqual(objects(self.g, ANN_BARE, "content"), set())
+        self.assertEqual(objects(self.g, ANN_BARE, "link"), set())
+
+    def test_the_link_text_and_external_flag_are_not_written(self):
+        for slot in ("link_text", "is_external_link"):
+            self.assertEqual(set(self.g.subject_objects(BBQS[slot])), set(), slot)
+
+    def test_the_round_trip_counts_content_and_link_as_carried(self):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(ANNOUNCEMENT_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            columns = RoundTrip(graph=self.g, kg=self.kg).table("announcements")["columns"]
+        self.assertEqual({c: (columns[c]["cells"], columns[c]["carried"]) for c in ("content", "link")},
+                         {"content": (2, 2), "link": (2, 2)})
+
+    def test_a_missing_or_refused_view_is_skipped_with_a_note(self):
+        for kind, reason in (("missing", "HTTP 404 42P01"), ("refused", "HTTP 401 42501")):
+            kg, g, said, _ = export(tables=ANNOUNCEMENT_TABLES, **{kind: {"announcements"}})
+            self.assertEqual(kg.unreadable["announcements"], reason)
+            self.assertIn(f"announcements not readable ({reason})", said)
+            self.assertEqual(set(g.subject_objects(BBQS.content)), set(), kind)
+            self.assertEqual(set(g.subjects(RDF.type, BBQS.Announcement)),                # the spine stays
+                             set(self.g.subjects(RDF.type, BBQS.Announcement)), kind)
+
+    def test_the_schema_gives_an_announcement_both_slots(self):
+        schema = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))
+        self.assertLessEqual({"content", "link"}, set(schema["classes"]["Announcement"]["slots"]))
+        self.assertEqual(schema["slots"]["link"]["range"], "uriorcurie")
+
+
+class PublicationFacts(unittest.TestCase):
+    """publications (#577): the author string, citations, RCR and keywords are written, each in the
+    datatype the schema gives its slot, and an author_orcids cell counts as carried when every author's
+    ORCID is linked from the paper and every name is in its `authors`. The author's name is carried by
+    `authors`, not copied from author_orcids. A citation count or an RCR is carried only by its own slot."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=PUBLICATION_TABLES)
+
+    def test_the_author_string_is_written_as_it_is(self):
+        self.assertEqual(objects(self.g, PAPER, "authors"), {Literal("First Author, Second Author, Outside Coauthor")})
+        self.assertEqual(objects(self.g, PAPER_CITED, "authors"), {Literal("First Author")})
+
+    def test_citations_are_integers_and_zero_is_written(self):
+        self.assertEqual(objects(self.g, PAPER, "citations"), {Literal(0)})
+        self.assertEqual(objects(self.g, PAPER_CITED, "citations"), {Literal(12)})
+        for o in objects(self.g, PAPER, "citations") | objects(self.g, PAPER_CITED, "citations"):
+            self.assertEqual(o.datatype, XSD.integer)
+
+    def test_rcr_is_a_float_whether_the_database_holds_an_int_or_a_float(self):
+        self.assertEqual(objects(self.g, PAPER, "rcr"), {Literal(0.0, datatype=XSD.float)})
+        self.assertEqual(objects(self.g, PAPER_CITED, "rcr"), {Literal(1.37, datatype=XSD.float)})
+
+    def test_each_keyword_is_one_literal(self):
+        self.assertEqual(objects(self.g, PAPER, "keywords"), {Literal("behavior"), Literal("pose estimation")})
+        self.assertEqual(objects(self.g, PAPER_CITED, "keywords"), set())
+
+    def test_a_paper_with_none_of_the_four_writes_none_of_them(self):
+        for slot in ("authors", "citations", "rcr", "keywords", "author_orcids"):
+            self.assertEqual(objects(self.g, PAPER_BARE, slot), set(), slot)
+
+    def test_author_orcids_are_links_and_no_name_is_copied_from_them(self):
+        self.assertEqual(objects(self.g, PAPER, "author_orcids"),
+                         {URIRef(f"https://orcid.org/{ORCID_ONE}"), URIRef(f"https://orcid.org/{ORCID_TWO}")})
+        self.assertEqual(objects(self.g, PAPER_CITED, "author_orcids"), {URIRef(f"https://orcid.org/{ORCID_ONE}")})
+        names = {"First Author", "Second Author", "An Author With No ORCID"}
+        self.assertEqual({(s, p, o) for s, p, o in self.g if isinstance(o, Literal) and str(o) in names},
+                         {(BID[PAPER_CITED], BBQS.authors, Literal("First Author"))})   # the author string, nothing else
+
+    def measured(self, graph, tables=PUBLICATION_TABLES):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(tables)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            return RoundTrip(graph=graph, kg=self.kg).table("publications")["columns"]
+
+    def without(self, slot):
+        """The export with every statement in `slot` taken out."""
+        less = Graph()
+        for t in self.g:
+            if t[1] != BBQS[slot]:
+                less.add(t)
+        return less
+
+    @staticmethod
+    def renamed(name_of):
+        """PUBLICATION_TABLES with each author_orcids item's name replaced by name_of(name)."""
+        return {**PUBLICATION_TABLES, "publications": [
+            dict(r, author_orcids=[dict(x, name=name_of(x["name"])) for x in r["author_orcids"]])
+            for r in PUBLICATION_TABLES["publications"]]}
+
+    def test_the_round_trip_counts_the_four_as_carried(self):
+        columns = self.measured(self.g)
+        self.assertEqual({c: (columns[c]["cells"], columns[c]["carried"]) for c in ("authors", "citations", "rcr", "keywords")},
+                         {"authors": (2, 2), "citations": (2, 2), "rcr": (2, 2), "keywords": (1, 1)})
+
+    def test_an_author_orcids_cell_is_carried_when_every_orcid_is_linked(self):
+        # PAPER: both ORCIDs are linked, so the cell is carried. PAPER_CITED: one author has no ORCID,
+        # so nothing on the node stands for that author and the cell is not carried.
+        orcids = self.measured(self.g)["author_orcids"]
+        self.assertEqual((orcids["cells"], orcids["carried"]), (2, 1))
+
+    def test_it_is_not_carried_when_one_orcid_is_not_linked(self):
+        less = Graph()
+        for t in self.g:
+            less.add(t)
+        less.remove((BID[PAPER], BBQS.author_orcids, URIRef(f"https://orcid.org/{ORCID_TWO}")))
+        orcids = self.measured(less)["author_orcids"]
+        self.assertEqual((orcids["cells"], orcids["carried"]), (2, 0))
+
+    def test_it_is_not_carried_when_a_name_is_not_in_the_authors(self):
+        # The ORCIDs are all linked, but nothing on the node names the people they belong to.
+        orcids = self.measured(self.g, self.renamed(lambda _: "No Such Author"))["author_orcids"]
+        self.assertEqual((orcids["cells"], orcids["carried"]), (2, 0))
+
+    def test_a_name_is_found_in_the_authors_without_regard_to_case(self):
+        orcids = self.measured(self.g, self.renamed(str.lower))["author_orcids"]
+        self.assertEqual((orcids["cells"], orcids["carried"]), (2, 1))
+
+    def test_a_number_is_carried_only_by_its_own_slot(self):
+        # PAPER's citations and RCR are both 0: with one slot gone, the other's 0 must not stand in for it.
+        for gone, kept in (("rcr", "citations"), ("citations", "rcr")):
+            columns = self.measured(self.without(gone))
+            self.assertEqual((columns[gone]["cells"], columns[gone]["carried"]), (2, 0), gone)
+            self.assertEqual((columns[kept]["cells"], columns[kept]["carried"]), (2, 2), kept)
+
+
 class TheQuestionsReadWhatTheExporterWrites(unittest.TestCase):
     """CQ18, CQ35, CQ36 and CQ37 (competency_questions.yaml), asked of what export() writes."""
 
@@ -684,8 +1218,79 @@ class TheQuestionsReadWhatTheExporterWrites(unittest.TestCase):
     def test_cq36_counts_the_kinds(self):
         self.assertEqual(self.rows("CQ36"), [("engineer", 2), ("phd", 1), ("postdoc", 1), ("research_scientist", 1)])
 
-    def test_cq37_finds_no_poster_while_posters_are_not_exported(self):
-        self.assertEqual(self.rows("CQ37"), [])
+    def test_cq37_names_the_poster_of_the_one_job_with_a_poster_link(self):
+        self.assertEqual(self.rows("CQ37"), [("Postdoc in vision", "Pat Poster")])
+
+
+class AQuestionThatListsExceptions(unittest.TestCase):
+    """CQ24 (`reads: exceptions`) lists people who hold more than one kind of role. Finding none is
+    an answer only while the export carries the roles at all: with no bbqs:project_role the query
+    also returns nothing, and that must read as missing data ("empty"), not as "none found"."""
+
+    @classmethod
+    def setUpClass(cls):
+        from quality import KGQuality
+        cls.KGQuality = KGQuality
+
+    def cq24(self, data_file):
+        return next(r for r in self.KGQuality(data_file=data_file).competency() if r["id"] == "CQ24")
+
+    def test_on_the_committed_export_it_finds_none(self):
+        row = self.cq24(HERE / "export" / "bbqs.ttl")
+        self.assertEqual((row["row_count"], row["status"]), (0, "none"))
+
+    def test_with_the_roles_gone_it_is_empty_not_none(self):
+        from rdflib import Graph
+        g = Graph().parse(str(HERE / "export" / "bbqs.ttl"), format="turtle")
+        g.remove((None, BBQS.project_role, None))
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "no_roles.ttl"
+            g.serialize(str(path), format="turtle")
+            row = self.cq24(path)
+        self.assertEqual((row["row_count"], row["status"]), (0, "empty"))
+
+
+class WhatRunsOnlyInTheInternalBuild(unittest.TestCase):
+    """The provenance questions (`access: full`) and the four shapes anon cannot exercise (#15 email,
+    #12, #18, #19 provenance) run only in the internal, full-access build (decided 2026-12-17, #575).
+    The public page says so instead of reading them as missing data, and the gate counts the same."""
+
+    INTERNAL = {"ConflictingVerifiedProvenanceShape", "EmailUniquePerPersonShape",
+                "GradedProvenancePrecedenceShape", "NodeHasProvenanceShape"}
+
+    @classmethod
+    def setUpClass(cls):
+        from quality import KGQuality
+        cls.KGQuality = KGQuality
+        cls.anon = {s["shape"]: s for s in KGQuality(data_file=HERE / "export" / "bbqs.ttl").shape_exercise()}
+        cls.template = (HERE / "browser" / "template.html").read_text(encoding="utf8")
+
+    def test_on_anon_exactly_the_four_are_internal_only(self):
+        self.assertEqual({name for name, s in self.anon.items() if s["internal_only"]}, self.INTERNAL)
+
+    def test_a_shape_with_no_targets_yet_is_not_called_internal(self):
+        self.assertFalse(self.anon["RevisionOfLinksTwoPublicationsShape"]["internal_only"])
+
+    def test_the_internal_build_runs_them_itself(self):
+        full = self.KGQuality(data_file=HERE / "export" / "bbqs.ttl", access="full").shape_exercise()
+        self.assertFalse(any(s["internal_only"] for s in full))
+
+    def test_the_gate_counts_what_it_counted(self):
+        self.assertFalse(any(self.anon[name]["exercised"] for name in self.INTERNAL))
+
+    def test_every_internal_shape_is_a_shape(self):
+        from quality import INTERNAL_ONLY_SHAPES
+        self.assertEqual({str(s).rsplit("#", 1)[1] for s in INTERNAL_ONLY_SHAPES}, self.INTERNAL)
+        shapes = set(self.KGQuality(data_file=HERE / "export" / "bbqs.ttl").shapes.subjects(RDF.type, URIRef("http://www.w3.org/ns/shacl#NodeShape")))
+        self.assertLessEqual(set(INTERNAL_ONLY_SHAPES), shapes)
+
+    def test_the_page_says_internal_build_only(self):
+        # assertTrue, not assertIn: a failure would print the whole page.
+        self.assertTrue('"n/a": { cls: "na", text: "internal build only", '
+                        'tip: "Runs in the internal build, on data that is not public (decided 2026-12-17)" }'
+                        in self.template, "STATUS[\"n/a\"] does not say internal build only")
+        self.assertFalse("n/a on anon" in self.template, "the page still says n/a on anon")
+        self.assertTrue("s.internal_only" in self.template, "the Shapes tab does not label internal-only shapes")
 
 
 if __name__ == "__main__":
