@@ -226,8 +226,10 @@ const CHECKS = {
       for (const m of line.matchAll(/(?<![\w-])gh\s+(\S+)/g)) {
         assert.equal(m[1], "api", `${label(step)} runs gh ${m[1]}: only gh api calls on the allow-list may run`);
       }
-      for (const m of line.matchAll(/(?<![\w-])gh\s+api\b(.*)/g)) {
-        const call = apiCall(m[1]);
+      // Every call on the line, each parsed up to its own separator: a second call chained with &&,
+      // ||, ; or | is checked too.
+      for (const m of line.matchAll(/(?<![\w-])gh\s+api\b/g)) {
+        const call = apiCall(line.slice(m.index + m[0].length));
         assert.ok(API.has(call), `${label(step)} makes an API call off the allow-list: ${call}`);
       }
     }
@@ -318,6 +320,13 @@ const MUTATIONS = [
   ["a renamed refspec", PUSH, PUSH.replace(/kg\/reexport$/, "kg/reexport:dev"), "substring"],
   ["git -C . push", PUSH, PUSH.replace(/^git push/, "git -C . push"), "substring"],
   ["push via origin and a persisted credential", PUSH, "git push --force origin kg/reexport", "substring"],
+  // The first call on each line is on the allow-list, so only the second, chained one is off it.
+  ["a second gh api call chained with &&", "          gh api -X PATCH \"repos/$GITHUB_REPOSITORY/pulls/$PR\" -f state=closed > /dev/null",
+    "          gh api -X PATCH \"repos/$GITHUB_REPOSITORY/pulls/$PR\" -f state=closed && gh api -X PUT \"repos/$GITHUB_REPOSITORY/pulls/$PR/merge\""],
+  ["a second gh api call chained with ;", "          gh api -X PATCH \"repos/$GITHUB_REPOSITORY/pulls/$PR\" -f state=closed > /dev/null",
+    "          gh api -X PATCH \"repos/$GITHUB_REPOSITORY/pulls/$PR\" -f state=closed; gh api -X PATCH \"repos/$GITHUB_REPOSITORY/git/refs/heads/dev\" -f sha=x"],
+  ["a second gh api call after a pipe", "          gh api -X PATCH \"repos/$GITHUB_REPOSITORY/pulls/$PR\" -f state=closed > /dev/null",
+    "          gh api -X PATCH \"repos/$GITHUB_REPOSITORY/pulls/$PR\" -f state=closed | gh api -X PUT \"repos/$GITHUB_REPOSITORY/contents/kg/x\" -f message=x -f content=eA=="],
   ["a gh subcommand", "          title=\"kg: re-export from the database ($day)\"", "$&\n          gh pr merge \"$PR\" --squash"],
   ["gh auth setup-git", "          title=\"kg: re-export from the database ($day)\"", "$&\n          gh auth setup-git"],
   ["curl to the API", "          title=\"kg: re-export from the database ($day)\"",
