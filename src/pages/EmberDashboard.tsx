@@ -27,7 +27,7 @@ const ARCHIVE = emberConfig.instances[INSTANCE].archive;
 const PRODUCTION_IDS = emberConfig.instances[INSTANCE].productionIds;
 const DATA_URL = `${import.meta.env.BASE_URL}data/ember-summaries.json`;
 
-const SPECIES = ["Human", "Mouse", "Rat", "Gerbil", "Songbird", "Fish", "Fly", "Ferret", "Sheep", "Other model"] as const;
+const SPECIES = ["Human", "Mouse", "Rat", "Gerbil", "Songbird", "Fish", "Fly", "Ferret", "Sheep", "Marmoset", "Other model"] as const;
 const NOT_RECORDED = "Not recorded";
 const BASE_MODS = [
   { k: "video", label: "Video / pose" }, { k: "audio", label: "Audio / vocal" }, { k: "neural", label: "Neural recording" },
@@ -50,15 +50,16 @@ const BIDS_MOD: Record<string, ModKey> = {
 // Species names as EMBER gives them ("Mus musculus - House mouse") or as our projects table does
 // ("Ovis aries"). Only species fields are matched, never titles.
 const SPECIES_RE: [string, RegExp][] = [
-  ["Human", /\b(homo sapiens|human)\b/i],
-  ["Mouse", /\b(mus musculus|mouse)\b/i],
-  ["Rat", /\b(rattus|rat)\b/i],
-  ["Gerbil", /\b(meriones|gerbil)\b/i],
+  ["Human", /\b(homo sapiens|humans?)\b/i],
+  ["Mouse", /\b(mus musculus|mouse|mice)\b/i],
+  ["Rat", /\b(rattus|rats?)\b/i],
+  ["Gerbil", /\b(meriones|gerbils?)\b/i],
   ["Songbird", /\b(taeniopygia|zebra finch|songbird|lonchura|serinus)\b/i],
   ["Fish", /\b(danio|zebrafish|fish|astyanax|oryzias)\b/i],
   ["Fly", /\b(drosophila|fly)\b/i],
-  ["Ferret", /\b(mustela|ferret)\b/i],
+  ["Ferret", /\b(mustela|ferrets?)\b/i],
   ["Sheep", /\b(ovis|sheep)\b/i],
+  ["Marmoset", /\b(callithrix|marmosets?)\b/i],
 ];
 const speciesRow = (names: string[]) => {
   // Placeholders are not species: "Unidentified" in EMBER, "All Species" on the coordinating grant.
@@ -70,8 +71,9 @@ const speciesRow = (names: string[]) => {
 // ---------- cache records ----------
 type Ash = {
   project: string; role: "incoming" | "standardized" | string; counterpart: string | null;
-  sessions_converted: number; sessions_uploaded: number; sessions_pending: number; sessions_failed: number;
-  upload_pending: boolean; last_run: string | null;
+  // null = unknown: the build's stopgap knows which datasets ASH works on, not how far it has got.
+  sessions_converted: number | null; sessions_uploaded: number | null; sessions_pending: number | null; sessions_failed: number | null;
+  upload_pending: boolean | null; last_run: string | null;
 };
 type Issue = { number: number; title: string; state: string; url: string };
 type OpenRecord = {
@@ -86,7 +88,7 @@ type OpenRecord = {
 type EmbargoedRecord = { access: "embargoed"; ash: Ash[]; issues: Issue[] };
 type Summaries = {
   instance: string; source: string; format?: string; builtAt: string; error?: string;
-  ashGrants?: Record<string, string>; records?: Record<string, OpenRecord | EmbargoedRecord>;
+  ashGrants?: Record<string, string>; ashSpecies?: Record<string, string>; records?: Record<string, OpenRecord | EmbargoedRecord>;
 };
 
 type GrantLink = { grant_number: string; title: string | null };
@@ -219,7 +221,8 @@ function build(sum: Summaries, local: Local) {
       if (cp?.access === "open") serials.push(...cp.awards.map((x) => x.nih_serial).filter((s): s is string => !!s));
     }
     const grants = grantsFor(id, serials.filter(Boolean));
-    embargoed.push({ id, species: speciesFromGrants(grants) ?? NOT_RECORDED, grants, ash: rec.ash || [], issues: rec.issues || [] });
+    const registrySpecies = speciesRow((rec.ash || []).map((a) => sum.ashSpecies?.[a.project] ?? sum.ashSpecies?.[a.project.split("/")[0]] ?? "").filter(Boolean));
+    embargoed.push({ id, species: registrySpecies ?? speciesFromGrants(grants) ?? NOT_RECORDED, grants, ash: rec.ash || [], issues: rec.issues || [] });
   }
   return { items, embargoed };
 }
@@ -406,7 +409,7 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
 
   const projects = ashProjects([...list.flatMap((d) => d.ash), ...embargoed.flatMap((e) => e.ash)]);
   const ashTot = { converted: 0, pending: 0, failed: 0 };
-  for (const p of projects) { ashTot.converted += p.sessions_converted; ashTot.pending += p.sessions_pending; ashTot.failed += p.sessions_failed; }
+  for (const p of projects) { ashTot.converted += p.sessions_converted ?? 0; ashTot.pending += p.sessions_pending ?? 0; ashTot.failed += p.sessions_failed ?? 0; }
   const ashAll = ashTot.converted + ashTot.pending + ashTot.failed;
 
   return (
@@ -512,7 +515,9 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
           ) : (
             <p className="sub" style={{ marginTop: 0 }}>
               {INSTANCE === "sandbox" ? "ASH converts into production EMBER, so the sandbox carries no ASH status. It appears once the cache reads production."
-                : stopgap ? "ASH status comes from the EMBER cache, which switches from the sandbox to production soon. It appears then."
+                : stopgap ? (projects.length
+                  ? "ASH is standardizing these projects. How many sessions it has converted comes from the EMBER cache, which switches from its sandbox to production soon."
+                  : "ASH status comes from the EMBER cache, which switches from the sandbox to production soon. It appears then.")
                 : "No ASH projects in this selection."}
             </p>
           )}
@@ -523,7 +528,7 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
       <Scatter list={list} />
       <p className="foot">
         {stopgap
-          ? "Read from production EMBER's public listing at each daily build, until the EMBER cache (ember-cache/dashboard-summaries) switches from its sandbox to production. Only open datasets are visible this way. "
+          ? "Open datasets are read from production EMBER's public listing at each daily build, and embargoed ones from ASH's public project registry (counts only), until the EMBER cache (ember-cache/dashboard-summaries) switches from its sandbox to production. "
           : `From ember-cache/dashboard-summaries, which reads ${INSTANCE === "sandbox" ? "the EMBER sandbox (test data)" : "EMBER"} daily and publishes only what an anonymous reader can see. `}
         Species come from EMBER's metadata, or, where it records none, from the linked BBQS project's study species (marked * on a dataset).
         Human counts are participants; all other species are counted as animals.
@@ -545,24 +550,28 @@ function EmbargoPanel({ embargoed, stopgap }: { embargoed: Embargoed[]; stopgap:
   return (
     <div className="panel">
       <h3>Under embargo</h3>
-      <p className="sub">{embargoed.length ? `${plural(embargoed.length, "dataset")} not public yet. EMBER shares only their standardization status.` : stopgap ? "Embargoed datasets, such as the Kemere sheep recordings, are not visible to a public reader. They appear here, as counts with their ASH status, once the EMBER cache reads production." : "Embargoed datasets appear here once ASH handles them."}</p>
+      <p className="sub">{embargoed.length ? (stopgap
+        ? `${plural(embargoed.length, "dataset")} not public yet, listed in ASH's project registry. EMBER will share only their standardization status.`
+        : `${plural(embargoed.length, "dataset")} not public yet. EMBER shares only their standardization status.`) : stopgap ? "Embargoed datasets, such as the Kemere sheep recordings, are not visible to a public reader. They appear here, as counts with their ASH status, once the EMBER cache reads production." : "Embargoed datasets appear here once ASH handles them."}</p>
       {groups.size > 0 && (
         <div className="bars">
           {[...groups.values()].map((g) => {
             const p = ashProjects(g.ash);
-            const conv = p.reduce((s, a) => s + a.sessions_converted, 0), pend = p.reduce((s, a) => s + a.sessions_pending, 0), fail = p.reduce((s, a) => s + a.sessions_failed, 0);
+            const conv = p.reduce((s, a) => s + (a.sessions_converted ?? 0), 0), pend = p.reduce((s, a) => s + (a.sessions_pending ?? 0), 0), fail = p.reduce((s, a) => s + (a.sessions_failed ?? 0), 0);
+            const known = p.some((a) => a.sessions_converted != null);
             return (
               <div key={g.label} className="meter">
                 <div className="meter-row">
                   <span style={{ color: "var(--ink)" }}>
                     <b>{g.species !== NOT_RECORDED ? `${g.species} · ` : ""}</b>
-                    {g.grants.length ? g.grants.map((x) => <Link key={x.grant_number} to={`/projects/${encodeURIComponent(x.grant_number)}/profile`}>{x.grant_number}</Link>) : g.label}
+                    {g.grants.length ? g.grants.map((x, i) => <Fragment key={x.grant_number}>{i > 0 && ", "}<Link to={`/projects/${encodeURIComponent(x.grant_number)}/profile`}>{x.grant_number}</Link></Fragment>) : g.label}
                   </span>
                   <span className="num">{plural(g.ids.length, "dataset")}</span>
                 </div>
-                <div className="meter-track"><div className="meter-fill" style={{ width: `${conv + pend + fail ? (conv / (conv + pend + fail)) * 100 : 0}%` }} /></div>
+                {known && <div className="meter-track"><div className="meter-fill" style={{ width: `${conv + pend + fail ? (conv / (conv + pend + fail)) * 100 : 0}%` }} /></div>}
                 <div className="meter-row">
-                  <span>{conv + pend + fail ? `${fmt(conv)} converted · ${fmt(pend)} waiting · ${fmt(fail)} failed` : "no sessions yet"}</span>
+                  <span>{!known ? `ASH ${p.map((a) => a.project).join(", ")} · ${g.ids.map((id) => `DANDI:${id}`).join(", ")}`
+                    : conv + pend + fail ? `${fmt(conv)} converted · ${fmt(pend)} waiting · ${fmt(fail)} failed` : "no sessions yet"}</span>
                   <span>{g.openIssues ? plural(g.openIssues, "open issue") : ""}</span>
                 </div>
               </div>
@@ -722,7 +731,7 @@ function Card({ d }: { d: Item }) {
       </div>
       {ash.map((a) => (
         <p className="ctx" key={a.project}>
-          ASH {a.project} ({a.role}): {fmt(a.sessions_converted)} converted · {fmt(a.sessions_pending)} waiting · {fmt(a.sessions_failed)} failed
+          ASH {a.project} ({a.role}): {fmt(a.sessions_converted ?? 0)} converted · {fmt(a.sessions_pending ?? 0)} waiting · {fmt(a.sessions_failed ?? 0)} failed
         </p>
       ))}
       <div className="card-foot">

@@ -70,6 +70,37 @@ export function ashGrants(registry) {
   return out;
 }
 
+/** ASH project key -> species the registry records for it ("kemere" -> "Ovis aries"). */
+export function ashSpecies(registry) {
+  const out = {};
+  for (const p of registry?.projects ?? []) {
+    const key = p.project ? `${p.lab}/${p.project}` : p.lab;
+    const sp = p.metadata?.species ?? p.dandiset_metadata_species;
+    if (key && typeof sp === "string" && sp.trim()) out[key] = sp.trim();
+  }
+  return out;
+}
+
+/**
+ * Stopgap only: the embargoed datasets ASH works on, from its public registry, as cache-shaped
+ * embargoed records. The registry names each project's incoming and standardized dandisets but not
+ * its progress, so session counts are null (unknown), never 0. The cache replaces all of this.
+ */
+export function registryEmbargoed(registry, openIds) {
+  const out = {};
+  for (const p of registry?.projects ?? []) {
+    const project = p.project ? `${p.lab}/${p.project}` : p.lab;
+    const pairs = [[p.incoming_dandiset_id, "incoming", p.standardized_dandiset_id], [p.standardized_dandiset_id, "standardized", p.incoming_dandiset_id]];
+    for (const [id, role, counterpart] of pairs) {
+      if (!id || openIds.has(id)) continue;
+      const rec = out[id] ?? (out[id] = { access: "embargoed", ash: [], issues: [] });
+      rec.ash.push({ project, role, counterpart: counterpart || null, sessions_converted: null, sessions_uploaded: null,
+        sessions_pending: null, sessions_failed: null, upload_pending: null, last_run: null });
+    }
+  }
+  return out;
+}
+
 // ---------- stopgap: production EMBER's public API, until the cache reads production ----------
 // The cache reads the EMBER sandbox until ember-cache/dashboard-summaries#2. While it does and the
 // config asks for production, open production datasets are read here, anonymously (GET only, no
@@ -186,18 +217,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     let { records, format } = await readCache();
     let source = config.cache.jsonl;
+    const registry = await get(config.ashRegistry).then((r) => r.json())
+      .catch((e) => { console.warn(`::warning::ASH registry not read (${e.message}); embargoed datasets keep only our own grant links`); return null; });
+    const ash = ashGrants(registry);
     const from = cacheInstance(records);
     if (config.instance === "production" && from === "sandbox" && config.stopgap?.api) {
-      // The cache has not switched yet: read production's open datasets directly, anonymously.
-      records = await readProductionApi(config.stopgap.api, config.instances.production.archive);
+      // The cache has not switched yet: read production's open datasets directly, anonymously, and
+      // take the embargoed ones ASH works on from its public registry (counts only).
+      const open = await readProductionApi(config.stopgap.api, config.instances.production.archive);
+      records = { ...registryEmbargoed(registry, new Set(Object.keys(open))), ...open };
       source = config.stopgap.api;
-      format = "ember-api (stopgap until the cache reads production)";
+      format = "ember-api + ASH registry (stopgap until the cache reads production)";
     } else if (from && from !== config.instance) {
       console.warn(`::warning::the cache holds ${from} records but the config asks for ${config.instance}`);
     }
-    const ash = await get(config.ashRegistry).then((r) => r.json()).then(ashGrants)
-      .catch((e) => { console.warn(`::warning::ASH registry not read (${e.message}); embargoed datasets keep only our own grant links`); return {}; });
-    write({ instance: config.instance, source, format, builtAt: new Date().toISOString(), ashGrants: ash, records });
+    write({ instance: config.instance, source, format, builtAt: new Date().toISOString(), ashGrants: ash, ashSpecies: ashSpecies(registry), records });
     console.log(`ember summaries: ${Object.keys(records).length} records (${format}, ${config.instance}), ${Object.keys(ash).length} ASH projects -> ${OUT}`);
   } catch (e) {
     write({ instance: config.instance, source: config.cache.jsonl, builtAt: new Date().toISOString(), error: String(e.message || e) });
