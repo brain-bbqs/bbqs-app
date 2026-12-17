@@ -308,11 +308,15 @@ Where it is reported:
 - The Graph Inspector's Sync tab. The daily build of the public Inspector
   (https://brain-bbqs.org/kg/inspector/) measures the fresh export it is built from.
 - The KG gate's job summary, on every pull request that touches `kg/`, for the committed export.
-  Its first line, for the export committed on `dev` as measured on 2026-12-16:
+  Its first line, for the export committed on `dev` as measured on 2026-12-17:
 
   ```
-  sync: 73.5% of 5,943 database facts in this graph (20 behind, 1,555 not carried); 73.8% after a fresh export
+  sync: 86.6% of 5,042 database facts in this graph (16 behind, 658 not carried); 86.9% after a fresh export
   ```
+
+  Bookkeeping a table keeps for itself (`roundtrip.NOT_FACTS`: import blobs, sync timestamps, the hide
+  flag, derived URLs, a link's matcher provenance) is not counted as a fact. Counted, it was 898 cells
+  more, none of them carried: 73.5% of 5,940.
 
 - The artifact copy of the Inspector can read the database again from the page and say what changed
   since the measurement. It reads through the viewer's BBQS-MCP connector, so the viewer must be a

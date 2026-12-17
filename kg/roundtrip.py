@@ -33,6 +33,26 @@ from bbqs_kg import BBQS, BID, TYPE_CLASS, BBQSKnowledgeGraph, HERE
 STRUCTURAL = {"id", "resource_id", "created_at", "updated_at", "created_by", "last_edited_by",
               "grant_id", "investigator_id", "organization_id", "project_id", "publication_id",
               "dandiset_id", "species_id", "manufacturer_id", "user_id"}
+# (table, column) -> why its cells are no fact about the entity: bookkeeping a table keeps for itself
+# (#576). Scoped to the table, unlike STRUCTURAL, whose names kg/sync.py also reads as "names another
+# row" and "always fingerprinted": these must be neither. A column not listed is a fact by default.
+NOT_FACTS = {
+    ("resources", "metadata"): "an import blob: where the row came from, copies of detail-table columns",
+    ("species", "metadata"): "an import blob (one key, grants)",
+    ("projects", "metadata_completeness"): "a stored questionnaire-completeness score, stale (questionnaire_status computes it live)",
+    ("investigators_public", "onboarded"): "the onboarding workflow's status flag",
+    ("device_models", "first_seen_at"): "when the device sweep first saw the model",
+    ("device_models", "last_verified_at"): "when the device sweep last checked the model",
+    ("dandisets", "hidden"): "the curator's hide flag: a hidden row is counted as hidden, not by its cells",
+    ("dandisets", "instance"): "the DANDI instance the sync read from",
+    ("dandisets", "api_url"): "a URL derived from the dandiset id",
+    ("dandisets", "neurosift_url"): "a URL derived from the dandiset id",
+    ("dandisets", "last_synced_at"): "when the DANDI sync last ran",
+    ("announcements", "is_external_link"): "how the site renders the link",
+    ("announcements", "link_text"): "the label the site shows on the link",
+    ("grant_dandisets", "match_source"): "how the matcher found the link",
+    ("grant_dandisets", "matched_award"): "the award number the matcher went by",
+}
 
 # table -> how a row finds its node. "resource_id": the spine node; "id": the row IS a spine row;
 # a callable: a node minted from the row itself. Tables absent from the graph have no entry.
@@ -137,7 +157,7 @@ class RoundTrip:
                 have.setdefault(r["resource_type"], set()).add(RDF.type)   # carried as rdf:type, not as a literal
             cells = []
             for c, v in r.items():
-                if c in STRUCTURAL:
+                if c in STRUCTURAL or (name, c) in NOT_FACTS:
                     continue
                 vals = cell_values(v)
                 if not vals:

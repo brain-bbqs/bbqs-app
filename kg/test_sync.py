@@ -32,6 +32,7 @@ from click.testing import CliRunner
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import bbqs_kg  # noqa: E402
 import quality  # noqa: E402
 import roundtrip  # noqa: E402
 import sync  # noqa: E402
@@ -381,6 +382,54 @@ class Fingerprints(unittest.TestCase):
         prints = ds["rows"][hidden].split("|")[0]
         self.assertEqual([prints[8 * i:8 * i + 8] for i, c in enumerate(ds["cols"]) if c != "hidden"],
                          ["--------"] * (len(ds["cols"]) - 1))
+
+
+def bookkept() -> dict:
+    """LIVE_TABLES with bookkeeping a database keeps beside the facts (roundtrip.NOT_FACTS): a
+    resource's metadata blob, when each dataset was last synced, and the flag of each dataset shown."""
+    return {**LIVE_TABLES,
+            "resources": [dict(r, metadata={"source_table": "dandisets", "source": "dandi"}) if i == 0 else r
+                          for i, r in enumerate(LIVE_TABLES["resources"])],
+            "dandisets": [r if r.get("hidden") else dict(r, hidden=False, last_synced_at="2026-11-30T00:00:00+00:00")
+                          for r in LIVE_TABLES["dandisets"]]}
+
+
+class BookkeepingIsNotAFact(unittest.TestCase):
+    """A column the database keeps for its own bookkeeping (roundtrip.NOT_FACTS) is no fact about the
+    entity: no cell of it is counted, and the live check neither counts nor fingerprints it as one."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.plain, _ = measured(LIVE_TABLES)
+        cls.record, _ = measured(bookkept())
+
+    def test_its_cells_are_not_counted(self):
+        self.assertNotIn("metadata", table(self.record, "resources")["columns"])
+        for c in ("hidden", "last_synced_at"):
+            self.assertNotIn(c, table(self.record, "dandisets")["columns"])
+        self.assertEqual(self.record["cells"], self.plain["cells"])
+        self.assertEqual(self.record["pct"], self.plain["pct"])
+
+    def test_the_live_check_does_not_count_or_fingerprint_it(self):
+        ds = self.record["live"]["tables"]["dandisets"]
+        self.assertNotIn("last_synced_at", ds["cols"])
+        self.assertEqual(ds["kinds"][ds["cols"].index("hidden")], "k")      # still read, as the hide flag
+        self.assertNotIn("metadata", self.record["live"]["tables"]["resources"]["cols"])
+
+    def test_every_entry_names_a_column_of_a_measured_table_and_none_is_structural(self):
+        types = (HERE.parent / "src" / "integrations" / "supabase" / "types.ts").read_text(encoding="utf-8")
+
+        def columns(name):                      # the table's columns as types.ts and the exporter's reads know them
+            block = re.search(r"\n      " + name + r": \{\n        Row: \{\n(.*?)\n        \}", types, re.S)
+            known = set(re.findall(r"^\s+(\w+):", block.group(1), re.M)) if block else set()
+            return known | set(bbqs_kg.PUBLIC_COLUMNS.get(name, "").split(","))
+
+        for name, column in roundtrip.NOT_FACTS:
+            self.assertIn(name, roundtrip.TABLES, (name, column))
+            self.assertNotIn(name, roundtrip.LINKS, (name, column))
+            self.assertIn(column, columns(name), (name, column))
+            self.assertNotIn(column, roundtrip.STRUCTURAL, (name, column))
+            self.assertTrue(roundtrip.NOT_FACTS[(name, column)].strip(), (name, column))
 
 
 class TheLiveFixture(unittest.TestCase):

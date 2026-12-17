@@ -563,7 +563,8 @@ class Sync:
             tables[name] = {
                 "path": f"{name}?select={','.join(cols + [created] if created else cols)}",
                 "order": key or ",".join(cols), "key": key, "created": created, "cols": cols,
-                "kinds": "".join("f" if judged and c not in rt.STRUCTURAL else "k" for c in cols),
+                "kinds": "".join("f" if judged and c not in rt.STRUCTURAL and (name, c) not in rt.NOT_FACTS else "k"
+                                 for c in cols),
                 "hide": hide,
                 "node": {BID["id"]: "id", BID["role/id"]: "role", BID["resource_id"]: "resource_id"}.get(node),
                 "count": len(rows),
