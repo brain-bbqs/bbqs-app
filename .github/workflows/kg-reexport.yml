@@ -1,0 +1,179 @@
+name: kg re-export
+
+# Re-export the knowledge graph from the database with the public key, measure how far the
+# committed export had drifted, run the KG gate, and keep ONE pull request into dev open with the
+# new export (#583). Weekly, the day before the Thursday meeting, and on demand from the Actions
+# tab ("Run workflow").
+#
+# Every write goes through the KG_REEXPORT_TOKEN secret, not GITHUB_TOKEN: a PR opened with
+# GITHUB_TOKEN starts no other workflow, so its required checks (kg, tracked, triage/spec-gate)
+# would never report and it could never merge. kg/README.md ("Weekly re-export") says what the
+# token must be. tests/guards/kg-reexport-workflow.test.mjs pins the rules below.
+on:
+  schedule:
+    - cron: "17 14 * * 3"     # Wednesdays 14:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kg-reexport
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash               # -eo pipefail
+
+jobs:
+  reexport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Public-key reads only. kg/bbqs_kg.py treats "" as unset and falls back to the publishable
+      # key, so whatever the export reads is already public. Never give this job a stronger key.
+      SUPABASE_KEY: ""
+      BRANCH: kg/reexport
+    steps:
+      - name: Require the bot token
+        env:
+          T: ${{ secrets.KG_REEXPORT_TOKEN }}
+        run: |
+          [ -n "$T" ] || { echo "::error::KG_REEXPORT_TOKEN not set. An admin must add it (kg/README.md, Weekly re-export)."; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          token: ${{ secrets.KG_REEXPORT_TOKEN }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: kg/requirements.txt
+
+      - name: Install
+        run: pip install -r kg/requirements.txt
+
+      # BEFORE the export overwrites it: this measures the committed export against the database
+      # ("now", and "after a fresh export"). Measured afterwards it would trivially be in sync.
+      - name: Measure the committed export
+        run: |
+          out="$RUNNER_TEMP/sync.txt"
+          if [ ! -f kg/sync.py ]; then
+            echo "kg/sync.py is not on dev yet; no Sync figure this run." | tee "$out"
+          elif ! python kg/sync.py kg/export/bbqs.ttl --json "$RUNNER_TEMP/sync.json" > "$out" 2>&1; then
+            echo "::warning::kg/sync.py failed; the PR body carries its output instead of a figure."
+          fi
+          cat "$out"
+
+      - name: Export with the public key
+        run: python kg/export.py kg/export/bbqs.ttl
+
+      - name: Anything new?
+        id: diff
+        run: |
+          if git diff --quiet -- kg/export/bbqs.ttl; then echo "changed=false" >> "$GITHUB_OUTPUT"
+          else echo "changed=true" >> "$GITHUB_OUTPUT"; git diff --stat -- kg/export/bbqs.ttl; fi
+
+      - name: Find the open re-export PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.KG_REEXPORT_TOKEN }}
+        run: |
+          owner="${GITHUB_REPOSITORY%%/*}"
+          gh api "repos/$GITHUB_REPOSITORY/pulls?head=$owner:$BRANCH&state=open" \
+            --jq '.[0] | if . then "number=\(.number)\ndraft=\(.draft)" else "number=" end' >> "$GITHUB_OUTPUT"
+
+      - name: Nothing changed -- close a stale PR
+        if: steps.diff.outputs.changed == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.KG_REEXPORT_TOKEN }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          echo "The database matches the export on dev; nothing to commit."
+          [ -n "$PR" ] || exit 0
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            -f body="Closing: a fresh export with the public key is byte-identical to \`kg/export/bbqs.ttl\` on dev, so dev is current. ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" > /dev/null
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" -f state=closed > /dev/null
+          echo "Closed #$PR."
+
+      - name: Gate, round trip and report
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          # The gate's failure is the PR's news, not this job's: capture it and carry on.
+          set +e; python kg/ci_check.py > "$RUNNER_TEMP/gate.txt" 2>&1; gate=$?; set -e
+          echo "gate=$gate" >> "$GITHUB_ENV"
+          cat "$RUNNER_TEMP/gate.txt"
+          python kg/roundtrip.py kg/export/bbqs.ttl --json kg/export/roundtrip.json
+          # Built the way people build the committed page: public key, no meeting records, no Sync
+          # overlay (the Sync figure goes in the PR body). kg/quality_baseline.json is never
+          # touched here; raising the baseline stays a human change.
+          python kg/quality.py kg/export/bbqs.ttl --json kg/export/quality.json \
+            --html kg/browser/index.html --source "anon re-export (weekly)"
+
+      - name: Commit and push kg/reexport
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          day="$(date -u +%Y-%m-%d)"
+          echo "day=$day" >> "$GITHUB_ENV"
+          git config user.name "bbqs-kg-bot"
+          git config user.email "bbqs-kg-bot@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add kg/export/bbqs.ttl kg/export/roundtrip.json kg/export/quality.json kg/browser/index.html
+          printf 'kg: re-export from the database (%s)\n\nRefs #583\n' "$day" > "$RUNNER_TEMP/msg.txt"
+          git commit -F "$RUNNER_TEMP/msg.txt"
+          # One fixed branch, force-pushed: any hand edit on it is discarded each week.
+          git push --force origin kg/reexport
+
+      - name: Open or update the PR
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.KG_REEXPORT_TOKEN }}
+          PR: ${{ steps.pr.outputs.number }}
+          PR_DRAFT: ${{ steps.pr.outputs.draft }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$gate" = 0 ]; then want_draft=false; else want_draft=true; fi
+          # REST cannot flip an open PR between draft and ready. When the gate result says the
+          # state should change, close the old PR and open a fresh one in the right state.
+          supersedes=""
+          if [ -n "$PR" ] && [ "$PR_DRAFT" != "$want_draft" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+              -f body="Superseded by a new re-export PR: the KG gate now $([ "$want_draft" = true ] && echo fails, so it opens as a draft || echo passes, so it opens ready for review). ($run_url)" > /dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" -f state=closed > /dev/null
+            supersedes="$PR"; PR=""
+          fi
+          {
+            echo "Weekly re-export of the knowledge graph from the database, with the public key."
+            echo
+            echo "Run: $run_url ($day)"
+            [ -n "$supersedes" ] && { echo; echo "Supersedes #$supersedes."; }
+            echo
+            echo "**Sync, measured on the export dev had before this run** (\"now\" -> \"after a fresh export\"):"
+            echo '```'; cat "$RUNNER_TEMP/sync.txt"; echo '```'
+            echo
+            if [ "$gate" = 0 ]; then
+              echo "**KG gate:** passes."
+            else
+              echo "**KG gate: fails** (exit $gate), so this PR is a draft. A database row needs a curator; do not raise the baseline."
+              echo '```'; tail -20 "$RUNNER_TEMP/gate.txt"; echo '```'
+            fi
+            echo
+            echo "Review the changed records in the Inspector's Sync tab before merging."
+            echo
+            echo "Refs #583"
+          } > "$RUNNER_TEMP/body.md"
+          title="kg: re-export from the database ($day)"
+          if [ -n "$PR" ]; then
+            jq -n --arg title "$title" --rawfile body "$RUNNER_TEMP/body.md" '{title: $title, body: $body}' \
+              | gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" --input - --jq '.html_url'
+          else
+            PR=$(jq -n --arg title "$title" --rawfile body "$RUNNER_TEMP/body.md" --arg head "$BRANCH" \
+                   --argjson draft "$want_draft" '{title: $title, body: $body, head: $head, base: "dev", draft: $draft}' \
+                 | gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" --input - --jq '.number')
+            echo "Opened #$PR."
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f "labels[]=kg-reexport" > /dev/null \
+              || echo "::warning::could not add the kg-reexport label to #$PR"
+          fi
