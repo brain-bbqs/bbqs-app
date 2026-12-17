@@ -12,11 +12,13 @@
 //   onboard  { email, name, role }   add someone to the grant's team, provision groups, invite
 //   offboard { investigator_id }     remove a non-PI member from the grant's team and lapsed groups
 //   invite   { investigator_id }     (re)send the welcome email to a team member
+//   lists    {}                      which administrative assistants on the grant are on consortium@
+//   set_list { investigator_id, on } add an administrative assistant to consortium@, or take them off
 //
 // Deploy: supabase functions deploy pi-team --project-ref vpexxhfpvghlejljwpvt
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { teamExitGroups } from "../_shared/group-policy.ts";
-import { googleAccessToken, groupMemberRole, removeGroupMember } from "../_shared/google-groups.ts";
+import { ADMIN_ASSISTANT_ROLE, CONSORTIUM_GROUP, teamExitGroups } from "../_shared/group-policy.ts";
+import { addGroupMember, googleAccessToken, groupMemberRole, removeGroupMember } from "../_shared/google-groups.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -142,7 +144,7 @@ Deno.serve(async (req) => {
       if (result.already_on_team) return json({ ok: true, already_on_team: true, member: result });
 
       const memberEmail = String(result.email ?? email);
-      // Ensures consortium@, the career-stage group from the role label, any working groups, and
+      // Ensures consortium@ (not for an administrative assistant), the career-stage group from the role label, any working groups, and
       // pi@ if the roster says so. Every add is idempotent, so an existing member loses nothing.
       const groups = await asService("sync-member-groups", {
         email: memberEmail,
@@ -184,6 +186,34 @@ Deno.serve(async (req) => {
       if (!member.email) return json({ ok: false, error: "This person has no email address on record" }, 400);
       const sent = await sendInvite(member.email, member.name, member.role_label, team);
       return sent ? json({ ok: true, invite_sent: true }) : json({ ok: false, error: "The invite could not be sent" }, 502);
+    }
+
+    // consortium@ for administrative assistants is the PI's choice (2026-12-17); Google is the record.
+    if (action === "lists" || action === "set_list") {
+      const all = await teams();
+      if (!Array.isArray(all)) return all;
+      const team = all.find((t) => t.grant_id === grantId);
+      if (!team) return json({ ok: false, error: "Only a PI on this grant can manage its team's lists" }, 403);
+      const assistants = team.members.filter((m) => m.role === ADMIN_ASSISTANT_ROLE && m.email);
+      const token = await googleAccessToken();
+
+      if (action === "lists") {
+        const consortium: Record<string, boolean> = {};
+        for (const m of assistants) consortium[m.investigator_id] = !!(await groupMemberRole(CONSORTIUM_GROUP, m.email!, token));
+        return json({ ok: true, consortium });
+      }
+
+      const member = assistants.find((m) => m.investigator_id === String(body?.investigator_id ?? ""));
+      if (!member) return json({ ok: false, error: "Only an administrative assistant on this grant can be changed here" }, 400);
+      const on = body?.on === true || body?.on === "true";
+      if (on) {
+        const err = await addGroupMember(CONSORTIUM_GROUP, member.email!, token);
+        return err ? json({ ok: false, error: err }, 502) : json({ ok: true, on: true });
+      }
+      const role = await groupMemberRole(CONSORTIUM_GROUP, member.email!, token);
+      if (role && role !== "MEMBER") return json({ ok: false, error: `${member.name} is a ${role.toLowerCase()} of the list` }, 400);
+      const err = role ? await removeGroupMember(CONSORTIUM_GROUP, member.email!, token) : null;
+      return err ? json({ ok: false, error: err }, 502) : json({ ok: true, on: false });
     }
 
     return json({ ok: false, error: `Unknown action: ${action || "(none)"}` }, 400);

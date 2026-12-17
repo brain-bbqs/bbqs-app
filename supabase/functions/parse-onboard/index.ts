@@ -13,7 +13,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const ROLES = ["contact_pi", "co_pi", "mpi", "co-investigator", "postdoc", "graduate_student", "research_staff", "data_manager", "project_manager", "nih_program", "admin", "other"];
+const ROLES = ["contact_pi", "co_pi", "mpi", "co-investigator", "postdoc", "graduate_student", "research_staff", "data_manager", "project_manager", "administrative_assistant", "nih_program", "admin", "other"];
 const WGS = ["WG-Analytics", "WG-Devices", "WG-ELSI", "WG-Standards", "WG-Cross-Species"];
 const TIERS = ["member", "curator", "admin"];
 

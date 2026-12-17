@@ -36,3 +36,14 @@ export async function removeGroupMember(group: string, email: string, token: str
   if (res.ok || res.status === 404) return null;
   return `${res.status} ${(await res.text()).slice(0, 120)}`;
 }
+
+/** Null on success (409 counts: already a member), otherwise the error. */
+export async function addGroupMember(group: string, email: string, token: string): Promise<string | null> {
+  const res = await fetch(`${DIRECTORY}/${encodeURIComponent(group)}/members`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, role: "MEMBER", type: "USER" }),
+  });
+  if (res.ok || res.status === 409) return null;
+  return `${res.status} ${(await res.text()).slice(0, 120)}`;
+}
