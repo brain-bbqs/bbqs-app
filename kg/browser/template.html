@@ -784,6 +784,10 @@ function flagError(err) {
   if (code === "revoked") return "Your access to this page changed. Reload to continue.";
   return "The flag wasn't saved. Check your connection and try again.";
 }
+// The hints a Save with no kind shows. Picking a kind clears them, so they don't follow the reader to
+// another entity's or question's flag box.
+const FLAG_HINT = "Choose what kind of flag this is, then save.";
+const QFLAG_HINT = "Choose what kind of feedback this is, then save.";
 function setFlagStatus(text) {
   RV.status = text;
   const el = document.getElementById("flag-status"); if (el) el.textContent = text;
@@ -793,7 +797,7 @@ function clearStatusSoon(text) {
 }
 async function saveFlag(iri) {
   const e = BY_ID.get(iri); if (!e || !RV.db) return;
-  if (!$("#flag-kind").value) return setFlagStatus("Choose what kind of flag this is, then save.");
+  if (!$("#flag-kind").value) { RV.hintFor = iri; return setFlagStatus(FLAG_HINT); }
   const body = {
     iri, class: e.class, label: e.label, kind: $("#flag-kind").value, note: $("#flag-note").value.trim(),
     flagged_at: new Date().toISOString(), flagged_by: RV.uid,
@@ -822,7 +826,7 @@ function setQStatus(cq, text) {
 }
 async function saveQuestionFlag(cq) {
   const q = CQS.find(x => x.id === cq); if (!q || !RV.db) return;
-  if (!document.getElementById("qflag-kind-" + cq).value) return setQStatus(cq, "Choose what kind of feedback this is, then save.");
+  if (!document.getElementById("qflag-kind-" + cq).value) return setQStatus(cq, QFLAG_HINT);
   const body = {
     cq, question: q.question, area: q.area,
     kind: document.getElementById("qflag-kind-" + cq).value,
@@ -887,7 +891,7 @@ function flagSectionHTML(e) {
     <textarea id="flag-note" aria-label="What's wrong, and how you know" placeholder="What's wrong, and how you know">${esc(d.note)}</textarea>
     <div class="row"><button class="btn" id="flag-save" data-iri="${esc(e.id)}">${cur ? "Update flag" : "Save flag"}</button>
       ${cur ? `<button class="btn ghost" id="flag-remove" data-iri="${esc(e.id)}">Remove flag</button>` : ""}
-      <span class="note" id="flag-status" style="margin:0" role="status">${esc(RV.status)}</span></div>
+      <span class="note" id="flag-status" style="margin:0" role="status">${esc(RV.status === FLAG_HINT && RV.hintFor !== e.iri ? "" : RV.status)}</span></div>
   </div></section>`;
 }
 
@@ -1053,9 +1057,17 @@ $("#view").addEventListener("input", e => {
   }
 });
 $("#view").addEventListener("change", e => {
-  if (e.target.id === "flag-kind") { RV.draft = { iri: st.sel, kind: e.target.value, note: $("#flag-note").value }; return; }
+  if (e.target.id === "flag-kind") {
+    RV.draft = { iri: st.sel, kind: e.target.value, note: $("#flag-note").value };
+    if (RV.status === FLAG_HINT) setFlagStatus("");
+    return;
+  }
   const qk = e.target.dataset && e.target.dataset.qkind;
-  if (qk) { RV.qdraft.set(qk, { kind: e.target.value, note: document.getElementById("qflag-note-" + qk).value }); return; }
+  if (qk) {
+    RV.qdraft.set(qk, { kind: e.target.value, note: document.getElementById("qflag-note-" + qk).value });
+    if (RV.qstatus.get(qk) === QFLAG_HINT) setQStatus(qk, "");
+    return;
+  }
   const c = e.target.dataset.class, f = e.target.dataset.flag;
   if (c) { e.target.checked ? st.classes.add(c) : st.classes.delete(c); store.set("classes", [...st.classes]); }
   if (f) { e.target.checked ? st.flags.add(f) : st.flags.delete(f); store.set("flags", [...st.flags]); }
@@ -1159,7 +1171,7 @@ function renderQuestions() {
         : q.status === "none" ? `<p>This question lists what has something missing, and this export lists nothing: every one has it recorded.</p>` : "";
       const fb = RV.qflags.has(q.id) ? `<span class="pill flag" title="Feedback left on this question">feedback</span>` : "";
       return `<details class="q" data-cq="${q.id}" ${qOpen.has(q.id) ? "open" : ""}><summary><span class="id">${q.id}</span><span>${esc(q.question)}</span>
-        <span class="right">${fb}${SY && SY.questions.rows.some(r => r.id === q.id && r.set === q.set) ? `<span class="pill warn" title="Its answer differs on a fresh export: see the Sync tab">changes on re-export</span>` : ""}<span class="rc">${q.status === "unmodeled" ? "not run" : q.row_count + " rows"}</span><span class="pill ${s.cls}" title="${s.tip}">${s.text}</span></span></summary>
+        <span class="right">${fb}${SY && SY.questions.rows.some(r => r.id === q.id && r.set === q.set) ? `<span class="pill warn" title="Its answer differs on a fresh export: see the Sync tab">changes on re-export</span>` : ""}<span class="rc">${q.status === "unmodeled" ? "not run" : q.row_count + " rows"}</span><span class="pill ${s.cls}" title="${q.status === "none" && q.reads === "exceptions" ? "Lists the exceptions to a rule, and there are none in this export" : s.tip}">${s.text}</span></span></summary>
         <div class="body">${why}${table}${questionFlagHTML(q)}<pre>${esc(q.sparql)}</pre></div></details>`;
     }).join("")}</div>`;
     }).join("");

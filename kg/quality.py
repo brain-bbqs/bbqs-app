@@ -318,7 +318,8 @@ class KGQuality:
 
     def competency(self, cq_file=None, question_set="adopted", limit=ROW_LIMIT) -> list[dict]:
         """Ask every question in a file. A question with `reads: absence` asks what is missing ("which
-        X has no Y"): no rows means nothing is, so it is "none", not "empty". `limit` is how many
+        X has no Y"): no rows means nothing is, so it is "none", not "empty". One with `reads: exceptions` lists
+        the exceptions to a rule: no rows is "none" only while every term it reads is in the data. `limit` is how many
         rows of each answer are kept (None: all of them, which kg/sync.py compares)."""
         spec = yaml.safe_load(Path(cq_file or self.cq_file).read_text(encoding="utf-8"))
         prologue = "".join(f"PREFIX {k}: <{v}>\n" for k, v in spec["prefixes"].items())
@@ -342,7 +343,11 @@ class KGQuality:
                 row["status"] = "answered"
             elif q["access"] == "full" and self.access == "anon":
                 row["status"] = "n/a"
-            elif q.get("reads") in ("absence", "exceptions"):
+            elif q.get("reads") == "absence":
+                row["status"] = "none"
+            elif q.get("reads") == "exceptions" and all(self._present(t) for t in terms):
+                # No exceptions is an answer only when the rule's own data is there: with no
+                # bbqs:project_role at all, CQ24 would also return no rows, and that is missing data.
                 row["status"] = "none"
             else:
                 row["status"] = "empty"

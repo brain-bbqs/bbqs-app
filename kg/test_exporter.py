@@ -688,5 +688,33 @@ class TheQuestionsReadWhatTheExporterWrites(unittest.TestCase):
         self.assertEqual(self.rows("CQ37"), [])
 
 
+class AQuestionThatListsExceptions(unittest.TestCase):
+    """CQ24 (`reads: exceptions`) lists people who hold more than one kind of role. Finding none is
+    an answer only while the export carries the roles at all: with no bbqs:project_role the query
+    also returns nothing, and that must read as missing data ("empty"), not as "none found"."""
+
+    @classmethod
+    def setUpClass(cls):
+        from quality import KGQuality
+        cls.KGQuality = KGQuality
+
+    def cq24(self, data_file):
+        return next(r for r in self.KGQuality(data_file=data_file).competency() if r["id"] == "CQ24")
+
+    def test_on_the_committed_export_it_finds_none(self):
+        row = self.cq24(HERE / "export" / "bbqs.ttl")
+        self.assertEqual((row["row_count"], row["status"]), (0, "none"))
+
+    def test_with_the_roles_gone_it_is_empty_not_none(self):
+        from rdflib import Graph
+        g = Graph().parse(str(HERE / "export" / "bbqs.ttl"), format="turtle")
+        g.remove((None, BBQS.project_role, None))
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "no_roles.ttl"
+            g.serialize(str(path), format="turtle")
+            row = self.cq24(path)
+        self.assertEqual((row["row_count"], row["status"]), (0, "empty"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

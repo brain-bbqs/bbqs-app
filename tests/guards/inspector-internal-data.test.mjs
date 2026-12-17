@@ -97,8 +97,12 @@ test("no raw copy of the notes or the device list is committed", () => {
 });
 
 test("the Inspector has no Meetings tab and reads no meeting records", () => {
-  const tpl = read("kg/browser/template.html"), quality = read("kg/quality.py");
-  assert.doesNotMatch(tpl, /meeting_flags/, "kg/browser/template.html reads or writes the meeting_flags collection");
-  assert.doesNotMatch(tpl, /bbqs-meetings|\["meetings",\s*"Meetings"|renderMeetings/, "kg/browser/template.html has a Meetings tab");
+  const quality = read("kg/quality.py");
+  // The committed page too: it is built from the template, and a stale build still ships the tab.
+  for (const path of ["kg/browser/template.html", "kg/browser/index.html"]) {
+    const page = read(path);
+    assert.doesNotMatch(page, /meeting_flags/, `${path} reads or writes the meeting_flags collection`);
+    assert.doesNotMatch(page, /bbqs-meetings|\["meetings",\s*"Meetings"|renderMeetings/, `${path} has a Meetings tab`);
+  }
   assert.doesNotMatch(quality, /bbqs-meetings|link_people/, "kg/quality.py still accepts meeting records for --internal");
 });
