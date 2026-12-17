@@ -40,7 +40,8 @@ from bbqs_kg import BID  # noqa: E402
 from test_exporter import (AUTH_UID, BENCHMARK, CALL, CALL_ID, DATASET, DATASET_SPECIES_TABLES,  # noqa: E402
                            FUNDER_TABLES, GRANT_ID, JOB_BARE, JOB_ROW_ORG, JOB_TEXT, LINK_RESOURCES, LINK_TABLES,
                            MODEL, OLU, OLU_ID, ORG_A, ORG_A_ID, ORG_B, ORG_B_ID, PAT, PAT_ID, PROJECT, RESOURCES,
-                           SECRET_EMAIL, SECRET_NAME, FakePostgrest, export, uid)
+                           SECRET_EMAIL, SECRET_NAME, SPECIES_TAXON_ID_TABLES, TX_FISH, TX_MOUSE, FakePostgrest,
+                           export, uid)
 
 VECTORS = HERE.parent / "tests" / "guards" / "fixtures" / "kg-sync-vectors.json"
 LIVE = HERE.parent / "tests" / "guards" / "fixtures" / "kg-sync-live.json"
@@ -327,6 +328,36 @@ class ACellTheDatabaseEmptied(unittest.TestCase):
         self.assertEqual(self.record["cells"]["total"], self.before["cells"]["total"])
         self.assertEqual(self.record["pct_after_export"], self.before["pct_after_export"])
         self.assertLess(self.record["pct"], self.record["pct_after_export"])
+
+
+def one_taxon(resource_id, value):
+    """SPECIES_TAXON_ID_TABLES with one species' ncbi_taxon_id changed after the export."""
+    return {**SPECIES_TAXON_ID_TABLES, "species": [dict(r, ncbi_taxon_id=value) if r["resource_id"] == resource_id else r
+                                                   for r in SPECIES_TAXON_ID_TABLES["species"]]}
+
+
+class AnNcbiTaxonId(unittest.TestCase):
+    """species.ncbi_taxon_id (#593): the graph carries a "NCBITaxon:<id>" cell by the OBO IRI it writes,
+    so the cell is in sync as exported and behind once the database changes it."""
+
+    def test_as_exported_each_written_id_is_carried_and_none_is_behind(self):
+        record, _ = measured(SPECIES_TAXON_ID_TABLES)
+        column = table(record, "species")["columns"]["ncbi_taxon_id"]
+        malformed = len(SPECIES_TAXON_ID_TABLES["species"]) - 3        # written as nothing: never carried
+        self.assertEqual((column["in_sync"], column["stale"], column["not_exported"]), (2, 0, malformed))
+        self.assertEqual(record["cells"]["stale"], 0)
+
+    def test_an_id_changed_after_the_export_is_behind(self):
+        record, _ = measured(SPECIES_TAXON_ID_TABLES, one_taxon(TX_MOUSE, "NCBITaxon:10116"))
+        found = [(r["node"], r["table"], r["column"], r["database"]) for r in record["stale"]["rows"]]
+        self.assertEqual(found, [(str(BID[TX_MOUSE]), "species", "ncbi_taxon_id", "NCBITaxon:10116")])
+        self.assertLess(record["pct"], record["pct_after_export"])
+
+    def test_an_id_the_database_filled_after_the_export_is_behind(self):
+        then = one_taxon(TX_FISH, None)
+        record, _ = measured(then, SPECIES_TAXON_ID_TABLES)
+        found = [(r["node"], r["column"], r["database"]) for r in record["stale"]["rows"]]
+        self.assertEqual(found, [(str(BID[TX_FISH]), "ncbi_taxon_id", "NCBITaxon:7955")])
 
 
 class GroupConcat(unittest.TestCase):

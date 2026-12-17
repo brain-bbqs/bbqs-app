@@ -163,6 +163,17 @@ class BBQSKnowledgeGraph:
         key = orcid_key(value) if value else None
         return URIRef(f"https://orcid.org/{key}") if key else None
 
+    NCBI_TAXON = re.compile(r"NCBITaxon:([1-9][0-9]*)")
+    NCBI_TAXON_IRI = "http://purl.obolibrary.org/obo/NCBITaxon_"
+
+    @classmethod
+    def ncbi_taxon_iri(cls, value):
+        """'NCBITaxon:9606' -> <http://purl.obolibrary.org/obo/NCBITaxon_9606>, the IRI the schema's
+        NCBITaxon prefix expands to. Only that exact form, the one species.ncbi_taxon_id's CHECK allows
+        (20261217180000); any other value, a null or a missing column gives None (#593)."""
+        m = cls.NCBI_TAXON.fullmatch(value) if isinstance(value, str) else None
+        return URIRef(cls.NCBI_TAXON_IRI + m.group(1)) if m else None
+
     @staticmethod
     def core_award(value):
         """'1R34DA059723-01' / 'R34DA059723' -> 'R34DA059723', the form grants.grant_number holds
@@ -254,6 +265,10 @@ class BBQSKnowledgeGraph:
             self.add(n, "common_name", sp.get("common_name"))
             for rank in ("taxonomy_class", "taxonomy_order", "taxonomy_family", "taxonomy_genus"):
                 self.add(n, rank, sp.get(rank))   # xsd:string; a null rank writes nothing (#581)
+            # The NCBI taxon as its OBO IRI. Before the migration adds the column the key is absent, and a
+            # value of any other form is not guessed at: both write nothing (#593).
+            if self.ncbi_taxon_iri(sp.get("ncbi_taxon_id")):
+                g.add((n, BBQS["ncbi_taxon_id"], self.ncbi_taxon_iri(sp["ncbi_taxon_id"])))
             for key in (sp.get("name"), sp.get("common_name")):
                 if key:
                     species_by_name.setdefault(key.strip().lower(), n)

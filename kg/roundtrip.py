@@ -119,6 +119,9 @@ def node_slots(g: Graph, node) -> dict[str, set]:
             values = [str(o)]
             if str(o).startswith("https://orcid.org/"):
                 values.append(str(o).removeprefix("https://orcid.org/"))
+            # species.ncbi_taxon_id holds "NCBITaxon:<id>"; the exporter writes it as the OBO IRI (#593).
+            if str(o).startswith(BBQSKnowledgeGraph.NCBI_TAXON_IRI):
+                values.append("NCBITaxon:" + str(o).removeprefix(BBQSKnowledgeGraph.NCBI_TAXON_IRI))
             # A cell the exporter turned into a link (working_groups -> member_of_group, study_species
             # -> studies_species) is carried when the linked node answers to the value: its name, or
             # for a species its common name or an alias, the forms the exporter resolves through.

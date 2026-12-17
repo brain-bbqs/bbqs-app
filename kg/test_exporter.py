@@ -22,6 +22,8 @@ and a hidden dandiset writes nothing (#578). A funding call's due dates, tags, p
 organizations, budget and notes are written one literal per item, the budget as xsd:float (#580).
 A species' order, family and genus are written as strings, and a null writes nothing (#581).
 An announcement's body and link are written, a site path as it is, the link as xsd:anyURI (#582).
+A species' NCBI taxon id is written as its OBO NCBITaxon IRI, and a malformed or missing id writes
+nothing (#593).
 """
 import contextlib
 import io
@@ -364,6 +366,33 @@ ANNOUNCEMENT_TABLES = {
          "link_text": None, "is_external_link": False},
     ],
 }
+
+
+# species (#593): species.ncbi_taxon_id holds "NCBITaxon:<id>" (the migration's CHECK allows nothing
+# else). It is written as the OBO IRI http://purl.obolibrary.org/obo/NCBITaxon_<id>. A value of any
+# other form, a null, or a database with no such column (the migration not yet applied) writes nothing.
+TX_MOUSE, TX_FISH, TX_NULL = (uid(n) for n in range(231, 234))
+TX_BAD = [uid(n) for n in range(234, 241)]
+TX_MALFORMED = ["NCBITaxon:09606", "NCBITaxon:0", "ncbitaxon:9606", "9606", "NCBITaxon:7955\n",
+                " NCBITaxon:7955", "http://purl.obolibrary.org/obo/NCBITaxon_9606"]
+SPECIES_TAXON_ID_TABLES = {
+    "resources": RESOURCES + [
+        {"id": TX_MOUSE, "resource_type": "species", "name": "House Mouse"},
+        {"id": TX_FISH, "resource_type": "species", "name": "Zebrafish"},
+        {"id": TX_NULL, "resource_type": "species", "name": "Cricket"},
+    ] + [{"id": rid, "resource_type": "species", "name": f"Malformed {i}"} for i, rid in enumerate(TX_BAD)],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "species": [
+        {"id": uid(241), "resource_id": TX_MOUSE, "name": "Mouse", "common_name": "House Mouse",
+         "ncbi_taxon_id": "NCBITaxon:10090"},
+        {"id": uid(242), "resource_id": TX_FISH, "name": "Zebrafish", "common_name": "Zebrafish",
+         "ncbi_taxon_id": "NCBITaxon:7955"},
+        {"id": uid(243), "resource_id": TX_NULL, "name": "Cricket", "common_name": "Cricket", "ncbi_taxon_id": None},
+    ] + [{"id": uid(251 + i), "resource_id": rid, "name": f"Malformed {i}", "common_name": f"Malformed {i}",
+          "ncbi_taxon_id": bad} for i, (rid, bad) in enumerate(zip(TX_BAD, TX_MALFORMED))],
+}
+NCBI = "http://purl.obolibrary.org/obo/NCBITaxon_"
 
 
 class FakePostgrest:
@@ -933,6 +962,44 @@ class ASpeciesTaxonomy(unittest.TestCase):
     def test_the_schema_gives_a_species_the_three_slots(self):
         classes = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))["classes"]
         self.assertLessEqual(set(self.THREE), set(classes["Species"]["slots"]))
+
+
+class ASpeciesNcbiTaxonId(unittest.TestCase):
+    """species (#593): a "NCBITaxon:<id>" in ncbi_taxon_id is written as the species' OBO NCBITaxon IRI,
+    to the slot the schema already gives Species. Any other form, a null, or no such column at all
+    writes nothing, and the round trip counts the cell as carried by that IRI."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=SPECIES_TAXON_ID_TABLES)
+
+    def test_a_curie_is_written_as_the_obo_iri(self):
+        self.assertEqual(objects(self.g, TX_MOUSE, "ncbi_taxon_id"), {URIRef(NCBI + "10090")})
+        self.assertEqual(objects(self.g, TX_FISH, "ncbi_taxon_id"), {URIRef(NCBI + "7955")})
+
+    def test_a_null_or_malformed_value_writes_nothing(self):
+        for rid in [TX_NULL] + TX_BAD:
+            self.assertEqual(objects(self.g, rid, "ncbi_taxon_id"), set(), rid)
+        self.assertEqual(len(set(self.g.subject_objects(BBQS.ncbi_taxon_id))), 2)
+
+    def test_a_database_without_the_column_writes_nothing_and_still_exports_the_species(self):
+        before = {**SPECIES_TAXON_ID_TABLES,
+                  "species": [{k: v for k, v in r.items() if k != "ncbi_taxon_id"}
+                              for r in SPECIES_TAXON_ID_TABLES["species"]]}
+        _, g, _, _ = export(tables=before)
+        self.assertEqual(set(g.subject_objects(BBQS.ncbi_taxon_id)), set())
+        self.assertEqual(set(g.objects(BID[TX_MOUSE], BBQS.common_name)), {Literal("House Mouse")})
+
+    def test_the_round_trip_counts_a_written_id_as_carried_and_a_malformed_one_not(self):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(SPECIES_TAXON_ID_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            column = RoundTrip(graph=self.g, kg=self.kg).table("species")["columns"]["ncbi_taxon_id"]
+        self.assertEqual((column["cells"], column["carried"]), (2 + len(TX_MALFORMED), 2))
+
+    def test_the_schema_gives_a_species_the_slot_and_the_prefix_is_the_iri_written(self):
+        schema = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))
+        self.assertIn("ncbi_taxon_id", schema["classes"]["Species"]["slots"])
+        self.assertEqual(schema["prefixes"]["NCBITaxon"], NCBI)
 
 
 class WhatAnAnnouncementSays(unittest.TestCase):
