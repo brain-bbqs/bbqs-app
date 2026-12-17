@@ -200,6 +200,14 @@ bid:prov-h a bbqs:ProvenanceRecord ;
   bbqs:prov_entity_table "projects" ; bbqs:prov_entity_column "study_species" ; bbqs:prov_entity_id "proj-not-human" ;
   bbqs:prov_value_text "Homo sapiens, Mustela putorius furo" ; bbqs:prov_source_class bid:sc-curator .
 
+# #27, #28 — the same project lists the ferret it studies as a secondary species too (#28), and a
+# secondary species no Species node matches (#27). Its cricket is a secondary species as it should
+# be, so neither may report it.
+bid:proj-not-human bbqs:secondary_species bid:sp-ferret , bid:sp-cricket ;
+  bbqs:secondary_species_unresolved "Krill" .
+bid:sp-cricket a bbqs:Species ;
+  bbqs:name "Cricket" .
+
 # duplicates() — one identifier in two spellings is one key (kg/identity_keys.json), so each pair
 # below is a possible duplicate although no exact-match shape fires on it. One pair per identifier
 # kg/quality.py compares; ci_check.py fails if one of them stops being found.

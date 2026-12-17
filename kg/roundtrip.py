@@ -60,6 +60,13 @@ RESOLVED_FORMS = {
     ("dandisets", "species"): (BBQS.dataset_species,
                                lambda v: [v] + [half.strip() for half in v.split(" - ") if half.strip()]),
 }
+# (table, column) -> (the link the exporter writes for a value that resolves, the text slot it keeps a
+# value in that does not). Only those two count. The default check accepts a value on any predicate, so
+# it would count a secondary species exported as a studies_species link as carried, although that link
+# makes it a species the project studies, which the species page lists (#595).
+LINK_OR_TEXT = {
+    ("projects", "secondary_species"): (BBQS.secondary_species, BBQS.secondary_species_unresolved),
+}
 
 
 def cell_values(v):
@@ -150,6 +157,12 @@ class RoundTrip:
                     answers = {str(label).strip().casefold() for o in self.g.objects(n, pred)
                                for p2 in (BBQS.name, BBQS.common_name, BBQS.aliases) for label in self.g.objects(o, p2)}
                     is_carried = all(any(f.casefold() in answers for f in forms(x)) for x in vals)
+                elif (name, c) in LINK_OR_TEXT and has:
+                    link, text_slot = LINK_OR_TEXT[(name, c)]
+                    answers = {str(label).strip().casefold() for o in self.g.objects(n, link)
+                               for p2 in (BBQS.name, BBQS.common_name, BBQS.aliases) for label in self.g.objects(o, p2)}
+                    answers |= {str(o).strip().casefold() for o in self.g.objects(n, text_slot)}
+                    is_carried = all(x.casefold() in answers for x in vals)
                 else:
                     is_carried = has and all(x in have for x in vals)
                 if is_carried:

@@ -62,7 +62,7 @@ const CURATOR_TOOLS = new Set([
   "onboard_member", "sync_member_groups", "group_audit", "send_welcome_email", "slack_channels",
   "set_onboarding_step", "offboard_member", "add_funding_opportunity", "refresh_grant_from_reporter",
   "create_grant", "repoint_grant", "detect_grant_renumbers", "confirm_species_candidate",
-  "add_resource", "set_suggestion_status", "import_questionnaire_response", "onboarding_digest",
+  "add_secondary_species", "add_resource", "set_suggestion_status", "import_questionnaire_response", "onboarding_digest",
   "revoke_role", "set_dandiset_hidden",
 ]);
 
@@ -254,7 +254,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
 
   // ── PUBLIC — no account ──────────────────────────────────
   T("search_projects", {
-    description: "Search BBQS consortium projects by species, PI name, or free-text query. Public consortium data; no sign-in.",
+    description: "Search BBQS consortium projects by species, PI name, or free-text query. species matches the species a project studies (study_species); each project also lists its secondary_species, the species its experiments only use or measure (prey, stimulus animals). Public consortium data; no sign-in.",
     parameters: obj({
       species: { type: "string", description: "e.g. Mouse, Zebrafish" },
       pi: { type: "string" },
@@ -265,7 +265,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
   });
 
   T("list_species", {
-    description: "Every species studied across BBQS, one row per species with its distinct project count: the same list as brain-bbqs.org/species. Recorded labels are resolved through the species vocabulary, so 'Humans', 'Human' and 'Humans (Pediatric)' all count under Homo sapiens; `labels` keeps each label as recorded, with its grants, so population qualifiers are not lost. Values in the species field that name no species are listed under `notSpecies` by kind (placeholder, category, unmapped = not in the vocabulary yet, none = nothing recorded), with any species candidates, each with its evidence and source (a grant-abstract quote, or a curator's review). Public; no sign-in.",
+    description: "Every species studied across BBQS, one row per species with its distinct project count: the same list as brain-bbqs.org/species. Primary species only (projects.study_species): a species a project's experiments only use or measure (prey, a stimulus animal) is a secondary species, kept in the knowledge graph and never listed here. Recorded labels are resolved through the species vocabulary, so 'Humans', 'Human' and 'Humans (Pediatric)' all count under Homo sapiens; `labels` keeps each label as recorded, with its grants, so population qualifiers are not lost. Values in the species field that name no species are listed under `notSpecies` by kind (placeholder, category, unmapped = not in the vocabulary yet, none = nothing recorded), with any species candidates, each with its evidence and source (a grant-abstract quote, or a curator's review). Public; no sign-in.",
     parameters: obj({}),
     handler: async () => text(await listSpecies(ANON)),
   });
@@ -607,7 +607,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
   });
 
   T("confirm_species_candidate", {
-    description: "[curator] Confirm a project's species from its species candidates -- for a project whose study_species holds a category or placeholder ('Rodents', 'Freely moving animals'). Each candidate carries its evidence (the species_candidates table; list_species shows them): a verbatim grant-abstract quote, or a curator's review, which a different curator must confirm. Writes projects.study_species and records provenance in your name with that evidence. Refuses a candidate you proposed, an abstract quote that is no longer in the abstract, and a species that resolves to Homo sapiens on a project with study_human = false. replace=false ADDS the species, for a project that studies more than one (predator and prey; flies and fish). THE tool for \"set this project's species\" -- do not write SQL.",
+    description: "[curator] Confirm a project's species from its species candidates -- for a project whose study_species holds a category or placeholder ('Rodents', 'Freely moving animals'). Each candidate carries its evidence (the species_candidates table; list_species shows them): a verbatim grant-abstract quote, or a curator's review, which a different curator must confirm. Writes projects.study_species and records provenance in your name with that evidence. Refuses a candidate you proposed, an abstract quote that is no longer in the abstract, and a species that resolves to Homo sapiens on a project with study_human = false. replace=false ADDS the species, for a project that studies more than one (flies and fish). A species the experiments only use or measure (prey, a stimulus animal) is not studied: record it with add_secondary_species. THE tool for \"set this project's species\" -- do not write SQL.",
     parameters: obj({
       grant_number: { type: "string", description: "core grant number, e.g. R34DA059512" },
       candidate: { type: "string", description: "the candidate exactly as listed, e.g. Mus musculus" },
@@ -619,6 +619,21 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
         _candidate: a.candidate,
         // MCP clients sometimes send booleans as strings; only an explicit false adds instead of replacing.
         _replace: !(a.replace === false || a.replace === "false"),
+      })),
+  });
+
+  T("add_secondary_species", {
+    description: "[curator] Record a SECONDARY species of a project: one its experiments use or measure without studying it, such as prey or a stimulus animal (R34DA059512's mice catch crickets). Appends to projects.secondary_species and never touches study_species. A secondary species goes into the knowledge graph as the project's secondary_species and is never listed on brain-bbqs.org/species or by list_species, which list primary species only. Refuses a species that is already the project's primary species, and a name that is no species (a category such as 'Rodents'). evidence says why, e.g. a verbatim grant-abstract quote: recorded as from the abstract when it is in the abstract, else as your own review; omitted, the project's species candidate for that species supplies its quote. Records provenance in your name. THE tool for \"this project uses species X\" -- do not write SQL.",
+    parameters: obj({
+      grant_number: { type: "string", description: "core grant number, e.g. R34DA059512" },
+      species: { type: "string", description: "a species row's name or a species-vocabulary name, e.g. Cricket" },
+      evidence: { type: "string", description: "why: a verbatim quote (grant abstract, paper) or your own reading" },
+    }, ["grant_number", "species"]),
+    handler: async (a: { grant_number: string; species: string; evidence?: string }) =>
+      text(await rpcC("add_secondary_species", {
+        _grant_number: a.grant_number,
+        _species: a.species,
+        _evidence: a.evidence ?? null,
       })),
   });
 
