@@ -37,9 +37,9 @@ import quality  # noqa: E402
 import roundtrip  # noqa: E402
 import sync  # noqa: E402
 from bbqs_kg import BID  # noqa: E402
-from test_exporter import (AUTH_UID, BENCHMARK, CALL, CALL_ID, DATASET, DATASET_SPECIES_TABLES,  # noqa: E402
-                           FUNDER_TABLES, GRANT_ID, JOB_BARE, JOB_ROW_ORG, JOB_SPINE_ORG, JOB_TEXT, LINK_RESOURCES, LINK_TABLES,
-                           MODEL, OLU, OLU_ID, ORG_A, ORG_A_ID, ORG_B, ORG_B_ID, PAT, PAT_ID, PROJECT, RESOURCES,
+from test_exporter import (AUTH_UID, BENCHMARK, CALL, CALL_ID, DATASET, DATASET_SPECIES_TABLES, DS_MOUSE,  # noqa: E402
+                           DS_TWO, FUNDER_TABLES, GRANT_ID, JOB_BARE, JOB_ROW_ORG, JOB_SPINE_ORG, JOB_TEXT, LINK_RESOURCES, LINK_TABLES,
+                           MODEL, OLU, OLU_ID, ORG_A, ORG_A_ID, ORG_B, ORG_B_ID, PAT, PAT_ID, PREPRINT, PROJECT, PUBLISHED, RESOURCES,
                            SECRET_EMAIL, SECRET_NAME, SPECIES_TAXON_ID_TABLES, TX_FISH, TX_MOUSE, FakePostgrest,
                            export, uid)
 
@@ -481,6 +481,78 @@ class BookkeepingIsNotAFact(unittest.TestCase):
             self.assertTrue(roundtrip.NOT_FACTS[(name, column)].strip(), (name, column))
 
 
+DRAFT_API = "https://api.dandi.invalid/api/dandisets/000901/versions/draft/"
+VERSION_API = "https://api.dandi.invalid/api/dandisets/000902/versions/0.261015.2324/"
+VERSION_NEUROSIFT = "https://neurosift.invalid/dandiset/000902?dandisetVersion=0.261015.2324&staging=ember"
+
+
+def blobbed(tables) -> dict:
+    """`tables` (LIVE_TABLES or one made from it) with cells only part of which, or only some of which,
+    are facts (roundtrip.FACT_PART): a resource's metadata blob of bookkeeping keys alone (two), two that also
+    copy a column the graph carries (each paper's pmid), and one that holds a fact found nowhere else (a
+    job's place); a dataset's API URL for the draft, and its API and Neurosift URLs for a published version."""
+    blobs = {PAT: {"source_table": "investigators", "source_id": uid(301)},
+             PUBLISHED: {"source_table": "publications", "source_id": uid(302), "pmid": "200001"},
+             PREPRINT: {"source_table": "publications", "pmid": "200002"},
+             DS_MOUSE: {"source": "ember", "dandiset_id": "000901"},       # a STRUCTURAL name: no fact either
+             JOB_BARE: {"source_table": "jobs", "location": "A Town, ST"}}
+    urls = {DS_MOUSE: {"api_url": DRAFT_API, "neurosift_url": None},
+            DS_TWO: {"api_url": VERSION_API, "neurosift_url": VERSION_NEUROSIFT}}
+    return {**tables,
+            "resources": [dict(r, metadata=blobs[r["id"]]) if r["id"] in blobs else r for r in tables["resources"]],
+            "dandisets": [dict(r, **urls[r["resource_id"]]) if r.get("resource_id") in urls else r
+                          for r in tables["dandisets"]]}
+
+
+class PartOfACellIsAFact(unittest.TestCase):
+    """roundtrip.FACT_PART (#576): a metadata blob counts by its keys that are not bookkeeping, so a fact
+    found only there stays in the measure and is not carried, while a copy of a carried column is carried;
+    a dataset's URL counts only when it names a published version, which no other column holds."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.record, _ = measured(blobbed(LIVE_TABLES))
+
+    def test_a_blob_counts_once_per_row_with_a_fact_and_is_carried_only_when_its_facts_are(self):
+        meta = table(self.record, "resources")["columns"]["metadata"]
+        self.assertEqual({k: meta[k] for k in ("cells", "in_sync", "not_exported")},
+                         {"cells": 3, "in_sync": 2, "not_exported": 1})     # the pmid copies; the job's place
+        self.assertEqual(meta["slots"], ["pmid"])
+
+    def test_a_published_version_s_urls_count_and_are_not_carried_and_the_draft_s_does_not(self):
+        columns = table(self.record, "dandisets")["columns"]
+        for c in ("api_url", "neurosift_url"):
+            self.assertEqual({k: columns[c][k] for k in ("cells", "in_sync", "not_exported")},
+                             {"cells": 1, "in_sync": 0, "not_exported": 1}, c)
+
+    def test_the_live_check_leaves_out_the_no_fact_cells_too(self):
+        # Read again unchanged, the page counts what the record does (tests/guards/kg-sync-live runs it).
+        res = self.record["live"]["tables"]["resources"]
+        self.assertIn("metadata", res["cols"])
+        self.assertEqual(res["kinds"][res["cols"].index("metadata")], "f")
+        self.assertEqual(self.record["live"]["tables"]["dandisets"]["unread"], 2)
+
+    def test_a_blob_whose_last_fact_was_removed_counts_no_cell(self):
+        # Since the export, the paper's blob kept only bookkeeping and its pmid was emptied: the pmid is
+        # one cell behind, with nothing in it; the blob is no cell at all, not a second one behind.
+        then = blobbed(LIVE_TABLES)
+        now = {**then, "resources": [dict(r, metadata={"source_table": "publications"}) if r["id"] == PUBLISHED else r
+                                     for r in then["resources"]],
+               "publications": [dict(r, pmid=None) if r["resource_id"] == PUBLISHED else r for r in then["publications"]]}
+        record, _ = measured(then, now)
+        meta = table(record, "resources")["columns"]["metadata"]
+        self.assertEqual({k: meta[k] for k in ("cells", "in_sync", "stale")}, {"cells": 2, "in_sync": 1, "stale": 0})
+        pmid = table(record, "publications")["columns"]["pmid"]
+        self.assertEqual({k: pmid[k] for k in ("cells", "stale")}, {"cells": 2, "stale": 1})
+
+    def test_every_entry_names_a_fact_column_of_a_measured_table(self):
+        for name, column in roundtrip.FACT_PART:
+            self.assertIn(name, roundtrip.TABLES, (name, column))
+            self.assertNotIn((name, column), roundtrip.NOT_FACTS)
+            self.assertNotIn(column, roundtrip.STRUCTURAL)
+            self.assertIn(column, bbqs_kg.PUBLIC_COLUMNS[name].split(","), (name, column))
+
+
 class TheLiveFixture(unittest.TestCase):
     def test_sync_live_still_gives_the_fixture(self):
         self.assertEqual(LIVE.read_text(encoding="ascii"), live(),
@@ -581,7 +653,8 @@ def vectors() -> str:
 # The database of kg-sync-live.json: the link fixture with the datasets and their species. Between
 # them its tables have a key and a created_at column, fact and structural columns, empty cells, a list
 # value, a hidden row (dandisets) and a table with no key (species_aliases). It is measured against
-# itself with one job's kind emptied since: a cell behind with nothing in it.
+# itself with one job's kind emptied since: a cell behind with nothing in it. blobbed() adds cells that
+# hold no fact in a fact column (a metadata blob of bookkeeping keys, a draft's URL).
 LIVE_TABLES = {**LINK_TABLES, "resources": LINK_RESOURCES + DATASET_SPECIES_TABLES["resources"][len(RESOURCES):],
                **{k: DATASET_SPECIES_TABLES[k] for k in ("species", "species_aliases", "dandisets")}}
 LIVE_NOW = {**LIVE_TABLES, "public_jobs": [dict(r, job_type=None) if r["resource_id"] == JOB_TEXT else r
@@ -589,12 +662,13 @@ LIVE_NOW = {**LIVE_TABLES, "public_jobs": [dict(r, job_type=None) if r["resource
 
 
 def live() -> str:
-    """kg-sync-live.json as kg/sync.py gives it now: three tables' `live` entries, their lines in the
+    """kg-sync-live.json as kg/sync.py gives it now: four tables' `live` entries, their lines in the
     record's `tables` (what each column carries and feeds) and their rows as the page would read them.
     measured_at is fixed, after every created_at in the rows, so the file is stable."""
-    record, _ = measured(LIVE_TABLES, LIVE_NOW)
-    tables = {name: record["live"]["tables"][name] for name in ("public_jobs", "dandisets", "species_aliases")}
-    rows = {name: [{c: r.get(c) for c in t["path"].partition("select=")[2].split(",")} for r in LIVE_NOW[name]]
+    then, now = blobbed(LIVE_TABLES), blobbed(LIVE_NOW)
+    record, _ = measured(then, now)
+    tables = {name: record["live"]["tables"][name] for name in ("public_jobs", "dandisets", "species_aliases", "resources")}
+    rows = {name: [{c: r.get(c) for c in t["path"].partition("select=")[2].split(",")} for r in now[name]]
             for name, t in tables.items()}
     return json.dumps({"measured_at": "2026-12-01T00:00:00+00:00", "tables": tables,
                        "lines": {name: table(record, name) for name in tables}, "rows": rows}, indent=1) + "\n"

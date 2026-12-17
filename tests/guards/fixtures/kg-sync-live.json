@@ -51,7 +51,7 @@
    "hide": "hidden",
    "node": "resource_id",
    "count": 5,
-   "unread": 0,
+   "unread": 2,
    "page": 105,
    "rows": {
     "00000000-0000-4000-8000-000000000121": "911068b1070b124505079f120f1770bccc9e9efa--------|---ii-",
@@ -82,6 +82,51 @@
     "413608af",
     "5f06fec4"
    ]
+  },
+  "resources": {
+   "path": "resources?select=id,resource_type,name,metadata,organization_id",
+   "order": "id",
+   "key": "id",
+   "created": null,
+   "cols": [
+    "id",
+    "resource_type",
+    "name",
+    "metadata",
+    "organization_id"
+   ],
+   "kinds": "kfffk",
+   "hide": null,
+   "node": "id",
+   "count": 24,
+   "unread": 0,
+   "page": 124,
+   "rows": {
+    "00000000-0000-4000-8000-000000000001": "81a27224d964975685a8766c----------------|-ii--",
+    "00000000-0000-4000-8000-000000000002": "84a276ddd9649756d708761f----------------|-ii--",
+    "00000000-0000-4000-8000-000000000021": "759de2129af75cf44830ee61fc6b341a--------|-ii--",
+    "00000000-0000-4000-8000-000000000022": "749de07f9af75cf41a80231b----------------|-ii--",
+    "00000000-0000-4000-8000-000000000041": "e998888073f61c320a11bb75--------7da02d41|-ii--",
+    "00000000-0000-4000-8000-000000000042": "ec988d3973f61c3233478951----------------|-ii--",
+    "00000000-0000-4000-8000-000000000043": "eb988ba673f61c320b012098----------------|-ii--",
+    "00000000-0000-4000-8000-000000000044": "ee98905f73f61c32cb50c538----------------|-ii--",
+    "00000000-0000-4000-8000-000000000045": "ed988ecc73f61c3244636a29----------------|-ii--",
+    "00000000-0000-4000-8000-000000000046": "f098938573f61c32d20e97b25ea881a3--------|-iin-",
+    "00000000-0000-4000-8000-000000000051": "059675fdf6db0a26880162fe----------------|-ii--",
+    "00000000-0000-4000-8000-000000000061": "fd942ace4f0efa53134b4043----------------|-ii--",
+    "00000000-0000-4000-8000-000000000062": "fc94293b5ebdfa4dace856f8----------------|-ii--",
+    "00000000-0000-4000-8000-000000000063": "fb9427a893aeb684c489049f3d08b521--------|-iii-",
+    "00000000-0000-4000-8000-000000000064": "029432ad93aeb684c489049faaf89fc1--------|-iii-",
+    "00000000-0000-4000-8000-000000000065": "0194311aad2b7748fe920a43----------------|-ii--",
+    "00000000-0000-4000-8000-000000000066": "00942f8775e04549d3fdd74c----------------|-ii--",
+    "00000000-0000-4000-8000-000000000067": "ff942df451f3920c3dc99ce3----------------|-nn--",
+    "00000000-0000-4000-8000-000000000101": "050b0f1f8bb14cb385bb0b71----------------|-ii--",
+    "00000000-0000-4000-8000-000000000102": "060b10b28bb14cb3f671684c----------------|-ii--",
+    "00000000-0000-4000-8000-000000000103": "070b12455ebdfa4d0f1770bc50cc4989--------|-ii--",
+    "00000000-0000-4000-8000-000000000104": "000b07405ebdfa4de4cc2754----------------|-ii--",
+    "00000000-0000-4000-8000-000000000105": "010b08d35ebdfa4d2f980f0e----------------|-ii--",
+    "00000000-0000-4000-8000-000000000106": "020b0a665ebdfa4dd27d72fb----------------|-ii--"
+   }
   }
  },
  "lines": {
@@ -225,11 +270,11 @@
    "hidden": 1,
    "noded": 4,
    "new_rows": 0,
-   "cells": 7,
+   "cells": 9,
    "in_sync": 6,
    "stale": 0,
-   "not_exported": 1,
-   "pct": 85.7,
+   "not_exported": 3,
+   "pct": 66.7,
    "classes": [
     "Dataset"
    ],
@@ -240,6 +285,13 @@
     "classes": []
    },
    "columns": {
+    "api_url": {
+     "cells": 1,
+     "in_sync": 0,
+     "stale": 0,
+     "not_exported": 1,
+     "slots": []
+    },
     "name": {
      "cells": 4,
      "in_sync": 4,
@@ -248,6 +300,13 @@
      "slots": [
       "name"
      ]
+    },
+    "neurosift_url": {
+     "cells": 1,
+     "in_sync": 0,
+     "stale": 0,
+     "not_exported": 1,
+     "slots": []
     },
     "species": {
      "cells": 3,
@@ -270,6 +329,89 @@
      "aliases"
     ],
     "classes": []
+   }
+  },
+  "resources": {
+   "table": "resources",
+   "measured": true,
+   "readable": true,
+   "rows": 24,
+   "reported": 24,
+   "noded": 23,
+   "new_rows": 0,
+   "cells": 51,
+   "in_sync": 48,
+   "stale": 0,
+   "not_exported": 3,
+   "pct": 94.1,
+   "classes": [
+    "Announcement",
+    "Benchmark",
+    "Dataset",
+    "Investigator",
+    "Job",
+    "MLModel",
+    "Publication",
+    "ResearchOrganization",
+    "SoftwareTool",
+    "Species"
+   ],
+   "feeds": {
+    "slots": [
+     "application_url",
+     "department",
+     "evaluates",
+     "expires_at",
+     "is_active",
+     "job_institution",
+     "job_type",
+     "location",
+     "name",
+     "part_of_org",
+     "posted_by",
+     "trained_on"
+    ],
+    "classes": [
+     "Announcement",
+     "Benchmark",
+     "Dataset",
+     "Investigator",
+     "Job",
+     "MLModel",
+     "Publication",
+     "ResearchOrganization",
+     "SoftwareTool",
+     "Species"
+    ]
+   },
+   "columns": {
+    "metadata": {
+     "cells": 3,
+     "in_sync": 2,
+     "stale": 0,
+     "not_exported": 1,
+     "slots": [
+      "pmid"
+     ]
+    },
+    "name": {
+     "cells": 24,
+     "in_sync": 23,
+     "stale": 0,
+     "not_exported": 1,
+     "slots": [
+      "common_name",
+      "name",
+      "title"
+     ]
+    },
+    "resource_type": {
+     "cells": 24,
+     "in_sync": 23,
+     "stale": 0,
+     "not_exported": 1,
+     "slots": []
+    }
    }
   }
  },
@@ -431,6 +573,192 @@
     "canonical": "Mus musculus",
     "kind": "taxon",
     "common_name": "house mouse"
+   }
+  ],
+  "resources": [
+   {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "resource_type": "organization",
+    "name": "UNIVERSITY OF A",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "resource_type": "organization",
+    "name": "B INSTITUTE",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000021",
+    "resource_type": "investigator",
+    "name": "Pat Poster",
+    "metadata": {
+     "source_table": "investigators",
+     "source_id": "00000000-0000-4000-8000-000000000301"
+    },
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000022",
+    "resource_type": "investigator",
+    "name": "Olu Other",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000041",
+    "resource_type": "job",
+    "name": "Postdoc in vision",
+    "metadata": null,
+    "organization_id": "00000000-0000-4000-8000-000000000011"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000042",
+    "resource_type": "job",
+    "name": "Data engineer",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000043",
+    "resource_type": "job",
+    "name": "Lab technician",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000044",
+    "resource_type": "job",
+    "name": "Research scientist",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000045",
+    "resource_type": "job",
+    "name": "PhD student",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000046",
+    "resource_type": "job",
+    "name": "Intern",
+    "metadata": {
+     "source_table": "jobs",
+     "location": "A Town, ST"
+    },
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000051",
+    "resource_type": "announcement",
+    "name": "Retreat",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000061",
+    "resource_type": "ml_model",
+    "name": "Pose model",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000062",
+    "resource_type": "dataset",
+    "name": "Pose dataset",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000063",
+    "resource_type": "publication",
+    "name": "Mapping behavior across species",
+    "metadata": {
+     "source_table": "publications",
+     "source_id": "00000000-0000-4000-8000-000000000302",
+     "pmid": "200001"
+    },
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000064",
+    "resource_type": "publication",
+    "name": "Mapping behavior across species",
+    "metadata": {
+     "source_table": "publications",
+     "pmid": "200002"
+    },
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000065",
+    "resource_type": "benchmark",
+    "name": "Pose leaderboard",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000066",
+    "resource_type": "software",
+    "name": "Pose tracker",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000067",
+    "resource_type": "project",
+    "name": "A legacy project row (never a node)",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000101",
+    "resource_type": "species",
+    "name": "House Mouse",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000102",
+    "resource_type": "species",
+    "name": "Fruit Fly",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000103",
+    "resource_type": "dataset",
+    "name": "Open field videos",
+    "metadata": {
+     "source": "ember",
+     "dandiset_id": "000901"
+    },
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000104",
+    "resource_type": "dataset",
+    "name": "Two species, one of them twice",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000105",
+    "resource_type": "dataset",
+    "name": "A species the record does not identify",
+    "metadata": null,
+    "organization_id": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000106",
+    "resource_type": "dataset",
+    "name": "A record with no species",
+    "metadata": null,
+    "organization_id": null
    }
   ]
  }

@@ -314,9 +314,15 @@ Where it is reported:
   sync: 86.6% of 5,042 database facts in this graph (16 behind, 658 not carried); 86.9% after a fresh export
   ```
 
-  Bookkeeping a table keeps for itself (`roundtrip.NOT_FACTS`: import blobs, sync timestamps, the hide
-  flag, derived URLs, a link's matcher provenance) is not counted as a fact. Counted, it was 898 cells
-  more, none of them carried: 73.5% of 5,940.
+  Bookkeeping a table keeps for itself (`roundtrip.NOT_FACTS`: sync timestamps, the hide flag, a link's
+  matcher provenance) is not counted as a fact. Where only part of a column is bookkeeping
+  (`roundtrip.FACT_PART`), only that part is left out: a `resources.metadata` blob counts by its keys
+  that do not say where the row came from (an event's dates, a job's kind and place and a tool's ML tags
+  live nowhere else, and are not carried), and a dandiset's `api_url` and `neurosift_url` count only when
+  they name a published version, which no other column holds. A number or a boolean is carried only by
+  its column's own slot (`roundtrip.OWN_SLOT`), so a paper's citations of 0 cannot stand in for its RCR.
+  Measured this way on 2026-12-17 (anon, fresh export): 4,993 of 5,245 cells (95.2%), against
+  4,383 of 5,939 (73.8%) with every bookkeeping cell counted.
 
 - The artifact copy of the Inspector can read the database again from the page and say what changed
   since the measurement. It reads through the viewer's BBQS-MCP connector, so the viewer must be a
@@ -333,8 +339,9 @@ Run it on a fresh export: an older file makes every value edited since look drop
 cell the exporter writes as a link (`working_groups` → `member_of_group`, an ORCID → its orcid.org IRI)
 counts as carried when the linked node's name, or the IRI's id, equals the value. A
 `publications.author_orcids` cell holds `{name, orcid}` objects: it counts as carried when every
-item's ORCID IRI is linked from the paper (`RESOLVED_ORCIDS`), the names being carried once, in
-`authors`.
+item's ORCID IRI is linked from the paper and its name, as stored, is in the paper's `authors`
+(`RESOLVED_ORCIDS`, without regard to case). The graph does not say which ORCID is whose; a name the
+database stores HTML-escaped (`&#xf3;`) is not in `authors`, and its cell is not carried.
 
 **#577 (2026-12-17, anon, fresh export):** `publications` now carries `authors`, `citations`
 (xsd:integer, a 0 written), `rcr` (xsd:float, the int 0s too) and one `keywords` literal each:

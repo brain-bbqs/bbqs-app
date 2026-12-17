@@ -19,6 +19,7 @@ links: a row is carried when its triple is in the export. Links are counted apar
 and the overall percentage is of cells alone.
 """
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -36,8 +37,8 @@ STRUCTURAL = {"id", "resource_id", "created_at", "updated_at", "created_by", "la
 # (table, column) -> why its cells are no fact about the entity: bookkeeping a table keeps for itself
 # (#576). Scoped to the table, unlike STRUCTURAL, whose names kg/sync.py also reads as "names another
 # row" and "always fingerprinted": these must be neither. A column not listed is a fact by default.
+# A column only some of whose cells, or only part of each cell, is bookkeeping is in FACT_PART instead.
 NOT_FACTS = {
-    ("resources", "metadata"): "an import blob: where the row came from, copies of detail-table columns",
     ("species", "metadata"): "an import blob (one key, grants)",
     ("projects", "metadata_completeness"): "a stored questionnaire-completeness score, stale (questionnaire_status computes it live)",
     ("investigators_public", "onboarded"): "the onboarding workflow's status flag",
@@ -45,14 +46,61 @@ NOT_FACTS = {
     ("device_models", "last_verified_at"): "when the device sweep last checked the model",
     ("dandisets", "hidden"): "the curator's hide flag: a hidden row is counted as hidden, not by its cells",
     ("dandisets", "instance"): "the DANDI instance the sync read from",
-    ("dandisets", "api_url"): "a URL derived from the dandiset id",
-    ("dandisets", "neurosift_url"): "a URL derived from the dandiset id",
     ("dandisets", "last_synced_at"): "when the DANDI sync last ran",
     ("announcements", "is_external_link"): "how the site renders the link",
     ("announcements", "link_text"): "the label the site shows on the link",
     ("grant_dandisets", "match_source"): "how the matcher found the link",
     ("grant_dandisets", "matched_award"): "the award number the matcher went by",
 }
+
+# resources.metadata keys that say where the row came from, or copy a column that is itself no fact
+# (announcements.is_external_link and link_text, in NOT_FACTS; a STRUCTURAL name such as dandiset_id is
+# left out too). Every other key holds a fact: often a copy of a detail-table column (doi, pmid, fon,
+# link), carried when that column is; for a type with no detail row (an event's dates, a job's kind and
+# place, a tool's ML tags), the only place it lives.
+METADATA_BOOKKEEPING = {"source_table", "source_id", "source", "key", "is_external", "link_text"}
+# A dandiset's API and Neurosift URLs are built from its id and the version they open. For the draft
+# that is the id alone; a published version (".../versions/0.261015.2324/", "dandisetVersion=0.2...")
+# is found in no other column, so such a URL is a fact (and, until a slot carries the version, dropped).
+DRAFT_URL = re.compile(r"/versions/draft/?$|[?&]dandisetVersion=draft(&|$)")
+# (table, column) -> the part of a cell that is a fact: a value, or a list of values judged one by one;
+# None when the cell holds no fact. A column here is a fact column (not in NOT_FACTS); a cell whose
+# part is None is not counted, as an empty one is not (#576).
+FACT_PART = {
+    ("resources", "metadata"): lambda v: [x for k, x in v.items() if k not in METADATA_BOOKKEEPING | STRUCTURAL]
+                                         or None if isinstance(v, dict) else v,
+    ("dandisets", "api_url"): lambda v: None if isinstance(v, str) and DRAFT_URL.search(v) else v,
+    ("dandisets", "neurosift_url"): lambda v: None if isinstance(v, str) and DRAFT_URL.search(v) else v,
+}
+
+
+def fact_part(table, column, value):
+    """The part of a cell that is a fact (FACT_PART), the whole cell for any other column."""
+    rule = FACT_PART.get((table, column))
+    return rule(value) if rule and value is not None else value
+
+
+# (table, column) -> the slot its values are written in, where that is not the column's own name. A
+# number or a boolean is carried only by its column's slot: "0", "12" or "true" is held by many slots
+# of one node (a paper's citations and its RCR are both 0 for most papers), so a match on any of them
+# says nothing about the column.
+OWN_SLOT = {
+    ("projects", "study_human"): BBQS.studies_human,
+}
+
+
+def own_slot(table, column):
+    return OWN_SLOT.get((table, column), BBQS[column])
+
+
+def typed(v) -> bool:
+    """A number or a boolean: a value whose text says nothing about which slot holds it."""
+    return isinstance(v, (bool, int, float))
+
+
+def leaves(v) -> list:
+    """The items of a cell, a list flattened."""
+    return [x for item in v for x in leaves(item)] if isinstance(v, list) else [v]
 
 # table -> how a row finds its node. "resource_id": the spine node; "id": the row IS a spine row;
 # a callable: a node minted from the row itself. Tables absent from the graph have no entry.
@@ -84,12 +132,15 @@ RESOLVED_FORMS = {
                                lambda v: [v] + [half.strip() for half in v.split(" - ") if half.strip()]),
 }
 
-# (table, column) -> the predicate the exporter links each item of the cell by, as the item's ORCID IRI.
-# publications.author_orcids holds {name, orcid} objects; the exporter writes each ORCID as a link and
-# the names once, in `authors`. The cell is carried when every item's ORCID IRI is linked from the
-# node; an item with no ORCID has nothing to be linked by, so its cell is not carried.
+# (table, column) -> (the predicate the exporter links each item of the cell by, as the item's ORCID IRI;
+# the predicate that carries the item's name). publications.author_orcids holds {name, orcid} objects;
+# the exporter writes each ORCID as a link and the names once, in `authors`. An item is carried when
+# its ORCID IRI is linked from the node and its name, as stored, is in the node's `authors` (without
+# regard to case); the cell, when every item is. An item with no ORCID has nothing to be linked by, so
+# its cell is not carried. The graph does not say which ORCID is whose: this checks that both halves
+# of the pair are on the node, no more.
 RESOLVED_ORCIDS = {
-    ("publications", "author_orcids"): BBQS.author_orcids,
+    ("publications", "author_orcids"): (BBQS.author_orcids, BBQS.authors),
 }
 
 
@@ -173,7 +224,8 @@ class RoundTrip:
             for c, v in r.items():
                 if c in STRUCTURAL or (name, c) in NOT_FACTS:
                     continue
-                vals = cell_values(v)
+                part = fact_part(name, c, v)
+                vals = cell_values(part)
                 if not vals:
                     continue
                 if (name, c) in RESOLVED_FORMS and has:
@@ -183,14 +235,25 @@ class RoundTrip:
                     found = [any(f.casefold() in answers for f in forms(x)) for x in vals]
                     cells.append((c, v, all(found), {pred} if any(found) else set()))
                 elif (name, c) in RESOLVED_ORCIDS and has:
-                    pred = RESOLVED_ORCIDS[(name, c)]
+                    pred, named_by = RESOLVED_ORCIDS[(name, c)]
                     linked = set(self.g.objects(n, pred))
-                    items = v if isinstance(v, list) else [v]
-                    found = [BBQSKnowledgeGraph.orcid_iri(x) in linked for x in items if x not in (None, "", {})]
+                    names = [str(o).casefold() for o in self.g.objects(n, named_by)]
+
+                    def named(x):
+                        who = x.get("name") if isinstance(x, dict) else None
+                        return not who or any(str(who).strip().casefold() in a for a in names)
+                    found = [BBQSKnowledgeGraph.orcid_iri(x) in linked and named(x)
+                             for x in leaves(v) if x not in (None, "", {})]
                     cells.append((c, v, all(found), {pred} if any(found) else set()))
                 else:
-                    cells.append((c, v, has and all(x in have for x in vals),
-                                  set().union(*(have.get(x, ()) for x in vals))))
+                    # Each item by its values; a number or a boolean only on its column's own slot.
+                    found, slots = [], set()
+                    for item in leaves(part):
+                        held = [have.get(x, set()) & ({own_slot(name, c)} if typed(item) else have.get(x, set()))
+                                for x in cell_values(item)]
+                        found.append(all(held))
+                        slots |= set().union(*held)
+                    cells.append((c, v, has and all(found), slots))
             yield r, n, has, False, cells
 
     def table(self, name) -> dict:

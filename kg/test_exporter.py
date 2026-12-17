@@ -16,7 +16,8 @@ The curated links in resource_links (a published paper's revision_of its preprin
 written only between two nodes and only for a predicate the schema has, an ORCID is written in
 its one form whatever case its X has, and kg/roundtrip.py counts those links as links. A
 publication's authors, citations, RCR and keywords are written in their slots' datatypes, and an
-author_orcids cell counts as carried when every author's ORCID is linked from the paper (#577).
+author_orcids cell counts as carried when every author's ORCID is linked from the paper and the name
+is in its authors (#577); a number is carried only by its own slot.
 A dandiset's license and access are written as stored, its file count and size as xsd:integer,
 and a hidden dandiset writes nothing (#578). A funding call's due dates, tags, participating
 organizations, budget and notes are written one literal per item, the budget as xsd:float (#580).
@@ -1094,8 +1095,8 @@ class WhatAnAnnouncementSays(unittest.TestCase):
 class PublicationFacts(unittest.TestCase):
     """publications (#577): the author string, citations, RCR and keywords are written, each in the
     datatype the schema gives its slot, and an author_orcids cell counts as carried when every author's
-    ORCID is linked from the paper. The author's name is carried by `authors`, not copied from
-    author_orcids."""
+    ORCID is linked from the paper and every name is in its `authors`. The author's name is carried by
+    `authors`, not copied from author_orcids. A citation count or an RCR is carried only by its own slot."""
 
     @classmethod
     def setUpClass(cls):
@@ -1131,10 +1132,25 @@ class PublicationFacts(unittest.TestCase):
         self.assertEqual({(s, p, o) for s, p, o in self.g if isinstance(o, Literal) and str(o) in names},
                          {(BID[PAPER_CITED], BBQS.authors, Literal("First Author"))})   # the author string, nothing else
 
-    def measured(self, graph):
-        with mock.patch("urllib.request.urlopen", FakePostgrest(PUBLICATION_TABLES)), \
+    def measured(self, graph, tables=PUBLICATION_TABLES):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(tables)), \
                 contextlib.redirect_stderr(io.StringIO()):
             return RoundTrip(graph=graph, kg=self.kg).table("publications")["columns"]
+
+    def without(self, slot):
+        """The export with every statement in `slot` taken out."""
+        less = Graph()
+        for t in self.g:
+            if t[1] != BBQS[slot]:
+                less.add(t)
+        return less
+
+    @staticmethod
+    def renamed(name_of):
+        """PUBLICATION_TABLES with each author_orcids item's name replaced by name_of(name)."""
+        return {**PUBLICATION_TABLES, "publications": [
+            dict(r, author_orcids=[dict(x, name=name_of(x["name"])) for x in r["author_orcids"]])
+            for r in PUBLICATION_TABLES["publications"]]}
 
     def test_the_round_trip_counts_the_four_as_carried(self):
         columns = self.measured(self.g)
@@ -1154,6 +1170,22 @@ class PublicationFacts(unittest.TestCase):
         less.remove((BID[PAPER], BBQS.author_orcids, URIRef(f"https://orcid.org/{ORCID_TWO}")))
         orcids = self.measured(less)["author_orcids"]
         self.assertEqual((orcids["cells"], orcids["carried"]), (2, 0))
+
+    def test_it_is_not_carried_when_a_name_is_not_in_the_authors(self):
+        # The ORCIDs are all linked, but nothing on the node names the people they belong to.
+        orcids = self.measured(self.g, self.renamed(lambda _: "No Such Author"))["author_orcids"]
+        self.assertEqual((orcids["cells"], orcids["carried"]), (2, 0))
+
+    def test_a_name_is_found_in_the_authors_without_regard_to_case(self):
+        orcids = self.measured(self.g, self.renamed(str.lower))["author_orcids"]
+        self.assertEqual((orcids["cells"], orcids["carried"]), (2, 1))
+
+    def test_a_number_is_carried_only_by_its_own_slot(self):
+        # PAPER's citations and RCR are both 0: with one slot gone, the other's 0 must not stand in for it.
+        for gone, kept in (("rcr", "citations"), ("citations", "rcr")):
+            columns = self.measured(self.without(gone))
+            self.assertEqual((columns[gone]["cells"], columns[gone]["carried"]), (2, 0), gone)
+            self.assertEqual((columns[kept]["cells"], columns[kept]["carried"]), (2, 2), kept)
 
 
 class TheQuestionsReadWhatTheExporterWrites(unittest.TestCase):

@@ -287,8 +287,10 @@ class Sync:
             found = [Cell(column, value, carried and held(g, node, slots) == held(f, node, slots), fresh_carried, slots)
                      for (column, value, carried, _), (_, _, fresh_carried, slots) in zip(cells, fresh_cells)]
             filled = {c.column for c in found}
+            # Only a cell the database emptied: one that holds no fact (roundtrip.FACT_PART) is not counted.
             found += [Cell(column, row.get(column), False, True, slots) for column, slots in column_slots.items()
-                      if has and column not in filled and held(g, node, slots) and not held(f, node, slots)]
+                      if has and column not in filled and empty(row.get(column))
+                      and held(g, node, slots) and not held(f, node, slots)]
             yield Row(row, node, has, fresh_has, hidden, found)
 
     def named(self, node) -> dict:
@@ -366,7 +368,8 @@ class Sync:
                             else json.dumps(c.value, ensure_ascii=False, sort_keys=True))
                     rows.append({"table": name, "row": r.row.get("id"), "node": str(r.node), **self.named(r.node),
                                  "column": c.column, "database": text[:160],
-                                 "missing": [v[:80] for v in rt.cell_values(c.value) if v not in have][:6],
+                                 "missing": [v[:80] for v in rt.cell_values(rt.fact_part(name, c.column, c.value))
+                                             if v not in have][:6],
                                  "slots": slot_names(c.slots), "graph": [v[:80] for v in held[:6]],
                                  "new_row": not r.here})
         return {"total": len(rows), "rows": rows[:400]}

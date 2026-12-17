@@ -562,6 +562,9 @@ function syncCompare(t, rows, since) {
       const mark = rec ? rec[8 * t.cols.length + 1 + i] : "-";
       // An empty cell marked behind is one the database emptied while the graph still holds a value for it.
       if (t.kinds[i] !== "f" || (syncEmpty(row[c]) && mark !== "s")) return;
+      // No status on a cell that held something: the build judged it no fact (kg/roundtrip.py FACT_PART:
+      // a blob of bookkeeping keys, a draft URL). Unchanged it is still none; changed, it is read as a fact.
+      if (mark === "-" && rec && at(rec, i) !== "--------" && at(now, i) === at(rec, i)) return;
       out.total++;
       if (mark === "i" && at(now, i) === at(rec, i)) out.inSync++;
     });

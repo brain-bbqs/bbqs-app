@@ -170,7 +170,7 @@ class BBQSKnowledgeGraph:
     def ncbi_taxon_iri(cls, value):
         """'NCBITaxon:9606' -> <http://purl.obolibrary.org/obo/NCBITaxon_9606>, the IRI the schema's
         NCBITaxon prefix expands to. Only that exact form, the one species.ncbi_taxon_id's CHECK allows
-        (20261217180000); any other value, a null or a missing column gives None (#593)."""
+        (20261217190000); any other value, a null or a missing column gives None (#593)."""
         m = cls.NCBI_TAXON.fullmatch(value) if isinstance(value, str) else None
         return URIRef(cls.NCBI_TAXON_IRI + m.group(1)) if m else None
 
