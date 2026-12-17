@@ -20,6 +20,7 @@ author_orcids cell counts as carried when every author's ORCID is linked from th
 A dandiset's license and access are written as stored, its file count and size as xsd:integer,
 and a hidden dandiset writes nothing (#578). A funding call's due dates, tags, participating
 organizations, budget and notes are written one literal per item, the budget as xsd:float (#580).
+A species' order, family and genus are written as strings, and a null writes nothing (#581).
 """
 import contextlib
 import io
@@ -314,6 +315,27 @@ CALL_FACT_TABLES = {
         {"id": uid(182), "resource_id": CALL_BARE, "fon": "RFA-XX-27-102", "due_dates": [],
          "relevance_tags": None, "participating_orgs": [], "budget_ceiling": None, "budget_floor": None,
          "notes": ""},
+    ],
+}
+
+
+# species (#581): the Linnaean order, family and genus, strings in the live rows. A row whose genus
+# is null (or empty) writes no genus triple; the other two still go.
+SP_FULL, SP_NO_GENUS = (uid(n) for n in range(191, 193))
+SPECIES_TAXON_TABLES = {
+    "resources": RESOURCES + [
+        {"id": SP_FULL, "resource_type": "species", "name": "House Mouse"},
+        {"id": SP_NO_GENUS, "resource_type": "species", "name": "Marmoset"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "species": [
+        {"id": uid(201), "resource_id": SP_FULL, "name": "Mouse", "common_name": "House Mouse",
+         "taxonomy_class": "Mammalia", "taxonomy_order": "Rodentia", "taxonomy_family": "Muridae",
+         "taxonomy_genus": "Mus"},
+        {"id": uid(202), "resource_id": SP_NO_GENUS, "name": "Marmoset", "common_name": "Common Marmoset",
+         "taxonomy_class": "Mammalia", "taxonomy_order": "Primates", "taxonomy_family": "Callitrichidae",
+         "taxonomy_genus": None},
     ],
 }
 
@@ -847,6 +869,44 @@ class WhatAFundingCallSays(unittest.TestCase):
         self.assertEqual(schema["slots"]["budget_ceiling"]["range"], "float")
         owl = (HERE / "bbqs.owl.ttl").read_text(encoding="utf8")
         self.assertRegex(owl, r"bbqs:notes a owl:DatatypeProperty")
+
+
+class ASpeciesTaxonomy(unittest.TestCase):
+    """species (#581): the order, family and genus are written as xsd:string to the slots the schema
+    already has for them, beside the class that was written before. A null writes nothing, and the
+    round trip counts each column as carried."""
+
+    THREE = ("taxonomy_order", "taxonomy_family", "taxonomy_genus")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=SPECIES_TAXON_TABLES)
+
+    def test_order_family_and_genus_are_the_strings_as_stored(self):
+        self.assertEqual(objects(self.g, SP_FULL, "taxonomy_order"), {Literal("Rodentia")})
+        self.assertEqual(objects(self.g, SP_FULL, "taxonomy_family"), {Literal("Muridae")})
+        self.assertEqual(objects(self.g, SP_FULL, "taxonomy_genus"), {Literal("Mus")})
+        self.assertEqual(objects(self.g, SP_FULL, "taxonomy_class"), {Literal("Mammalia")})
+        for slot in self.THREE:
+            (o,) = objects(self.g, SP_FULL, slot)
+            self.assertIn(o.datatype, (None, XSD.string), slot)
+
+    def test_a_null_genus_writes_no_genus_and_the_rest_still_go(self):
+        self.assertEqual(objects(self.g, SP_NO_GENUS, "taxonomy_genus"), set())
+        self.assertEqual(objects(self.g, SP_NO_GENUS, "taxonomy_order"), {Literal("Primates")})
+        self.assertEqual(objects(self.g, SP_NO_GENUS, "taxonomy_family"), {Literal("Callitrichidae")})
+        self.assertEqual(len(set(self.g.subject_objects(BBQS.taxonomy_genus))), 1)
+
+    def test_the_round_trip_counts_the_three_as_carried(self):
+        with mock.patch("urllib.request.urlopen", FakePostgrest(SPECIES_TAXON_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            columns = RoundTrip(graph=self.g, kg=self.kg).table("species")["columns"]
+        self.assertEqual({c: (columns[c]["cells"], columns[c]["carried"]) for c in self.THREE},
+                         {"taxonomy_order": (2, 2), "taxonomy_family": (2, 2), "taxonomy_genus": (1, 1)})
+
+    def test_the_schema_gives_a_species_the_three_slots(self):
+        classes = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))["classes"]
+        self.assertLessEqual(set(self.THREE), set(classes["Species"]["slots"]))
 
 
 class PublicationFacts(unittest.TestCase):

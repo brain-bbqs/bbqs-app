@@ -252,7 +252,8 @@ class BBQSKnowledgeGraph:
             n = BID[rid]
             species_rows.append((n, sp))
             self.add(n, "common_name", sp.get("common_name"))
-            self.add(n, "taxonomy_class", sp.get("taxonomy_class"))
+            for rank in ("taxonomy_class", "taxonomy_order", "taxonomy_family", "taxonomy_genus"):
+                self.add(n, rank, sp.get(rank))   # xsd:string; a null rank writes nothing (#581)
             for key in (sp.get("name"), sp.get("common_name")):
                 if key:
                     species_by_name.setdefault(key.strip().lower(), n)
