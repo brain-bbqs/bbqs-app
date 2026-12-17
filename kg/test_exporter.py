@@ -23,7 +23,8 @@ organizations, budget and notes are written one literal per item, the budget as 
 A species' order, family and genus are written as strings, and a null writes nothing (#581).
 An announcement's body and link are written, a site path as it is, the link as xsd:anyURI (#582).
 A species' NCBI taxon id is written as its OBO NCBITaxon IRI, and a malformed or missing id writes
-nothing (#593).
+nothing (#593). The provenance questions and shapes #12, #15, #18 and #19 read as internal build
+only on an anon export, not as missing data, and the gate counts the same (#575).
 """
 import contextlib
 import io
@@ -1215,6 +1216,49 @@ class AQuestionThatListsExceptions(unittest.TestCase):
             g.serialize(str(path), format="turtle")
             row = self.cq24(path)
         self.assertEqual((row["row_count"], row["status"]), (0, "empty"))
+
+
+class WhatRunsOnlyInTheInternalBuild(unittest.TestCase):
+    """The provenance questions (`access: full`) and the four shapes anon cannot exercise (#15 email,
+    #12, #18, #19 provenance) run only in the internal, full-access build (decided 2026-12-17, #575).
+    The public page says so instead of reading them as missing data, and the gate counts the same."""
+
+    INTERNAL = {"ConflictingVerifiedProvenanceShape", "EmailUniquePerPersonShape",
+                "GradedProvenancePrecedenceShape", "NodeHasProvenanceShape"}
+
+    @classmethod
+    def setUpClass(cls):
+        from quality import KGQuality
+        cls.KGQuality = KGQuality
+        cls.anon = {s["shape"]: s for s in KGQuality(data_file=HERE / "export" / "bbqs.ttl").shape_exercise()}
+        cls.template = (HERE / "browser" / "template.html").read_text(encoding="utf8")
+
+    def test_on_anon_exactly_the_four_are_internal_only(self):
+        self.assertEqual({name for name, s in self.anon.items() if s["internal_only"]}, self.INTERNAL)
+
+    def test_a_shape_with_no_targets_yet_is_not_called_internal(self):
+        self.assertFalse(self.anon["RevisionOfLinksTwoPublicationsShape"]["internal_only"])
+
+    def test_the_internal_build_runs_them_itself(self):
+        full = self.KGQuality(data_file=HERE / "export" / "bbqs.ttl", access="full").shape_exercise()
+        self.assertFalse(any(s["internal_only"] for s in full))
+
+    def test_the_gate_counts_what_it_counted(self):
+        self.assertFalse(any(self.anon[name]["exercised"] for name in self.INTERNAL))
+
+    def test_every_internal_shape_is_a_shape(self):
+        from quality import INTERNAL_ONLY_SHAPES
+        self.assertEqual({str(s).rsplit("#", 1)[1] for s in INTERNAL_ONLY_SHAPES}, self.INTERNAL)
+        shapes = set(self.KGQuality(data_file=HERE / "export" / "bbqs.ttl").shapes.subjects(RDF.type, URIRef("http://www.w3.org/ns/shacl#NodeShape")))
+        self.assertLessEqual(set(INTERNAL_ONLY_SHAPES), shapes)
+
+    def test_the_page_says_internal_build_only(self):
+        # assertTrue, not assertIn: a failure would print the whole page.
+        self.assertTrue('"n/a": { cls: "na", text: "internal build only", '
+                        'tip: "Runs in the internal build, on data that is not public (decided 2026-12-17)" }'
+                        in self.template, "STATUS[\"n/a\"] does not say internal build only")
+        self.assertFalse("n/a on anon" in self.template, "the page still says n/a on anon")
+        self.assertTrue("s.internal_only" in self.template, "the Shapes tab does not label internal-only shapes")
 
 
 if __name__ == "__main__":

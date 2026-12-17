@@ -5,7 +5,7 @@ Four measurements, one report:
 
   structure   -- nodes/edges per class, connected components, isolated nodes, dangling IRIs, and the
                  class->predicate->class edge matrix (which links actually exist)
-  competency  -- runs kg/competency_questions.yaml; each question is answered / empty / n/a / unmodeled
+  competency  -- runs kg/competency_questions.yaml; each question is answered / empty / n/a (internal build only) / unmodeled
                  (or "none" for a question that asks what is missing, when nothing is). A file of
                  questions proposed but not adopted yet, competency_questions_proposed.yaml, is run too
                  when there is one, for the Inspector only: the gate (ci_check.py) scores the adopted file
@@ -51,6 +51,16 @@ from identity_keys import is_preprint as preprint_by
 HERE = Path(__file__).resolve().parent
 BBQS = Namespace("https://brain-bbqs.org/schema#")
 BID = "https://brain-bbqs.org/id/"
+# Shapes that read what anon cannot: #15 an email, #12, #18 and #19 provenance. They run only in the
+# internal, full-access build (decided 2026-12-17, #575), so on an anon export shape_exercise() calls
+# them internal-only instead of leaving them to read as missing data. Whether one is exercised, which
+# the gate counts, does not change.
+INTERNAL_ONLY_SHAPES = frozenset(BBQS[n] for n in (
+    "EmailUniquePerPersonShape",            # 15
+    "ConflictingVerifiedProvenanceShape",   # 12
+    "GradedProvenancePrecedenceShape",      # 18
+    "NodeHasProvenanceShape",               # 19
+))
 
 LABEL_PREDICATES = ("name", "title", "label", "common_name", "model_name")
 # The identifiers duplicates() compares, each folded by its rule in kg/identity_keys.py: the rule the
@@ -405,6 +415,7 @@ class KGQuality:
                 "checks": sorted(terms),
                 "missing_inputs": missing,
                 "exercised": bool(targets) and checking,
+                "internal_only": self.access == "anon" and shape in INTERNAL_ONLY_SHAPES,
             })
         return out
 
@@ -1113,6 +1124,7 @@ class KGQuality:
         for sh in report["shapes"]:
             absent = f" (absent: {', '.join(sh['missing_inputs'])})" if sh["missing_inputs"] else ""
             state = ("exercised" + absent if sh["exercised"] else
+                     "internal build only" + absent if sh.get("internal_only") else
                      "vacuous" + absent if sh["missing_inputs"] else "vacuous (no targets)")
             lines.append(f"  {sh['shape']:<40} targets={sh['targets']:<4} {state}")
         return "\n".join(lines)
@@ -1121,7 +1133,7 @@ class KGQuality:
 @click.command()
 @click.argument("data_file", type=click.Path(exists=True, dir_okay=False, path_type=Path), required=False)
 @click.option("--access", type=click.Choice(["anon", "full"]), default="anon", show_default=True,
-              help="The key the export was made with; `access: full` questions are n/a on anon.")
+              help="The key the export was made with; on anon, `access: full` questions run only in the internal build.")
 @click.option("--json", "json_path", type=click.Path(dir_okay=False, path_type=Path),
               default=KGQuality.DEFAULT_JSON, show_default=True)
 @click.option("--html", "html_path", type=click.Path(dir_okay=False, path_type=Path),

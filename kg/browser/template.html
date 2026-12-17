@@ -445,7 +445,7 @@ const FLAG = {
 const STATUS = {
   answered: { cls: "ok", text: "answered", tip: "Returned rows" },
   empty: { cls: "bad", text: "empty", tip: "Answerable on this export, but returned nothing: the exporter doesn't emit the link" },
-  "n/a": { cls: "na", text: "n/a on anon", tip: "Needs a full-access export; the source rows are hidden from anon" },
+  "n/a": { cls: "na", text: "internal build only", tip: "Runs in the internal build, on data that is not public (decided 2026-12-17)" },
   unmodeled: { cls: "warn", text: "unmodeled", tip: "Uses a term the schema doesn't declare" },
   none: { cls: "ok", text: "none found", tip: "Asks which things lack something, and none does in this export" },
 };
@@ -1166,7 +1166,7 @@ function renderQuestions() {
         ${q.row_count > q.rows.length ? `<p class="note">Showing ${q.rows.length} of ${q.row_count} rows.</p>` : ""}` : "";
       const why = q.status === "unmodeled" ? `<p>The schema doesn't declare <code>${q.unmodeled.map(t => "bbqs:" + t).join(", ")}</code>, so the graph has no way to say this yet.</p>`
         : q.status === "empty" ? `<p>The export has no <code>${q.terms.map(t => "bbqs:" + t).join("</code> / <code>")}</code> data that answers it. Usually that is a link the exporter doesn't write yet; sometimes the source rows are sparse too. kg/README.md traces each empty question to its source table.</p>`
-        : q.status === "n/a" ? `<p>The data behind this lives in tables anon can't read. It will be answerable on a full-access export.</p>`
+        : q.status === "n/a" ? `<p>This runs in the internal build, on data that is not public (decided 2026-12-17). The public page does not ask it, so no answer here is not missing data.</p>`
         : q.status === "none" && q.reads === "exceptions" ? `<p>This question lists the exceptions to a rule, and this export has none.</p>`
         : q.status === "none" ? `<p>This question lists what has something missing, and this export lists nothing: every one has it recorded.</p>` : "";
       const fb = RV.qflags.has(q.id) ? `<span class="pill flag" title="Feedback left on this question">feedback</span>` : "";
@@ -1185,14 +1185,16 @@ function renderQuestions() {
 // ---- shapes ------------------------------------------------------------------------------------
 function renderShapes() {
   const rows = REPORT.shapes.map(s => {
-    const state = s.exercised ? `<span class="pill ok">checked</span>` : s.targets ? `<span class="pill warn">nothing to check</span>` : `<span class="pill na">no targets</span>`;
+    const state = s.exercised ? `<span class="pill ok">checked</span>`
+      : s.internal_only ? `<span class="pill na" title="Runs in the internal build, on data that is not public (decided 2026-12-17)">internal build only</span>`
+      : s.targets ? `<span class="pill warn">nothing to check</span>` : `<span class="pill na">no targets</span>`;
     const miss = s.missing_inputs.length ? s.missing_inputs.map(t => `<code>${esc(t)}</code>`).join(" ") : `<span class="muted">—</span>`;
     const v = shapeViol[s.shape] || 0, w = shapeWarn[s.shape] || 0;
     return `<tr><td class="mono">${esc(s.shape)}</td><td>${s.target_class ? `<span class="pill cls" style="color:${colorOf(s.target_class)}">${esc(s.target_class)}</span>` : ""}</td>
       <td class="num">${s.targets}</td><td>${state}</td><td>${miss}</td><td class="num">${v ? `<b style="color:var(--bad)">${v}</b>` : w ? `<b style="color:var(--warn)" title="warnings">${w}</b>` : 0}</td></tr>`;
   }).join("");
   $("#view").innerHTML = `<div style="display:grid;gap:12px">
-    <p style="margin:0;max-width:75ch">A shape that passes only means something if the graph contains what it checks. <b>Checked</b> shapes had real data to test. <b>Nothing to check</b> means the target nodes exist but the terms the shape reads are absent, so the pass is vacuous. Treat the absent-terms column as a warning, not a proof.</p>
+    <p style="margin:0;max-width:75ch">A shape that passes only means something if the graph contains what it checks. <b>Checked</b> shapes had real data to test. <b>Nothing to check</b> means the target nodes exist but the terms the shape reads are absent, so the pass is vacuous. <b>Internal build only</b> shapes read data that is not public, so they run in the internal build and not here. Treat the absent-terms column as a warning, not a proof.</p>
     <div class="tbl"><table><thead><tr><th>Shape</th><th>Targets</th><th class="num">Nodes</th><th>State</th><th>Absent from the graph</th><th class="num">Violations</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
