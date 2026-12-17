@@ -108,7 +108,10 @@ workflow" on the Actions tab). With the public key only, it measures how far the
 from the database (`kg/sync.py`, before anything is overwritten), re-exports, and, when the export
 changed, runs the gate and rebuilds `export/roundtrip.json`, `export/quality.json` and
 `browser/index.html`. It keeps one PR open into `dev` from the fixed branch `kg/reexport`
-(force-pushed each run), with the Sync figure in the body. When the gate fails, the PR opens as a
+(rebuilt as one commit on dev's tip and force-pushed each run), with the Sync figure in the body.
+The report is stamped with that dev commit, not `GITHUB_SHA` (main's, on a schedule). The checkout
+keeps no credential (`persist-credentials: false`): only the push step and the PR's API calls see the
+token, never pip or the `kg/*.py` steps. When the gate fails, the PR opens as a
 draft with the gate's tail: a database row needs a curator, and the baseline is never raised by the
 bot. When nothing changed, it closes a stale re-export PR.
 

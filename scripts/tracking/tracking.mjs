@@ -58,3 +58,15 @@ export function issueRefs(text, repo) {
 
 /** The board status a referenced issue moves to, or null to leave it: work only moves forward. */
 export const nextStatus = current => (!current || current === "Todo" || current === "Backlog") ? "In progress" : null;
+
+// The commits a push brought in, as `git rev-list` arguments. BEFORE..AFTER, unless BEFORE is not a
+// commit this checkout has: a new branch (BEFORE is all zeros), or a force-push, whose old tip no
+// branch points to any more, so a checkout (refs/heads/* only) never fetches it and BEFORE..AFTER
+// is "Invalid revision range" (#583: the weekly kg/reexport force-push). Both then count what is
+// not already on dev or main. `heads` are the remote-tracking branches; `have(sha)` says whether
+// the checkout holds that commit.
+export function pushRange(before, after, heads, have) {
+  const base = !/^0*$/.test(before || "") && have(before);
+  return base ? [`${before}..${after}`]
+    : [after, "--not", ...heads.filter(b => /^origin\/(dev|main)$/.test(b))];
+}

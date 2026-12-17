@@ -8,7 +8,9 @@ name: kg re-export
 # Every write goes through the KG_REEXPORT_TOKEN secret, not GITHUB_TOKEN: a PR opened with
 # GITHUB_TOKEN starts no other workflow, so its required checks (kg, tracked, triage/spec-gate)
 # would never report and it could never merge. kg/README.md ("Weekly re-export") says what the
-# token must be. tests/guards/kg-reexport-workflow.test.mjs pins the rules below.
+# token must be. The token reaches only the steps that call the API or push: the checkout does not
+# keep it (persist-credentials: false), so pip and the kg/*.py steps never hold a credential that
+# can write. tests/guards/kg-reexport-workflow.test.mjs pins the rules below.
 on:
   schedule:
     - cron: "17 14 * * 3"     # Wednesdays 14:17 UTC
@@ -41,11 +43,22 @@ jobs:
         run: |
           [ -n "$T" ] || { echo "::error::KG_REEXPORT_TOKEN not set. An admin must add it (kg/README.md, Weekly re-export)."; exit 1; }
 
+      # Reads with this job's own read-only GITHUB_TOKEN and keeps no credential in .git/config.
       - uses: actions/checkout@v4
         with:
           ref: dev
-          token: ${{ secrets.KG_REEXPORT_TOKEN }}
           fetch-depth: 0
+          persist-credentials: false
+
+      # On a schedule GITHUB_SHA is the default branch's (main) commit, not the dev commit checked
+      # out here. Everything below names dev's tip, DEV_SHA, instead: the bot branch is rebuilt on it
+      # and the quality report is stamped with it.
+      - name: Pin dev's tip
+        run: |
+          DEV_SHA="$(git rev-parse HEAD)"
+          [ "$DEV_SHA" = "$(git rev-parse refs/remotes/origin/dev)" ] || { echo "::error::HEAD is not origin/dev's tip"; exit 1; }
+          echo "DEV_SHA=$DEV_SHA" >> "$GITHUB_ENV"
+          echo "dev is at $DEV_SHA"
 
       - uses: actions/setup-python@v5
         with:
@@ -109,23 +122,34 @@ jobs:
           python kg/roundtrip.py kg/export/bbqs.ttl --json kg/export/roundtrip.json
           # Built the way people build the committed page: public key, no meeting records, no Sync
           # overlay (the Sync figure goes in the PR body). kg/quality_baseline.json is never
-          # touched here; raising the baseline stays a human change.
-          python kg/quality.py kg/export/bbqs.ttl --json kg/export/quality.json \
+          # touched here; raising the baseline stays a human change. The stamp is dev's commit:
+          # quality.py takes GITHUB_SHA when set, and on a schedule that is main's.
+          GITHUB_SHA="$DEV_SHA" python kg/quality.py kg/export/bbqs.ttl --json kg/export/quality.json \
             --html kg/browser/index.html --source "anon re-export (weekly)"
 
-      - name: Commit and push kg/reexport
+      - name: Commit kg/reexport
         if: steps.diff.outputs.changed == 'true'
         run: |
           day="$(date -u +%Y-%m-%d)"
           echo "day=$day" >> "$GITHUB_ENV"
           git config user.name "bbqs-kg-bot"
           git config user.email "bbqs-kg-bot@users.noreply.github.com"
-          git switch -C "$BRANCH"
+          # Rebuilt every run as one commit on dev's tip, never on last week's branch.
+          git switch -C "$BRANCH" "$DEV_SHA"
           git add kg/export/bbqs.ttl kg/export/roundtrip.json kg/export/quality.json kg/browser/index.html
           printf 'kg: re-export from the database (%s)\n\nRefs #583\n' "$day" > "$RUNNER_TEMP/msg.txt"
           git commit -F "$RUNNER_TEMP/msg.txt"
-          # One fixed branch, force-pushed: any hand edit on it is discarded each week.
-          git push --force origin kg/reexport
+
+      # The only step that can push, and the only place git sees the token. One fixed branch,
+      # force-pushed: any hand edit on it is discarded each week. The old tip is then on no branch,
+      # so the push event's BEFORE is a commit no checkout has; scripts/tracking/check-tracked.mjs
+      # counts such a push from dev and main instead of crashing on BEFORE..AFTER.
+      - name: Push kg/reexport
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          T: ${{ secrets.KG_REEXPORT_TOKEN }}
+        run: |
+          git push --force "https://x-access-token:${T}@github.com/${GITHUB_REPOSITORY}.git" kg/reexport
 
       - name: Open or update the PR
         if: steps.diff.outputs.changed == 'true'
