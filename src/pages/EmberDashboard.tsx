@@ -5,184 +5,232 @@ import { supabase } from "@/integrations/supabase/client";
 import { selectWithOptionalColumns } from "@/lib/optionalColumns";
 import { formatBytes } from "@/lib/formatBytes";
 import { PageMeta } from "@/components/PageMeta";
+import emberConfig from "@/config/ember.json";
 import "@/styles/ember-dashboard.css";
 
-// EMBER dashboard: what the consortium has deposited in EMBER (dandi.emberarchive.org), read live from
-// EMBER's public API in the visitor's browser (it answers CORS for any origin). No key is sent: every
-// dataset shown is public, and a key would add its owner's embargoed datasets to a public page.
-// From our own database come only the two things EMBER does not know: which dandisets a curator has
-// hidden as test uploads (set_dandiset_hidden, #506) and which BBQS grant each is linked to.
+// EMBER dashboard: what the consortium has deposited in EMBER, from Cody Baker's public daily cache
+// (ember-cache/dashboard-summaries), which scripts/ember/build-ember-summaries.mjs reads at build time
+// into data/ember-summaries.json. No key or login anywhere: the cache publishes only what an anonymous
+// reader can see. Open datasets have a full record; embargoed ones only their ASH status, so they are
+// shown as counts, never as cards.
 //
-// Layout and styling are the BBQS Metadata Explorer mock's (src/styles/ember-dashboard.css). EMBER's
-// metadata has no recording hours, so storage takes the place of hours; it records a data type for
-// few datasets, so the six data types and a missing species are inferred from the NWB types,
-// techniques, keywords and name, and the page says so.
+// src/config/ember.json `instance` says which archive the cache reads (sandbox now, production once
+// ember-cache/dashboard-summaries#2 is done). Our own database supplies what the cache does not:
+// grant titles and each project's study species (the fallback when EMBER records none, e.g. the
+// Kemere sheep project R34DA059514), and, for production IDs only, curator-hidden test uploads (#506)
+// and the grant links ember-dandiset-sync keeps. The sandbox reuses production IDs, so those two
+// must not be applied to it.
 
-const EMBER_WEB = "https://dandi.emberarchive.org";
-const EMBER_API = "https://api-dandi.emberarchive.org/api";
+type Instance = keyof typeof emberConfig.instances;
+const INSTANCE = emberConfig.instance as Instance;
+const ARCHIVE = emberConfig.instances[INSTANCE].archive;
+const PRODUCTION_IDS = emberConfig.instances[INSTANCE].productionIds;
+const DATA_URL = `${import.meta.env.BASE_URL}data/ember-summaries.json`;
 
 const SPECIES = ["Human", "Mouse", "Rat", "Gerbil", "Songbird", "Fish", "Fly", "Ferret", "Sheep", "Other model"] as const;
 const NOT_RECORDED = "Not recorded";
-const MODS = [
+const BASE_MODS = [
   { k: "video", label: "Video / pose" }, { k: "audio", label: "Audio / vocal" }, { k: "neural", label: "Neural recording" },
   { k: "imaging", label: "Optical imaging" }, { k: "physio", label: "Physiology" }, { k: "wearable", label: "Wearables / EMA" },
 ] as const;
-type ModKey = (typeof MODS)[number]["k"];
-const MODL = Object.fromEntries(MODS.map((m) => [m.k, m.label])) as Record<ModKey, string>;
+const OTHER_MOD = { k: "other", label: "Other" } as const;
+type ModKey = (typeof BASE_MODS)[number]["k"] | "other";
+const MODL: Record<ModKey, string> = { ...Object.fromEntries(BASE_MODS.map((m) => [m.k, m.label])), other: OTHER_MOD.label } as Record<ModKey, string>;
 const STAGES = ["Uncurated", "Curated", "Published"] as const;
 type Stage = (typeof STAGES)[number];
 
-// Species: EMBER's NCBI names first, then the dataset's own words when EMBER records none.
-// Animals first: "participating labs" in a mouse dataset's description must not make it human.
+// The cache's real data-type fields -> the six columns. NWB modalities are the ones `dandi organize`
+// writes into file names; BIDS datatypes are the folder names. Audio and video files also count by
+// their media type, since neither NWB nor BIDS has an audio modality. Anything else goes to "Other".
+const NWB_MOD: Record<string, ModKey> = { ecephys: "neural", icephys: "neural", ophys: "imaging", image: "video", behavior: "video" };
+const BIDS_MOD: Record<string, ModKey> = {
+  beh: "video", motion: "video", ieeg: "neural", eeg: "neural", meg: "neural", ecephys: "neural", icephys: "neural",
+  micr: "imaging", physio: "physio", nirs: "physio",
+};
+// Species names as EMBER gives them ("Mus musculus - House mouse") or as our projects table does
+// ("Ovis aries"). Only species fields are matched, never titles.
 const SPECIES_RE: [string, RegExp][] = [
-  ["Mouse", /\b(mus musculus|mouse|mice|murine)\b/i],
-  ["Rat", /\b(rattus|rats?)\b/i],
-  ["Gerbil", /\b(meriones|gerbils?)\b/i],
-  ["Songbird", /\b(taeniopygia|songbirds?|zebra finch(es)?|finch(es)?|birds?)\b/i],
-  ["Fish", /\b(danio|zebrafish|fish|cichlids?)\b/i],
-  ["Fly", /\b(drosophila|fruit fl(y|ies)|flies)\b/i],
-  ["Ferret", /\b(mustela|ferrets?)\b/i],
+  ["Human", /\b(homo sapiens|human)\b/i],
+  ["Mouse", /\b(mus musculus|mouse)\b/i],
+  ["Rat", /\b(rattus|rat)\b/i],
+  ["Gerbil", /\b(meriones|gerbil)\b/i],
+  ["Songbird", /\b(taeniopygia|zebra finch|songbird|lonchura|serinus)\b/i],
+  ["Fish", /\b(danio|zebrafish|fish|astyanax|oryzias)\b/i],
+  ["Fly", /\b(drosophila|fly)\b/i],
+  ["Ferret", /\b(mustela|ferret)\b/i],
   ["Sheep", /\b(ovis|sheep)\b/i],
-  ["Other model", /\b(bees?|apis|octopus|marmoset|macaque|monkeys?|bats?|voles?|cuttlefish)\b/i],
-  ["Human", /\b(homo sapiens|humans?|patients?|participants|people|iEEG|ECoG)\b/i],
 ];
-const MOD_RE: Record<ModKey, RegExp> = {
-  neural: /ElectricalSeries|\bLFP\b|\bUnits\b|SpikeEventSeries|electrophysiolog|\biEEG\b|\bEEG\b|\bMEG\b|neuropixel|spik(e|ing)|single.unit/i,
-  imaging: /ImagingPlane|PlaneSegmentation|TwoPhotonSeries|OnePhotonSeries|Fluorescence|calcium|imaging|miniscope|photometry/i,
-  video: /ImageSeries|PoseEstimation|video|\bpose\b|DeepLabCut|SLEAP|tracking|open.field|camera|behavio(u)?r/i,
-  audio: /Acoustic|audio|vocali[sz]ation|vocal|ultrasonic|microphone|birdsong/i,
-  physio: /\bEMG\b|\bECG\b|\bEKG\b|heart|respirat|breath|sniff|physiolog|body temperature/i,
-  wearable: /wearable|\boura\b|apple watch|smartwatch|accelerometer|actigraph|\bEMA\b/i,
+const speciesRow = (names: string[]) => {
+  const real = names.filter((s) => s && !/unidentified/i.test(s));
+  if (!real.length) return null;
+  return SPECIES_RE.find(([, re]) => real.some((s) => re.test(s)))?.[0] ?? "Other model";
 };
 
-type Named = Array<{ name?: string }> | undefined;
-type ApiVersionRef = { version: string; name: string; asset_count: number; size: number; status: string } | null;
-type ApiDandiset = {
-  identifier: string; created: string; modified: string; contact_person: string; embargo_status: string;
-  draft_version: ApiVersionRef; most_recent_published_version: ApiVersionRef;
+// ---------- cache records ----------
+type Ash = {
+  project: string; role: "incoming" | "standardized" | string; counterpart: string | null;
+  sessions_converted: number; sessions_uploaded: number; sessions_pending: number; sessions_failed: number;
+  upload_pending: boolean; last_run: string | null;
 };
-type ApiVersion = {
-  name?: string; description?: string; license?: string[]; keywords?: string[];
-  contributor?: Array<{ awardNumber?: string }>;
-  assetsSummary?: {
-    numberOfFiles?: number; numberOfBytes?: number; numberOfSubjects?: number;
-    species?: Named; approach?: Named; measurementTechnique?: Named; dataStandard?: Named;
-    variableMeasured?: Array<string | { value?: string }>;
-  };
+type Issue = { number: number; title: string; state: string; url: string };
+type OpenRecord = {
+  access: "open"; name: string; url: string; status: string; created: string; modified: string;
+  latest_published_version: string | null; contributors: { name: string; roles: string[] }[];
+  awards: { funder: string; number: string; nih_project: string | null; nih_serial: string | null }[];
+  species: string[]; approaches: string[]; measurement_techniques: string[]; variables_measured: string[]; data_standards: string[];
+  files: number; bytes: number; encoding_formats: Record<string, number>; nwb_modalities: string[]; bids_datatypes: string[];
+  subjects: number | null; sessions: number | null; sessions_per_subject: { min: number; median: number; max: number } | null;
+  ash: Ash[]; issues: Issue[];
 };
+type EmbargoedRecord = { access: "embargoed"; ash: Ash[]; issues: Issue[] };
+type Summaries = {
+  instance: string; source: string; format?: string; builtAt: string; error?: string;
+  ashGrants?: Record<string, string>; records?: Record<string, OpenRecord | EmbargoedRecord>;
+};
+
 type GrantLink = { grant_number: string; title: string | null };
 type Item = {
-  id: string; name: string; description: string; contact: string | null;
-  files: number; bytes: number; n: number | null; perSubject: number | null;
-  species: string; speciesInferred: boolean; human: boolean;
-  mods: ModKey[]; techniques: string[]; standards: string[]; variables: string[]; keywords: string[];
-  stage: Stage; version: string; license: string | null; awards: string[]; meta: number;
-  modified: string | null; grants: GrantLink[];
+  id: string; name: string; contact: string | null; files: number; bytes: number;
+  n: number | null; sessions: number | null; spp: OpenRecord["sessions_per_subject"]; perSubject: number | null;
+  species: string; speciesFromGrant: boolean; human: boolean;
+  mods: ModKey[]; types: string[]; techniques: string[]; standards: string[]; variables: string[]; formats: Record<string, number>;
+  stage: Stage; status: string; published: string | null; awards: string[]; meta: number; modified: string | null;
+  grants: GrantLink[]; ash: Ash[]; issues: Issue[];
 };
+type Embargoed = { id: string; species: string; grants: GrantLink[]; ash: Ash[]; issues: Issue[] };
 
 const uniq = <T,>(xs: T[]) => Array.from(new Set(xs));
-const names = (xs: Named) => uniq((xs || []).map((x) => (x?.name || "").trim()).filter(Boolean));
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const techniqueLabel = (s: string) => cap(s.replace(/\s+technique$/i, "").trim());
 const standardLabel = (s: string) => s.replace(/^Neurodata Without Borders \(NWB\)$/i, "NWB").replace(/^Brain Imaging Data Structure \(BIDS\)$/i, "BIDS");
-const CORE_AWARD = /\d?([A-Z]\d{2}[A-Z]{2}\d{6})/;   // R34DA059723, as ember-dandiset-sync matches grants
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 const short = (b: number) => formatBytes(b).replace(".0 ", " ");
+const plural = (n: number, w: string) => `${fmt(n)} ${w}${n === 1 ? "" : "s"}`;
+/** "R34DA059514", "1R34DA059514-01" -> "DA059514": the cache's nih_serial, stable across R61 -> R33. */
+const serialOf = (grant: string) => /\d?[A-Z]\d{2}([A-Z]{2}\d{6})/.exec(grant.toUpperCase().replace(/\s+/g, ""))?.[1] ?? null;
+const archiveUrl = (id: string) => `${ARCHIVE}/dandiset/${id}`;
 
-async function getJson<T>(url: string): Promise<T> {
-  const r = await fetch(url, { headers: { Accept: "application/json" } });
-  if (!r.ok) throw new Error(`EMBER API ${r.status} for ${url.replace(EMBER_API, "")}`);
-  return r.json();
-}
-
-function toItem(d: ApiDandiset, v: ApiVersion, tag: string): Item {
-  const a = v.assetsSummary || {};
-  const ref = d.most_recent_published_version || d.draft_version;
-  const emberSpecies = names(a.species).filter((s) => !/unidentified/i.test(s));
-  const variables = uniq((a.variableMeasured || []).map((x) => (typeof x === "string" ? x : x?.value || "")).filter(Boolean));
-  const techniques = names(a.measurementTechnique);
-  const keywords = (v.keywords || []).map((k) => k.trim()).filter(Boolean);
-  const words = [v.name || ref?.name || "", keywords.join(" "), (v.description || "").slice(0, 600)].join(" ");
-  const pick = (text: string) => SPECIES_RE.find(([, re]) => re.test(text))?.[0];
-  const recorded = emberSpecies.length ? pick(emberSpecies.join(" ")) ?? "Other model" : undefined;
-  const species = recorded ?? pick(words) ?? NOT_RECORDED;
-  const evidence = [variables.join(" "), techniques.join(" "), names(a.approach).join(" "), words].join(" ");
-  const mods = MODS.map((m) => m.k).filter((k) => MOD_RE[k].test(evidence));
-  const awards = uniq((v.contributor || []).flatMap((c) => String(c.awardNumber || "").split(/[;,]+/))
-    .map((x) => CORE_AWARD.exec(x.toUpperCase().replace(/\s+/g, ""))?.[1]).filter((x): x is string => !!x));
-  const bytes = a.numberOfBytes ?? ref?.size ?? 0;
-  const n = a.numberOfSubjects ?? null;
-  const stage: Stage = d.most_recent_published_version ? "Published" : d.draft_version?.status === "Valid" ? "Curated" : "Uncurated";
-  // Metadata completeness: the share of the fields a reuser looks for that EMBER actually has.
-  const present = [emberSpecies.length, names(a.approach).length, techniques.length, variables.length, n, keywords.length,
-    (v.description || "").length >= 100, v.license?.length, awards.length, names(a.dataStandard).length];
-  return {
-    id: d.identifier, name: v.name || ref?.name || `EMBER ${d.identifier}`, description: v.description || "",
-    contact: d.contact_person || null, files: a.numberOfFiles ?? ref?.asset_count ?? 0, bytes, n,
-    perSubject: n ? bytes / n : null, species, speciesInferred: !recorded && species !== NOT_RECORDED,
-    human: species === "Human", mods, techniques: techniques.map(techniqueLabel),
-    standards: names(a.dataStandard).map(standardLabel), variables, keywords, stage, version: tag,
-    license: v.license?.[0]?.replace(/^spdx:/, "") || null, awards,
-    meta: Math.round((present.filter(Boolean).length / present.length) * 100),
-    modified: d.modified || null, grants: [],
-  };
-}
-
-/** Every public EMBER dandiset, with its latest version's metadata (published, else the draft). */
-async function fetchEmber(): Promise<Item[]> {
-  const list: ApiDandiset[] = [];
-  let url: string | null = `${EMBER_API}/dandisets/?page_size=100&draft=true&empty=false&embargoed=false`;
-  while (url) {
-    const page: { results: ApiDandiset[]; next: string | null } = await getJson(url);
-    list.push(...page.results);
-    url = page.next;
+function modsOf(r: OpenRecord): ModKey[] {
+  const out: ModKey[] = [];
+  for (const m of r.nwb_modalities) out.push(NWB_MOD[m] ?? "other");
+  for (const b of r.bids_datatypes) out.push(BIDS_MOD[b] ?? "other");
+  for (const t of Object.keys(r.encoding_formats || {})) {
+    if (t.startsWith("audio/")) out.push("audio");
+    if (t.startsWith("video/")) out.push("video");
   }
-  const open = list.filter((d) => d.embargo_status === "OPEN");
-  const out: Item[] = new Array(open.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < open.length) {
-      const i = next++;
-      const d = open[i];
-      const tag = (d.most_recent_published_version || d.draft_version)?.version || "draft";
-      const v = await getJson<ApiVersion>(`${EMBER_API}/dandisets/${d.identifier}/versions/${tag}/`).catch(() => ({} as ApiVersion));
-      out[i] = toItem(d, v, tag);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(6, open.length) }, worker));
-  return out;
+  return uniq(out);
 }
 
-/** From our database: hidden test uploads and grant links, keyed by dandiset id. */
-async function fetchLocal() {
-  const [mirror, links] = await Promise.all([
-    selectWithOptionalColumns<{ id: string; dandiset_id: string; hidden?: boolean }[]>(
-      "dandisets", "id, dandiset_id", ["hidden"], (q) => q.eq("instance", "ember")),
-    supabase.from("grant_dandisets").select("dandiset_id, grant:grants(grant_number, title)"),
+type Local = {
+  grantBySerial: Map<string, GrantLink>;
+  speciesBySerial: Map<string, string[]>;
+  hidden: Set<string>;
+  mirrorLinks: Map<string, GrantLink[]>;
+};
+
+/** Our database: grants and their study species; for production IDs also hidden uploads and grant links. */
+async function fetchLocal(): Promise<Local> {
+  const [grants, projects, mirror, links] = await Promise.all([
+    supabase.from("grants").select("grant_number, title"),
+    supabase.from("projects").select("study_species, grant:grants!inner(grant_number)"),
+    PRODUCTION_IDS
+      ? selectWithOptionalColumns<{ id: string; dandiset_id: string; hidden?: boolean }[]>("dandisets", "id, dandiset_id", ["hidden"], (q) => q.eq("instance", "ember"))
+      : Promise.resolve({ data: [], error: null }),
+    PRODUCTION_IDS
+      ? supabase.from("grant_dandisets").select("dandiset_id, grant:grants(grant_number, title)")
+      : Promise.resolve({ data: [], error: null }),
   ]);
-  const idToDandiset = new Map((mirror.data || []).map((m) => [m.id, m.dandiset_id]));
-  const hidden = new Set((mirror.data || []).filter((m) => m.hidden === true).map((m) => m.dandiset_id));
-  const grants = new Map<string, GrantLink[]>();
-  type LinkRow = { dandiset_id: string; grant: GrantLink | null };
-  for (const l of (links.data as unknown as LinkRow[]) || []) {
-    const ds = idToDandiset.get(l.dandiset_id);
-    if (!ds || !l.grant?.grant_number) continue;
-    grants.set(ds, [...(grants.get(ds) || []), { grant_number: l.grant.grant_number, title: l.grant.title }]);
+  const grantBySerial = new Map<string, GrantLink>();
+  for (const g of (grants.data as GrantLink[] | null) || []) {
+    const s = serialOf(g.grant_number);
+    if (s) grantBySerial.set(s, g);
   }
-  return { hidden, grants };
+  const speciesBySerial = new Map<string, string[]>();
+  type ProjectRow = { study_species: string[] | null; grant: { grant_number: string } | null };
+  for (const p of (projects.data as unknown as ProjectRow[] | null) || []) {
+    const s = p.grant ? serialOf(p.grant.grant_number) : null;
+    if (s && p.study_species?.length) speciesBySerial.set(s, uniq([...(speciesBySerial.get(s) || []), ...p.study_species]));
+  }
+  const rows = (mirror.data as { id: string; dandiset_id: string; hidden?: boolean }[] | null) || [];
+  const idToDandiset = new Map(rows.map((m) => [m.id, m.dandiset_id]));
+  const hidden = new Set(rows.filter((m) => m.hidden === true).map((m) => m.dandiset_id));
+  const mirrorLinks = new Map<string, GrantLink[]>();
+  type LinkRow = { dandiset_id: string; grant: GrantLink | null };
+  for (const l of (links.data as unknown as LinkRow[] | null) || []) {
+    const ds = idToDandiset.get(l.dandiset_id);
+    if (ds && l.grant?.grant_number) mirrorLinks.set(ds, [...(mirrorLinks.get(ds) || []), l.grant]);
+  }
+  return { grantBySerial, speciesBySerial, hidden, mirrorLinks };
+}
+
+const noLocal = (): Local => ({ grantBySerial: new Map(), speciesBySerial: new Map(), hidden: new Set(), mirrorLinks: new Map() });
+
+function build(sum: Summaries, local: Local) {
+  const records = sum.records || {};
+  const linkSerials = (serials: string[]) => uniq(serials).map((s) => local.grantBySerial.get(s) ?? { grant_number: s, title: null });
+  const grantsFor = (id: string, serials: string[]): GrantLink[] => {
+    const all = [...linkSerials(serials), ...(local.mirrorLinks.get(id) || [])];
+    return all.filter((g, i) => all.findIndex((x) => serialOf(x.grant_number) === serialOf(g.grant_number)) === i);
+  };
+  const speciesFromGrants = (grants: GrantLink[]) =>
+    speciesRow(grants.flatMap((g) => local.speciesBySerial.get(serialOf(g.grant_number) || "") || []));
+
+  const items: Item[] = [];
+  for (const [id, rec] of Object.entries(records)) {
+    if (rec.access !== "open" || local.hidden.has(id)) continue;
+    const serials = rec.awards.map((a) => a.nih_serial).filter((s): s is string => !!s);
+    const grants = grantsFor(id, serials);
+    const recorded = speciesRow(rec.species);
+    const fallback = recorded ? null : speciesFromGrants(grants);
+    const species = recorded ?? fallback ?? NOT_RECORDED;
+    const mods = modsOf(rec);
+    const present = [rec.species.length, rec.approaches.length, rec.measurement_techniques.length, rec.variables_measured.length,
+      rec.subjects, rec.sessions, rec.awards.length, rec.data_standards.length, mods.length,
+      rec.contributors.some((c) => c.roles.includes("dcite:ContactPerson"))];
+    items.push({
+      id, name: rec.name || `EMBER ${id}`,
+      contact: (rec.contributors.find((c) => c.roles.includes("dcite:ContactPerson")) ?? rec.contributors[0])?.name ?? null,
+      files: rec.files, bytes: rec.bytes, n: rec.subjects, sessions: rec.sessions, spp: rec.sessions_per_subject,
+      perSubject: rec.subjects ? rec.bytes / rec.subjects : null,
+      species, speciesFromGrant: !!fallback, human: species === "Human",
+      mods, types: uniq([...rec.nwb_modalities.map((m) => `NWB ${m}`), ...rec.bids_datatypes.map((b) => `BIDS ${b}`)]),
+      techniques: rec.measurement_techniques.map(techniqueLabel), standards: rec.data_standards.map(standardLabel),
+      variables: rec.variables_measured, formats: rec.encoding_formats || {},
+      stage: rec.latest_published_version ? "Published" : rec.status === "Valid" || rec.status === "Published" ? "Curated" : "Uncurated",
+      status: rec.status, published: rec.latest_published_version,
+      awards: uniq(rec.awards.map((a) => a.nih_project || a.number).filter(Boolean)),
+      meta: Math.round((present.filter(Boolean).length / present.length) * 100),
+      modified: rec.modified || null, grants, ash: rec.ash || [], issues: rec.issues || [],
+    });
+  }
+  // Embargoed: grant through ASH's registry (project -> grant), the open counterpart's awards, or our links.
+  const embargoed: Embargoed[] = [];
+  for (const [id, rec] of Object.entries(records)) {
+    if (rec.access !== "embargoed" || local.hidden.has(id)) continue;
+    const serials: string[] = [];
+    for (const a of rec.ash || []) {
+      const g = sum.ashGrants?.[a.project] ?? sum.ashGrants?.[a.project.split("/")[0]];
+      if (g) serials.push(serialOf(g) || "");
+      const cp = a.counterpart ? records[a.counterpart] : undefined;
+      if (cp?.access === "open") serials.push(...cp.awards.map((x) => x.nih_serial).filter((s): s is string => !!s));
+    }
+    const grants = grantsFor(id, serials.filter(Boolean));
+    embargoed.push({ id, species: speciesFromGrants(grants) ?? NOT_RECORDED, grants, ash: rec.ash || [], issues: rec.issues || [] });
+  }
+  return { items, embargoed };
 }
 
 function useEmberData() {
   return useQuery({
-    queryKey: ["ember-dashboard-live"],
-    staleTime: 5 * 60_000,
+    queryKey: ["ember-dashboard-cache"],
+    staleTime: 10 * 60_000,
     queryFn: async () => {
-      const [rows, local] = await Promise.all([
-        fetchEmber(),
-        fetchLocal().catch(() => ({ hidden: new Set<string>(), grants: new Map<string, GrantLink[]>() })),
-      ]);
-      const items = rows.filter((r) => !local.hidden.has(r.id)).map((r) => ({ ...r, grants: local.grants.get(r.id) || [] }));
-      return { items, hiddenCount: rows.length - items.length, fetchedAt: new Date() };
+      const r = await fetch(DATA_URL, { cache: "no-cache" });
+      if (!r.ok) throw new Error(r.status === 404 ? "The EMBER summary has not been built for this site yet (data/ember-summaries.json is missing)." : `data/ember-summaries.json: ${r.status}`);
+      const sum: Summaries = await r.json();
+      if (sum.error) throw new Error(`The EMBER summary could not be read from the cache at its last build: ${sum.error}`);
+      const local = await fetchLocal().catch(noLocal);
+      return { ...build(sum, local), builtAt: new Date(sum.builtAt), instance: sum.instance, format: sum.format };
     },
   });
 }
@@ -191,7 +239,7 @@ function useEmberData() {
 type FacetKey = "species" | "mod" | "stage" | "linked";
 const FACETS: { key: FacetKey; title: string; opts: { v: string; l: string }[]; get: (d: Item) => string[] }[] = [
   { key: "species", title: "Species", opts: [...SPECIES, NOT_RECORDED].map((s) => ({ v: s, l: s })), get: (d) => [d.species] },
-  { key: "mod", title: "Data type", opts: MODS.map((m) => ({ v: m.k, l: m.label })), get: (d) => d.mods },
+  { key: "mod", title: "Data type", opts: [...BASE_MODS, OTHER_MOD].map((m) => ({ v: m.k, l: m.label })), get: (d) => d.mods },
   { key: "stage", title: "Pipeline stage", opts: STAGES.map((s) => ({ v: s, l: s })), get: (d) => [d.stage] },
   { key: "linked", title: "BBQS project", opts: [{ v: "yes", l: "Linked to a project" }, { v: "no", l: "Not linked" }], get: (d) => [d.grants.length ? "yes" : "no"] },
 ];
@@ -219,12 +267,15 @@ export default function EmberDashboard() {
     if (minN && (d.n ?? 0) < minN) return false;
     if (multi && d.mods.length < 2) return false;
     if (q) {
-      const hay = `${d.name} ${d.id} ${d.contact || ""} ${d.species} ${d.keywords.join(" ")} ${d.grants.map((g) => g.grant_number).join(" ")}`.toLowerCase();
+      const hay = `${d.name} ${d.id} ${d.contact || ""} ${d.species} ${d.awards.join(" ")} ${d.grants.map((g) => g.grant_number).join(" ")}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   };
   const list = all.filter((d) => matches(d));
+  // Embargoed records carry only species (through a grant) and grant links, so only those filters apply.
+  const embargoed = (data?.embargoed ?? []).filter((e) =>
+    (!sel.species.size || sel.species.has(e.species)) && (!sel.linked.size || sel.linked.has(e.grants.length ? "yes" : "no")));
   const nActive = FACETS.reduce((n, f) => n + sel[f.key].size, 0) + (q ? 1 : 0) + (minN ? 1 : 0) + (multi ? 1 : 0);
 
   const show = (v: "overview" | "datasets") => {
@@ -245,12 +296,12 @@ export default function EmberDashboard() {
 
   return (
     <div className="ember-dash">
-      <PageMeta title="EMBER Dashboard" description="What the BBQS consortium has deposited in the EMBER archive: data types, species, storage and linked projects, live from EMBER's API." />
+      <PageMeta title="EMBER Dashboard" description="What the BBQS consortium has deposited in the EMBER archive: data types, species, subjects, sessions, storage and standardization progress." />
       <header className="topbar">
         <div className="topbar-in">
           <div className="brand"><h1>EMBER Dashboard</h1><span>Brain Behavior Quantification and Synchronization</span></div>
-          <span className="live">
-            LIVE · EMBER API{data ? ` · ${data.fetchedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : ""}
+          <span className="live" title={`ember-cache/dashboard-summaries, ${data?.format ?? ""}`}>
+            {INSTANCE === "sandbox" ? "SANDBOX · TEST DATA" : "EMBER"}{data ? ` · updated ${data.builtAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}
           </span>
           <div className="tabs" role="tablist" aria-label="Views">
             <button className="tab" role="tab" aria-selected={view === "overview"} onClick={() => show("overview")}>Overview</button>
@@ -275,7 +326,7 @@ export default function EmberDashboard() {
                 {f.opts.map((o) => {
                   const c = base.filter((d) => f.get(d).includes(o.v)).length;
                   const on = sel[f.key].has(o.v);
-                  if (o.v === NOT_RECORDED && !c && !on) return null;
+                  if ((o.v === NOT_RECORDED || o.v === "other") && !c && !on) return null;
                   return (
                     <label key={o.v} className={`opt${c === 0 && !on ? " zero" : ""}`}>
                       <input type="checkbox" checked={on} onChange={() => toggle(f.key, o.v)} />
@@ -298,15 +349,15 @@ export default function EmberDashboard() {
 
         <main>
           {error ? (
-            <div className="err">Could not reach the EMBER API: {(error as Error).message}</div>
+            <div className="err" role="alert">{(error as Error).message}</div>
           ) : isLoading || !data ? (
             <section className="view" aria-busy="true">
               <div className="skel" style={{ height: 70 }} /><div className="skel" style={{ height: 90 }} /><div className="skel" style={{ height: 420 }} />
             </section>
           ) : view === "overview" ? (
-            <Overview list={list} total={all.length} hidden={data.hiddenCount} filtered={nActive > 0} onCell={showCell} />
+            <Overview list={list} embargoed={embargoed} total={all.length} filtered={nActive > 0} onCell={showCell} />
           ) : (
-            <Datasets list={list} sort={sort} setSort={setSort} sel={sel} toggle={toggle}
+            <Datasets list={list} embargoedCount={embargoed.length} sort={sort} setSort={setSort} sel={sel} toggle={toggle}
               chips={{ q, minN, multi }} clear={{ q: () => setQ(""), minN: () => setMinN(0), multi: () => setMulti(false) }} />
           )}
         </main>
@@ -316,12 +367,21 @@ export default function EmberDashboard() {
 }
 
 // ---------- overview ----------
-function Overview({ list, total, hidden, filtered, onCell }: { list: Item[]; total: number; hidden: number; filtered: boolean; onCell: (s: string, m: string) => void }) {
+/** One ASH project's progress, once: its incoming and standardized records both carry it. */
+function ashProjects(ash: Ash[]) {
+  const by = new Map<string, Ash>();
+  for (const a of ash) if (!by.has(a.project)) by.set(a.project, a);
+  return [...by.values()];
+}
+
+function Overview({ list, embargoed, total, filtered, onCell }: { list: Item[]; embargoed: Embargoed[]; total: number; filtered: boolean; onCell: (s: string, m: string) => void }) {
   const bytes = list.reduce((s, d) => s + d.bytes, 0);
   const humans = list.filter((d) => d.human).reduce((s, d) => s + (d.n || 0), 0);
   const animals = list.filter((d) => !d.human && d.species !== NOT_RECORDED).reduce((s, d) => s + (d.n || 0), 0);
+  const sessions = list.reduce((s, d) => s + (d.sessions || 0), 0);
   const nsp = new Set(list.map((d) => d.species).filter((s) => s !== NOT_RECORDED)).size;
 
+  const mods = list.some((d) => d.mods.includes("other")) ? [...BASE_MODS, OTHER_MOD] : [...BASE_MODS];
   const cells = new Map<string, number>();
   let max = 0;
   for (const d of list) for (const m of d.mods) {
@@ -338,41 +398,48 @@ function Overview({ list, total, hidden, filtered, onCell }: { list: Item[]; tot
   const stageBytes = STAGES.map((s) => list.filter((d) => d.stage === s).reduce((t, d) => t + d.bytes, 0));
   const stageTot = stageBytes.reduce((a, b) => a + b, 0);
 
+  const projects = ashProjects([...list.flatMap((d) => d.ash), ...embargoed.flatMap((e) => e.ash)]);
+  const ashTot = { converted: 0, pending: 0, failed: 0 };
+  for (const p of projects) { ashTot.converted += p.sessions_converted; ashTot.pending += p.sessions_pending; ashTot.failed += p.sessions_failed; }
+  const ashAll = ashTot.converted + ashTot.pending + ashTot.failed;
+
   return (
     <section className="view">
       <div className="lede">
         <h2>{list.length ? `${short(bytes)} of behavior data deposited across ${nsp} species` : "No datasets match these filters"}</h2>
         <p>
           {filtered
-            ? `Showing the filtered selection of ${list.length} of ${total} datasets. Clear filters to see everything in EMBER.`
-            : "A live snapshot of what the consortium has deposited in EMBER so far: which data types, from which species, and how much of each."}
+            ? `Showing the filtered selection of ${list.length} of ${total} open datasets. Clear filters to see everything in EMBER.`
+            : "A daily snapshot of what the consortium has deposited in EMBER: which data types, from which species, how many subjects and sessions, and how far standardization has got."}
         </p>
       </div>
       <div className="stats">
         <div className="stat"><b>{short(bytes)}</b><span>stored</span></div>
         <div className="stat"><b>{fmt(humans)}</b><span>human participants</span></div>
         <div className="stat"><b>{fmt(animals)}</b><span>animal subjects</span></div>
+        <div className="stat"><b>{fmt(sessions)}</b><span>sessions</span></div>
         <div className="stat"><b>{nsp}</b><span>species</span></div>
-        <div className="stat"><b>{list.length}</b><span>datasets</span></div>
+        <div className="stat"><b>{list.length}</b><span>open datasets{embargoed.length ? ` · ${embargoed.length} embargoed` : ""}</span></div>
       </div>
 
       <div className="panel">
         <h3>What data, from which species</h3>
-        <p className="sub">Data stored by species and data type. Select a cell to list those datasets. Synchronized datasets count in every data type they contain.</p>
+        <p className="sub">Data stored by species and data type, from each dataset's NWB modalities, BIDS datatypes and audio or video files. Select a cell to list those datasets. Synchronized datasets count in every data type they contain.</p>
         <div className="hm-wrap">
-          <div className="hm">
+          <div className="hm" style={{ gridTemplateColumns: `minmax(150px, 190px) repeat(${mods.length}, minmax(76px, 1fr))` }}>
             <div />
-            {MODS.map((m) => <div className="colh" key={m.k}>{m.label}</div>)}
+            {mods.map((m) => <div className="colh" key={m.k}>{m.label}</div>)}
             {rows.map((sp) => {
               const rs = list.filter((d) => d.species === sp);
               const n = rs.reduce((s, d) => s + (d.n || 0), 0), b = rs.reduce((s, d) => s + d.bytes, 0);
+              const who = sp === "Human" ? "people" : sp === NOT_RECORDED ? "subjects" : "animals";
               return (
                 <Fragment key={sp}>
                   <div className="rowh">
                     <b>{sp}</b>
-                    <span className="num">{!rs.length ? "no data" : n ? `${fmt(n)} ${sp === "Human" ? "people" : sp === NOT_RECORDED ? "subjects" : "animals"} · ${short(b / n)} each` : `${rs.length} dataset${rs.length === 1 ? "" : "s"} · ${short(b)}`}</span>
+                    <span className="num">{!rs.length ? "no data" : n ? `${fmt(n)} ${who} · ${short(b / n)} each` : `${plural(rs.length, "dataset")} · ${short(b)}`}</span>
                   </div>
-                  {MODS.map((m) => {
+                  {mods.map((m) => {
                     const v = cells.get(`${sp}|${m.k}`) || 0;
                     if (!v) return <button key={m.k} className="cell empty" disabled aria-label={`${sp}, ${m.label}: no data`}>·</button>;
                     const lvl = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(v / max) * 4)));
@@ -415,17 +482,85 @@ function Overview({ list, total, hidden, filtered, onCell }: { list: Item[]; tot
               <span key={s}><span className="dot" style={{ background: `var(--s${i})` }} />{s} <b className="num">{stageTot ? Math.round((stageBytes[i] / stageTot) * 100) : 0}%</b></span>
             ))}
           </div>
-          <p className="sub" style={{ marginTop: 0 }}>Uncurated: draft not yet valid in EMBER. Curated: draft passes validation. Published: has a published version.</p>
+          <p className="sub" style={{ marginTop: 0 }}>Uncurated: the draft does not validate yet. Curated: the draft is valid. Published: a version has been published.</p>
         </div>
+      </div>
+
+      <div className="grid2b">
+        <div className="panel">
+          <h3>Standardization</h3>
+          <p className="sub">Sessions ASH has converted to NWB or BIDS, across {plural(projects.length, "project")}</p>
+          {ashAll ? (
+            <>
+              <div className="stage-bar" role="img" aria-label={`${ashTot.converted} converted, ${ashTot.pending} waiting on source data, ${ashTot.failed} failed`}>
+                <div style={{ flex: ashTot.converted || 0.001, background: "var(--s2)" }} />
+                <div style={{ flex: ashTot.pending || 0.001, background: "var(--s0)" }} />
+                <div style={{ flex: ashTot.failed || 0.001, background: "var(--s1)" }} />
+              </div>
+              <div className="stage-key">
+                <span><span className="dot" style={{ background: "var(--s2)" }} />Converted <b className="num">{fmt(ashTot.converted)}</b></span>
+                <span><span className="dot" style={{ background: "var(--s0)" }} />Waiting on source data <b className="num">{fmt(ashTot.pending)}</b></span>
+                <span><span className="dot" style={{ background: "var(--s1)" }} />Failed <b className="num">{fmt(ashTot.failed)}</b></span>
+              </div>
+            </>
+          ) : (
+            <p className="sub" style={{ marginTop: 0 }}>
+              {INSTANCE === "sandbox" ? "ASH converts into production EMBER, so the sandbox carries no ASH status. It appears once the cache reads production." : "No ASH projects in this selection."}
+            </p>
+          )}
+        </div>
+        <EmbargoPanel embargoed={embargoed} />
       </div>
 
       <Scatter list={list} />
       <p className="foot">
-        Live from EMBER's API. EMBER records no recording hours, so storage stands in for them; data types, and species where EMBER records none, are
-        inferred from each dataset's NWB types, measurement techniques, keywords and title. Human counts are participants; all other species are counted as animals.
-        {hidden ? ` ${hidden} test upload${hidden === 1 ? "" : "s"} hidden by a curator ${hidden === 1 ? "is" : "are"} left out.` : ""}
+        From ember-cache/dashboard-summaries, which reads {INSTANCE === "sandbox" ? "the EMBER sandbox (test data)" : "EMBER"} daily and publishes only what an anonymous reader can see.
+        Species come from EMBER's metadata, or, where it records none, from the linked BBQS project's study species (marked * on a dataset).
+        Human counts are participants; all other species are counted as animals.
       </p>
     </section>
+  );
+}
+
+function EmbargoPanel({ embargoed }: { embargoed: Embargoed[] }) {
+  const groups = new Map<string, { label: string; grants: GrantLink[]; species: string; ids: string[]; ash: Ash[]; openIssues: number }>();
+  for (const e of embargoed) {
+    const key = e.grants[0]?.grant_number ?? e.ash[0]?.project ?? e.id;
+    const g = groups.get(key) ?? { label: e.ash[0]?.project ?? `DANDI:${e.id}`, grants: e.grants, species: e.species, ids: [], ash: [], openIssues: 0 };
+    g.ids.push(e.id);
+    g.ash.push(...e.ash);
+    g.openIssues += e.issues.filter((i) => i.state === "open").length;
+    groups.set(key, g);
+  }
+  return (
+    <div className="panel">
+      <h3>Under embargo</h3>
+      <p className="sub">{embargoed.length ? `${plural(embargoed.length, "dataset")} not public yet. EMBER shares only their standardization status.` : "Embargoed datasets appear here once ASH handles them."}</p>
+      {groups.size > 0 && (
+        <div className="bars">
+          {[...groups.values()].map((g) => {
+            const p = ashProjects(g.ash);
+            const conv = p.reduce((s, a) => s + a.sessions_converted, 0), pend = p.reduce((s, a) => s + a.sessions_pending, 0), fail = p.reduce((s, a) => s + a.sessions_failed, 0);
+            return (
+              <div key={g.label} className="meter">
+                <div className="meter-row">
+                  <span style={{ color: "var(--ink)" }}>
+                    <b>{g.species !== NOT_RECORDED ? `${g.species} · ` : ""}</b>
+                    {g.grants.length ? g.grants.map((x) => <Link key={x.grant_number} to={`/projects/${encodeURIComponent(x.grant_number)}/profile`}>{x.grant_number}</Link>) : g.label}
+                  </span>
+                  <span className="num">{plural(g.ids.length, "dataset")}</span>
+                </div>
+                <div className="meter-track"><div className="meter-fill" style={{ width: `${conv + pend + fail ? (conv / (conv + pend + fail)) * 100 : 0}%` }} /></div>
+                <div className="meter-row">
+                  <span>{conv + pend + fail ? `${fmt(conv)} converted · ${fmt(pend)} waiting · ${fmt(fail)} failed` : "no sessions yet"}</span>
+                  <span>{g.openIssues ? plural(g.openIssues, "open issue") : ""}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -436,7 +571,7 @@ function Scatter({ list }: { list: Item[] }) {
   const W = 760, H = 360, L = 64, B = 44, Tp = 14, Rr = 16;
   const xs = pts.map((d) => d.n as number), ys = pts.map((d) => d.perSubject as number);
   const x0 = 0, x1 = Math.max(2, Math.ceil(Math.log10(Math.max(10, ...xs))));
-  const y0 = Math.floor(Math.log10(Math.min(1e6, ...ys))), y1 = Math.ceil(Math.log10(Math.max(1e9, ...ys)));
+  const y0 = Math.floor(Math.log10(Math.min(1e3, ...ys))), y1 = Math.ceil(Math.log10(Math.max(1e6, ...ys)));
   const X = (v: number) => L + ((Math.log10(v) - x0) / (x1 - x0)) * (W - L - Rr);
   const Y = (v: number) => H - B - ((Math.log10(v) - y0) / (y1 - y0)) * (H - B - Tp);
   const xt: number[] = [];
@@ -490,39 +625,42 @@ function Scatter({ list }: { list: Item[] }) {
         {tip && (
           <div className="tip" style={{ left: tip.left, top: tip.top }}>
             <b>{tip.d.species}</b> · DANDI:{tip.d.id}<br />{tip.d.name}<br />
-            <span className="num">{fmt(tip.d.n || 0)} {tip.d.human ? "participants" : "animals"} · {short(tip.d.bytes)} · {short(tip.d.perSubject || 0)} each</span>
+            <span className="num">{fmt(tip.d.n || 0)} {tip.d.human ? "participants" : "animals"}{tip.d.sessions ? ` · ${plural(tip.d.sessions, "session")}` : ""} · {short(tip.d.bytes)}</span>
           </div>
         )}
       </div>
       <div className="key">
         <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="var(--accent)" fillOpacity="0.55" stroke="var(--accent)" strokeWidth="1.5" /></svg>Animal subjects</span>
         <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--ink)" strokeWidth="2" /></svg>Human participants</span>
-        {list.length > pts.length && <span>{list.length - pts.length} dataset{list.length - pts.length === 1 ? "" : "s"} without a subject count not shown</span>}
+        {list.length > pts.length && <span>{plural(list.length - pts.length, "dataset")} without a subject count not shown</span>}
       </div>
     </div>
   );
 }
 
 // ---------- datasets ----------
-type SortKey = "bytes" | "n" | "per" | "meta" | "new";
-function Datasets({ list, sort, setSort, sel, toggle, chips, clear }: {
-  list: Item[]; sort: SortKey; setSort: (s: SortKey) => void; sel: Sel; toggle: (k: FacetKey, v: string) => void;
+type SortKey = "bytes" | "n" | "sessions" | "meta" | "new";
+function Datasets({ list, embargoedCount, sort, setSort, sel, toggle, chips, clear }: {
+  list: Item[]; embargoedCount: number; sort: SortKey; setSort: (s: SortKey) => void; sel: Sel; toggle: (k: FacetKey, v: string) => void;
   chips: { q: string; minN: number; multi: boolean }; clear: Record<"q" | "minN" | "multi", () => void>;
 }) {
   const key: Record<SortKey, (d: Item) => number | string> = {
-    bytes: (d) => d.bytes, n: (d) => d.n || 0, per: (d) => d.perSubject || 0, meta: (d) => d.meta, new: (d) => d.modified || "",
+    bytes: (d) => d.bytes, n: (d) => d.n || 0, sessions: (d) => d.sessions || 0, meta: (d) => d.meta, new: (d) => d.modified || "",
   };
   const sorted = [...list].sort((a, b) => { const x = key[sort](a), y = key[sort](b); return x < y ? 1 : x > y ? -1 : 0; });
   const bytes = list.reduce((s, d) => s + d.bytes, 0), people = list.reduce((s, d) => s + (d.n || 0), 0);
   return (
     <section className="view">
       <div className="toolbar">
-        <p className="sum"><b>{list.length}</b> datasets · <b className="num">{short(bytes)}</b> stored · <b className="num">{fmt(people)}</b> individuals</p>
+        <p className="sum">
+          <b>{list.length}</b> open datasets · <b className="num">{short(bytes)}</b> stored · <b className="num">{fmt(people)}</b> individuals
+          {embargoedCount ? <> · <b className="num">{embargoedCount}</b> embargoed (counted on the overview)</> : null}
+        </p>
         <label className="sort">Sort by
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
             <option value="bytes">Total storage</option>
             <option value="n">Participants or animals</option>
-            <option value="per">Storage per individual</option>
+            <option value="sessions">Sessions</option>
             <option value="meta">Metadata completeness</option>
             <option value="new">Recently updated</option>
           </select>
@@ -545,12 +683,13 @@ function Datasets({ list, sort, setSort, sel, toggle, chips, clear }: {
 }
 
 function Card({ d }: { d: Item }) {
-  const url = `${EMBER_WEB}/dandiset/${d.id}`;
-  const neurosift = `https://neurosift.app/dandiset/${d.id}?dandisetVersion=${d.version}&staging=ember`;
+  const url = archiveUrl(d.id);
+  const unit = d.human ? "participants" : d.species === NOT_RECORDED ? "subjects" : "animals";
+  const ash = ashProjects(d.ash);
   return (
     <article className="card">
       <div className="card-top">
-        <span className="sp" title={d.speciesInferred ? "Inferred from the dataset's title and keywords" : undefined}>{d.species}{d.speciesInferred ? " *" : ""}</span>
+        <span className="sp" title={d.speciesFromGrant ? "EMBER records no species; this is the linked BBQS project's study species" : undefined}>{d.species}{d.speciesFromGrant ? " *" : ""}</span>
         <span className="pill"><span className="dot" style={{ background: `var(--s${STAGES.indexOf(d.stage)})` }} />{d.stage}</span>
       </div>
       <h3><a href={url} target="_blank" rel="noreferrer">{d.name}</a></h3>
@@ -563,29 +702,40 @@ function Card({ d }: { d: Item }) {
       )}
       {d.techniques.length > 0 && <p className="ctx">{d.techniques.slice(0, 3).join(" · ")}</p>}
       <div className="trio">
-        <div><b>{d.n != null ? fmt(d.n) : "—"}</b><span>{d.human ? "participants" : d.species === NOT_RECORDED ? "subjects" : "animals"}</span></div>
+        <div><b>{d.n != null ? fmt(d.n) : "—"}</b><span>{unit}</span></div>
+        <div><b>{d.sessions != null ? fmt(d.sessions) : "—"}</b><span>sessions</span></div>
         <div><b>{short(d.bytes)}</b><span>stored</span></div>
-        <div><b>{d.perSubject ? short(d.perSubject) : "—"}</b><span>per {d.human ? "person" : d.species === NOT_RECORDED ? "subject" : "animal"}</span></div>
       </div>
       <div className="meter">
         <div className="meter-row"><span>Metadata completeness</span><span className="num">{d.meta}%</span></div>
         <div className="meter-track"><div className="meter-fill" style={{ width: `${d.meta}%` }} /></div>
       </div>
+      {ash.map((a) => (
+        <p className="ctx" key={a.project}>
+          ASH {a.project} ({a.role}): {fmt(a.sessions_converted)} converted · {fmt(a.sessions_pending)} waiting · {fmt(a.sessions_failed)} failed
+        </p>
+      ))}
       <div className="card-foot">
         <span className="num">DANDI:{d.id}{d.contact ? ` · ${d.contact}` : ""}</span>
-        <span className="pill">{d.grants.length ? d.grants.map((g) => g.grant_number).join(", ") : "Public access"}</span>
+        <span className="pill">{d.grants.length ? d.grants.map((g) => g.grant_number).join(", ") : "Open access"}</span>
       </div>
       <details className="more">
         <summary>Metadata details</summary>
         <dl>
           <dt>Files</dt><dd className="num">{fmt(d.files)}</dd>
+          {Object.keys(d.formats).length > 0 && <><dt>File types</dt><dd>{Object.entries(d.formats).map(([t, n]) => `${t} (${fmt(n)})`).join(", ")}</dd></>}
+          {d.types.length > 0 && <><dt>Data types</dt><dd>{d.types.join(", ")}</dd></>}
+          {d.spp && <><dt>Sessions / subject</dt><dd className="num">{d.spp.min} to {d.spp.max} (median {d.spp.median})</dd></>}
           {d.variables.length > 0 && <><dt>NWB types</dt><dd>{d.variables.join(", ")}</dd></>}
-          {d.keywords.length > 0 && <><dt>Keywords</dt><dd>{d.keywords.join(", ")}</dd></>}
-          <dt>Version</dt><dd>{d.version}</dd>
-          <dt>License</dt><dd>{d.license || "—"}</dd>
+          <dt>Status</dt><dd>{d.status}{d.published ? ` · published ${d.published}` : ""}</dd>
           {d.awards.length > 0 && <><dt>Awards</dt><dd className="num">{d.awards.join(", ")}</dd></>}
-          {d.grants.map((g) => <Fragment key={g.grant_number}><dt>BBQS project</dt><dd><Link to={`/projects/${encodeURIComponent(g.grant_number)}/profile`}>{g.grant_number}</Link></dd></Fragment>)}
-          <dt>Explore</dt><dd><a href={neurosift} target="_blank" rel="noreferrer">Neurosift</a> · <a href={url} target="_blank" rel="noreferrer">EMBER</a></dd>
+          {d.grants.map((g) => <Fragment key={g.grant_number}><dt>BBQS project</dt><dd><Link to={`/projects/${encodeURIComponent(g.grant_number)}/profile`}>{g.grant_number}</Link>{g.title ? ` · ${g.title}` : ""}</dd></Fragment>)}
+          {d.issues.length > 0 && <><dt>ASH issues</dt><dd>{d.issues.map((i, k) => <Fragment key={i.number}>{k > 0 && ", "}<a href={i.url} target="_blank" rel="noreferrer">#{i.number}</a> ({i.state})</Fragment>)}</dd></>}
+          <dt>Explore</dt>
+          <dd>
+            <a href={url} target="_blank" rel="noreferrer">EMBER</a>
+            {PRODUCTION_IDS && <> · <a href={`https://neurosift.app/dandiset/${d.id}?dandisetVersion=${d.published ?? "draft"}&staging=ember`} target="_blank" rel="noreferrer">Neurosift</a></>}
+          </dd>
           {d.modified && <><dt>Updated</dt><dd>{new Date(d.modified).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</dd></>}
         </dl>
       </details>

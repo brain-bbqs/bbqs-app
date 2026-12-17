@@ -1,0 +1,13 @@
+{
+  "$comment": "EMBER dashboard (/ember) data source. Change `instance` to \"production\" once ember-cache/dashboard-summaries#2 has moved the cache to production EMBER; nothing else changes. The cache URL stays the same for both (#2: the repository and the dist file are rebuilt in place).",
+  "instance": "sandbox",
+  "instances": {
+    "sandbox": { "archive": "https://dandi.sandbox.emberarchive.org", "productionIds": false },
+    "production": { "archive": "https://dandi.emberarchive.org", "productionIds": true }
+  },
+  "cache": {
+    "jsonl": "https://raw.githubusercontent.com/ember-cache/dashboard-summaries/refs/heads/dist/derivatives/dashboard_summaries.jsonl.gz",
+    "zarrChunks": "https://api.github.com/repos/ember-cache/dashboard-summaries/contents/derivatives/dashboard_summaries.zarr/stream/c?ref=dist"
+  },
+  "ashRegistry": "https://raw.githubusercontent.com/brain-bbqs/bbqs-ash/main/dispatch/projects.json"
+}
