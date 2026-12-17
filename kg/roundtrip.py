@@ -77,32 +77,41 @@ def cell_values(v):
     return [str(v).strip()]
 
 
-def node_values(g: Graph, node) -> set[str]:
-    out = set()
+def node_slots(g: Graph, node) -> dict[str, set]:
+    """Each value the node answers to, with the predicates that carry it."""
+    out = {}
     for p, o in g.predicate_objects(node):
         if p == RDF.type:
             continue
+        values = []
         if isinstance(o, Literal):
             py = o.toPython()
-            out.update(cell_values(py if not isinstance(py, (Literal,)) else str(o)))
-            out.add(str(o).strip())
+            values = cell_values(py if not isinstance(py, (Literal,)) else str(o)) + [str(o).strip()]
         elif isinstance(o, URIRef):
-            out.add(str(o))
+            values = [str(o)]
             if str(o).startswith("https://orcid.org/"):
-                out.add(str(o).removeprefix("https://orcid.org/"))
+                values.append(str(o).removeprefix("https://orcid.org/"))
             # A cell the exporter turned into a link (working_groups -> member_of_group, study_species
             # -> studies_species) is carried when the linked node answers to the value: its name, or
             # for a species its common name or an alias, the forms the exporter resolves through.
             for p2 in (BBQS.name, BBQS.common_name, BBQS.aliases):
-                out.update(str(n).strip() for n in g.objects(o, p2))
+                values += [str(n).strip() for n in g.objects(o, p2)]
+        for v in values:
+            out.setdefault(v, set()).add(p)
     return out
 
 
+def node_values(g: Graph, node) -> set[str]:
+    return set(node_slots(g, node))
+
+
 class RoundTrip:
-    def __init__(self, data_file=None):
+    def __init__(self, data_file=None, graph=None, kg=None):
+        """`graph` and `kg`: a graph already parsed and a reader already built, for a caller that
+        holds them (kg/sync.py judges two graphs against one read of the database)."""
         self.data_file = Path(data_file) if data_file else BBQSKnowledgeGraph.DEFAULT_EXPORT_PATH
-        self.g = Graph().parse(str(self.data_file), format="turtle")
-        self.kg = BBQSKnowledgeGraph()
+        self.g = Graph().parse(str(self.data_file), format="turtle") if graph is None else graph
+        self.kg = kg or BBQSKnowledgeGraph()
         self.nodes = set(self.g.subjects(RDF.type, None))
 
     def node_for(self, table, row):
@@ -111,6 +120,38 @@ class RoundTrip:
         if row.get("resource_id"):
             return BID[row["resource_id"]]
         return None
+
+    def checked(self, name, rows):
+        """Each row of a table that is not in LINKS, judged: (row, node, has, hidden, cells). `has`:
+        the row's node is in the export. `cells`: (column, value, carried, slots) for each fact cell,
+        `slots` being the predicates that carry any of its values (rdf:type for
+        resources.resource_type). A hidden row gives hidden=True and no cells."""
+        for r in rows:
+            if name in HIDEABLE and r.get("hidden") is True:
+                yield r, None, False, True, []
+                continue
+            n = self.node_for(name, r)
+            has = n is not None and n in self.nodes
+            have = node_slots(self.g, n) if has else {}
+            if has and name == "resources" and (n, RDF.type, BBQS[TYPE_CLASS.get(r["resource_type"], "")]) in self.g:
+                have.setdefault(r["resource_type"], set()).add(RDF.type)   # carried as rdf:type, not as a literal
+            cells = []
+            for c, v in r.items():
+                if c in STRUCTURAL:
+                    continue
+                vals = cell_values(v)
+                if not vals:
+                    continue
+                if (name, c) in RESOLVED_FORMS and has:
+                    pred, forms = RESOLVED_FORMS[(name, c)]
+                    answers = {str(label).strip().casefold() for o in self.g.objects(n, pred)
+                               for p2 in (BBQS.name, BBQS.common_name, BBQS.aliases) for label in self.g.objects(o, p2)}
+                    found = [any(f.casefold() in answers for f in forms(x)) for x in vals]
+                    cells.append((c, v, all(found), {pred} if any(found) else set()))
+                else:
+                    cells.append((c, v, has and all(x in have for x in vals),
+                                  set().union(*(have.get(x, ()) for x in vals))))
+            yield r, n, has, False, cells
 
     def table(self, name) -> dict:
         try:
@@ -127,31 +168,12 @@ class RoundTrip:
                     "examples": [str(r)[:120] for r, t in zip(rows, links) if t not in self.g][:2]}
         cols = defaultdict(lambda: {"cells": 0, "carried": 0, "examples": []})
         noded = hidden = 0
-        for r in rows:
-            if name in HIDEABLE and r.get("hidden") is True:
-                hidden += 1
-                continue
-            n = self.node_for(name, r)
-            has = n is not None and n in self.nodes
+        for _row, _node, has, is_hidden, cells in self.checked(name, rows):
+            hidden += is_hidden
             noded += has
-            have = node_values(self.g, n) if has else set()
-            if has and name == "resources":                    # carried as rdf:type, not as a literal
-                have.add(r["resource_type"]) if (n, RDF.type, BBQS[TYPE_CLASS.get(r["resource_type"], "")]) in self.g else None
-            for c, v in r.items():
-                if c in STRUCTURAL:
-                    continue
-                vals = cell_values(v)
-                if not vals:
-                    continue
+            for c, v, is_carried, _slots in cells:
                 col = cols[c]
                 col["cells"] += 1
-                if (name, c) in RESOLVED_FORMS and has:
-                    pred, forms = RESOLVED_FORMS[(name, c)]
-                    answers = {str(label).strip().casefold() for o in self.g.objects(n, pred)
-                               for p2 in (BBQS.name, BBQS.common_name, BBQS.aliases) for label in self.g.objects(o, p2)}
-                    is_carried = all(any(f.casefold() in answers for f in forms(x)) for x in vals)
-                else:
-                    is_carried = has and all(x in have for x in vals)
                 if is_carried:
                     col["carried"] += 1
                 elif len(col["examples"]) < 2:

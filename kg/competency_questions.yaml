@@ -21,6 +21,8 @@
 # `reads: absence`: it lists every X for which no Y is RECORDED, which in a graph still being linked
 # is not the same as "has none", and no rows means nothing is missing. The KG gate counts such a
 # question as answering either way, so a gap being closed never fails it.
+# A question that lists the exceptions to a rule (CQ24) carries `reads: exceptions`: no rows
+# means there are none, and it counts the same way.
 
 prefixes:
   bbqs: https://brain-bbqs.org/schema#
@@ -286,6 +288,9 @@ questions:
     area: people
     question: Which investigators hold more than one kind of role?
     access: anon
+    # Lists the exceptions to "one kind of role per person": no rows means nobody holds two kinds,
+    # which is an answer (7 people hold the same role on several grants), not missing data.
+    reads: exceptions
     sparql: |
       SELECT ?name (GROUP_CONCAT(DISTINCT ?role; separator=", ") AS ?roles) WHERE {
         ?pr a bbqs:ProjectRole ; bbqs:held_by ?person ; bbqs:project_role ?role .

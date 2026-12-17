@@ -34,3 +34,7 @@ supabase/.temp/
 
 # The weekly digest the progress builder writes next to its JSON snapshot; only the JSON is served.
 public/data/progress.md
+
+# What `python kg/sync.py` records: one graph against the database at one moment. Every build
+# measures again, so the record is not kept.
+kg/export/sync.json

@@ -1,9 +1,9 @@
 {
  "data_file": "kg/export/bbqs.ttl",
  "access": "anon",
- "source": "anon export of 2026-12-09",
- "built_at": "2026-12-09T00:12:23+00:00",
- "commit": "ba4921b5 + uncommitted changes",
+ "source": "kg/export/bbqs.ttl",
+ "built_at": "2026-12-17T19:47:03+00:00",
+ "commit": "cc390d7c",
  "structure": {
   "triples": 5468,
   "nodes": 760,
@@ -2306,7 +2306,7 @@
    "question": "Which investigators hold more than one kind of role?",
    "access": "anon",
    "set": "adopted",
-   "reads": "rows",
+   "reads": "exceptions",
    "sparql": "SELECT ?name (GROUP_CONCAT(DISTINCT ?role; separator=\", \") AS ?roles) WHERE {\n  ?pr a bbqs:ProjectRole ; bbqs:held_by ?person ; bbqs:project_role ?role .\n  ?person bbqs:name ?name .\n} GROUP BY ?person ?name HAVING (COUNT(DISTINCT ?role) > 1) ORDER BY ?name",
    "terms": [
     "ProjectRole",
@@ -2321,7 +2321,7 @@
    ],
    "rows": [],
    "row_count": 0,
-   "status": "empty"
+   "status": "none"
   },
   {
    "id": "CQ25",
@@ -3474,8 +3474,8 @@
  "competency_summary": {
   "answered": 33,
   "n/a": 3,
-  "empty": 4,
-  "none": 2
+  "none": 3,
+  "empty": 3
  },
  "competency_proposed": [],
  "competency_proposed_summary": {},
@@ -3633,6 +3633,20 @@
    "exercised": false
   },
   {
+   "shape": "NotHumanStudiesNoHumansShape",
+   "target_class": "Project",
+   "targets": 33,
+   "checks": [
+    "Species",
+    "aliases",
+    "name",
+    "studies_human",
+    "studies_species"
+   ],
+   "missing_inputs": [],
+   "exercised": true
+  },
+  {
    "shape": "OneClassPerNodeShape",
    "target_class": "subjects of type",
    "targets": 760,
@@ -3749,7 +3763,7 @@
    "exercised": true
   }
  ],
- "violation_count": 0,
+ "violation_count": 1,
  "warning_count": 147,
  "entities": [
   {
@@ -19327,8 +19341,17 @@
    ],
    "dangling": [],
    "degree": 17,
-   "flags": [],
-   "violations": []
+   "flags": [
+    "violation"
+   ],
+   "violations": [
+    {
+     "shape": "NotHumanStudiesNoHumansShape",
+     "message": "studies_human is false, but this Project studies_species https://brain-bbqs.org/id/63464d21-4ef2-4405-a192-4b60e344ff40, the Homo sapiens Species node (#26).",
+     "value": "https://brain-bbqs.org/id/63464d21-4ef2-4405-a192-4b60e344ff40",
+     "severity": "violation"
+    }
+   ]
   },
   {
    "id": "https://brain-bbqs.org/id/1573f2f2-dfe7-476f-ba44-55011c0f5d1b",
@@ -36315,5 +36338,6 @@
   "links": []
  },
  "traversals": null,
- "guards": null
+ "guards": null,
+ "sync": null
 }

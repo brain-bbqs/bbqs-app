@@ -94,9 +94,11 @@ seconds, so the `kg` check can be required). It fails on a **regression**, never
 5. `bbqs.owl.ttl` / `bbqs.shapes.gen.ttl` are what the pinned `gen-owl` / `gen-shacl` produce
    from `bbqs.linkml.yaml` (`--check-generated`).
 
-It also posts the `quality.py` summary to the run, and validates a fresh anon export without
-blocking (live data can change under a PR). When a change makes things better, the gate says so;
-run `python kg/ci_check.py --update-baseline` and commit the baseline so it can't slip back.
+It also posts the `quality.py` summary to the run, and validates a fresh anon export and measures
+the committed export against the database
+([Sync](#sync-is-this-graph-still-what-the-database-says)), both without blocking (live data can
+change under a PR). When a change makes things better, the gate says so; run
+`python kg/ci_check.py --update-baseline` and commit the baseline so it can't slip back.
 Proven RED: dropping the #19 `FILTER EXISTS` guard fails it (`NodeHasProvenanceShape fires 34x`).
 
 `.github/CODEOWNERS` makes `kg/` changes need the KG owner's review. The `dev` ruleset makes both binding: every change to `dev` goes through a PR, the `kg` check must pass, and a PR touching `kg/` needs code-owner approval. Repo admins are not exempt.
@@ -127,6 +129,7 @@ while the export writes `bbqs:<slot>`, so only 9 of 139 paths match (#422).
 | `roundtrip.py` | Round trip: how much of the database a (fresh) export carries, cell by cell → `export/roundtrip.json` (see [Round trip](#round-trip-the-graph-must-be-able-to-rebuild-the-database)). |
 | `ci_check.py` | The CI gate: fixtures, export vs `quality_baseline.json`, generated-artifact drift (see [CI gate](#ci-gate)). |
 | `quality.py` | Quality evaluation: structure metrics, competency questions, shape coverage, violations → `export/quality.json` + `browser/index.html` (see [Quality evaluation](#quality-evaluation)). |
+| `sync.py` | Sync: how far an export is from the database as it is now, fact by fact → `export/sync.json` (git-ignored), shown as the Graph Inspector's Sync tab (see [Sync](#sync-is-this-graph-still-what-the-database-says)). |
 | `competency_questions.yaml` | The fixed questions the graph must answer, each with its SPARQL and the access level it needs. |
 | `browser/template.html` | Graph Inspector page; `quality.py` inlines the report into it to make the self-contained `browser/index.html`. |
 | `shapes/validation.shapes.ttl` | Hand-written SHACL for the cross-field/cross-node **contradiction** checks (what gen-shacl can't produce). |
@@ -256,6 +259,64 @@ into links. #421 wrote these links:
 
 CQ14 (device categories per project) is **unmodeled**: `project_device_usage` has 131 anon rows,
 but the schema has no Project → DeviceCategory slot.
+
+### Sync: is this graph still what the database says?
+
+The round trip (below) asks how much of the database a fresh export carries. `sync.py` asks how far
+an export we already have is from the database as it is now. The export is usually the committed
+one, or the one a page was built from. It reads the database once, runs the exporter on those rows
+to get a fresh graph, and judges every fact cell the round trip counts by the round trip's own rule
+(`RoundTrip.checked()`):
+
+| Status | Meaning | What closes it |
+|---|---|---|
+| In sync | the graph carries the value, and on those slots holds nothing a fresh export lacks | nothing |
+| Behind | the graph does not carry it, or keeps a value the database removed, and a fresh export does: the database changed after the export | a fresh export |
+| Not carried | neither carries it: the exporter does not write it | a change to the exporter or the schema (#451); a fresh export does not help |
+
+A cell the database emptied counts as one fact behind while the graph still holds a value on its
+column's slots for that node and a fresh export holds none.
+
+The headline is the share of facts in sync. For a fresh export nothing is behind, so the headline is
+the round trip's own percentage, the project board's measure "Database facts carried in the graph".
+The record also lists the statements the graph and a fresh export do not share, by node; the
+competency questions and SHACL results a fresh export would change; and the slots and classes each
+table feeds.
+
+Each slot that differs is marked an entity difference (a value, or a record new or gone) or an edge
+(a link added or removed), with the database cell or link-table row it comes from, by key only. A
+column is named only for the slots it feeds (measured, as for tables); a link-table row is named by
+its two ends only for a link the database removed, so an added link no row holds names none. The
+Sync tab lists them under Entities and Edges, each with a read-only query to check it in the
+Supabase SQL editor.
+
+```bash
+python kg/sync.py                                # kg/export/bbqs.ttl -> kg/export/sync.json
+python kg/quality.py --sync kg/export/sync.json  # the Graph Inspector with its Sync tab
+python kg/test_sync.py                           # the measure on invented rows, offline; CI runs it
+```
+
+`quality.py` shows a record only when it was measured on the same export file. `sync.py` always
+reads with the public key in `src/integrations/supabase/client.ts`, whatever `SUPABASE_KEY` says,
+because the record is public. The record keeps a cell's value only when a graph carries it. The
+fingerprints the live check compares with are kept only for columns with a fact in sync or behind,
+and of a row a curator hid only for the flag: a fingerprint of a flag or a short id is as good as
+its value. So the live check cannot see a change in a column the graph never carries.
+
+Where it is reported:
+
+- The Graph Inspector's Sync tab. The daily build of the public Inspector
+  (https://brain-bbqs.org/kg/inspector/) measures the fresh export it is built from.
+- The KG gate's job summary, on every pull request that touches `kg/`, for the committed export.
+  Its first line, for the export committed on `dev` as measured on 2026-12-16:
+
+  ```
+  sync: 73.5% of 5,943 database facts in this graph (20 behind, 1,555 not carried); 73.8% after a fresh export
+  ```
+
+- The artifact copy of the Inspector can read the database again from the page and say what changed
+  since the measurement. It reads through the viewer's BBQS-MCP connector, so the viewer must be a
+  curator.
 
 ### Round trip: the graph must be able to rebuild the database
 

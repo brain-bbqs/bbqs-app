@@ -1,0 +1,437 @@
+{
+ "measured_at": "2026-12-01T00:00:00+00:00",
+ "tables": {
+  "public_jobs": {
+   "path": "public_jobs?select=id,resource_id,institution,organization_id,department,location,job_type,application_url,expires_at,is_active,created_at",
+   "order": "id",
+   "key": "id",
+   "created": "created_at",
+   "cols": [
+    "id",
+    "resource_id",
+    "institution",
+    "organization_id",
+    "department",
+    "location",
+    "job_type",
+    "application_url",
+    "expires_at",
+    "is_active"
+   ],
+   "kinds": "kkfkffffff",
+   "hide": null,
+   "node": "resource_id",
+   "count": 7,
+   "unread": 35,
+   "page": 107,
+   "rows": {
+    "10000000-0000-4000-8000-000000000041": "8a47004de998888063590dcb7da02d419d25e8be7d55e024dda073c95814cdf4e1bfb450f10c3da3|--n-iiiiii",
+    "10000000-0000-4000-8000-000000000042": "8746fb94ec988d39c1d23d057aa02888----------------ae27c281----------------e30c2799|--n---i--i",
+    "10000000-0000-4000-8000-000000000043": "8846fd27eb988ba6e9def165----------------------------------------1528a458f10c3da3|--i---s-ni",
+    "10000000-0000-4000-8000-000000000044": "8546f86eee98905f687a6e267ba02a1b----------------5c53ae2f----------------f10c3da3|--i---i--i",
+    "10000000-0000-4000-8000-000000000045": "8646fa01ed988eccc9f104c9------------------------168bd5ed------------------------|--n---i---",
+    "10000000-0000-4000-8000-000000000051": "ee49dc50059675fd0ebd4b187da02d41----------------11627335----------------f10c3da3|--n---n--n",
+    "10000000-0000-4000-8000-000000000099": "fe3f6824758c98f1f50e0af77da02d41----------------11627335----------------f10c3da3|--n---n--n"
+   }
+  },
+  "dandisets": {
+   "path": "dandisets?select=id,resource_id,dandiset_id,name,species,hidden",
+   "order": "id",
+   "key": "id",
+   "created": null,
+   "cols": [
+    "id",
+    "resource_id",
+    "dandiset_id",
+    "name",
+    "species",
+    "hidden"
+   ],
+   "kinds": "kkkfff",
+   "hide": "hidden",
+   "node": "resource_id",
+   "count": 5,
+   "unread": 0,
+   "page": 105,
+   "rows": {
+    "00000000-0000-4000-8000-000000000121": "911068b1070b124505079f120f1770bccc9e9efa--------|---ii-",
+    "00000000-0000-4000-8000-000000000122": "8e1063f8000b074004079d7fe4cc27542a8711fc--------|---ii-",
+    "00000000-0000-4000-8000-000000000123": "8f10658b010b08d303079bec2f980f0edd215f25--------|---in-",
+    "00000000-0000-4000-8000-000000000124": "94106d6a020b0a6602079a59d27d72fb----------------|---i--",
+    "00000000-0000-4000-8000-000000000125": "----------------------------------------f10c3da3|------"
+   }
+  },
+  "species_aliases": {
+   "path": "species_aliases?select=alias,canonical,kind,common_name",
+   "order": "alias,canonical,kind,common_name",
+   "key": null,
+   "created": null,
+   "cols": [
+    "alias",
+    "canonical",
+    "kind",
+    "common_name"
+   ],
+   "kinds": "kkkk",
+   "hide": null,
+   "node": null,
+   "count": 2,
+   "unread": 0,
+   "page": 102,
+   "rows": [
+    "413608af",
+    "5f06fec4"
+   ]
+  }
+ },
+ "lines": {
+  "public_jobs": {
+   "table": "public_jobs",
+   "measured": true,
+   "readable": true,
+   "rows": 7,
+   "reported": 7,
+   "noded": 6,
+   "new_rows": 0,
+   "cells": 60,
+   "in_sync": 14,
+   "stale": 1,
+   "not_exported": 45,
+   "pct": 23.3,
+   "classes": [
+    "Announcement",
+    "Job"
+   ],
+   "feeds": {
+    "slots": [
+     "application_url",
+     "department",
+     "expires_at",
+     "is_active",
+     "job_institution",
+     "job_type",
+     "location",
+     "part_of_org"
+    ],
+    "classes": []
+   },
+   "columns": {
+    "application_url": {
+     "cells": 1,
+     "in_sync": 1,
+     "stale": 0,
+     "not_exported": 0,
+     "slots": [
+      "application_url"
+     ]
+    },
+    "contact_email": {
+     "cells": 7,
+     "in_sync": 0,
+     "stale": 0,
+     "not_exported": 7,
+     "slots": []
+    },
+    "contact_name": {
+     "cells": 7,
+     "in_sync": 0,
+     "stale": 0,
+     "not_exported": 7,
+     "slots": []
+    },
+    "department": {
+     "cells": 1,
+     "in_sync": 1,
+     "stale": 0,
+     "not_exported": 0,
+     "slots": [
+      "department"
+     ]
+    },
+    "description": {
+     "cells": 7,
+     "in_sync": 0,
+     "stale": 0,
+     "not_exported": 7,
+     "slots": []
+    },
+    "expires_at": {
+     "cells": 2,
+     "in_sync": 1,
+     "stale": 0,
+     "not_exported": 1,
+     "slots": [
+      "expires_at"
+     ]
+    },
+    "institution": {
+     "cells": 7,
+     "in_sync": 2,
+     "stale": 0,
+     "not_exported": 5,
+     "slots": [
+      "job_institution"
+     ]
+    },
+    "is_active": {
+     "cells": 6,
+     "in_sync": 4,
+     "stale": 0,
+     "not_exported": 2,
+     "slots": [
+      "is_active"
+     ]
+    },
+    "job_type": {
+     "cells": 7,
+     "in_sync": 4,
+     "stale": 1,
+     "not_exported": 2,
+     "slots": [
+      "job_type"
+     ]
+    },
+    "location": {
+     "cells": 1,
+     "in_sync": 1,
+     "stale": 0,
+     "not_exported": 0,
+     "slots": [
+      "location"
+     ]
+    },
+    "posted_by": {
+     "cells": 7,
+     "in_sync": 0,
+     "stale": 0,
+     "not_exported": 7,
+     "slots": []
+    },
+    "title": {
+     "cells": 7,
+     "in_sync": 0,
+     "stale": 0,
+     "not_exported": 7,
+     "slots": []
+    }
+   }
+  },
+  "dandisets": {
+   "table": "dandisets",
+   "measured": true,
+   "readable": true,
+   "rows": 5,
+   "reported": 5,
+   "hidden": 1,
+   "noded": 4,
+   "new_rows": 0,
+   "cells": 7,
+   "in_sync": 6,
+   "stale": 0,
+   "not_exported": 1,
+   "pct": 85.7,
+   "classes": [
+    "Dataset"
+   ],
+   "feeds": {
+    "slots": [
+     "dataset_species"
+    ],
+    "classes": []
+   },
+   "columns": {
+    "name": {
+     "cells": 4,
+     "in_sync": 4,
+     "stale": 0,
+     "not_exported": 0,
+     "slots": [
+      "name"
+     ]
+    },
+    "species": {
+     "cells": 3,
+     "in_sync": 2,
+     "stale": 0,
+     "not_exported": 1,
+     "slots": [
+      "dataset_species"
+     ]
+    }
+   }
+  },
+  "species_aliases": {
+   "table": "species_aliases",
+   "measured": false,
+   "rows": 2,
+   "reported": 2,
+   "feeds": {
+    "slots": [
+     "aliases"
+    ],
+    "classes": []
+   }
+  }
+ },
+ "rows": {
+  "public_jobs": [
+   {
+    "id": "10000000-0000-4000-8000-000000000041",
+    "resource_id": "00000000-0000-4000-8000-000000000041",
+    "institution": "Univ. of A",
+    "organization_id": "00000000-0000-4000-8000-000000000011",
+    "department": "Psychology",
+    "location": "Boston, MA",
+    "job_type": "postdoc",
+    "application_url": "https://jobs.a.example.org/123",
+    "expires_at": "2026-12-31T23:59:59+00:00",
+    "is_active": true,
+    "created_at": "2026-11-01T00:00:00+00:00"
+   },
+   {
+    "id": "10000000-0000-4000-8000-000000000042",
+    "resource_id": "00000000-0000-4000-8000-000000000042",
+    "institution": "B Inst.",
+    "organization_id": "00000000-0000-4000-8000-000000000012",
+    "department": null,
+    "location": null,
+    "job_type": "engineer",
+    "application_url": null,
+    "expires_at": null,
+    "is_active": false,
+    "created_at": "2026-11-01T00:00:00+00:00"
+   },
+   {
+    "id": "10000000-0000-4000-8000-000000000043",
+    "resource_id": "00000000-0000-4000-8000-000000000043",
+    "institution": "Lab of Nowhere",
+    "organization_id": null,
+    "department": null,
+    "location": null,
+    "job_type": null,
+    "application_url": null,
+    "expires_at": "next spring",
+    "is_active": true,
+    "created_at": "2026-11-01T00:00:00+00:00"
+   },
+   {
+    "id": "10000000-0000-4000-8000-000000000044",
+    "resource_id": "00000000-0000-4000-8000-000000000044",
+    "institution": "Elsewhere University",
+    "organization_id": "00000000-0000-4000-8000-000000000013",
+    "department": null,
+    "location": null,
+    "job_type": "research_scientist",
+    "application_url": null,
+    "expires_at": null,
+    "is_active": true,
+    "created_at": "2026-11-01T00:00:00+00:00"
+   },
+   {
+    "id": "10000000-0000-4000-8000-000000000045",
+    "resource_id": "00000000-0000-4000-8000-000000000045",
+    "institution": "   ",
+    "organization_id": null,
+    "department": null,
+    "location": null,
+    "job_type": "phd",
+    "application_url": null,
+    "expires_at": null,
+    "is_active": null,
+    "created_at": "2026-11-01T00:00:00+00:00"
+   },
+   {
+    "id": "10000000-0000-4000-8000-000000000051",
+    "resource_id": "00000000-0000-4000-8000-000000000051",
+    "institution": "Somewhere",
+    "organization_id": "00000000-0000-4000-8000-000000000011",
+    "department": null,
+    "location": null,
+    "job_type": "faculty",
+    "application_url": null,
+    "expires_at": null,
+    "is_active": true,
+    "created_at": "2026-11-01T00:00:00+00:00"
+   },
+   {
+    "id": "10000000-0000-4000-8000-000000000099",
+    "resource_id": "00000000-0000-4000-8000-000000000099",
+    "institution": "Gone",
+    "organization_id": "00000000-0000-4000-8000-000000000011",
+    "department": null,
+    "location": null,
+    "job_type": "faculty",
+    "application_url": null,
+    "expires_at": null,
+    "is_active": true,
+    "created_at": "2026-11-01T00:00:00+00:00"
+   }
+  ],
+  "dandisets": [
+   {
+    "id": "00000000-0000-4000-8000-000000000121",
+    "resource_id": "00000000-0000-4000-8000-000000000103",
+    "dandiset_id": "000901",
+    "name": "Open field videos",
+    "species": [
+     "Mus musculus - House mouse"
+    ],
+    "hidden": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000122",
+    "resource_id": "00000000-0000-4000-8000-000000000104",
+    "dandiset_id": "000902",
+    "name": "Two species, one of them twice",
+    "species": [
+     "Drosophila melanogaster - Fruit fly",
+     "House mouse",
+     "Mus musculus - House mouse"
+    ],
+    "hidden": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000123",
+    "resource_id": "00000000-0000-4000-8000-000000000105",
+    "dandiset_id": "000903",
+    "name": "A species the record does not identify",
+    "species": [
+     "Unidentified"
+    ],
+    "hidden": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000124",
+    "resource_id": "00000000-0000-4000-8000-000000000106",
+    "dandiset_id": "000904",
+    "name": "A record with no species",
+    "species": null,
+    "hidden": null
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000125",
+    "resource_id": null,
+    "dandiset_id": "000905",
+    "name": "A hidden upload (no node)",
+    "species": [
+     "Mus musculus - House mouse"
+    ],
+    "hidden": true
+   }
+  ],
+  "species_aliases": [
+   {
+    "alias": "mus musculus",
+    "canonical": "Mus musculus",
+    "kind": "taxon",
+    "common_name": "house mouse"
+   },
+   {
+    "alias": "mouse",
+    "canonical": "Mus musculus",
+    "kind": "taxon",
+    "common_name": "house mouse"
+   }
+  ]
+ }
+}
