@@ -793,6 +793,7 @@ function clearStatusSoon(text) {
 }
 async function saveFlag(iri) {
   const e = BY_ID.get(iri); if (!e || !RV.db) return;
+  if (!$("#flag-kind").value) return setFlagStatus("Choose what kind of flag this is, then save.");
   const body = {
     iri, class: e.class, label: e.label, kind: $("#flag-kind").value, note: $("#flag-note").value.trim(),
     flagged_at: new Date().toISOString(), flagged_by: RV.uid,
@@ -821,6 +822,7 @@ function setQStatus(cq, text) {
 }
 async function saveQuestionFlag(cq) {
   const q = CQS.find(x => x.id === cq); if (!q || !RV.db) return;
+  if (!document.getElementById("qflag-kind-" + cq).value) return setQStatus(cq, "Choose what kind of feedback this is, then save.");
   const body = {
     cq, question: q.question, area: q.area,
     kind: document.getElementById("qflag-kind-" + cq).value,
@@ -854,12 +856,12 @@ function questionFlagHTML(q) {
   if (RV.readOnly || RV.canWrite === false) {
     return cur ? `<div class="flagbox"><span>${who}</span>${nowLine(questionFlagState(cur))}${cur.note ? `<span>${esc(cur.note)}</span>` : ""}</div>` : "";
   }
-  const d = RV.qdraft.get(q.id) || { kind: (cur && cur.kind) || "wrong", note: (cur && cur.note) || "" };
+  const d = RV.qdraft.get(q.id) || { kind: (cur && cur.kind) || "", note: (cur && cur.note) || "" };
   return `<div class="flagbox">
     <span class="note" style="margin:0">${cur ? who : "Is this answer right and complete? Leave feedback on the question or its answer; it is saved with this page."}</span>
     ${cur ? nowLine(questionFlagState(cur)) : ""}
     <div class="row"><label for="qflag-kind-${q.id}" class="muted" style="font-size:12.5px">Feedback</label>
-      <select id="qflag-kind-${q.id}" data-qkind="${q.id}">${Object.entries(QKINDS).map(([k, v]) => `<option value="${k}" ${d.kind === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <select id="qflag-kind-${q.id}" data-qkind="${q.id}"><option value="" ${d.kind ? "" : "selected"} disabled>Choose…</option>${Object.entries(QKINDS).map(([k, v]) => `<option value="${k}" ${d.kind === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
     <textarea id="qflag-note-${q.id}" data-qnote="${q.id}" aria-label="Feedback on ${q.id}" placeholder="What's wrong or missing in the answer, or how the question should change">${esc(d.note)}</textarea>
     <div class="row"><button class="btn" data-qsave="${q.id}">${cur ? "Update feedback" : "Save feedback"}</button>
       ${cur ? `<button class="btn ghost" data-qremove="${q.id}">Remove feedback</button>` : ""}
@@ -876,12 +878,12 @@ function flagSectionHTML(e) {
   if (RV.readOnly || RV.canWrite === false) {
     return cur ? `<section><h3>Review flag</h3><div class="flagbox"><span>${who}</span>${nowLine(entityFlagState(cur))}${cur.note ? `<span>${esc(cur.note)}</span>` : ""}</div></section>` : "";
   }
-  const d = RV.draft && RV.draft.iri === e.id ? RV.draft : { kind: (cur && cur.kind) || "wrong", note: (cur && cur.note) || "" };
+  const d = RV.draft && RV.draft.iri === e.id ? RV.draft : { kind: (cur && cur.kind) || "", note: (cur && cur.note) || "" };
   return `<section><h3>Review flag</h3><div class="flagbox">
     <span class="note" style="margin:0">${cur ? who : "Flag this entity if something about it looks wrong. The flag is saved with this page and read back when flags are triaged."}</span>
     ${cur ? nowLine(entityFlagState(cur)) : ""}
     <div class="row"><label for="flag-kind" class="muted" style="font-size:12.5px">Problem</label>
-      <select id="flag-kind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${d.kind === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <select id="flag-kind"><option value="" ${d.kind ? "" : "selected"} disabled>Choose…</option>${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${d.kind === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
     <textarea id="flag-note" aria-label="What's wrong, and how you know" placeholder="What's wrong, and how you know">${esc(d.note)}</textarea>
     <div class="row"><button class="btn" id="flag-save" data-iri="${esc(e.id)}">${cur ? "Update flag" : "Save flag"}</button>
       ${cur ? `<button class="btn ghost" id="flag-remove" data-iri="${esc(e.id)}">Remove flag</button>` : ""}
@@ -1153,6 +1155,7 @@ function renderQuestions() {
       const why = q.status === "unmodeled" ? `<p>The schema doesn't declare <code>${q.unmodeled.map(t => "bbqs:" + t).join(", ")}</code>, so the graph has no way to say this yet.</p>`
         : q.status === "empty" ? `<p>The export has no <code>${q.terms.map(t => "bbqs:" + t).join("</code> / <code>")}</code> data that answers it. Usually that is a link the exporter doesn't write yet; sometimes the source rows are sparse too. kg/README.md traces each empty question to its source table.</p>`
         : q.status === "n/a" ? `<p>The data behind this lives in tables anon can't read. It will be answerable on a full-access export.</p>`
+        : q.status === "none" && q.reads === "exceptions" ? `<p>This question lists the exceptions to a rule, and this export has none.</p>`
         : q.status === "none" ? `<p>This question lists what has something missing, and this export lists nothing: every one has it recorded.</p>` : "";
       const fb = RV.qflags.has(q.id) ? `<span class="pill flag" title="Feedback left on this question">feedback</span>` : "";
       return `<details class="q" data-cq="${q.id}" ${qOpen.has(q.id) ? "open" : ""}><summary><span class="id">${q.id}</span><span>${esc(q.question)}</span>

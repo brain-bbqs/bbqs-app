@@ -342,7 +342,7 @@ class KGQuality:
                 row["status"] = "answered"
             elif q["access"] == "full" and self.access == "anon":
                 row["status"] = "n/a"
-            elif q.get("reads") == "absence":
+            elif q.get("reads") in ("absence", "exceptions"):
                 row["status"] = "none"
             else:
                 row["status"] = "empty"
