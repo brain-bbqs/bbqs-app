@@ -326,7 +326,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
   });
 
   T("request_working_groups", {
-    description: "[sign-in] Request to join working groups (WG-Analytics, WG-Devices, WG-ELSI, WG-Standards, WG-Cross-Species). This is a REQUEST — a curator approves it before the mailing lists change. You cannot self-subscribe.",
+    description: "[sign-in] Set your working groups (WG-Analytics, WG-Devices, WG-ELSI, WG-Standards, WG-Cross-Species). The list REPLACES your current set, so include the groups you want to keep (my_onboarding_status shows them). For a PI on a grant roster the change applies at once and the mailing lists follow. For anyone else it is a REQUEST a curator approves before the mailing lists change. The result's working_groups_applied says which happened.",
     parameters: obj({ working_groups: { type: "array", items: { type: "string" } } }, ["working_groups"]),
     handler: async (a: { working_groups: string[] }) => text(await rpcC( "member_self_update", {
       _institution: null, _orcid: null, _research_areas: null, _skills: null,
