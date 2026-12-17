@@ -1,5 +1,5 @@
-// Guard: the EMBER dashboard reads only the public dashboard-summaries cache, never EMBER itself,
-// and nothing in it or its build carries a credential.
+// Guard: the EMBER dashboard page reads only the built summary file, never EMBER itself; the build
+// reads EMBER's public API only as an anonymous, read-only stopgap; and nothing carries a credential.
 //
 // WHY (2026-12-17). The first version of /ember called api-dandi.emberarchive.org from the browser,
 // which sees only open datasets, so embargoed work (the Kemere sheep data, 000477/000525) was simply
@@ -7,6 +7,8 @@
 // The fix is ember-cache/dashboard-summaries: a daily cache that already reduces embargoed records to
 // their ASH status, read at build time into data/ember-summaries.json. The tempting regression is to
 // "just call the API" again, or to add an Authorization header to see more. Either fails here.
+// (2026-12-17, later: the cache still reads the sandbox, so the build reads production's open datasets
+// anonymously until it switches. That is allowed in the build, never in the page, and never with a key.)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -14,8 +16,12 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const FILES = ["src/pages/EmberDashboard.tsx", "scripts/ember/build-ember-summaries.mjs", "src/config/ember.json"];
 
-test("the dashboard and its build never call the EMBER API", () => {
-  for (const f of FILES) assert.doesNotMatch(read(f), /api-dandi\.|\/api\/dandisets/i, `${f} calls the EMBER API; read the cache instead`);
+test("the page never calls the EMBER API; only the build's anonymous stopgap may", () => {
+  assert.doesNotMatch(read("src/pages/EmberDashboard.tsx"), /api-dandi\.|\/api\/dandisets|emberarchive\.org\/api/i, "the page calls the EMBER API; read data/ember-summaries.json instead");
+  // The build reads production's public API only while the cache is still on the sandbox, and only with GET.
+  const build = read("scripts/ember/build-ember-summaries.mjs");
+  assert.doesNotMatch(build, /method:\s*["'](POST|PUT|PATCH|DELETE)/i, "the build writes to EMBER");
+  assert.match(build, /config\.instance === "production" && from === "sandbox"/, "the stopgap must run only while the cache holds sandbox records");
 });
 
 test("no credential in the dashboard, its build or its config", () => {

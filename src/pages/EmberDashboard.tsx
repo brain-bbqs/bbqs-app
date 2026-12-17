@@ -61,7 +61,8 @@ const SPECIES_RE: [string, RegExp][] = [
   ["Sheep", /\b(ovis|sheep)\b/i],
 ];
 const speciesRow = (names: string[]) => {
-  const real = names.filter((s) => s && !/unidentified/i.test(s));
+  // Placeholders are not species: "Unidentified" in EMBER, "All Species" on the coordinating grant.
+  const real = names.filter((s) => s && !/unidentified|all species|various|multiple|^n\/?a$/i.test(s.trim()));
   if (!real.length) return null;
   return SPECIES_RE.find(([, re]) => real.some((s) => re.test(s)))?.[0] ?? "Other model";
 };
@@ -167,9 +168,11 @@ const noLocal = (): Local => ({ grantBySerial: new Map(), speciesBySerial: new M
 
 function build(sum: Summaries, local: Local) {
   const records = sum.records || {};
-  const linkSerials = (serials: string[]) => uniq(serials).map((s) => local.grantBySerial.get(s) ?? { grant_number: s, title: null });
-  const grantsFor = (id: string, serials: string[]): GrantLink[] => {
-    const all = [...linkSerials(serials), ...(local.mirrorLinks.get(id) || [])];
+  // A serial that is not one of our grants shows as the award number EMBER gave (R37NS061963), not the bare serial.
+  const linkSerials = (serials: string[], label: Record<string, string> = {}) =>
+    uniq(serials).map((s) => local.grantBySerial.get(s) ?? { grant_number: label[s] ?? s, title: null });
+  const grantsFor = (id: string, serials: string[], label?: Record<string, string>): GrantLink[] => {
+    const all = [...linkSerials(serials, label), ...(local.mirrorLinks.get(id) || [])];
     return all.filter((g, i) => all.findIndex((x) => serialOf(x.grant_number) === serialOf(g.grant_number)) === i);
   };
   const speciesFromGrants = (grants: GrantLink[]) =>
@@ -179,7 +182,8 @@ function build(sum: Summaries, local: Local) {
   for (const [id, rec] of Object.entries(records)) {
     if (rec.access !== "open" || local.hidden.has(id)) continue;
     const serials = rec.awards.map((a) => a.nih_serial).filter((s): s is string => !!s);
-    const grants = grantsFor(id, serials);
+    const label = Object.fromEntries(rec.awards.filter((a) => a.nih_serial).map((a) => [a.nih_serial as string, a.nih_project || a.number]));
+    const grants = grantsFor(id, serials, label);
     const recorded = speciesRow(rec.species);
     const fallback = recorded ? null : speciesFromGrants(grants);
     const species = recorded ?? fallback ?? NOT_RECORDED;
@@ -230,7 +234,9 @@ function useEmberData() {
       const sum: Summaries = await r.json();
       if (sum.error) throw new Error(`The EMBER summary could not be read from the cache at its last build: ${sum.error}`);
       const local = await fetchLocal().catch(noLocal);
-      return { ...build(sum, local), builtAt: new Date(sum.builtAt), instance: sum.instance, format: sum.format };
+      // The build reads production EMBER directly while the cache is still on the sandbox (stopgap).
+      const stopgap = sum.source !== emberConfig.cache.jsonl;
+      return { ...build(sum, local), builtAt: new Date(sum.builtAt), instance: sum.instance, format: sum.format, stopgap };
     },
   });
 }
@@ -355,7 +361,7 @@ export default function EmberDashboard() {
               <div className="skel" style={{ height: 70 }} /><div className="skel" style={{ height: 90 }} /><div className="skel" style={{ height: 420 }} />
             </section>
           ) : view === "overview" ? (
-            <Overview list={list} embargoed={embargoed} total={all.length} filtered={nActive > 0} onCell={showCell} />
+            <Overview list={list} embargoed={embargoed} total={all.length} filtered={nActive > 0} onCell={showCell} stopgap={data.stopgap} />
           ) : (
             <Datasets list={list} embargoedCount={embargoed.length} sort={sort} setSort={setSort} sel={sel} toggle={toggle}
               chips={{ q, minN, multi }} clear={{ q: () => setQ(""), minN: () => setMinN(0), multi: () => setMulti(false) }} />
@@ -374,7 +380,7 @@ function ashProjects(ash: Ash[]) {
   return [...by.values()];
 }
 
-function Overview({ list, embargoed, total, filtered, onCell }: { list: Item[]; embargoed: Embargoed[]; total: number; filtered: boolean; onCell: (s: string, m: string) => void }) {
+function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list: Item[]; embargoed: Embargoed[]; total: number; filtered: boolean; onCell: (s: string, m: string) => void; stopgap: boolean }) {
   const bytes = list.reduce((s, d) => s + d.bytes, 0);
   const humans = list.filter((d) => d.human).reduce((s, d) => s + (d.n || 0), 0);
   const animals = list.filter((d) => !d.human && d.species !== NOT_RECORDED).reduce((s, d) => s + (d.n || 0), 0);
@@ -505,16 +511,20 @@ function Overview({ list, embargoed, total, filtered, onCell }: { list: Item[]; 
             </>
           ) : (
             <p className="sub" style={{ marginTop: 0 }}>
-              {INSTANCE === "sandbox" ? "ASH converts into production EMBER, so the sandbox carries no ASH status. It appears once the cache reads production." : "No ASH projects in this selection."}
+              {INSTANCE === "sandbox" ? "ASH converts into production EMBER, so the sandbox carries no ASH status. It appears once the cache reads production."
+                : stopgap ? "ASH status comes from the EMBER cache, which switches from the sandbox to production soon. It appears then."
+                : "No ASH projects in this selection."}
             </p>
           )}
         </div>
-        <EmbargoPanel embargoed={embargoed} />
+        <EmbargoPanel embargoed={embargoed} stopgap={stopgap} />
       </div>
 
       <Scatter list={list} />
       <p className="foot">
-        From ember-cache/dashboard-summaries, which reads {INSTANCE === "sandbox" ? "the EMBER sandbox (test data)" : "EMBER"} daily and publishes only what an anonymous reader can see.
+        {stopgap
+          ? "Read from production EMBER's public listing at each daily build, until the EMBER cache (ember-cache/dashboard-summaries) switches from its sandbox to production. Only open datasets are visible this way. "
+          : `From ember-cache/dashboard-summaries, which reads ${INSTANCE === "sandbox" ? "the EMBER sandbox (test data)" : "EMBER"} daily and publishes only what an anonymous reader can see. `}
         Species come from EMBER's metadata, or, where it records none, from the linked BBQS project's study species (marked * on a dataset).
         Human counts are participants; all other species are counted as animals.
       </p>
@@ -522,7 +532,7 @@ function Overview({ list, embargoed, total, filtered, onCell }: { list: Item[]; 
   );
 }
 
-function EmbargoPanel({ embargoed }: { embargoed: Embargoed[] }) {
+function EmbargoPanel({ embargoed, stopgap }: { embargoed: Embargoed[]; stopgap: boolean }) {
   const groups = new Map<string, { label: string; grants: GrantLink[]; species: string; ids: string[]; ash: Ash[]; openIssues: number }>();
   for (const e of embargoed) {
     const key = e.grants[0]?.grant_number ?? e.ash[0]?.project ?? e.id;
@@ -535,7 +545,7 @@ function EmbargoPanel({ embargoed }: { embargoed: Embargoed[] }) {
   return (
     <div className="panel">
       <h3>Under embargo</h3>
-      <p className="sub">{embargoed.length ? `${plural(embargoed.length, "dataset")} not public yet. EMBER shares only their standardization status.` : "Embargoed datasets appear here once ASH handles them."}</p>
+      <p className="sub">{embargoed.length ? `${plural(embargoed.length, "dataset")} not public yet. EMBER shares only their standardization status.` : stopgap ? "Embargoed datasets, such as the Kemere sheep recordings, are not visible to a public reader. They appear here, as counts with their ASH status, once the EMBER cache reads production." : "Embargoed datasets appear here once ASH handles them."}</p>
       {groups.size > 0 && (
         <div className="bars">
           {[...groups.values()].map((g) => {
