@@ -24,10 +24,10 @@
 --     LEFT JOIN public.resources r ON r.id = i.resource_id
 --    WHERE i.resource_id IS NULL OR r.id IS NULL;
 --
--- Apply by hand in the SQL editor for vpexxhfpvghlejljwpvt, after 20261217181000 (which deletes a
+-- Apply by hand in the SQL editor for vpexxhfpvghlejljwpvt, after 20261217191000 (which deletes a
 -- test record that would otherwise get a spine row). A second run changes nothing.
 BEGIN;
-SELECT public.set_actor('migration:20261217182000_investigator_spine_backfill');
+SELECT public.set_actor('migration:20261217192000_investigator_spine_backfill');
 
 DO $spine$
 DECLARE

@@ -20,7 +20,7 @@
 --
 -- Apply by hand in the SQL editor for vpexxhfpvghlejljwpvt. A second run changes nothing.
 BEGIN;
-SELECT public.set_actor('migration:20261217180000_species_ncbi_taxon_id');
+SELECT public.set_actor('migration:20261217190000_species_ncbi_taxon_id');
 
 ALTER TABLE public.species ADD COLUMN IF NOT EXISTS ncbi_taxon_id text;
 
@@ -39,7 +39,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS species_ncbi_taxon_id_key
   ON public.species (ncbi_taxon_id) WHERE ncbi_taxon_id IS NOT NULL;
 
 COMMENT ON COLUMN public.species.ncbi_taxon_id IS
-  'NCBI Taxonomy id of this species as a CURIE, NCBITaxon:<id> (KG slot ncbi_taxon_id). At most one row per id. NULL when the projects name no single species (20261217180000: Cichlid, Cricket).';
+  'NCBI Taxonomy id of this species as a CURIE, NCBITaxon:<id> (KG slot ncbi_taxon_id). At most one row per id. NULL when the projects name no single species (20261217190000: Cichlid, Cricket).';
 
 DO $fill$
 DECLARE

@@ -32,7 +32,7 @@
 --
 -- Apply by hand in the SQL editor for vpexxhfpvghlejljwpvt. A second run changes nothing.
 BEGIN;
-SELECT public.set_actor('migration:20261217181000_delete_test_user_investigator');
+SELECT public.set_actor('migration:20261217191000_delete_test_user_investigator');
 
 DO $del$
 DECLARE
