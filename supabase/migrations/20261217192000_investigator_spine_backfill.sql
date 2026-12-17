@@ -1,4 +1,4 @@
--- Every investigator gets a spine row (#575, q18).
+-- Every investigator on a grant roster gets a spine row (#575, q18).
 --
 -- The exporter puts a person in the graph through their resources row (investigators.resource_id). A
 -- person with none is left out, and so is the held_by of every ProjectRole that names them: on
@@ -13,7 +13,13 @@
 -- trigger, and the insert paths are not changed here, so a person onboarded after this runs can again
 -- lack a spine row until those paths are fixed.
 --
--- For each investigator whose resource_id is NULL, or names no resources row, this inserts
+-- Only investigators on a grant roster (grant_investigators) are repaired: a ProjectRole's held_by is
+-- what is missing, and the roster is the system of record for who holds one (Principle III). A person
+-- on no roster gets nothing here. That keeps test records out of the public resources table and the
+-- graph: on 2026-12-17 the third person with no spine row was the test record 'Test Member', on no
+-- roster. It is left as it is, because deleting it was not decided (q21 decided only 'Test User').
+--
+-- For each such investigator whose resource_id is NULL, or names no resources row, this inserts
 -- resources (resource_type 'investigator', name = the investigator's name; metadata names the source
 -- row, as 20261116150000 does) and points resource_id at it. Investigators that already have a spine
 -- row are not touched. resources needs only name and resource_type; the rest have defaults.
@@ -22,10 +28,11 @@
 --   SELECT i.id, i.name, i.resource_id, r.id IS NOT NULL AS spine
 --     FROM public.investigators i
 --     LEFT JOIN public.resources r ON r.id = i.resource_id
---    WHERE i.resource_id IS NULL OR r.id IS NULL;
+--    WHERE (i.resource_id IS NULL OR r.id IS NULL)
+--      AND EXISTS (SELECT 1 FROM public.grant_investigators gi WHERE gi.investigator_id = i.id);
 --
--- Apply by hand in the SQL editor for vpexxhfpvghlejljwpvt, after 20261217191000 (which deletes a
--- test record that would otherwise get a spine row). A second run changes nothing.
+-- Apply by hand in the SQL editor for vpexxhfpvghlejljwpvt. The order with 20261217191000 does not
+-- matter: the record that file deletes already has a spine row. A second run changes nothing.
 BEGIN;
 SELECT public.set_actor('migration:20261217192000_investigator_spine_backfill');
 
@@ -38,8 +45,9 @@ BEGIN
   FOR _i IN
     SELECT i.id, i.name, i.resource_id
       FROM public.investigators i
-     WHERE i.resource_id IS NULL
-        OR NOT EXISTS (SELECT 1 FROM public.resources r WHERE r.id = i.resource_id)
+     WHERE (i.resource_id IS NULL
+            OR NOT EXISTS (SELECT 1 FROM public.resources r WHERE r.id = i.resource_id))
+       AND EXISTS (SELECT 1 FROM public.grant_investigators gi WHERE gi.investigator_id = i.id)
      ORDER BY i.name, i.id
   LOOP
     INSERT INTO public.resources (resource_type, name, metadata)
@@ -61,7 +69,9 @@ COMMIT;
 
 -- -- Check (read-only) ----------------------------------------------------------------------
 -- Expect no rows.
+-- Verify: expect no rows (people on a roster with no spine row).
 SELECT i.id, i.name, i.resource_id
   FROM public.investigators i
   LEFT JOIN public.resources r ON r.id = i.resource_id
- WHERE i.resource_id IS NULL OR r.id IS NULL;
+ WHERE (i.resource_id IS NULL OR r.id IS NULL)
+   AND EXISTS (SELECT 1 FROM public.grant_investigators gi WHERE gi.investigator_id = i.id);
