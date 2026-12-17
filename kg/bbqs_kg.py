@@ -539,9 +539,18 @@ class BBQSKnowledgeGraph:
         dandi_node = {}
         species_links, species_unnamed = set(), []
         for d in self.fetch("dandisets"):
-            if not d.get("resource_id"):
+            # A hidden row has no resources row (20261105120000), so no resource_id; the hidden check
+            # is belt and braces, matching roundtrip.HIDEABLE, should one ever keep its resource_id.
+            if not d.get("resource_id") or d.get("hidden") is True:
                 continue
             n = dandi_node[d["id"]] = BID[d["resource_id"]]
+            # License and access as the CURIE strings the DANDI sync stores ("spdx:CC-BY-4.0",
+            # "dandi:OpenAccess"), not expanded to IRIs (#578). The counts as xsd:integer: Literal(int)
+            # has no size limit, and a live size_bytes is above 2^31. 0 is written.
+            self.add(n, "license", d.get("license"))
+            self.add(n, "access", d.get("access"))
+            self.add(n, "file_count", d.get("file_count"), cast=None)
+            self.add(n, "size_bytes", d.get("size_bytes"), cast=None)
             for award in d.get("award_numbers") or []:       # the dataset's own award claim
                 self.add(n, "award_numbers", award)
                 proj = gn_node.get(self.core_award(award))

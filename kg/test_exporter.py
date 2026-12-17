@@ -17,6 +17,8 @@ written only between two nodes and only for a predicate the schema has, an ORCID
 its one form whatever case its X has, and kg/roundtrip.py counts those links as links. A
 publication's authors, citations, RCR and keywords are written in their slots' datatypes, and an
 author_orcids cell counts as carried when every author's ORCID is linked from the paper (#577).
+A dandiset's license and access are written as stored, its file count and size as xsd:integer,
+and a hidden dandiset writes nothing (#578).
 """
 import contextlib
 import io
@@ -253,6 +255,40 @@ PUBLICATION_TABLES = {
                            {"name": "An Author With No ORCID", "orcid": None}]},     # nothing to link that one by
         {"id": uid(143), "resource_id": PAPER_BARE, "title": "A paper with none of the four",
          "authors": None, "citations": None, "rcr": None, "keywords": None, "author_orcids": []},
+    ],
+}
+
+
+# dandisets (#578): the license, the access, the file count and the size, in the shapes the live rows
+# have: license and access the CURIE strings the DANDI sync stores, file_count an int that can be 0,
+# size_bytes an int above 2^31. A visible row with no resource_id (the case of two live EMBER
+# dandisets) has no node, so its cells cannot be carried; a hidden row is counted as hidden.
+DS_FULL, DS_EMPTY, DS_HIDDEN_RID = (uid(n) for n in range(151, 154))
+BIG_SIZE = 13339308874722
+DANDISET_FACT_TABLES = {
+    "resources": RESOURCES + [
+        {"id": DS_FULL, "resource_type": "dataset", "name": "A dandiset with all four"},
+        {"id": DS_EMPTY, "resource_type": "dataset", "name": "A dandiset with none of the four"},
+    ],
+    "organizations": ORGANIZATIONS,
+    "investigators_public": INVESTIGATORS_PUBLIC,
+    "dandisets": [
+        {"id": uid(161), "resource_id": DS_FULL, "dandiset_id": "000911", "name": "A dandiset with all four",
+         "license": "spdx:CC-BY-4.0", "access": "dandi:OpenAccess", "file_count": 0, "size_bytes": BIG_SIZE,
+         "hidden": False},
+        {"id": uid(162), "resource_id": DS_EMPTY, "dandiset_id": "000912", "name": "A dandiset with none of the four",
+         "license": None, "access": "", "file_count": None, "size_bytes": None, "hidden": False},
+        {"id": uid(163), "resource_id": None, "dandiset_id": "000913", "name": "Visible, but no resources row",
+         "license": "spdx:CC0-1.0", "access": "dandi:OpenAccess", "file_count": 4, "size_bytes": 1024,
+         "hidden": False},
+        {"id": uid(164), "resource_id": None, "dandiset_id": "000914", "name": "A hidden upload (no node)",
+         "license": "spdx:CC0-1.0", "access": "dandi:OpenAccess", "file_count": 2, "size_bytes": 2048,
+         "hidden": True},
+        # Hidden, yet still pointing at a resource id: the migration removes a hidden row's resources
+        # row, so this should not happen, and if it does the row must still write nothing.
+        {"id": uid(165), "resource_id": DS_HIDDEN_RID, "dandiset_id": "000915", "name": "Hidden, resource id kept",
+         "license": "spdx:CC0-1.0", "access": "dandi:OpenAccess", "file_count": 3, "size_bytes": 4096,
+         "award_numbers": ["R34DA059510"], "hidden": True},
     ],
 }
 
@@ -683,6 +719,57 @@ class WhatADatasetIsAbout(unittest.TestCase):
         owl = (Path(__file__).resolve().parent / "bbqs.owl.ttl").read_text(encoding="utf8")
         self.assertRegex(schema, r"(?m)^  dataset_species:\s.*range: Species")
         self.assertIn("bbqs:dataset_species a owl:ObjectProperty", owl)
+
+
+class WhatADandisetHolds(unittest.TestCase):
+    """dandisets (#578): the license and access are written as the strings the database stores, the
+    file count and size as xsd:integer (0 written, a size above 2^31 exact), and kg/roundtrip.py counts
+    them as carried on every row that has a node. A hidden row writes nothing, even one that still
+    names a resource id."""
+
+    FOUR = ("license", "access", "file_count", "size_bytes")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=DANDISET_FACT_TABLES)
+
+    def test_license_and_access_are_the_strings_as_stored(self):
+        self.assertEqual(objects(self.g, DS_FULL, "license"), {Literal("spdx:CC-BY-4.0")})
+        self.assertEqual(objects(self.g, DS_FULL, "access"), {Literal("dandi:OpenAccess")})
+
+    def test_file_count_and_size_are_integers_zero_is_written_and_a_large_size_is_exact(self):
+        self.assertEqual(objects(self.g, DS_FULL, "file_count"), {Literal(0)})
+        self.assertEqual(objects(self.g, DS_FULL, "size_bytes"), {Literal(BIG_SIZE)})
+        for slot in ("file_count", "size_bytes"):
+            (o,) = objects(self.g, DS_FULL, slot)
+            self.assertEqual(o.datatype, XSD.integer, slot)
+        (size,) = objects(self.g, DS_FULL, "size_bytes")
+        self.assertEqual(size.toPython(), BIG_SIZE)
+
+    def test_a_dandiset_with_none_of_the_four_writes_none_of_them(self):
+        for slot in self.FOUR:
+            self.assertEqual(objects(self.g, DS_EMPTY, slot), set(), slot)
+
+    def test_a_hidden_row_writes_nothing_even_with_a_resource_id(self):
+        self.assertEqual(set(self.g.predicate_objects(BID[DS_HIDDEN_RID])), set())
+        for value in ("spdx:CC0-1.0", 2, 3, 4, 2048, 4096, 1024):
+            self.assertEqual(set(self.g.subjects(None, Literal(value))), set(), value)
+
+    def test_the_round_trip_counts_the_four_as_carried_on_noded_rows(self):
+        # 000911 is carried in all four; 000912 has nothing to carry; 000913 is visible but has no
+        # node, so its four cells are not carried; 000914 and 000915 are counted as hidden.
+        with mock.patch("urllib.request.urlopen", FakePostgrest(DANDISET_FACT_TABLES)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            table = RoundTrip(graph=self.g, kg=self.kg).table("dandisets")
+        self.assertEqual((table["rows"], table["hidden"], table["noded"]), (5, 2, 2))
+        self.assertEqual({c: (table["columns"][c]["cells"], table["columns"][c]["carried"]) for c in self.FOUR},
+                         {c: (2, 1) for c in self.FOUR})
+
+    def test_the_schema_gives_a_dandiset_the_four_slots(self):
+        classes = yaml.safe_load((HERE / "bbqs.linkml.yaml").read_text(encoding="utf8"))["classes"]
+        slots = set(classes["Dataset"]["slots"]) | set(classes["Dandiset"]["slots"])
+        self.assertLessEqual(set(self.FOUR), slots)
+        self.assertEqual(classes["Dandiset"]["is_a"], "Dataset")
 
 
 class PublicationFacts(unittest.TestCase):
