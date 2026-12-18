@@ -32,8 +32,9 @@ type InvRow = {
 
 const toList = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
-/** Self-serve profile editor: benign fields write directly to the member's own record;
- *  working groups are submitted as a REQUEST an admin approves (no mailing-list change). */
+/** Self-serve profile editor: benign fields write directly to the member's own record. Working groups
+ *  apply at once for a PI on a grant roster (mailing lists follow); anyone else submits a REQUEST an
+ *  admin approves (#589). */
 export function MemberProfileEditor({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth();
   const [institution, setInstitution] = useState("");
@@ -55,6 +56,17 @@ export function MemberProfileEditor({ embedded = false }: { embedded?: boolean }
         .maybeSingle();
       if (error) throw error;
       return (data as InvRow) ?? null;
+    },
+  });
+
+  // Only sets the copy; member_self_update decides for itself. Before the #589 migration the RPC does
+  // not exist, and false matches what the old member_self_update does: queue the change.
+  const { data: isPi = false } = useQuery({
+    queryKey: ["is-any-grant-pi", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("is_any_grant_pi" as never);
+      return !error && data === true;
     },
   });
 
@@ -94,7 +106,11 @@ export function MemberProfileEditor({ embedded = false }: { embedded?: boolean }
         _requested_working_groups: [...reqWgs],
       });
       if (error || (data as any)?.ok === false) throw new Error(await edgeError(error, data));
-      toast.success("Profile saved" + ([...reqWgs].sort().join() !== current.slice().sort().join() ? " — working-group changes sent for admin approval" : ""));
+      const wgChanged = [...reqWgs].sort().join() !== current.slice().sort().join();
+      const wgNote = !wgChanged ? ""
+        : (data as any)?.working_groups_applied === true ? " — working groups updated; your mailing lists will follow"
+        : " — working-group changes sent for admin approval";
+      toast.success("Profile saved" + wgNote);
       refetch();
     } catch (e: any) {
       toast.error(e?.message ?? "Could not save");
@@ -119,7 +135,9 @@ export function MemberProfileEditor({ embedded = false }: { embedded?: boolean }
         <div>
           <Label>Working groups</Label>
           <p className="text-xs text-muted-foreground mb-1">
-            Your selection is submitted as a <strong>request</strong> — an admin confirms before your mailing-list access changes.
+            {isPi
+              ? <>As a PI on a BBQS grant, your changes <strong>apply when you save</strong>, and your working-group mailing lists follow.</>
+              : <>Your selection is submitted as a <strong>request</strong> — an admin confirms before your mailing-list access changes.</>}
           </p>
           <div className="flex flex-wrap gap-3 mt-1">
             {WORKING_GROUPS.map((wg) => (

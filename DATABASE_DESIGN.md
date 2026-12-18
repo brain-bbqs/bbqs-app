@@ -134,7 +134,8 @@ Consortium project metadata. Each project is linked to a grant via `grant_id`.
 | `metadata` | `jsonb` | Yes | `{}` | BIDS/NWB metadata fields |
 | `metadata_completeness` | `integer` | Yes | `0` | Percentage 0–100 |
 | `keywords` | `text[]` | Yes | `{}` | Searchable tags |
-| `study_species` | `text[]` | Yes | `{}` | Species studied |
+| `study_species` | `text[]` | Yes | `{}` | Species studied (primary): what `/species` and `list_species` list |
+| `secondary_species` | `text[]` | No | `{}` | Species the experiments use or measure without studying (prey, stimulus animals): in the KG as `secondary_species`, never on `/species`; never also in `study_species`. Written by `add_secondary_species` |
 | `study_human` | `boolean` | Yes | `false` | Human subjects flag |
 | `website` | `text` | Yes | — | Project website |
 | `last_edited_by` | `text` | Yes | — | Email, auth user id or actor label of the last editor. **Not readable by anon** |

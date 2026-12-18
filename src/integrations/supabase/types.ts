@@ -3092,6 +3092,7 @@ export type Database = {
           id: string
           metadata: Json | null
           name: string
+          ncbi_taxon_id: string | null
           resource_id: string | null
           taxonomy_class: string | null
           taxonomy_family: string | null
@@ -3105,6 +3106,7 @@ export type Database = {
           id?: string
           metadata?: Json | null
           name: string
+          ncbi_taxon_id?: string | null
           resource_id?: string | null
           taxonomy_class?: string | null
           taxonomy_family?: string | null
@@ -3118,6 +3120,7 @@ export type Database = {
           id?: string
           metadata?: Json | null
           name?: string
+          ncbi_taxon_id?: string | null
           resource_id?: string | null
           taxonomy_class?: string | null
           taxonomy_family?: string | null

@@ -253,6 +253,8 @@ classes:
       - studies_species      # study_species[] → Species (resolved)
       - studies_species_unresolved # a study_species[] claim no Species matches yet
       - study_scope          # study_species[] value that names no species by design
+      - secondary_species    # secondary_species[] → Species (resolved): used or measured, not studied
+      - secondary_species_unresolved # a secondary_species[] name no Species matches yet
       - studies_human
       - metadata_completeness
       - onboarding_status
@@ -607,6 +609,8 @@ slots:
   studies_species: { slot_uri: schema:about, range: Species, multivalued: true, description: "study_species[] names → Species nodes (resolved)." }
   studies_species_unresolved: { multivalued: true, description: "A species named in the project's study_species[] that no Species node matches yet, as written. Only these are written as text: a claim that resolves is a studies_species link and is not repeated as a name (link, do not copy). A curator clears one by adding the species or an alias for the name (#7)." }
   study_scope: { multivalued: true, description: "A study_species[] value that names no species by design (e.g. 'All Species' for infrastructure awards). Recorded as scope, not a species claim, so #7 does not flag it." }
+  secondary_species: { range: Species, multivalued: true, description: "A species the project's experiments use or measure without studying it, such as prey or a stimulus animal: projects.secondary_species[] names -> Species nodes (resolved). Its own predicate, never studies_species: the species page lists primary species only (#595), and a Species node is never both for one project (#28)." }
+  secondary_species_unresolved: { multivalued: true, description: "A species named in the project's secondary_species[] that no Species node matches yet, as written (link, do not copy). A curator clears one by adding the species or an alias for the name (#27)." }
   studies_human: { range: boolean }
   metadata_completeness: { range: float }
   onboarding_status: { description: "Project's onboarding/setup progress in the consortium intake workflow." }

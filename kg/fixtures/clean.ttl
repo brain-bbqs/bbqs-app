@@ -212,5 +212,10 @@ bid:prov-i a bbqs:ProvenanceRecord ;
   bbqs:prov_entity_table "projects" ; bbqs:prov_entity_column "study_species" ; bbqs:prov_entity_id "proj-human" ;
   bbqs:prov_value_text "Homo sapiens" ; bbqs:prov_source_class bid:sc-basic .
 
+# #27, #28 — the ferret project's prey: a secondary species that resolves, and not one it studies
+bid:proj-not-human bbqs:secondary_species bid:sp-cricket .
+bid:sp-cricket a bbqs:Species ;
+  bbqs:name "Cricket" .
+
 # #24 — proj-1, proj-no-prov, proj-renumbered, proj-not-human and proj-human (above) are five
 # awards with five grant numbers
