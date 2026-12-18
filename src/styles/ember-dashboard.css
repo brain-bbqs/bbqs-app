@@ -15,7 +15,9 @@
   background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45;
   min-height: 100%;
 }
-.dark .ember-dash { color-scheme: dark; }
+/* Embargoed datasets: one second hue, distinct from the theme's primary in both modes. */
+.ember-dash { --emb: hsl(186 62% 34%); --emb-soft: hsl(186 62% 34% / 0.14); --emb-ink: #fff; --emb-on-tip: hsl(184 60% 62%); }
+.dark .ember-dash { color-scheme: dark; --emb: hsl(184 60% 58%); --emb-soft: hsl(184 60% 58% / 0.16); --emb-ink: hsl(222 47% 8%); --emb-on-tip: hsl(186 62% 28%); }
 .ember-dash *, .ember-dash *::before, .ember-dash *::after { box-sizing: border-box; }
 .ember-dash button, .ember-dash input, .ember-dash select { font: inherit; color: inherit; }
 .ember-dash h1, .ember-dash h2, .ember-dash h3, .ember-dash p { margin: 0; }
@@ -79,6 +81,19 @@
 .ember-dash .cell.l4 { background: var(--h4); color: var(--h4-ink); }
 .ember-dash .cell:hover, .ember-dash .cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 .ember-dash .cell.empty { cursor: default; outline: none; }
+.ember-dash .cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.ember-dash .cell.emb-only { cursor: default; color: var(--emb);
+  background: repeating-linear-gradient(135deg, var(--emb-soft) 0 6px, transparent 6px 12px), var(--h0); box-shadow: inset 0 0 0 1.5px var(--emb); }
+.ember-dash .cell.has-emb { box-shadow: inset 0 0 0 2px var(--emb); }
+.ember-dash .emb-badge { font-family: var(--font-body); font-size: 10.5px; font-weight: 600; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--emb); color: var(--emb-ink); white-space: nowrap; }
+.ember-dash .emb-text { color: var(--emb) !important; }
+.ember-dash .legend .emb-swatch { margin-left: 14px; background: repeating-linear-gradient(135deg, var(--emb-soft) 0 4px, transparent 4px 8px), var(--h0); box-shadow: inset 0 0 0 1.5px var(--emb); }
+.ember-dash .hm-outer { position: relative; }
+.ember-dash .hm-tip { max-width: 300px; width: 300px; display: flex; flex-direction: column; gap: 6px; }
+.ember-dash .hm-tip .tip-h { font-weight: 600; opacity: 0.8; margin-top: 2px; border-top: 1px solid color-mix(in srgb, var(--bg) 25%, transparent); padding-top: 6px; }
+.ember-dash .hm-tip .emb-h { color: var(--emb-on-tip); opacity: 1; }
+.ember-dash .hm-tip .tip-row { display: flex; flex-direction: column; gap: 1px; }
+.ember-dash .hm-tip .tip-row .num { opacity: 0.75; font-size: 11px; }
 .ember-dash .legend { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 12px; }
 .ember-dash .legend i { width: 28px; height: 10px; border-radius: 3px; display: inline-block; }
 

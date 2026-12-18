@@ -100,7 +100,9 @@ type Item = {
   stage: Stage; status: string; published: string | null; awards: string[]; meta: number; modified: string | null;
   grants: GrantLink[]; ash: Ash[]; issues: Issue[];
 };
-type Embargoed = { id: string; species: string; grants: GrantLink[]; ash: Ash[]; issues: Issue[] };
+/** mods: the data types the grant's project profile declares (produce_data_modality), since EMBER
+ *  shares nothing about an embargoed dataset's contents. */
+type Embargoed = { id: string; species: string; grants: GrantLink[]; ash: Ash[]; issues: Issue[]; mods: ModKey[]; declared: string[] };
 
 const uniq = <T,>(xs: T[]) => Array.from(new Set(xs));
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -124,16 +126,34 @@ function modsOf(r: OpenRecord): ModKey[] {
   return uniq(out);
 }
 
+/** A project's own data-modality labels ("Video / Optical (Egocentric)", "Neural (iEEG/single-neuron)",
+ *  "Audio-Visual") -> grid columns. Labels about metadata or modeling map to nothing. */
+const DECLARED_MOD: [ModKey, RegExp][] = [
+  ["video", /video|optical|pose|behavio|camera|kinematic|musculoskeletal|tracking|visual/i],
+  ["audio", /audio|acoustic|vocal|sound/i],
+  ["neural", /neural|neuron|eeg|ephys|electrophys|spike|\blfp\b/i],
+  ["imaging", /calcium|two.photon|imaging|fmri|miniscope|fluoresc/i],
+  ["physio", /physio|heart|cardiac|biochem|cortisol|respirat|biophys|\bemg\b/i],
+  ["wearable", /wearable|\bema\b|\bgps\b|acceler|\bimu\b|smartphone/i],
+];
+function declaredMods(labels: string[]): ModKey[] {
+  return DECLARED_MOD.filter(([, re]) => labels.some((l) => re.test(l))).map(([k]) => k);
+}
+
 type Local = {
   grantBySerial: Map<string, GrantLink>;
   speciesBySerial: Map<string, string[]>;
+  modsBySerial: Map<string, string[]>;
   hidden: Set<string>;
   mirrorLinks: Map<string, GrantLink[]>;
 };
 
+// Typed as a plain string: supabase-js's select parser recurses too deep on a JSON path (TS2589).
+const PROJECT_MODS_SELECT: string = "mods:metadata->produce_data_modality, grant:grants!inner(grant_number)";
+
 /** Our database: grants and their study species; for production IDs also hidden uploads and grant links. */
 async function fetchLocal(): Promise<Local> {
-  const [grants, projects, mirror, links] = await Promise.all([
+  const [grants, projects, mirror, links, modRows] = await Promise.all([
     supabase.from("grants").select("grant_number, title"),
     supabase.from("projects").select("study_species, grant:grants!inner(grant_number)"),
     PRODUCTION_IDS
@@ -142,6 +162,8 @@ async function fetchLocal(): Promise<Local> {
     PRODUCTION_IDS
       ? supabase.from("grant_dandisets").select("dandiset_id, grant:grants(grant_number, title)")
       : Promise.resolve({ data: [], error: null }),
+    // Separate query so a missing metadata key only loses embargoed data types, not species.
+    supabase.from("projects").select(PROJECT_MODS_SELECT),
   ]);
   const grantBySerial = new Map<string, GrantLink>();
   for (const g of (grants.data as GrantLink[] | null) || []) {
@@ -154,6 +176,13 @@ async function fetchLocal(): Promise<Local> {
     const s = p.grant ? serialOf(p.grant.grant_number) : null;
     if (s && p.study_species?.length) speciesBySerial.set(s, uniq([...(speciesBySerial.get(s) || []), ...p.study_species]));
   }
+  const modsBySerial = new Map<string, string[]>();
+  type ModRow = { mods: unknown; grant: { grant_number: string } | null };
+  for (const p of (modRows.data as unknown as ModRow[] | null) || []) {
+    const s = p.grant ? serialOf(p.grant.grant_number) : null;
+    const list = Array.isArray(p.mods) ? p.mods.map(String) : typeof p.mods === "string" ? p.mods.split(/[;,]/) : [];
+    if (s && list.length) modsBySerial.set(s, uniq([...(modsBySerial.get(s) || []), ...list.map((x) => x.trim()).filter(Boolean)]));
+  }
   const rows = (mirror.data as { id: string; dandiset_id: string; hidden?: boolean }[] | null) || [];
   const idToDandiset = new Map(rows.map((m) => [m.id, m.dandiset_id]));
   const hidden = new Set(rows.filter((m) => m.hidden === true).map((m) => m.dandiset_id));
@@ -163,10 +192,10 @@ async function fetchLocal(): Promise<Local> {
     const ds = idToDandiset.get(l.dandiset_id);
     if (ds && l.grant?.grant_number) mirrorLinks.set(ds, [...(mirrorLinks.get(ds) || []), l.grant]);
   }
-  return { grantBySerial, speciesBySerial, hidden, mirrorLinks };
+  return { grantBySerial, speciesBySerial, modsBySerial, hidden, mirrorLinks };
 }
 
-const noLocal = (): Local => ({ grantBySerial: new Map(), speciesBySerial: new Map(), hidden: new Set(), mirrorLinks: new Map() });
+const noLocal = (): Local => ({ grantBySerial: new Map(), speciesBySerial: new Map(), modsBySerial: new Map(), hidden: new Set(), mirrorLinks: new Map() });
 
 function build(sum: Summaries, local: Local) {
   const records = sum.records || {};
@@ -222,7 +251,9 @@ function build(sum: Summaries, local: Local) {
     }
     const grants = grantsFor(id, serials.filter(Boolean));
     const registrySpecies = speciesRow((rec.ash || []).map((a) => sum.ashSpecies?.[a.project] ?? sum.ashSpecies?.[a.project.split("/")[0]] ?? "").filter(Boolean));
-    embargoed.push({ id, species: registrySpecies ?? speciesFromGrants(grants) ?? NOT_RECORDED, grants, ash: rec.ash || [], issues: rec.issues || [] });
+    const declared = uniq(grants.flatMap((g) => local.modsBySerial.get(serialOf(g.grant_number) || "") || []));
+    embargoed.push({ id, species: registrySpecies ?? speciesFromGrants(grants) ?? NOT_RECORDED, grants, ash: rec.ash || [], issues: rec.issues || [],
+      mods: declaredMods(declared), declared });
   }
   return { items, embargoed };
 }
@@ -284,7 +315,8 @@ export default function EmberDashboard() {
   const list = all.filter((d) => matches(d));
   // Embargoed records carry only species (through a grant) and grant links, so only those filters apply.
   const embargoed = (data?.embargoed ?? []).filter((e) =>
-    (!sel.species.size || sel.species.has(e.species)) && (!sel.linked.size || sel.linked.has(e.grants.length ? "yes" : "no")));
+    (!sel.species.size || sel.species.has(e.species)) && (!sel.linked.size || sel.linked.has(e.grants.length ? "yes" : "no"))
+    && (!sel.mod.size || e.mods.some((m) => sel.mod.has(m))));
   const nActive = FACETS.reduce((n, f) => n + sel[f.key].size, 0) + (q ? 1 : 0) + (minN ? 1 : 0) + (multi ? 1 : 0);
 
   const show = (v: "overview" | "datasets") => {
@@ -388,16 +420,7 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
   const humans = list.filter((d) => d.human).reduce((s, d) => s + (d.n || 0), 0);
   const animals = list.filter((d) => !d.human && d.species !== NOT_RECORDED).reduce((s, d) => s + (d.n || 0), 0);
   const sessions = list.reduce((s, d) => s + (d.sessions || 0), 0);
-  const nsp = new Set(list.map((d) => d.species).filter((s) => s !== NOT_RECORDED)).size;
-
-  const mods = list.some((d) => d.mods.includes("other")) ? [...BASE_MODS, OTHER_MOD] : [...BASE_MODS];
-  const cells = new Map<string, number>();
-  let max = 0;
-  for (const d of list) for (const m of d.mods) {
-    const k = `${d.species}|${m}`, v = (cells.get(k) || 0) + d.bytes;
-    cells.set(k, v); max = Math.max(max, v);
-  }
-  const rows: string[] = [...SPECIES, ...(list.some((d) => d.species === NOT_RECORDED) ? [NOT_RECORDED] : [])];
+  const nsp = new Set([...list.map((d) => d.species), ...embargoed.map((e) => e.species)].filter((s) => s !== NOT_RECORDED)).size;
 
   const techBytes = new Map<string, number>();
   for (const d of list) for (const t of d.techniques) techBytes.set(t, (techBytes.get(t) || 0) + d.bytes);
@@ -415,7 +438,9 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
   return (
     <section className="view">
       <div className="lede">
-        <h2>{list.length ? `${short(bytes)} of behavior data deposited across ${nsp} species` : "No datasets match these filters"}</h2>
+        <h2>{list.length || embargoed.length
+          ? `${short(bytes)} open${embargoed.length ? ` plus ${plural(embargoed.length, "embargoed dataset")}` : ""}, across ${nsp} species`
+          : "No datasets match these filters"}</h2>
         <p>
           {filtered
             ? `Showing the filtered selection of ${list.length} of ${total} open datasets. Clear filters to see everything in EMBER.`
@@ -431,40 +456,7 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
         <div className="stat"><b>{list.length}</b><span>open datasets{embargoed.length ? ` · ${embargoed.length} embargoed` : ""}</span></div>
       </div>
 
-      <div className="panel">
-        <h3>What data, from which species</h3>
-        <p className="sub">Data stored by species and data type, from each dataset's NWB modalities, BIDS datatypes and audio or video files. Select a cell to list those datasets. Synchronized datasets count in every data type they contain.</p>
-        <div className="hm-wrap">
-          <div className="hm" style={{ gridTemplateColumns: `minmax(150px, 190px) repeat(${mods.length}, minmax(76px, 1fr))` }}>
-            <div />
-            {mods.map((m) => <div className="colh" key={m.k}>{m.label}</div>)}
-            {rows.map((sp) => {
-              const rs = list.filter((d) => d.species === sp);
-              const n = rs.reduce((s, d) => s + (d.n || 0), 0), b = rs.reduce((s, d) => s + d.bytes, 0);
-              const who = sp === "Human" ? "people" : sp === NOT_RECORDED ? "subjects" : "animals";
-              return (
-                <Fragment key={sp}>
-                  <div className="rowh">
-                    <b>{sp}</b>
-                    <span className="num">{!rs.length ? "no data" : n ? `${fmt(n)} ${who} · ${short(b / n)} each` : `${plural(rs.length, "dataset")} · ${short(b)}`}</span>
-                  </div>
-                  {mods.map((m) => {
-                    const v = cells.get(`${sp}|${m.k}`) || 0;
-                    if (!v) return <button key={m.k} className="cell empty" disabled aria-label={`${sp}, ${m.label}: no data`}>·</button>;
-                    const lvl = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(v / max) * 4)));
-                    return (
-                      <button key={m.k} className={`cell l${lvl}`} onClick={() => onCell(sp, m.k)} aria-label={`${sp}, ${m.label}: ${formatBytes(v)}. Show datasets`}>
-                        {short(v)}
-                      </button>
-                    );
-                  })}
-                </Fragment>
-              );
-            })}
-          </div>
-        </div>
-        <div className="legend"><span>Less data</span>{[1, 2, 3, 4].map((i) => <i key={i} style={{ background: `var(--h${i})` }} />)}<span>More data</span></div>
-      </div>
+      <HeatMap list={list} embargoed={embargoed} onCell={onCell} />
 
       <div className="grid2b">
         <div className="panel">
@@ -535,6 +527,125 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
       </p>
     </section>
   );
+}
+
+// ---------- species x data type ----------
+type Cell = { bytes: number; open: Item[]; emb: Embargoed[] };
+
+function HeatMap({ list, embargoed, onCell }: { list: Item[]; embargoed: Embargoed[]; onCell: (s: string, m: string) => void }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [tip, setTip] = useState<{ key: string; left: number; top: number } | null>(null);
+  const mods = list.some((d) => d.mods.includes("other")) ? [...BASE_MODS, OTHER_MOD] : [...BASE_MODS];
+  const cells = new Map<string, Cell>();
+  const at = (k: string) => cells.get(k) ?? (cells.set(k, { bytes: 0, open: [], emb: [] }), cells.get(k)!);
+  for (const d of list) for (const m of d.mods) { const c = at(`${d.species}|${m}`); c.bytes += d.bytes; c.open.push(d); }
+  for (const e of embargoed) for (const m of e.mods) at(`${e.species}|${m}`).emb.push(e);
+  const max = Math.max(1, ...[...cells.values()].map((c) => c.bytes));
+  const hasNR = list.some((d) => d.species === NOT_RECORDED) || embargoed.some((e) => e.species === NOT_RECORDED);
+  const rows: string[] = [...SPECIES, ...(hasNR ? [NOT_RECORDED] : [])];
+  const embNoType = embargoed.filter((e) => !e.mods.length);
+
+  const showTip = (key: string, el: HTMLElement) => {
+    const wr = wrap.current?.getBoundingClientRect(), er = el.getBoundingClientRect();
+    if (!wr) return;
+    let left = er.left - wr.left;
+    if (left + 300 > wr.width) left = Math.max(0, er.right - wr.left - 300);
+    setTip({ key, left, top: er.bottom - wr.top + 6 });
+  };
+  const tipCell = tip ? cells.get(tip.key) : undefined;
+  const [tipSp, tipMod] = tip ? tip.key.split("|") : ["", ""];
+
+  return (
+    <div className="panel">
+      <h3>What data, from which species</h3>
+      <p className="sub">
+        Open data stored by species and data type, from each dataset's NWB modalities, BIDS datatypes and audio or video files.
+        Embargoed datasets are marked in a second color and placed by the data types their BBQS project reports, since EMBER does not share their contents yet.
+        Hover or focus a cell for its datasets; select it to list the open ones.
+      </p>
+      <div className="hm-outer" ref={wrap} onMouseLeave={() => setTip(null)}>
+      <div className="hm-wrap">
+        <div className="hm" style={{ gridTemplateColumns: `minmax(150px, 190px) repeat(${mods.length}, minmax(76px, 1fr))` }}>
+          <div />
+          {mods.map((m) => <div className="colh" key={m.k}>{m.label}</div>)}
+          {rows.map((sp) => {
+            const rs = list.filter((d) => d.species === sp), es = embargoed.filter((e) => e.species === sp);
+            const n = rs.reduce((s, d) => s + (d.n || 0), 0), b = rs.reduce((s, d) => s + d.bytes, 0);
+            const who = sp === "Human" ? "people" : sp === NOT_RECORDED ? "subjects" : "animals";
+            const openLine = !rs.length ? "" : n ? `${fmt(n)} ${who} · ${short(b / n)} each` : `${plural(rs.length, "dataset")} · ${short(b)}`;
+            return (
+              <Fragment key={sp}>
+                <div className="rowh">
+                  <b>{sp}</b>
+                  <span className="num">{openLine || (es.length ? "" : "no data")}</span>
+                  {es.length > 0 && <span className="num emb-text">{plural(es.length, "embargoed dataset")}</span>}
+                </div>
+                {mods.map((m) => {
+                  const key = `${sp}|${m.k}`, c = cells.get(key);
+                  if (!c) return <button key={m.k} className="cell empty" disabled aria-label={`${sp}, ${m.label}: no data`}>·</button>;
+                  const lvl = c.bytes ? Math.min(4, Math.max(1, Math.ceil(Math.sqrt(c.bytes / max) * 4))) : 0;
+                  const label = [c.open.length ? `${formatBytes(c.bytes)} open in ${plural(c.open.length, "dataset")}` : "",
+                    c.emb.length ? plural(c.emb.length, "embargoed dataset") : ""].filter(Boolean).join(", ");
+                  return (
+                    <button key={m.k} className={`cell ${lvl ? `l${lvl}` : "emb-only"}${c.emb.length && lvl ? " has-emb" : ""}`}
+                      aria-label={`${sp}, ${m.label}: ${label}.${c.open.length ? " Show datasets" : ""}`}
+                      onClick={() => c.open.length && onCell(sp, m.k)}
+                      onMouseEnter={(e) => showTip(key, e.currentTarget)} onFocus={(e) => showTip(key, e.currentTarget)} onBlur={() => setTip(null)}>
+                      {lvl ? short(c.bytes) : ""}
+                      {c.emb.length > 0 && <span className="emb-badge">{c.emb.length} embargoed</span>}
+                    </button>
+                  );
+                })}
+              </Fragment>
+            );
+          })}
+        </div>
+      </div>
+        {tip && tipCell && (
+          <div className="tip hm-tip" style={{ left: tip.left, top: tip.top }} role="tooltip">
+            <b>{tipSp} · {MODL[tipMod as ModKey]}</b>
+            {tipCell.open.length > 0 && <div className="tip-h">Open · {short(tipCell.bytes)}</div>}
+            {[...tipCell.open].sort((a, b) => b.bytes - a.bytes).slice(0, 3).map((d) => (
+              <div key={d.id} className="tip-row">
+                <span>{d.name}</span>
+                <span className="num">DANDI:{d.id} · {short(d.bytes)}{d.n ? ` · ${fmt(d.n)} ${d.human ? "people" : "subjects"}` : ""}{d.sessions ? ` · ${plural(d.sessions, "session")}` : ""}</span>
+              </div>
+            ))}
+            {tipCell.open.length > 3 && <div className="tip-row">and {tipCell.open.length - 3} more (select the cell to list them)</div>}
+            {tipCell.emb.length > 0 && <div className="tip-h emb-h">Embargoed · contents not shared yet</div>}
+            {groupEmbargoed(tipCell.emb).map((g) => (
+              <div key={g.key} className="tip-row">
+                <span>{g.grants || g.project}{g.project && g.grants ? ` · ASH ${g.project}` : ""}</span>
+                <span className="num">{g.ids.map((id) => `DANDI:${id}`).join(", ")}</span>
+                {g.declared.length > 0 && <span>Project reports: {g.declared.join(", ")}</span>}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="legend">
+        <span>Less data</span>{[1, 2, 3, 4].map((i) => <i key={i} style={{ background: `var(--h${i})` }} />)}<span>More data</span>
+        <i className="emb-swatch" aria-hidden="true" /><span>Embargoed</span>
+      </div>
+      {embNoType.length > 0 && (
+        <p className="sub" style={{ marginTop: 0 }}>
+          {plural(embNoType.length, "embargoed dataset")} not on the grid: {groupEmbargoed(embNoType).map((g) => g.grants || g.project).join(", ")} reports no data types yet.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function groupEmbargoed(es: Embargoed[]) {
+  const by = new Map<string, { key: string; grants: string; project: string; ids: string[]; declared: string[] }>();
+  for (const e of es) {
+    const grants = e.grants.map((g) => g.grant_number).join(", "), project = uniq(e.ash.map((a) => a.project)).join(", ");
+    const key = grants || project || e.id;
+    const g = by.get(key) ?? { key, grants, project, ids: [], declared: e.declared };
+    g.ids.push(e.id);
+    by.set(key, g);
+  }
+  return [...by.values()];
 }
 
 function EmbargoPanel({ embargoed, stopgap }: { embargoed: Embargoed[]; stopgap: boolean }) {
