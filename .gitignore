@@ -32,5 +32,9 @@ playwright-report
 # Machine-local and it leaks the connection string.
 supabase/.temp/
 
+# The full-access KG export (#522): every column, members- and curators-only included. Never commit it;
+# tests/guards/kg-full-export-not-committed fails if any of it is tracked.
+kg/export/full/
+
 # The weekly digest the progress builder writes next to its JSON snapshot; only the JSON is served.
 public/data/progress.md
