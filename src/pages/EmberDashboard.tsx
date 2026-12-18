@@ -95,7 +95,7 @@ type GrantLink = { grant_number: string; title: string | null };
 type Item = {
   id: string; name: string; contact: string | null; files: number; bytes: number;
   n: number | null; sessions: number | null; spp: OpenRecord["sessions_per_subject"]; perSubject: number | null;
-  species: string; speciesFromGrant: boolean; human: boolean;
+  species: string; speciesFromGrant: boolean; speciesFromPeople: boolean; human: boolean;
   mods: ModKey[]; types: string[]; techniques: string[]; standards: string[]; variables: string[]; formats: Record<string, number>;
   stage: Stage; status: string; published: string | null; awards: string[]; meta: number; modified: string | null;
   grants: GrantLink[]; ash: Ash[]; issues: Issue[];
@@ -105,6 +105,8 @@ type Item = {
 type Embargoed = { id: string; species: string; grants: GrantLink[]; ash: Ash[]; issues: Issue[]; mods: ModKey[]; declared: string[] };
 
 const uniq = <T,>(xs: T[]) => Array.from(new Set(xs));
+/** "NANTHIA W SUTHANA", "Suthana, Nanthia" -> lowercase name words, initials dropped. */
+const nameTokens = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z]+/).filter((t) => t.length > 1);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const techniqueLabel = (s: string) => cap(s.replace(/\s+technique$/i, "").trim());
 const standardLabel = (s: string) => s.replace(/^Neurodata Without Borders \(NWB\)$/i, "NWB").replace(/^Brain Imaging Data Structure \(BIDS\)$/i, "BIDS");
@@ -144,6 +146,8 @@ type Local = {
   grantBySerial: Map<string, GrantLink>;
   speciesBySerial: Map<string, string[]>;
   modsBySerial: Map<string, string[]>;
+  /** Our investigators (name tokens) and the grants each is on, from the grant roster. */
+  people: { tokens: Set<string>; grants: string[] }[];
   hidden: Set<string>;
   mirrorLinks: Map<string, GrantLink[]>;
 };
@@ -153,7 +157,7 @@ const PROJECT_MODS_SELECT: string = "mods:metadata->produce_data_modality, grant
 
 /** Our database: grants and their study species; for production IDs also hidden uploads and grant links. */
 async function fetchLocal(): Promise<Local> {
-  const [grants, projects, mirror, links, modRows] = await Promise.all([
+  const [grants, projects, mirror, links, modRows, investigators, roster] = await Promise.all([
     supabase.from("grants").select("grant_number, title"),
     supabase.from("projects").select("study_species, grant:grants!inner(grant_number)"),
     PRODUCTION_IDS
@@ -164,6 +168,8 @@ async function fetchLocal(): Promise<Local> {
       : Promise.resolve({ data: [], error: null }),
     // Separate query so a missing metadata key only loses embargoed data types, not species.
     supabase.from("projects").select(PROJECT_MODS_SELECT),
+    supabase.from("investigators_public").select("id, name"),
+    supabase.from("grant_investigators").select("investigator_id, grant:grants(grant_number)"),
   ]);
   const grantBySerial = new Map<string, GrantLink>();
   for (const g of (grants.data as GrantLink[] | null) || []) {
@@ -192,10 +198,18 @@ async function fetchLocal(): Promise<Local> {
     const ds = idToDandiset.get(l.dandiset_id);
     if (ds && l.grant?.grant_number) mirrorLinks.set(ds, [...(mirrorLinks.get(ds) || []), l.grant]);
   }
-  return { grantBySerial, speciesBySerial, modsBySerial, hidden, mirrorLinks };
+  const grantsOf = new Map<string, string[]>();
+  type RosterRow = { investigator_id: string; grant: { grant_number: string } | null };
+  for (const r of (roster.data as unknown as RosterRow[] | null) || []) {
+    if (r.grant?.grant_number) grantsOf.set(r.investigator_id, [...(grantsOf.get(r.investigator_id) || []), r.grant.grant_number]);
+  }
+  const people = ((investigators.data as { id: string; name: string | null }[] | null) || [])
+    .filter((i) => i.name && grantsOf.has(i.id))
+    .map((i) => ({ tokens: new Set(nameTokens(i.name as string)), grants: uniq(grantsOf.get(i.id) as string[]) }));
+  return { grantBySerial, speciesBySerial, modsBySerial, people, hidden, mirrorLinks };
 }
 
-const noLocal = (): Local => ({ grantBySerial: new Map(), speciesBySerial: new Map(), modsBySerial: new Map(), hidden: new Set(), mirrorLinks: new Map() });
+const noLocal = (): Local => ({ grantBySerial: new Map(), speciesBySerial: new Map(), modsBySerial: new Map(), people: [], hidden: new Set(), mirrorLinks: new Map() });
 
 function build(sum: Summaries, local: Local) {
   const records = sum.records || {};
@@ -208,6 +222,20 @@ function build(sum: Summaries, local: Local) {
   };
   const speciesFromGrants = (grants: GrantLink[]) =>
     speciesRow(grants.flatMap((g) => local.speciesBySerial.get(serialOf(g.grant_number) || "") || []));
+  // Last resort when EMBER records no species and no award ties the dataset to a BBQS grant: its
+  // contributors who are on a BBQS grant roster ("Suthana, Nanthia" -> R61MH135106). Used only when
+  // every such grant that records a species records the same one, so a multi-lab dataset
+  // (e.g. Days of our Mice, 15 labs) is never labeled from one lab's project.
+  const speciesFromPeople = (contributors: OpenRecord["contributors"]) => {
+    const grantNumbers = uniq(contributors.flatMap((c) => {
+      const [last, rest = ""] = c.name.split(",").map((x) => x.trim());
+      const first = nameTokens(rest)[0], lastT = nameTokens(last);
+      if (!first || !lastT.length) return [];
+      return local.people.filter((p) => p.tokens.has(first) && lastT.every((t) => p.tokens.has(t))).flatMap((p) => p.grants);
+    }));
+    const found = uniq(grantNumbers.map((g) => speciesRow(local.speciesBySerial.get(serialOf(g) || "") || [])).filter((x): x is string => !!x));
+    return found.length === 1 ? found[0] : null;
+  };
 
   const items: Item[] = [];
   for (const [id, rec] of Object.entries(records)) {
@@ -217,7 +245,8 @@ function build(sum: Summaries, local: Local) {
     const grants = grantsFor(id, serials, label);
     const recorded = speciesRow(rec.species);
     const fallback = recorded ? null : speciesFromGrants(grants);
-    const species = recorded ?? fallback ?? NOT_RECORDED;
+    const fromPeople = recorded || fallback ? null : speciesFromPeople(rec.contributors);
+    const species = recorded ?? fallback ?? fromPeople ?? NOT_RECORDED;
     const mods = modsOf(rec);
     const present = [rec.species.length, rec.approaches.length, rec.measurement_techniques.length, rec.variables_measured.length,
       rec.subjects, rec.sessions, rec.awards.length, rec.data_standards.length, mods.length,
@@ -227,7 +256,7 @@ function build(sum: Summaries, local: Local) {
       contact: (rec.contributors.find((c) => c.roles.includes("dcite:ContactPerson")) ?? rec.contributors[0])?.name ?? null,
       files: rec.files, bytes: rec.bytes, n: rec.subjects, sessions: rec.sessions, spp: rec.sessions_per_subject,
       perSubject: rec.subjects ? rec.bytes / rec.subjects : null,
-      species, speciesFromGrant: !!fallback, human: species === "Human",
+      species, speciesFromGrant: !!fallback, speciesFromPeople: !!fromPeople, human: species === "Human",
       mods, types: uniq([...rec.nwb_modalities.map((m) => `NWB ${m}`), ...rec.bids_datatypes.map((b) => `BIDS ${b}`)]),
       techniques: rec.measurement_techniques.map(techniqueLabel), standards: rec.data_standards.map(standardLabel),
       variables: rec.variables_measured, formats: rec.encoding_formats || {},
@@ -418,6 +447,7 @@ function ashProjects(ash: Ash[]) {
 function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list: Item[]; embargoed: Embargoed[]; total: number; filtered: boolean; onCell: (s: string, m: string) => void; stopgap: boolean }) {
   const bytes = list.reduce((s, d) => s + d.bytes, 0);
   const humans = list.filter((d) => d.human).reduce((s, d) => s + (d.n || 0), 0);
+  const humanEmb = embargoed.filter((e) => e.species === "Human").length;
   const animals = list.filter((d) => !d.human && d.species !== NOT_RECORDED).reduce((s, d) => s + (d.n || 0), 0);
   const sessions = list.reduce((s, d) => s + (d.sessions || 0), 0);
   const nsp = new Set([...list.map((d) => d.species), ...embargoed.map((e) => e.species)].filter((s) => s !== NOT_RECORDED)).size;
@@ -437,7 +467,7 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
       </div>
       <div className="stats">
         <div className="stat"><b>{short(bytes)}</b><span>stored</span></div>
-        <div className="stat"><b>{fmt(humans)}</b><span>human participants</span></div>
+        <div className="stat"><b>{fmt(humans)}</b><span>human participant{humans === 1 ? "" : "s"}{humanEmb ? ` · ${plural(humanEmb, "human dataset")} embargoed` : ""}</span></div>
         <div className="stat"><b>{fmt(animals)}</b><span>animal subjects</span></div>
         <div className="stat"><b>{fmt(sessions)}</b><span>sessions</span></div>
         <div className="stat"><b>{nsp}</b><span>species</span></div>
@@ -450,7 +480,7 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
         {stopgap
           ? "Open datasets are read from production EMBER's public listing at each daily build, and embargoed ones from ASH's public project registry (counts only), until the EMBER cache (ember-cache/dashboard-summaries) switches from its sandbox to production. "
           : `From ember-cache/dashboard-summaries, which reads ${INSTANCE === "sandbox" ? "the EMBER sandbox (test data)" : "EMBER"} daily and publishes only what an anonymous reader can see. `}
-        Species come from EMBER's metadata, or, where it records none, from the linked BBQS project's study species (marked * on a dataset).
+        Species come from EMBER's metadata, or, where it records none, from the study species of the linked BBQS project, or of its contributors' BBQS projects when they all agree (marked * on a dataset).
         Human counts are participants; all other species are counted as animals.
       </p>
     </section>
@@ -499,7 +529,7 @@ function HeatMap({ list, embargoed, onCell }: { list: Item[]; embargoed: Embargo
           {rows.map((sp) => {
             const rs = list.filter((d) => d.species === sp), es = embargoed.filter((e) => e.species === sp);
             const n = rs.reduce((s, d) => s + (d.n || 0), 0), b = rs.reduce((s, d) => s + d.bytes, 0);
-            const who = sp === "Human" ? "people" : sp === NOT_RECORDED ? "subjects" : "animals";
+            const who = sp === "Human" ? (n === 1 ? "person" : "people") : sp === NOT_RECORDED ? "subjects" : "animals";
             const openLine = !rs.length ? "" : n ? `${fmt(n)} ${who} · ${short(b / n)} each` : `${plural(rs.length, "dataset")} · ${short(b)}`;
             return (
               <Fragment key={sp}>
@@ -536,7 +566,7 @@ function HeatMap({ list, embargoed, onCell }: { list: Item[]; embargoed: Embargo
             {[...tipCell.open].sort((a, b) => b.bytes - a.bytes).slice(0, 3).map((d) => (
               <div key={d.id} className="tip-row">
                 <span>{d.name}</span>
-                <span className="num">DANDI:{d.id} · {short(d.bytes)}{d.n ? ` · ${fmt(d.n)} ${d.human ? "people" : "subjects"}` : ""}{d.sessions ? ` · ${plural(d.sessions, "session")}` : ""}</span>
+                <span className="num">DANDI:{d.id} · {short(d.bytes)}{d.n ? ` · ${fmt(d.n)} ${d.human ? (d.n === 1 ? "person" : "people") : (d.n === 1 ? "subject" : "subjects")}` : ""}{d.sessions ? ` · ${plural(d.sessions, "session")}` : ""}</span>
               </div>
             ))}
             {tipCell.open.length > 3 && <div className="tip-row">and {tipCell.open.length - 3} more (select the cell to list them)</div>}
@@ -627,7 +657,7 @@ function Card({ d }: { d: Item }) {
   return (
     <article className="card">
       <div className="card-top">
-        <span className="sp" title={d.speciesFromGrant ? "EMBER records no species; this is the linked BBQS project's study species" : undefined}>{d.species}{d.speciesFromGrant ? " *" : ""}</span>
+        <span className="sp" title={d.speciesFromGrant ? "EMBER records no species; this is the linked BBQS project's study species" : d.speciesFromPeople ? "EMBER records no species; this is the study species of its contributors' BBQS projects" : undefined}>{d.species}{d.speciesFromGrant || d.speciesFromPeople ? " *" : ""}</span>
         <span className="pill"><span className="dot" style={{ background: `var(--s${STAGES.indexOf(d.stage)})` }} />{d.stage}</span>
       </div>
       <h3><a href={url} target="_blank" rel="noreferrer">{d.name}</a></h3>
