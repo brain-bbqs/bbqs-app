@@ -34,6 +34,7 @@ import McpDocs from "./pages/McpDocs";
 import McpTutorial from "./pages/McpTutorial";
 import McpRegistry from "./pages/McpRegistry";
 import Species from "./pages/Species";
+import EmberDashboard from "./pages/EmberDashboard";
 import Tutorials from "./pages/Tutorials";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
@@ -108,6 +109,7 @@ const App = () => (
               <Route path="/mcp-docs" element={<McpDocs />} />
               <Route path="/mcp-tutorial" element={<McpTutorial />} />
               <Route path="/species" element={<Species />} />
+              <Route path="/ember" element={<EmberDashboard />} />
               
               <Route path="/dandi-assistant" element={<DandiAssistant />} />
               <Route path="/tutorials" element={<Tutorials />} />
