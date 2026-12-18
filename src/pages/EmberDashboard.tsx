@@ -422,18 +422,6 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
   const sessions = list.reduce((s, d) => s + (d.sessions || 0), 0);
   const nsp = new Set([...list.map((d) => d.species), ...embargoed.map((e) => e.species)].filter((s) => s !== NOT_RECORDED)).size;
 
-  const techBytes = new Map<string, number>();
-  for (const d of list) for (const t of d.techniques) techBytes.set(t, (techBytes.get(t) || 0) + d.bytes);
-  const tech = [...techBytes.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const techMax = Math.max(1, ...tech.map((t) => t[1]));
-
-  const stageBytes = STAGES.map((s) => list.filter((d) => d.stage === s).reduce((t, d) => t + d.bytes, 0));
-  const stageTot = stageBytes.reduce((a, b) => a + b, 0);
-
-  const projects = ashProjects([...list.flatMap((d) => d.ash), ...embargoed.flatMap((e) => e.ash)]);
-  const ashTot = { converted: 0, pending: 0, failed: 0 };
-  for (const p of projects) { ashTot.converted += p.sessions_converted ?? 0; ashTot.pending += p.sessions_pending ?? 0; ashTot.failed += p.sessions_failed ?? 0; }
-  const ashAll = ashTot.converted + ashTot.pending + ashTot.failed;
 
   return (
     <section className="view">
@@ -444,7 +432,7 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
         <p>
           {filtered
             ? `Showing the filtered selection of ${list.length} of ${total} open datasets. Clear filters to see everything in EMBER.`
-            : "A daily snapshot of what the consortium has deposited in EMBER: which data types, from which species, how many subjects and sessions, and how far standardization has got."}
+            : "A daily snapshot of what the consortium has deposited in EMBER: which data types, from which species, open and under embargo."}
         </p>
       </div>
       <div className="stats">
@@ -458,66 +446,6 @@ function Overview({ list, embargoed, total, filtered, onCell, stopgap }: { list:
 
       <HeatMap list={list} embargoed={embargoed} onCell={onCell} />
 
-      <div className="grid2b">
-        <div className="panel">
-          <h3>How it was measured</h3>
-          <p className="sub">Data stored by measurement technique</p>
-          <div className="bars">
-            {tech.length ? tech.map(([l, v]) => (
-              <div className="bar-row" key={l}>
-                <span title={l}>{l}</span>
-                <div className="bar-track"><div className="bar-fill" style={{ width: `${(v / techMax) * 100}%` }} /></div>
-                <span className="num">{short(v)}</span>
-              </div>
-            )) : <p className="sub" style={{ marginTop: 0 }}>No measurement techniques recorded for this selection.</p>}
-          </div>
-        </div>
-        <div className="panel">
-          <h3>How far along</h3>
-          <p className="sub">Share of stored data by pipeline stage</p>
-          <div className="stage-bar">
-            {STAGES.map((s, i) => <div key={s} title={s} style={{ flex: stageBytes[i] || 0.001, background: `var(--s${i})` }} />)}
-          </div>
-          <div className="stage-key">
-            {STAGES.map((s, i) => (
-              <span key={s}><span className="dot" style={{ background: `var(--s${i})` }} />{s} <b className="num">{stageTot ? Math.round((stageBytes[i] / stageTot) * 100) : 0}%</b></span>
-            ))}
-          </div>
-          <p className="sub" style={{ marginTop: 0 }}>Uncurated: the draft does not validate yet. Curated: the draft is valid. Published: a version has been published.</p>
-        </div>
-      </div>
-
-      <div className="grid2b">
-        <div className="panel">
-          <h3>Standardization</h3>
-          <p className="sub">Sessions ASH has converted to NWB or BIDS, across {plural(projects.length, "project")}</p>
-          {ashAll ? (
-            <>
-              <div className="stage-bar" role="img" aria-label={`${ashTot.converted} converted, ${ashTot.pending} waiting on source data, ${ashTot.failed} failed`}>
-                <div style={{ flex: ashTot.converted || 0.001, background: "var(--s2)" }} />
-                <div style={{ flex: ashTot.pending || 0.001, background: "var(--s0)" }} />
-                <div style={{ flex: ashTot.failed || 0.001, background: "var(--s1)" }} />
-              </div>
-              <div className="stage-key">
-                <span><span className="dot" style={{ background: "var(--s2)" }} />Converted <b className="num">{fmt(ashTot.converted)}</b></span>
-                <span><span className="dot" style={{ background: "var(--s0)" }} />Waiting on source data <b className="num">{fmt(ashTot.pending)}</b></span>
-                <span><span className="dot" style={{ background: "var(--s1)" }} />Failed <b className="num">{fmt(ashTot.failed)}</b></span>
-              </div>
-            </>
-          ) : (
-            <p className="sub" style={{ marginTop: 0 }}>
-              {INSTANCE === "sandbox" ? "ASH converts into production EMBER, so the sandbox carries no ASH status. It appears once the cache reads production."
-                : stopgap ? (projects.length
-                  ? "ASH is standardizing these projects. How many sessions it has converted comes from the EMBER cache, which switches from its sandbox to production soon."
-                  : "ASH status comes from the EMBER cache, which switches from the sandbox to production soon. It appears then.")
-                : "No ASH projects in this selection."}
-            </p>
-          )}
-        </div>
-        <EmbargoPanel embargoed={embargoed} stopgap={stopgap} />
-      </div>
-
-      <Scatter list={list} />
       <p className="foot">
         {stopgap
           ? "Open datasets are read from production EMBER's public listing at each daily build, and embargoed ones from ASH's public project registry (counts only), until the EMBER cache (ember-cache/dashboard-summaries) switches from its sandbox to production. "
@@ -646,126 +574,6 @@ function groupEmbargoed(es: Embargoed[]) {
     by.set(key, g);
   }
   return [...by.values()];
-}
-
-function EmbargoPanel({ embargoed, stopgap }: { embargoed: Embargoed[]; stopgap: boolean }) {
-  const groups = new Map<string, { label: string; grants: GrantLink[]; species: string; ids: string[]; ash: Ash[]; openIssues: number }>();
-  for (const e of embargoed) {
-    const key = e.grants[0]?.grant_number ?? e.ash[0]?.project ?? e.id;
-    const g = groups.get(key) ?? { label: e.ash[0]?.project ?? `DANDI:${e.id}`, grants: e.grants, species: e.species, ids: [], ash: [], openIssues: 0 };
-    g.ids.push(e.id);
-    g.ash.push(...e.ash);
-    g.openIssues += e.issues.filter((i) => i.state === "open").length;
-    groups.set(key, g);
-  }
-  return (
-    <div className="panel">
-      <h3>Under embargo</h3>
-      <p className="sub">{embargoed.length ? (stopgap
-        ? `${plural(embargoed.length, "dataset")} not public yet, listed in ASH's project registry. EMBER will share only their standardization status.`
-        : `${plural(embargoed.length, "dataset")} not public yet. EMBER shares only their standardization status.`) : stopgap ? "Embargoed datasets, such as the Kemere sheep recordings, are not visible to a public reader. They appear here, as counts with their ASH status, once the EMBER cache reads production." : "Embargoed datasets appear here once ASH handles them."}</p>
-      {groups.size > 0 && (
-        <div className="bars">
-          {[...groups.values()].map((g) => {
-            const p = ashProjects(g.ash);
-            const conv = p.reduce((s, a) => s + (a.sessions_converted ?? 0), 0), pend = p.reduce((s, a) => s + (a.sessions_pending ?? 0), 0), fail = p.reduce((s, a) => s + (a.sessions_failed ?? 0), 0);
-            const known = p.some((a) => a.sessions_converted != null);
-            return (
-              <div key={g.label} className="meter">
-                <div className="meter-row">
-                  <span style={{ color: "var(--ink)" }}>
-                    <b>{g.species !== NOT_RECORDED ? `${g.species} · ` : ""}</b>
-                    {g.grants.length ? g.grants.map((x, i) => <Fragment key={x.grant_number}>{i > 0 && ", "}<Link to={`/projects/${encodeURIComponent(x.grant_number)}/profile`}>{x.grant_number}</Link></Fragment>) : g.label}
-                  </span>
-                  <span className="num">{plural(g.ids.length, "dataset")}</span>
-                </div>
-                {known && <div className="meter-track"><div className="meter-fill" style={{ width: `${conv + pend + fail ? (conv / (conv + pend + fail)) * 100 : 0}%` }} /></div>}
-                <div className="meter-row">
-                  <span>{!known ? `ASH ${p.map((a) => a.project).join(", ")} · ${g.ids.map((id) => `DANDI:${id}`).join(", ")}`
-                    : conv + pend + fail ? `${fmt(conv)} converted · ${fmt(pend)} waiting · ${fmt(fail)} failed` : "no sessions yet"}</span>
-                  <span>{g.openIssues ? plural(g.openIssues, "open issue") : ""}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Scatter({ list }: { list: Item[] }) {
-  const wrap = useRef<HTMLDivElement>(null);
-  const [tip, setTip] = useState<{ d: Item; left: number; top: number } | null>(null);
-  const pts = list.filter((d) => d.n && d.perSubject);
-  const W = 760, H = 360, L = 64, B = 44, Tp = 14, Rr = 16;
-  const xs = pts.map((d) => d.n as number), ys = pts.map((d) => d.perSubject as number);
-  const x0 = 0, x1 = Math.max(2, Math.ceil(Math.log10(Math.max(10, ...xs))));
-  const y0 = Math.floor(Math.log10(Math.min(1e3, ...ys))), y1 = Math.ceil(Math.log10(Math.max(1e6, ...ys)));
-  const X = (v: number) => L + ((Math.log10(v) - x0) / (x1 - x0)) * (W - L - Rr);
-  const Y = (v: number) => H - B - ((Math.log10(v) - y0) / (y1 - y0)) * (H - B - Tp);
-  const xt: number[] = [];
-  for (let e = x0; e <= x1; e++) { xt.push(10 ** e); if (e < x1) xt.push(3 * 10 ** e); }
-  const yt: number[] = [];
-  for (let e = y0; e <= y1; e++) yt.push(10 ** e);
-  const maxB = Math.max(1, ...pts.map((d) => d.bytes));
-  const decimal = (b: number) => { const u = ["B", "KB", "MB", "GB", "TB", "PB"]; let i = 0; while (b >= 1000 && i < u.length - 1) { b /= 1000; i++; } return `${Math.round(b)} ${u[i]}`; };
-
-  const showTip = (d: Item, el: Element) => {
-    const wr = wrap.current?.getBoundingClientRect(), er = el.getBoundingClientRect();
-    if (!wr) return;
-    let left = er.left - wr.left + er.width / 2 + 12;
-    if (left + 250 > wr.width) left = Math.max(0, er.left - wr.left - 252);
-    setTip({ d, left, top: Math.max(0, er.top - wr.top - 8) });
-  };
-
-  return (
-    <div className="panel">
-      <h3>Breadth and depth</h3>
-      <p className="sub">Each dataset by number of participants or animals and data stored per individual. Bubble area shows total storage.</p>
-      <div className="scatter-wrap" ref={wrap}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Scatter plot of datasets by subjects and data stored per subject" onMouseLeave={() => setTip(null)}>
-          {yt.map((v) => (
-            <g key={`y${v}`}>
-              <line x1={L} x2={W - Rr} y1={Y(v)} y2={Y(v)} stroke="var(--line)" strokeWidth={1} />
-              <text x={L - 8} y={Y(v) + 4} textAnchor="end">{decimal(v)}</text>
-            </g>
-          ))}
-          {xt.map((v) => (
-            <g key={`x${v}`}>
-              <line x1={X(v)} x2={X(v)} y1={Tp} y2={H - B} stroke="var(--line)" strokeWidth={1} strokeDasharray="2 4" />
-              <text x={X(v)} y={H - B + 18} textAnchor="middle">{v.toLocaleString("en-US")}</text>
-            </g>
-          ))}
-          <text x={(L + W - Rr) / 2} y={H - 6} textAnchor="middle">Participants or animals per dataset</text>
-          <text transform={`translate(14 ${(H - B + Tp) / 2}) rotate(-90)`} textAnchor="middle">Data stored per individual</text>
-          {[...pts].sort((a, b) => b.bytes - a.bytes).map((d) => {
-            const r = 5 + Math.sqrt(d.bytes / maxB) * 15;
-            return (
-              <circle key={d.id} tabIndex={0} cx={X(d.n as number)} cy={Y(d.perSubject as number)} r={r.toFixed(1)}
-                {...(d.human
-                  ? { fill: "var(--surface)", fillOpacity: 0.15, stroke: "var(--ink)", strokeWidth: 2 }
-                  : { fill: "var(--accent)", fillOpacity: 0.55, stroke: "var(--accent)", strokeWidth: 1.5 })}
-                onMouseEnter={(e) => showTip(d, e.currentTarget)} onFocus={(e) => showTip(d, e.currentTarget)} onBlur={() => setTip(null)}>
-                <title>{`${d.species}: ${d.name}`}</title>
-              </circle>
-            );
-          })}
-        </svg>
-        {tip && (
-          <div className="tip" style={{ left: tip.left, top: tip.top }}>
-            <b>{tip.d.species}</b> · DANDI:{tip.d.id}<br />{tip.d.name}<br />
-            <span className="num">{fmt(tip.d.n || 0)} {tip.d.human ? "participants" : "animals"}{tip.d.sessions ? ` · ${plural(tip.d.sessions, "session")}` : ""} · {short(tip.d.bytes)}</span>
-          </div>
-        )}
-      </div>
-      <div className="key">
-        <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="var(--accent)" fillOpacity="0.55" stroke="var(--accent)" strokeWidth="1.5" /></svg>Animal subjects</span>
-        <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--ink)" strokeWidth="2" /></svg>Human participants</span>
-        {list.length > pts.length && <span>{plural(list.length - pts.length, "dataset")} without a subject count not shown</span>}
-      </div>
-    </div>
-  );
 }
 
 // ---------- datasets ----------
