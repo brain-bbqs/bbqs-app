@@ -2,6 +2,17 @@
 set -euo pipefail
 
 project_ref="${SANDBOX_PROJECT_REF:-vzfsndsqveacpefoqwsu}"
+
+# Production's project ref. The build and the edge-function deploy both take
+# vars.SANDBOX_PROJECT_REF, and both run after this script, so a variable mis-set to
+# production stops the run here instead of building against production and deploying
+# every function to it.
+production_ref="vpexxhfpvghlejljwpvt"
+if [ "$project_ref" = "$production_ref" ]; then
+  echo "::error::SANDBOX_PROJECT_REF is production's project ref (${production_ref}). Point vars.SANDBOX_PROJECT_REF at the sandbox project."
+  exit 1
+fi
+
 project_url="https://${project_ref}.supabase.co"
 key="${SANDBOX_API_KEY_FALLBACK:-}"
 
