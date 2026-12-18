@@ -1139,6 +1139,11 @@ bbqs:studies_species_unresolved a owl:DatatypeProperty ;
     skos:definition "A species named in the project's study_species[] that no Species node matches yet, as written. Only these are written as text: a claim that resolves is a studies_species link and is not repeated as a name (link, do not copy). A curator clears one by adding the species or an alias for the name (#7)." ;
     skos:inScheme <https://brain-bbqs.org/schema/bbqs> .
 
+bbqs:secondary_species_unresolved a owl:DatatypeProperty ;
+    rdfs:label "secondary_species_unresolved" ;
+    skos:definition "A species named in the project's secondary_species[] that no Species node matches yet, as written (link, do not copy). A curator clears one by adding the species or an alias for the name (#27)." ;
+    skos:inScheme <https://brain-bbqs.org/schema/bbqs> .
+
 bbqs:study_scope a owl:DatatypeProperty ;
     rdfs:label "study_scope" ;
     skos:definition "A study_species[] value that names no species by design (e.g. 'All Species' for infrastructure awards). Recorded as scope, not a species claim, so #7 does not flag it." ;
@@ -2130,6 +2135,12 @@ bbqs:studies_species a owl:ObjectProperty ;
     skos:definition "study_species[] names → Species nodes (resolved)." ;
     skos:inScheme <https://brain-bbqs.org/schema/bbqs> .
 
+bbqs:secondary_species a owl:ObjectProperty ;
+    rdfs:label "secondary_species" ;
+    rdfs:range bbqs:Species ;
+    skos:definition "A species the project's experiments use or measure without studying it, such as prey or a stimulus animal: projects.secondary_species[] names -> Species nodes (resolved). Its own predicate, never studies_species: the species page lists primary species only (#595), and a Species node is never both for one project (#28)." ;
+    skos:inScheme <https://brain-bbqs.org/schema/bbqs> .
+
 bbqs:Agent a owl:Class ;
     rdfs:label "Agent" ;
     rdfs:subClassOf [ owl:unionOf ( bbqs:Organization bbqs:Person ) ],
@@ -2338,6 +2349,18 @@ bbqs:Project a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:title ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:secondary_species ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom bbqs:Species ;
+            owl:onProperty bbqs:secondary_species ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty bbqs:secondary_species_unresolved ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty bbqs:secondary_species_unresolved ],
         [ a owl:Restriction ;
             owl:minCardinality 0 ;
             owl:onProperty bbqs:studies_species_unresolved ],
