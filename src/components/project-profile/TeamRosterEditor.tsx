@@ -22,6 +22,7 @@ const ROLES = [
   { value: "postdoc", label: "Postdoc" },
   { value: "project_manager", label: "Project Manager" },
   { value: "data_manager", label: "Data Manager" },
+  { value: "administrative_assistant", label: "Administrative Assistant" },
   { value: "nih_program", label: "NIH Program" },
   { value: "other", label: "Other" },
   // legacy values kept so existing rows still display + are editable
@@ -34,7 +35,7 @@ const ROLES = [
 const ROLE_LABELS: Record<string, string> = {
   contact_pi: "Contact PI", co_pi: "Co-PI", mpi: "MPI", "co-investigator": "Co-I",
   research_staff: "Research Staff", postdoc: "Postdoc", project_manager: "Proj Mgr",
-  data_manager: "Data Mgr", nih_program: "NIH Program", other: "Other",
+  data_manager: "Data Mgr", administrative_assistant: "Admin Asst", nih_program: "NIH Program", other: "Other",
   pi: "PI", collaborator: "Collab", trainee: "Trainee", staff: "Staff",
 };
 

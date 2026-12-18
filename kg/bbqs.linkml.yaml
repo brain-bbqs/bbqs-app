@@ -824,6 +824,9 @@ enums:
       research_staff: {}
       data_manager: {}
       project_manager: {}
+      administrative_assistant:
+        description: >-
+          Answers the grant's BBQS email: copied on its PIs' onboarding and data-questionnaire messages. Not a PI role, and on no mailing list unless a PI adds them.
       nih_program: {}
       admin: {}
       other: {}

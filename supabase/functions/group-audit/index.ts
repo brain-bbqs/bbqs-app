@@ -15,7 +15,7 @@
 // Needs the same secrets as sync-member-groups: GOOGLE_CLIENT_ID / _SECRET / _REFRESH_TOKEN.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { bearerOf, isServiceRole } from "../_shared/auth.ts";
-import { ADDITIVE_ONLY_GROUPS, YOUNG_INVESTIGATORS_GROUP } from "../_shared/group-policy.ts";
+import { ADDITIVE_ONLY_GROUPS, YOUNG_INVESTIGATORS_GROUP, consortiumByDefault } from "../_shared/group-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -258,6 +258,10 @@ Deno.serve(async (req) => {
         .filter((r: { role: string | null }) => PI_ROSTER_ROLES.has(String(r.role ?? "").toLowerCase()))
         .map((r: { investigator_id: string }) => r.investigator_id),
     );
+    const rosterRolesById = new Map<string, string[]>();
+    for (const r of (roster ?? []) as Array<{ investigator_id: string; role: string | null }>) {
+      rosterRolesById.set(r.investigator_id, [...(rosterRolesById.get(r.investigator_id) ?? []), String(r.role ?? "")]);
+    }
 
     // Admin judgements that a flagged member may stay (migration 20260810150000). Keyed
     // "<group>|<member>", valued by the role stamped at dismissal: the entry stays silenced only
@@ -305,11 +309,14 @@ Deno.serve(async (req) => {
     // Build the expected membership per group from the KG.
     const expect: Record<string, Set<string>> = {};
     const add = (g: string, e: string) => { (expect[g] ??= new Set()).add(e.toLowerCase()); };
+    const consortiumOptional = new Set<string>();
     for (const p of people ?? []) {
       const email = (p.email ?? "").toLowerCase().trim();
       if (!email || lapsed(p)) continue;
       const role = String(p.role ?? "").toLowerCase();
-      add(CONSORTIUM, email);
+      // An administrative assistant is on consortium@ only if their PI added them: allowed, never expected.
+      if (consortiumByDefault(rosterRolesById.get(p.id) ?? [])) add(CONSORTIUM, email);
+      else for (const a of [email, ...(p.secondary_emails ?? [])]) consortiumOptional.add(String(a).toLowerCase());
       if (piIds.has(p.id)) add(PI_GROUP, email);   // roster-derived, never self-reported
       if (isYoungInvestigator(role)) add(YI_GROUP, email);
       for (const wg of p.working_groups ?? []) if (WG_GROUPS[wg]) add(WG_GROUPS[wg], email);
@@ -363,7 +370,8 @@ Deno.serve(async (req) => {
       // unrecognized/blank role means we cannot prove they are NOT entitled, so they are
       // protected rather than removed.
       const removable = [...actual].filter(
-        (e) => !entitled.has(e) && knownMembers.has(e) && roleOf.get(e) === "MEMBER" && !unknownRole.has(e),
+        (e) => !entitled.has(e) && knownMembers.has(e) && roleOf.get(e) === "MEMBER" && !unknownRole.has(e)
+          && !(group === CONSORTIUM && consortiumOptional.has(e)),
       );
       // Dismissed entries drop out of the review list AND out of everything remove_extra iterates,
       // so "Remove N" can never sweep up a member an admin explicitly kept. An additive-only group
@@ -374,7 +382,8 @@ Deno.serve(async (req) => {
       const extraProtected = additiveOnly
         ? [...actual].filter((e) => !entitled.has(e))
         : [...actual].filter(
-            (e) => !entitled.has(e) && (!knownMembers.has(e) || roleOf.get(e) !== "MEMBER" || unknownRole.has(e)),
+            (e) => !entitled.has(e) && (!knownMembers.has(e) || roleOf.get(e) !== "MEMBER" || unknownRole.has(e)
+              || (group === CONSORTIUM && consortiumOptional.has(e))),
           );
       groups[group] = {
         expected: [],
