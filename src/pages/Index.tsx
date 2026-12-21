@@ -11,7 +11,7 @@ import {
   Scale,
   Wrench,
   ChevronRight,
-  MessageSquare,
+  Plug,
 } from "lucide-react";
 
 interface NavCard {
@@ -111,22 +111,17 @@ const Index = () => {
       </div>
 
 
-      {/* BBQS Assistant CTA */}
+      {/* BBQS MCP CTA: the agent is paused; BBQS is reached from Claude and other AI clients over MCP. */}
       <section className="px-4 sm:px-6 mt-6">
         <div className="max-w-5xl mx-auto flex justify-center">
-          <a
-            href="https://agent.brain-bbqs.org"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to="/mcp-docs"
             className="group inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/60 transition-all duration-150 text-sm"
           >
-            <MessageSquare className="h-4 w-4 text-primary" />
-            <span className="font-medium text-foreground">Talk to the BBQS Agent</span>
-            <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary">
-              Beta
-            </span>
+            <Plug className="h-4 w-4 text-primary" />
+            <span className="font-medium text-foreground">Connect BBQS to Claude and other AI tools (MCP)</span>
             <ChevronRight className="h-3.5 w-3.5 text-primary opacity-70 group-hover:translate-x-0.5 transition-transform" />
-          </a>
+          </Link>
         </div>
       </section>
 
