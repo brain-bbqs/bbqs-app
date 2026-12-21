@@ -30,7 +30,7 @@ from pathlib import Path
 from unittest import mock
 
 import yaml
-from rdflib import Literal, URIRef
+from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, XSD
 
 HERE = Path(__file__).resolve().parent
@@ -223,6 +223,25 @@ DATASET_SPECIES_TABLES = {
         {"id": uid(125), "resource_id": None, "dandiset_id": "000905", "name": "A hidden upload (no node)",
          "species": ["Mus musculus - House mouse"], "hidden": True},
     ],
+}
+
+
+# projects.secondary_species (20261217180000, #595): a species the experiments use or measure without
+# studying it. The project studies the mouse and feeds it crickets; no Species node is named Krill.
+PREY_PROJECT, CRICKET = uid(131), uid(132)
+SECONDARY_TABLES = {
+    **TABLES,
+    "resources": RESOURCES + [
+        {"id": PREY_PROJECT, "resource_type": "grant", "name": "Mouse prey capture"},
+        {"id": MOUSE, "resource_type": "species", "name": "House Mouse"},
+        {"id": CRICKET, "resource_type": "species", "name": "Cricket"},
+    ],
+    "species": [{"id": uid(111), "resource_id": MOUSE, "name": "Mouse", "common_name": "House Mouse"},
+                {"id": uid(133), "resource_id": CRICKET, "name": "Cricket", "common_name": "Cricket"}],
+    "species_aliases": DATASET_SPECIES_TABLES["species_aliases"],
+    "grants": [{"id": uid(134), "resource_id": PREY_PROJECT, "grant_number": "R34XX000512", "title": "Mouse prey capture"}],
+    "projects": [{"id": uid(135), "resource_id": PREY_PROJECT, "grant_number": "R34XX000512",
+                  "study_species": ["Mus musculus"], "secondary_species": ["Cricket", "Krill"]}],
 }
 
 
@@ -652,6 +671,76 @@ class WhatADatasetIsAbout(unittest.TestCase):
         owl = (Path(__file__).resolve().parent / "bbqs.owl.ttl").read_text(encoding="utf8")
         self.assertRegex(schema, r"(?m)^  dataset_species:\s.*range: Species")
         self.assertIn("bbqs:dataset_species a owl:ObjectProperty", owl)
+
+
+class SecondarySpecies(unittest.TestCase):
+    """projects.secondary_species: linked by its own predicate, never as a species the project studies,
+    which is what the species page lists (#595)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kg, cls.g, cls.said, cls.fake = export(tables=SECONDARY_TABLES)
+
+    def test_a_secondary_species_is_a_secondary_species_link(self):
+        self.assertEqual(objects(self.g, PREY_PROJECT, "secondary_species"), {BID[CRICKET]})
+        self.assertIn((BID[CRICKET], RDF.type, BBQS.Species), self.g)
+
+    def test_it_is_never_a_studies_species_link(self):
+        self.assertEqual(objects(self.g, PREY_PROJECT, "studies_species"), {BID[MOUSE]})
+
+    def test_a_name_no_species_node_matches_is_kept_as_text_and_reported(self):
+        self.assertEqual(objects(self.g, PREY_PROJECT, "secondary_species_unresolved"), {Literal("Krill")})
+        self.assertEqual(objects(self.g, PREY_PROJECT, "studies_species_unresolved"), set())
+        self.assertIn("Unresolved secondary_species (#27): 1", self.said)
+        self.assertIn("R34XX000512: 'Krill' has no matching Species node", self.said)
+
+    def test_the_column_is_asked_for_by_name(self):
+        self.assertTrue(all("secondary_species" in s.split(",") for s in self.fake.selects["projects"]))
+
+    def test_a_database_without_the_column_loses_only_the_secondary_species(self):
+        before = {**SECONDARY_TABLES, "projects": [{k: v for k, v in row.items() if k != "secondary_species"}
+                                                   for row in SECONDARY_TABLES["projects"]]}
+        kg, g, said, _ = export(tables=before, absent={"projects": {"secondary_species"}})
+        self.assertEqual(kg.missing_columns, {"projects": ["secondary_species"]})
+        self.assertNotIn("projects", kg.unreadable)
+        self.assertEqual(set(g.subject_objects(BBQS.secondary_species)), set())
+        self.assertEqual(objects(g, PREY_PROJECT, "studies_species"), {BID[MOUSE]})
+
+    def round_trip(self, graph):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bbqs.ttl"
+            graph.serialize(destination=str(path), format="turtle")
+            env = {"SUPABASE_URL": "https://stand-in.invalid", "SUPABASE_KEY": "anon-key"}
+            with mock.patch("urllib.request.urlopen", FakePostgrest(SECONDARY_TABLES)), \
+                    mock.patch.dict(os.environ, env), contextlib.redirect_stderr(io.StringIO()):
+                return RoundTrip(path).table("projects")["columns"]["secondary_species"]
+
+    def test_the_round_trip_carries_both_names(self):
+        column = self.round_trip(self.g)
+        self.assertEqual((column["cells"], column["carried"]), (1, 1))
+
+    def test_the_round_trip_does_not_count_a_secondary_species_written_as_studied(self):
+        wrong = Graph()
+        for triple in self.g:
+            wrong.add(triple)
+        wrong.remove((BID[PREY_PROJECT], BBQS.secondary_species, BID[CRICKET]))
+        wrong.add((BID[PREY_PROJECT], BBQS.studies_species, BID[CRICKET]))
+        column = self.round_trip(wrong)
+        self.assertEqual((column["cells"], column["carried"]), (1, 0))
+
+    def test_the_schema_declares_both_slots_on_project(self):
+        schema = (HERE / "bbqs.linkml.yaml").read_text(encoding="utf8")
+        owl = (HERE / "bbqs.owl.ttl").read_text(encoding="utf8")
+        shapes = (HERE / "bbqs.shapes.gen.ttl").read_text(encoding="utf8")
+        project = schema[schema.index("\n  Project:"):schema.index("\n  Algorithm:")]
+        self.assertRegex(schema, r"(?m)^  secondary_species:\s.*range: Species")
+        self.assertNotRegex(schema, r"(?m)^  secondary_species:\s.*slot_uri")
+        for slot in ("secondary_species", "secondary_species_unresolved"):
+            self.assertRegex(project, rf"(?m)^      - {slot}\b")
+            self.assertRegex(schema, rf"(?m)^  {slot}:\s")
+            self.assertIn(f"sh:path bbqs:{slot} ]", shapes)
+        self.assertIn("bbqs:secondary_species a owl:ObjectProperty", owl)
+        self.assertIn("bbqs:secondary_species_unresolved a owl:DatatypeProperty", owl)
 
 
 class TheQuestionsReadWhatTheExporterWrites(unittest.TestCase):

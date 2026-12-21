@@ -373,6 +373,7 @@ function EditableGrantRole({
       <option value="collaborator">Collaborator</option>
       <option value="trainee">Trainee</option>
       <option value="staff">Staff</option>
+      <option value="administrative_assistant">Admin assistant</option>
     </select>
   );
 }

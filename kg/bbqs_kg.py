@@ -53,13 +53,13 @@ TYPE_CLASS = {
 # every column, so anon is refused it on these: fetch() asks for these columns instead. None is a
 # private column (auth user id, e-mail address, review note); tests/guards/anon-private-columns and
 # kg/test_anon_columns.py check that against the migration, and test_exporter.py serves these objects
-# the way PostgREST does after it. Every column here exists live (types.ts), so the lists work before
-# the migration too.
+# the way PostgREST does after it. A column a database does not have yet (projects.secondary_species
+# before 20261217180000) costs that column only: fetch() drops it on 42703.
 # projects.metadata (the questionnaire answers) is left out: the export writes nothing from it.
 PUBLIC_COLUMNS = {
     "resources": "id,name,resource_type,description,external_url,metadata,organization_id,created_at,updated_at",
     "projects": "id,grant_number,grant_id,organization_id,resource_id,metadata_completeness,keywords,"
-                "study_species,study_human,website,onboarding_status,created_at,updated_at",
+                "study_species,secondary_species,study_human,website,onboarding_status,created_at,updated_at",
     "investigators_public": "id,name,orcid,profile_url,role,working_groups,research_areas,skills,resource_id,"
                             "scholar_id,created_at,updated_at,onboarded",
     "dandisets": "id,resource_id,instance,dandiset_id,name,description,contact_name,file_count,size_bytes,"
@@ -299,7 +299,7 @@ class BBQSKnowledgeGraph:
         not_applicable |= {a["alias"].strip().lower() for a in aliases
                            if a.get("kind") in ("not_applicable", "no_species") and a.get("alias")}
 
-        dangling_species = []
+        dangling_species, dangling_secondary = [], []
         for p in self.fetch("projects"):
             n = gn_node.get(p["grant_number"])
             if n is None:
@@ -325,6 +325,15 @@ class BBQSKnowledgeGraph:
                 else:
                     self.add(n, "studies_species_unresolved", name)
                     dangling_species.append((p["grant_number"], name))
+            # Used or measured in the experiments, not studied (prey, a stimulus animal): its own
+            # predicate, so it never counts as a species the project studies (#595).
+            for name in p.get("secondary_species") or []:
+                target = resolve_species(name)
+                if target is not None:
+                    g.add((n, BBQS["secondary_species"], target))
+                else:
+                    self.add(n, "secondary_species_unresolved", name)
+                    dangling_secondary.append((p["grant_number"], name))
 
         # Device categories (build key -> node for device_models), then models and manufacturers.
         for cat in self.fetch("device_categories"):
@@ -608,6 +617,10 @@ class BBQSKnowledgeGraph:
             print(f"\nUnresolved study_species (dangling -- a real #7 inconsistency): {len(dangling_species)}")
             for gn, name in dangling_species:
                 print(f"  {gn}: {name!r} has no matching Species node")
+        if dangling_secondary:
+            print(f"\nUnresolved secondary_species (#27): {len(dangling_secondary)}")
+            for gn, name in dangling_secondary:
+                print(f"  {gn}: {name!r} has no matching Species node")
 
         return out_path
 
@@ -650,7 +663,7 @@ class BBQSKnowledgeGraph:
                 node["triples"].append([local, str(o)])
 
         edges = []
-        asserted_predicates = {"on_project", "studies_species", "part_of_org", "held_by",
+        asserted_predicates = {"on_project", "studies_species", "secondary_species", "part_of_org", "held_by",
                                 "device_category", "manufacturer", "funding_org", "uses_software"} | RESOURCE_LINK_SLOTS
         for s, p, o in g:
             local = str(p).rsplit("#", 1)[-1]

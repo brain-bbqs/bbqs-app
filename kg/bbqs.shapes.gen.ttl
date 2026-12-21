@@ -1209,17 +1209,17 @@ bbqs:MarrModel a sh:NodeShape ;
     sh:property [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 31 ;
+            sh:order 33 ;
             sh:path <http://schema.org/dateModified> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 25 ;
+            sh:order 27 ;
             sh:path <http://schema.org/description> ],
         [ sh:description "The node IRI — minted from resources.id." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 23 ;
+            sh:order 25 ;
             sh:path <http://schema.org/identifier> ],
         [ sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
@@ -1228,12 +1228,12 @@ bbqs:MarrModel a sh:NodeShape ;
         [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 30 ;
+            sh:order 32 ;
             sh:path <http://schema.org/dateCreated> ],
         [ sh:description "resources.external_url — canonical off-graph URL." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 26 ;
+            sh:order 28 ;
             sh:path <http://schema.org/url> ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
@@ -1242,7 +1242,7 @@ bbqs:MarrModel a sh:NodeShape ;
             sh:path <http://schema.org/abstract> ],
         [ sh:class <http://schema.org/Dataset> ;
             sh:nodeKind sh:IRI ;
-            sh:order 18 ;
+            sh:order 20 ;
             sh:path bbqs:funded_datasets ],
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
@@ -1254,11 +1254,21 @@ bbqs:MarrModel a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 13 ;
             sh:path bbqs:study_scope ],
+        [ sh:class <http://schema.org/Taxon> ;
+            sh:description "A species the project's experiments use or measure without studying it, such as prey or a stimulus animal: projects.secondary_species[] names -> Species nodes (resolved). Its own predicate, never studies_species: the species page lists primary species only (#595), and a Species node is never both for one project (#28)." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 14 ;
+            sh:path bbqs:secondary_species ],
+        [ sh:datatype xsd:string ;
+            sh:description "A species named in the project's secondary_species[] that no Species node matches yet, as written (link, do not copy). A curator clears one by adding the species or an alias for the name (#27)." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 15 ;
+            sh:path bbqs:secondary_species_unresolved ],
         [ sh:datatype xsd:string ;
             sh:description "Project's onboarding/setup progress in the consortium intake workflow." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 16 ;
+            sh:order 18 ;
             sh:path bbqs:onboarding_status ],
         [ sh:datatype xsd:string ;
             sh:description "R61/R34/RF1/U01… — DERIVED from grant_number, not stored." ;
@@ -1281,7 +1291,7 @@ bbqs:MarrModel a sh:NodeShape ;
             sh:description "resources.organization_id, or the organization_id of a project's or job's own row (projects, public_jobs). For a job, this link is its institution." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 28 ;
+            sh:order 30 ;
             sh:path <http://schema.org/parentOrganization> ],
         [ sh:datatype xsd:float ;
             sh:maxCount 1 ;
@@ -1291,7 +1301,7 @@ bbqs:MarrModel a sh:NodeShape ;
         [ sh:datatype xsd:float ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 15 ;
+            sh:order 17 ;
             sh:path bbqs:metadata_completeness ],
         [ sh:datatype xsd:string ;
             sh:nodeKind sh:Literal ;
@@ -1300,27 +1310,27 @@ bbqs:MarrModel a sh:NodeShape ;
         [ sh:class <http://schema.org/Thing> ;
             sh:description "Artifacts produced by the project." ;
             sh:nodeKind sh:IRI ;
-            sh:order 21 ;
+            sh:order 23 ;
             sh:path <http://schema.org/producer> ],
         [ sh:class <http://schema.org/SoftwareApplication> ;
             sh:description "Software the project is recorded as using (project_software_tools, relation 'uses': named by the project or curated). A tool the project makes is not this link." ;
             sh:nodeKind sh:IRI ;
-            sh:order 19 ;
+            sh:order 21 ;
             sh:path bbqs:uses_software ],
         [ sh:class prov:Agent ;
             sh:maxCount 1 ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 33 ;
+            sh:order 35 ;
             sh:path prov:wasAttributedTo ],
         [ sh:description "The rdf:type discriminator, from resources.resource_type." ;
             sh:in ( "investigator" "organization" "grant" "publication" "software" "tool" "dataset" "protocol" "benchmark" "ml_model" "job" "announcement" "funding" "species" "algorithm" "device" "device_category" "device_manufacturer" "working_group" "event" "standard" ) ;
             sh:maxCount 1 ;
-            sh:order 27 ;
+            sh:order 29 ;
             sh:path bbqs:resourceType ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 14 ;
+            sh:order 16 ;
             sh:path bbqs:studies_human ],
         [ sh:datatype xsd:string ;
             sh:description "Full per-year RePORTER project_num (not the core)." ;
@@ -1336,7 +1346,7 @@ bbqs:MarrModel a sh:NodeShape ;
             sh:description "resources.metadata JSON overflow — un-promoted fields." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 29 ;
+            sh:order 31 ;
             sh:path bbqs:metadata ],
         [ sh:datatype xsd:string ;
             sh:description "A species named in the project's study_species[] that no Species node matches yet, as written. Only these are written as text: a claim that resolves is a studies_species link and is not repeated as a name (link, do not copy). A curator clears one by adding the species or an alias for the name (#7)." ;
@@ -1346,30 +1356,30 @@ bbqs:MarrModel a sh:NodeShape ;
         [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
-            sh:order 24 ;
+            sh:order 26 ;
             sh:path <http://schema.org/name> ],
         [ sh:nodeKind sh:IRI ;
-            sh:order 34 ;
+            sh:order 36 ;
             sh:path dcterms:source ],
         [ sh:class skos:Concept ;
             sh:description "A kind of instrument the project's methods evidence names (the project_device_usage view): a category, not a model." ;
             sh:nodeKind sh:IRI ;
-            sh:order 22 ;
+            sh:order 24 ;
             sh:path bbqs:usesDeviceCategory ],
         [ sh:class bbqs:MarrModel ;
             sh:description "→ the project's Marr/causal model (RESERVED)." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 20 ;
+            sh:order 22 ;
             sh:path bbqs:hasModel ],
         [ sh:class prov:Association ;
             sh:description "ProjectRole edges assigned under this project." ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 17 ;
+            sh:order 19 ;
             sh:path bbqs:has_project_role ],
         [ sh:class prov:Activity ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 32 ;
+            sh:order 34 ;
             sh:path prov:wasGeneratedBy ],
         [ sh:class <http://schema.org/Taxon> ;
             sh:description "study_species[] names → Species nodes (resolved)." ;
@@ -1387,7 +1397,7 @@ bbqs:MarrModel a sh:NodeShape ;
     rdfs:comment "Anything with a row in the `resources` spine — the abstract base of every first-class BBQS node. IRI = resources.id; class = resources.resource_type." ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ),
-        ( bbqs:contact_name bbqs:measures bbqs:reporter_profile_id <http://schema.org/jobTitle> <http://schema.org/memberOf> bbqs:open_date bbqs:reporter_project_num <http://schema.org/location> bbqs:implementational_level bbqs:mechanism bbqs:revision_of bbqs:file_count bbqs:computational_level <http://schema.org/conditionsOfAccess> bbqs:trainedOn <http://schema.org/instrument> bbqs:sampling_rate_hz bbqs:regulatory_class bbqs:typical_use_cases bbqs:department bbqs:expiration_date bbqs:about_task bbqs:held_project_roles <http://schema.org/validThrough> bbqs:taxonomy_order bbqs:usesDeviceCategory <http://schema.org/contentSize> bbqs:about_construct <http://schema.org/abstract> bbqs:algorithmic_level <http://schema.org/manufacturer> <http://schema.org/programmingLanguage> <http://schema.org/jobLocation> bbqs:dandi_instance <http://schema.org/articleBody> bbqs:scholar_id <http://schema.org/attendee> <http://schema.org/author> bbqs:purpose bbqs:requested_groups skos:prefLabel <http://schema.org/model> bbqs:participating_orgs <http://schema.org/startDate> bbqs:evaluatedBy <http://schema.org/keywords> <http://schema.org/measurementTechnique> <http://schema.org/alternateName> bbqs:status bbqs:manual_urls <http://schema.org/member> <http://schema.org/codeRepository> <http://schema.org/addressCountry> skos:notation bbqs:is_external_link bbqs:funding_org bbqs:activity_code <http://schema.org/isPartOf> bbqs:funded_datasets bbqs:opportunity_type bbqs:contact_email bbqs:eligible_activity_codes bbqs:taxonomy_genus bbqs:award_numbers bbqs:metadata_completeness <http://schema.org/about> bbqs:fiscal_year <http://schema.org/email> bbqs:research_areas bbqs:skills <http://schema.org/affiliation> <http://schema.org/producer> bbqs:price_tier bbqs:taxonomy_family bbqs:sdk_urls bbqs:due_dates bbqs:uses_software bbqs:rcr bbqs:onboarding_status bbqs:about_anatomy bbqs:hasModel bbqs:evaluates bbqs:study_scope bbqs:schema_org_type bbqs:neurosift_url rdf:type bbqs:output_signals <http://schema.org/softwareVersion> bbqs:studies_human bbqs:measuresConstruct bbqs:budget_floor bbqs:posted_date bbqs:relevance_tags <http://schema.org/taxonRank> <http://schema.org/hiringOrganization> bbqs:citations bbqs:budget_ceiling <http://schema.org/license> bbqs:dashboardWidgets <http://schema.org/funder> <http://schema.org/endDate> <http://schema.org/category> bbqs:is_active bbqs:studies_species_unresolved <http://schema.org/datePublished> bbqs:link_text bbqs:has_project_role bbqs:draft_url bbqs:has_experimental_data <http://schema.org/amount> <http://schema.org/employmentType> ) ;
+        ( bbqs:contact_name bbqs:measures bbqs:reporter_profile_id <http://schema.org/jobTitle> <http://schema.org/memberOf> bbqs:open_date bbqs:reporter_project_num <http://schema.org/location> bbqs:implementational_level bbqs:mechanism bbqs:revision_of bbqs:file_count bbqs:computational_level <http://schema.org/conditionsOfAccess> bbqs:trainedOn <http://schema.org/instrument> bbqs:sampling_rate_hz bbqs:regulatory_class bbqs:typical_use_cases bbqs:department bbqs:expiration_date bbqs:about_task bbqs:held_project_roles <http://schema.org/validThrough> bbqs:taxonomy_order bbqs:usesDeviceCategory <http://schema.org/contentSize> bbqs:about_construct <http://schema.org/abstract> bbqs:algorithmic_level <http://schema.org/manufacturer> <http://schema.org/programmingLanguage> <http://schema.org/jobLocation> bbqs:dandi_instance <http://schema.org/articleBody> bbqs:scholar_id <http://schema.org/attendee> <http://schema.org/author> bbqs:purpose bbqs:requested_groups skos:prefLabel <http://schema.org/model> bbqs:participating_orgs <http://schema.org/startDate> bbqs:evaluatedBy <http://schema.org/keywords> <http://schema.org/measurementTechnique> <http://schema.org/alternateName> bbqs:status bbqs:manual_urls <http://schema.org/member> <http://schema.org/codeRepository> <http://schema.org/addressCountry> skos:notation bbqs:is_external_link bbqs:funding_org bbqs:activity_code <http://schema.org/isPartOf> bbqs:funded_datasets bbqs:opportunity_type bbqs:contact_email bbqs:eligible_activity_codes bbqs:taxonomy_genus bbqs:award_numbers bbqs:metadata_completeness <http://schema.org/about> bbqs:fiscal_year <http://schema.org/email> bbqs:research_areas bbqs:skills <http://schema.org/affiliation> <http://schema.org/producer> bbqs:price_tier bbqs:taxonomy_family bbqs:sdk_urls bbqs:due_dates bbqs:uses_software bbqs:rcr bbqs:onboarding_status bbqs:about_anatomy bbqs:hasModel bbqs:evaluates bbqs:study_scope bbqs:schema_org_type bbqs:neurosift_url rdf:type bbqs:output_signals <http://schema.org/softwareVersion> bbqs:studies_human bbqs:measuresConstruct bbqs:budget_floor bbqs:posted_date bbqs:relevance_tags <http://schema.org/taxonRank> <http://schema.org/hiringOrganization> bbqs:citations bbqs:budget_ceiling <http://schema.org/license> bbqs:dashboardWidgets <http://schema.org/funder> <http://schema.org/endDate> <http://schema.org/category> bbqs:is_active bbqs:secondary_species bbqs:secondary_species_unresolved bbqs:studies_species_unresolved <http://schema.org/datePublished> bbqs:link_text bbqs:has_project_role bbqs:draft_url bbqs:has_experimental_data <http://schema.org/amount> <http://schema.org/employmentType> ) ;
     sh:property [ sh:datatype xsd:string ;
             sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
@@ -1454,7 +1464,7 @@ prov:Association a sh:NodeShape ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ) ;
     sh:property [ sh:description "Canonical token (trg_normalize_grant_role enforces)." ;
-            sh:in ( "PI" "contact_pi" "co_pi" "mpi" "co-investigator" "collaborator" "trainee" "postdoc" "graduate_student" "research_staff" "data_manager" "project_manager" "nih_program" "admin" "other" ) ;
+            sh:in ( "PI" "contact_pi" "co_pi" "mpi" "co-investigator" "collaborator" "trainee" "postdoc" "graduate_student" "research_staff" "data_manager" "project_manager" "administrative_assistant" "nih_program" "admin" "other" ) ;
             sh:maxCount 1 ;
             sh:order 2 ;
             sh:path <http://schema.org/roleName> ],

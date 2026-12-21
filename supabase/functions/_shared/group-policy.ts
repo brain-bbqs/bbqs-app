@@ -22,3 +22,15 @@ export function teamExitGroups(groupsToRemove: readonly string[], opts: { staff:
   }
   return plan;
 }
+
+export const CONSORTIUM_GROUP = "consortium@brain-bbqs.org";
+
+/** The grant role for whoever answers a grant's BBQS email (2026-12-17). */
+export const ADMIN_ASSISTANT_ROLE = "administrative_assistant";
+
+/** consortium@ is everyone's by default, except someone whose every roster role is administrative
+ *  assistant: their PI adds them from My team, or not. No roster rows keeps the default. */
+export function consortiumByDefault(rosterRoles: readonly (string | null | undefined)[]): boolean {
+  const roles = rosterRoles.map((r) => String(r ?? "").toLowerCase().trim()).filter(Boolean);
+  return roles.length === 0 || roles.some((r) => r !== ADMIN_ASSISTANT_ROLE);
+}

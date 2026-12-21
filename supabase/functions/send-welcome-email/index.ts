@@ -64,10 +64,14 @@ Deno.serve(async (req) => {
     // paragraph is addressed to PIs instead of being chosen by role. A PI's invitee is never a PI.
     const dashboardLine = `<p>Signing in takes you to your BBQS dashboard, where you can complete your profile and see your projects. Your working-group and mailing-list access is being set up automatically.</p>`;
     const piLine = `<p><strong>PIs:</strong> your dashboard opens with <strong>My team</strong>, where you onboard your own lab. Add a member and they receive their invite and BBQS access automatically; you can resend an invite or remove someone at any time. Please also complete your project's data questionnaire, linked from your project under <strong>My projects</strong>.</p>`;
+    const grant = typeof grant_number === "string" ? grant_number.trim() : "";
+    // The token (administrative_assistant) or its label (Administrative Assistant), whichever came.
+    const isAssistant = /administrative[ _]assistant/i.test(String(role || ""));
+    const assistantLine = `<p>You are the <strong>administrative assistant</strong> for ${grant ? `<strong>${escapeHtml(grant)}</strong>` : "your grant"}: you'll be copied on BBQS onboarding and data-questionnaire emails sent to its PIs, and you can complete the project's data questionnaire for them. You aren't added to any BBQS mailing list; your PI can add you to the consortium list from their dashboard.</p>`;
     const researchBlurb = isNonResearch
       ? `<p>You're all set. You can sign in any time to access the consortium portal.</p>`
+      : isAssistant ? assistantLine
       : inviter ? dashboardLine : dashboardLine + piLine;
-    const grant = typeof grant_number === "string" ? grant_number.trim() : "";
     const invitedLine = inviter
       ? `<p>${escapeHtml(inviter)} added you to ${grant ? `the <strong>${escapeHtml(grant)}</strong> team` : "their team"} on BBQS.</p>`
       : "";

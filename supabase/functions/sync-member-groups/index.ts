@@ -8,7 +8,7 @@
 //
 // Reconciles by DELTA (old → new), so it only ever touches the groups that actually
 // changed — a removed WG is removed, an added WG is added, and a role change moves the
-// person between role groups. consortium@ is always ensured and never removed.
+// person between role groups. consortium@ is ensured (not for an administrative assistant) and never removed.
 //
 // verify_jwt = false, but the handler authenticates EVERY caller itself (see the gate at the
 // top of Deno.serve) — this function makes privileged Google Directory writes, so it must not be
@@ -25,6 +25,7 @@
 // Requires (KG project function secrets, same values the agent uses):
 //   GOOGLE_CLIENT_ID · GOOGLE_CLIENT_SECRET · GOOGLE_REFRESH_TOKEN
 import { requireCuratorOrService } from "../_shared/auth.ts";
+import { consortiumByDefault } from "../_shared/group-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -109,20 +110,21 @@ function careerGroupSet(role: unknown): Set<string> {
  *  surfaces disagreed about who belongs and the audit reported permanent drift.
  *
  *  The roster is RePORTER-derived and per-grant, which is what "PI" actually means; a single
- *  self-reported scalar cannot express it. Read it directly and stop inferring. */
-async function isRosterPi(supabaseUrl: string, serviceKey: string, email: string): Promise<boolean> {
+ *  self-reported scalar cannot express it. Read it directly and stop inferring.
+ *
+ *  Returns the person's roster roles, or null when the lookup failed. */
+async function rosterRoles(supabaseUrl: string, serviceKey: string, email: string): Promise<string[] | null> {
   const url =
     `${supabaseUrl}/rest/v1/grant_investigators` +
     `?select=role,investigators!inner(email,secondary_emails)` +
     `&investigators.email=eq.${encodeURIComponent(email)}`;
   const res = await fetch(url, { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } });
   if (!res.ok) {
-    // Fail CLOSED for additions: better to leave pi@ unchanged than to guess from a stale label.
-    console.error(`isRosterPi lookup failed (${res.status}) for ${email}`);
-    return false;
+    console.error(`rosterRoles lookup failed (${res.status}) for ${email}`);
+    return null;
   }
   const rows = (await res.json()) as Array<{ role: string | null }>;
-  return rows.some((r) => PI_ROSTER_ROLES.has(String(r.role ?? "").toLowerCase().trim()));
+  return rows.map((r) => String(r.role ?? "").toLowerCase().trim());
 }
 
 async function getAccessToken(): Promise<string> {
@@ -208,7 +210,9 @@ Deno.serve(async (req) => {
     // would be — removal belongs to offboarding and to the explicit group audit.
     const svcUrl = Deno.env.get("SUPABASE_URL");
     const svcKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (svcUrl && svcKey && (await isRosterPi(svcUrl, svcKey, email))) {
+    // Fail CLOSED for additions: a failed lookup adds neither pi@ nor consortium@, rather than guess.
+    const roles = svcUrl && svcKey ? await rosterRoles(svcUrl, svcKey, email) : null;
+    if (roles?.some((r) => PI_ROSTER_ROLES.has(r))) {
       toAdd.add("pi");
       toRemove.delete("pi");
     }
@@ -218,8 +222,9 @@ Deno.serve(async (req) => {
     const added: string[] = [];
     const removed: string[] = [];
 
-    // consortium is always ensured (idempotent) and never removed.
-    await addMember(email, GROUPS.consortium, token);
+    // consortium is ensured (idempotent) and never removed here, except for an administrative
+    // assistant, whom only their PI adds (pi-team set_list).
+    if (roles && consortiumByDefault(roles)) await addMember(email, GROUPS.consortium, token);
 
     for (const k of toAdd) {
       const err = await addMember(email, GROUPS[k], token);

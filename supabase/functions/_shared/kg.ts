@@ -42,6 +42,8 @@ export type PublicProject = {
   title: string | null;
   abstract_snippet: string | null;
   study_species: string[];
+  /** Used or measured in the experiments, not studied (prey, stimulus animals). Never in study_species. */
+  secondary_species: string[];
   keywords: string[];
   website: string | null;
   investigators: PublicInvestigator[];
@@ -64,9 +66,21 @@ const PROJECT_SELECT =
   "grant_number,grant_id,study_species,keywords,website,grants(title,abstract)";
 
 /** Fetch all projects (30-scale) + attach their investigators (name+role) from the
- *  anon-safe public view. Three bounded queries, all anon. */
+ *  anon-safe public view. Four bounded queries, all anon. */
 async function loadProjects(auth: KgAuth): Promise<PublicProject[]> {
-  const rows = await kgGet<ProjRow[]>(`projects?select=${PROJECT_SELECT}&limit=1000`, auth);
+  // A separate read, so a database without 20261217180000 loses secondary species, not every project.
+  const [rows, secondaryRows] = await Promise.all([
+    kgGet<ProjRow[]>(`projects?select=${PROJECT_SELECT}&limit=1000`, auth),
+    kgGet<{ grant_number: string | null; recorded_value: string | null }[]>(
+      "project_secondary_species?select=grant_number,recorded_value&limit=5000",
+      auth,
+    ).catch(() => []),
+  ]);
+  const secondaryByGrant = new Map<string, string[]>();
+  for (const s of secondaryRows) {
+    if (!s.grant_number || !s.recorded_value) continue;
+    secondaryByGrant.set(s.grant_number, [...(secondaryByGrant.get(s.grant_number) ?? []), s.recorded_value]);
+  }
 
   const grantIds = [...new Set(rows.map((r) => r.grant_id).filter(Boolean))] as string[];
   const giByGrant = new Map<string, { investigator_id: string; role: string | null }[]>();
@@ -108,6 +122,7 @@ async function loadProjects(auth: KgAuth): Promise<PublicProject[]> {
         title: r.grants?.title ?? null,
         abstract_snippet: abstract ? abstract.slice(0, 400) : null,
         study_species: asArray(r.study_species),
+        secondary_species: secondaryByGrant.get(r.grant_number!) ?? [],
         keywords: asArray(r.keywords),
         website: r.website,
         investigators,

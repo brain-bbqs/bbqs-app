@@ -27,8 +27,8 @@ bbqs:ProjectRoleTokenShape
     sh:minCount 1 ;
     sh:maxCount 1 ;
     sh:in ( "PI" "contact_pi" "co_pi" "mpi" "co-investigator" "collaborator" "trainee" "postdoc"
-             "graduate_student" "research_staff" "data_manager" "project_manager" "nih_program" "admin"
-             "other" ) ;
+             "graduate_student" "research_staff" "data_manager" "project_manager" "administrative_assistant"
+             "nih_program" "admin" "other" ) ;
     sh:message "ProjectRole.project_role must be a canonical token, not free text (#283)." ;
   ] .
 
@@ -496,5 +496,37 @@ bbqs:NotHumanStudiesNoHumansShape
           FILTER(LCASE(STR(?n)) = "homo sapiens")
         }
       }
+    """ ;
+  ] .
+
+# ── Invariant #27 — a secondary species resolves to a Species node ────────────
+# projects.secondary_species[] (#595) names a species the experiments use or measure without studying
+# it, such as prey. The exporter links each name that resolves (secondary_species) and keeps the rest
+# as secondary_species_unresolved text, as #7 does for study_species.
+bbqs:SecondarySpeciesResolvesShape
+  a sh:NodeShape ;
+  sh:targetClass bbqs:Project ;
+  bbqs:readsAbsence true ;
+  sh:sparql [
+    sh:message "A secondary_species name does not resolve to a Species node (#27): add the species, or an alias for this name." ;
+    sh:prefixes bbqs:prefixes ;
+    sh:select """
+      SELECT $this ?value WHERE { $this bbqs:secondary_species_unresolved ?value . }
+    """ ;
+  ] .
+
+# ── Invariant #28 — a secondary species is never one the project studies ──────
+# The species page lists a project's primary species only; a species it studies and one it only uses
+# are different claims about one project, so one Species node may not be both. The database refuses
+# such a write (trg_projects_secondary_species_guard, 20261217180000); this catches two labels that
+# only the graph resolves to one node.
+bbqs:SecondaryIsNeverPrimaryShape
+  a sh:NodeShape ;
+  sh:targetClass bbqs:Project ;
+  sh:sparql [
+    sh:message "This Project lists {?value} as both a studies_species and a secondary_species (#28)." ;
+    sh:prefixes bbqs:prefixes ;
+    sh:select """
+      SELECT $this ?value WHERE { $this bbqs:secondary_species ?value ; bbqs:studies_species ?value . }
     """ ;
   ] .

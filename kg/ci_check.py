@@ -89,6 +89,9 @@ RED_EXPECTED = {
         "RevisionOfLinksTwoPublicationsShape": {("pub-rev-a", "ds-rev"), ("ds-rev-subject", "pub-rev-target"),
                                                 ("pub-rev-self", "pub-rev-self"), ("pub-rev-x", "pub-rev-y"),
                                                 ("pub-rev-y", "pub-rev-x")},
+        # #28: the ferret only; the same project's cricket is a secondary species it does not study
+        "SecondaryIsNeverPrimaryShape": {("proj-not-human", "sp-ferret")},
+        "SecondarySpeciesResolvesShape": {("proj-not-human", "Krill")},
         "StudiesSpeciesResolvesShape": {("proj-1", "Freely moving animals")},
         "UrlFieldsAreUrlsShape": {("job-1", "https://jobs.example.org/one ; https://jobs.example.org/two")},
     },

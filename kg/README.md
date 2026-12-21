@@ -181,6 +181,8 @@ check; see [shape coverage](#quality-evaluation). Today 7 of 16 shapes have data
 | 20 | Every award identifier on a Project names the same award as its `grant_number` (`name`, `reporter_project_num`, `nih_link`, `external_url`) | a renumbering updated `grants` but not `resources` | SHACL SPARQL | **live** (2 hits: BARD.CC's `name` and `external_url` still say U24MH136628) |
 | 19 | A node cannot exist with zero provenance claims | a node with no `field_provenance` row at all ("unknown" is a value, not an absence) | SHACL SPARQL | **live** (scoped to `Project`; no targets on anon export — same RLS gate as #12) |
 | 26 | A Project whose `studies_human` is false has no `studies_species` link to the Homo sapiens Species node | humans added to a project marked not human (R34DA061924, 2026-11-03) | SHACL SPARQL (`NotHumanStudiesNoHumansShape`); the database refuses the write (`trg_projects_human_species_guard`, 20261210120000) | **live** (1 hit on the committed 2026-12-08 export, R34DA061924, corrected in the database 2026-12-10; 0 on a fresh export) |
+| 27 | A `secondary_species` name resolves to a Species node | a project uses "Krill" but no such Species node | SHACL SPARQL (`SecondarySpeciesResolvesShape`), as #7 | **live** (no secondary species recorded yet, 2026-12-17) |
+| 28 | A Species node is never both a `studies_species` and a `secondary_species` of one Project (#595: the species page lists primary species only) | the prey a project only uses counted as a species it studies | SHACL SPARQL (`SecondaryIsNeverPrimaryShape`); the database refuses the write (`trg_projects_secondary_species_guard`, 20261217180000) | **live** (0 hits) |
 
 ## Quality evaluation
 
