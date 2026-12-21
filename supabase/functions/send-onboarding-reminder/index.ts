@@ -35,6 +35,31 @@ const STEP_LABELS: Record<string, string> = {
   slack: "Join the BBQS Slack",
 };
 
+type Assistant = { email: string; name: string | null; grant_number: string };
+
+/** The administrative assistants to copy when `to` is a PI (admin_assistants_for, 20261217140000).
+ *  A failed lookup, or the migration not applied yet, sends the reminder without a copy. */
+async function adminAssistantsFor(to: string): Promise<Assistant[]> {
+  const url = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !serviceKey) return [];
+  try {
+    const res = await fetch(`${url}/rest/v1/rpc/admin_assistants_for`, {
+      method: "POST",
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ _email: to }),
+    });
+    if (!res.ok) {
+      console.warn("admin_assistants_for:", res.status, (await res.text()).slice(0, 200));
+      return [];
+    }
+    return ((await res.json()) ?? []) as Assistant[];
+  } catch (e) {
+    console.warn("admin_assistants_for failed:", e);
+    return [];
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -49,6 +74,14 @@ Deno.serve(async (req) => {
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) return json({ success: false, error: "RESEND_API_KEY not configured" }, 500);
 
+    const assistants = await adminAssistantsFor(to);
+    const cc = [...new Set(assistants.map((a) => a.email))].filter((e) => e !== to.toLowerCase().trim());
+    const ccLine = cc.length
+      ? `<p style="font-size:13px;color:#666;">Copied: ${assistants.filter((a) => cc.includes(a.email))
+          .map((a) => `${escapeHtml(a.name || a.email)} (administrative assistant, ${escapeHtml(a.grant_number)})`)
+          .join(", ")}.</p>`
+      : "";
+
     const displayName = escapeHtml((name || to.split("@")[0] || "there").trim());
     const items = remaining.map((k) => `<li style="margin:4px 0;">${STEP_LABELS[k] || escapeHtml(String(k))}</li>`).join("");
     const subject = "A few steps left to finish your BBQS onboarding";
@@ -62,6 +95,7 @@ Deno.serve(async (req) => {
           <p style="text-align:center;margin:28px 0;">
             <a href="${SIGN_IN_URL}" style="background:#f5b942;color:#1a2247;padding:12px 24px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;">Sign in to continue</a>
           </p>
+          ${ccLine}
           <p style="font-size:13px;color:#666;">Questions? Email <a href="mailto:dcaic-admin@brain-bbqs.org">dcaic-admin@brain-bbqs.org</a>.</p>
           <p style="font-size:13px;color:#666;">— The BBQS Admin team</p>
         </div>
@@ -73,6 +107,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from: FROM_ADDRESS,
         to: [to],
+        ...(cc.length ? { cc } : {}),
         reply_to: REPLY_TO,
         ...(ARCHIVE_BCC ? { bcc: [ARCHIVE_BCC] } : {}),
         subject,

@@ -388,6 +388,7 @@ export default function Profile() {
                         case "collaborator": return "Collaborator";
                         case "trainee": return "Trainee";
                         case "staff": return "Staff";
+                        case "administrative_assistant": return "Administrative Assistant";
                         default: return p.role || "Member";
                       }
                     })()}

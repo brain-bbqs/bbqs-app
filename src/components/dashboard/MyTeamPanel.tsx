@@ -14,7 +14,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Mail, UserMinus, UserPlus, Users } from "lucide-react";
+import { ListMinus, ListPlus, Loader2, Mail, UserMinus, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { edgeError } from "@/lib/edgeError";
 
@@ -41,10 +41,14 @@ const TEAM_ROLES: Array<{ value: string; label: string }> = [
   { value: "data_manager", label: "Data manager" },
   { value: "project_manager", label: "Project manager" },
   { value: "collaborator", label: "Collaborator" },
+  { value: "administrative_assistant", label: "Administrative assistant" },
   { value: "other", label: "Other" },
 ];
 
-async function callPiTeam(body: Record<string, string>) {
+// Copied on the grant's onboarding and questionnaire emails; on no mailing list unless the PI adds them.
+const ASSISTANT = "administrative_assistant";
+
+async function callPiTeam(body: Record<string, string | boolean>) {
   const { data, error } = await supabase.functions.invoke("pi-team", { body });
   if (error || (data as { ok?: boolean } | null)?.ok === false) throw new Error(await edgeError(error, data));
   return data as Record<string, unknown>;
@@ -73,6 +77,25 @@ export function MyTeamPanel() {
     },
   });
 
+  // Whether each administrative assistant is on consortium@, read live from Google by pi-team.
+  const withAssistants = teams.filter((t) => t.members.some((m) => m.role === ASSISTANT && m.email));
+  const { data: onConsortium = {} } = useQuery({
+    queryKey: ["my-team-lists", withAssistants.map((t) => t.grant_id)],
+    enabled: withAssistants.length > 0,
+    queryFn: async () => {
+      const out: Record<string, boolean> = {};
+      for (const t of withAssistants) {
+        try {
+          const r = await callPiTeam({ action: "lists", grant_id: t.grant_id });
+          for (const [id, on] of Object.entries((r.consortium ?? {}) as Record<string, boolean>)) out[`${t.grant_id}:${id}`] = on;
+        } catch (e) {
+          console.warn("pi-team lists:", (e as Error).message);
+        }
+      }
+      return out;
+    },
+  });
+
   const [addFor, setAddFor] = useState<Team | null>(null);
   const [form, setForm] = useState({ name: "", email: "", role: "" });
   const [removing, setRemoving] = useState<{ team: Team; member: Member } | null>(null);
@@ -81,6 +104,19 @@ export function MyTeamPanel() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["my-grant-teams"] });
 
   if (isLoading || teams.length === 0) return null;
+
+  const setConsortium = async (team: Team, m: Member, on: boolean) => {
+    setBusy(`list:${m.investigator_id}`);
+    try {
+      await callPiTeam({ action: "set_list", grant_id: team.grant_id, investigator_id: m.investigator_id, on });
+      toast.success(on ? `Added ${m.name} to consortium@` : `Removed ${m.name} from consortium@`);
+      queryClient.invalidateQueries({ queryKey: ["my-team-lists"] });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const submitAdd = async () => {
     if (!addFor) return;
@@ -176,6 +212,19 @@ export function MyTeamPanel() {
                     </p>
                   </div>
                   <StatusBadge m={m} />
+                  {m.role === ASSISTANT && m.email && `${team.grant_id}:${m.investigator_id}` in onConsortium && (
+                    onConsortium[`${team.grant_id}:${m.investigator_id}`]
+                      ? <Button size="sm" variant="ghost" onClick={() => setConsortium(team, m, false)} disabled={busy !== null}
+                          title="They are on consortium@. Take them off.">
+                          {busy === `list:${m.investigator_id}` ? <Loader2 className="h-4 w-4 animate-spin" />
+                            : <><ListMinus className="mr-1.5 h-4 w-4" />Remove from consortium@</>}
+                        </Button>
+                      : <Button size="sm" variant="ghost" onClick={() => setConsortium(team, m, true)} disabled={busy !== null}
+                          title="Administrative assistants are on no mailing list unless you add them.">
+                          {busy === `list:${m.investigator_id}` ? <Loader2 className="h-4 w-4 animate-spin" />
+                            : <><ListPlus className="mr-1.5 h-4 w-4" />Add to consortium@</>}
+                        </Button>
+                  )}
                   {!m.signed_in && m.email && (
                     <Button size="sm" variant="ghost" onClick={() => resend(team, m)} disabled={busy !== null}>
                       {busy === `invite:${m.investigator_id}`
@@ -206,7 +255,9 @@ export function MyTeamPanel() {
             <DialogTitle>Add a team member</DialogTitle>
             <DialogDescription>
               {addFor ? `${addFor.grant_number}. ` : ""}They get an email inviting them to sign in to
-              BBQS with this address, and are added to the consortium mailing lists.
+              BBQS with this address, and are added to the consortium mailing lists. An administrative
+              assistant is instead copied on this grant's onboarding and data-questionnaire emails, and
+              joins no list unless you add them here.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-1">

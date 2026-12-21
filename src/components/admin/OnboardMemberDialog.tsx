@@ -25,6 +25,7 @@ const ROLES: { value: string; label: string }[] = [
   { value: "research_staff", label: "Research Staff" },
   { value: "data_manager", label: "Data Manager" },
   { value: "project_manager", label: "Project Manager" },
+  { value: "administrative_assistant", label: "Administrative Assistant" },
   { value: "nih_program", label: "NIH Program" },
   { value: "admin", label: "Admin (role)" },
   { value: "collaborator", label: "Collaborator" },
