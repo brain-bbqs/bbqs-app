@@ -54,7 +54,8 @@ untrusted input; the trust decision is made from GitHub metadata only.
 - `.github/workflows/triage.yml` — classify, label, post the attribution comment, hold Class C.
 - `.github/workflows/verify.yml` — typecheck + build + guards + triage tests (the green gate).
 - `.github/workflows/class-a-automerge.yml` — one approval → re-classify → enable auto-merge.
-- `.github/workflows/claude-issue-handler.yml` — trust gate + machine-authored PRs.
+- `.github/workflows/claude-issue-handler.yml` — trust gate + machine-authored PRs. Works from `dev`; a
+  failed run comments on the issue.
 - `supabase/functions/create-github-issue/index.ts` — `from-site` + server-stamped filer id.
 
 ## One-time setup (repo settings — a human must do this)
