@@ -84,12 +84,11 @@ const communityItems: NavItem[] = [
   { title: "Calendar", url: "/calendar", icon: CalendarDays, authRequired: true },
 ];
 
-// Events move from Upcoming to Past by hand once they have taken place.
-const upcomingEventsItems: NavItem[] = [
-  { title: "SFN 2026", url: "/sfn-2026", icon: Calendar },
-];
+// Events move from Upcoming to Past by hand once they have taken place. The sidebar hides an empty group.
+const upcomingEventsItems: NavItem[] = [];
 
 const pastEventsItems: NavItem[] = [
+  { title: "SFN 2026", url: "/sfn-2026", icon: Calendar },
   {
     title: "MIT Workshop 2026",
     url: "/mit-workshop-2026",
