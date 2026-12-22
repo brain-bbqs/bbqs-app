@@ -149,6 +149,9 @@ jobs:
         if: steps.check-existing.outputs.skip != 'true' && steps.trust.outputs.trusted == 'true'
         uses: actions/checkout@v4
         with:
+          # Issue events check out main by default. Work lands on dev first, so a run from main cannot
+          # see it and does it again (#610 repeated #608).
+          ref: dev
           fetch-depth: 0
 
       - name: Handle issue with Claude
@@ -177,7 +180,7 @@ jobs:
                - What the approach will be
                - Any potential risks or considerations
 
-            3. **Check if already fixed**: Search the codebase and recent git history to determine if this issue has already been addressed. If it has, comment on the issue explaining that it appears to be fixed, reference the relevant commit(s) or code, and stop here.
+            3. **Check if already fixed**: Search the codebase (you start on `dev`, where finished work lands first) and recent git history to determine if this issue has already been addressed. If it has, comment on the issue explaining that it appears to be fixed, reference the relevant commit(s) or code, and stop here.
 
             4. **Implement the fix**: If the issue is not yet fixed, make the necessary code changes. Create clear, minimal changes that address the issue. Commit your changes with a descriptive message.
 
@@ -230,3 +233,25 @@ jobs:
             } catch (e) {
               core.info('Could not remove label: ' + e.message);
             }
+
+      # Without this a failed run only adds and removes a label. A revoked token went unnoticed that way
+      # until 2026-12-21. One comment per issue: later failures update it.
+      - name: Say that the run failed
+        if: failure() && steps.check-existing.outputs.skip != 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- claude-run-failed -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.issue.number;
+            const url = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = [
+              marker,
+              `⚠️ The automatic run failed before it finished, so this request may not be done. [Run log](${url})`,
+              '',
+              'A maintainer can re-run the job, or comment `@claude` to start again. If the log says "Failed to authenticate" or "Not logged in", replace the `CLAUDE_CODE_OAUTH_TOKEN` secret first.',
+            ].join('\n');
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
+            const mine = comments.find(c => c.user?.type === 'Bot' && c.body?.includes(marker));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
