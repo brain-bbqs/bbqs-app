@@ -85,9 +85,7 @@ const communityItems: NavItem[] = [
 ];
 
 // Events move from Upcoming to Past by hand once they have taken place.
-const upcomingEventsItems: NavItem[] = [
-  { title: "SFN 2026", url: "/sfn-2026", icon: Calendar },
-];
+const upcomingEventsItems: NavItem[] = [];
 
 const pastEventsItems: NavItem[] = [
   {
@@ -103,6 +101,7 @@ const pastEventsItems: NavItem[] = [
       { title: "Poster Sessions", url: "/mit-workshop-2026/posters", icon: Presentation, authRequired: true },
     ],
   },
+  { title: "SFN 2026", url: "/sfn-2026", icon: Calendar },
   { title: "SFN 2025", url: "/sfn-2025", icon: Calendar },
 ];
 
@@ -129,4 +128,4 @@ export const sidebarGroups: NavGroup[] = [
   { label: "Past Events", items: pastEventsItems },
   { label: "Engineering", items: engineeringItems },
   { label: "Legal", items: legalItems },
-];
+].filter((g) => g.items.length > 0); // hide "Upcoming Events" while nothing is upcoming
