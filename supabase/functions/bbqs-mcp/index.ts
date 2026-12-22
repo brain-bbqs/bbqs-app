@@ -61,7 +61,7 @@ const CURATOR_TOOLS = new Set([
   "onboarding_status", "recent_onboardings", "find_person", "whois", "list_admins", "kg_query",
   "onboard_member", "sync_member_groups", "group_audit", "send_welcome_email", "slack_channels",
   "set_onboarding_step", "offboard_member", "add_funding_opportunity", "refresh_grant_from_reporter",
-  "create_grant", "repoint_grant", "detect_grant_renumbers", "confirm_species_candidate",
+  "create_grant", "delete_grant", "repoint_grant", "detect_grant_renumbers", "confirm_species_candidate",
   "add_secondary_species", "add_resource", "set_suggestion_status", "import_questionnaire_response", "onboarding_digest",
   "revoke_role", "set_dandiset_hidden",
 ]);
@@ -589,6 +589,13 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
       const q = a.grant_number ? `?action=refresh&grant=${encodeURIComponent(a.grant_number)}` : "?action=refresh";
       return text(await callFunction(jwt, `nih-grants${q}`, {}));
     },
+  });
+
+  T("delete_grant", {
+    description: "[admin] Delete a grant record that nothing hangs from, such as a test grant. Refuses a grant with a project, people on its roster, linked datasets, a knowledge-graph node or an NIH RePORTER record, and says which; take people off with offboard_member first. The deleted row stays in the audit log. THE tool for \"remove this test grant\" — do not write SQL.",
+    parameters: obj({ grant_number: { type: "string", description: "exactly as recorded, e.g. TEST-PI-TEAM" } }, ["grant_number"]),
+    handler: async (a: { grant_number: string }) =>
+      text(await rpcC("delete_grant", { _grant_number: a.grant_number })),
   });
 
   T("repoint_grant", {
