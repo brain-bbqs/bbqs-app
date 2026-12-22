@@ -99,13 +99,13 @@ const SFN2026 = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="px-6 py-8 max-w-5xl mx-auto">
-        <h1 className="text-4xl font-bold text-foreground mb-4">Join BBQS at SfN 2026!</h1>
+        <h1 className="text-4xl font-bold text-foreground mb-4">BBQS at SfN 2026</h1>
 
         <h3 className="text-xl text-muted-foreground mb-2">Society for Neuroscience Annual Meeting</h3>
-        <p className="text-lg font-semibold text-foreground mb-4">Washington, DC</p>
+        <p className="text-lg font-semibold text-foreground mb-4">November 2026 • Washington, DC</p>
 
         <p className="text-muted-foreground mb-8">
-          An overview of BBQS-related events at this year's Society for Neuroscience Annual Meeting: BBQS posters and talks, booths, a session of interest, and evening socials.
+          This meeting has taken place. An overview of the BBQS-related events at the 2026 Society for Neuroscience Annual Meeting: BBQS posters and talks, booths, a session of interest, and evening socials.
         </p>
 
         <Separator className="my-8" />
@@ -157,7 +157,7 @@ const SFN2026 = () => {
         <Separator className="my-8" />
 
         <section className="mb-8">
-          <h2 className="text-2xl font-bold text-foreground mb-4">🏢 Visit Our Booths</h2>
+          <h2 className="text-2xl font-bold text-foreground mb-4">🏢 Booths</h2>
           <div className="grid md:grid-cols-2 gap-4">
             <Card>
               <CardHeader>
