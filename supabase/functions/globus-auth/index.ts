@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAllowedReturn } from "../_shared/sign-in-return.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -110,6 +111,9 @@ Deno.serve(async (req) => {
       if (oauthError && stateParam) {
         try {
           const stateData = JSON.parse(atob(stateParam));
+          if (!isAllowedReturn(stateData.redirect_uri)) {
+            return new Response("Invalid state parameter", { status: 400 });
+          }
           const silentFailRedirect = new URL(stateData.redirect_uri);
           silentFailRedirect.searchParams.set("globus_error", "silent_failed");
           return Response.redirect(silentFailRedirect.toString(), 302);
@@ -122,12 +126,16 @@ Deno.serve(async (req) => {
         return new Response("Missing code or state", { status: 400 });
       }
 
-      // Decode state to get the frontend redirect URI
+      // `state` is unsigned and arrives from the browser, so it is checked again here: the
+      // login token goes to this address.
       let frontendRedirect: string;
       try {
         const stateData = JSON.parse(atob(stateParam));
         frontendRedirect = stateData.redirect_uri;
       } catch {
+        return new Response("Invalid state parameter", { status: 400 });
+      }
+      if (!isAllowedReturn(frontendRedirect)) {
         return new Response("Invalid state parameter", { status: 400 });
       }
 
@@ -545,21 +553,7 @@ Deno.serve(async (req) => {
     if (action === "login") {
       const silent = req_body?.silent === true;
 
-      // Validate redirect_uri against allowlist to prevent open redirect
-      const ALLOWED_REDIRECT_ORIGINS = [
-        "https://brain-bbqs.org",
-        "https://www.brain-bbqs.org",
-        "https://brain-bbqs.github.io",
-        "https://bbqs-app.lovable.app",
-        "https://agent.brain-bbqs.org",
-        "http://localhost:",
-      ];
-      const isAllowedRedirect = redirect_uri && ALLOWED_REDIRECT_ORIGINS.some(
-        (o: string) => redirect_uri.startsWith(o)
-      ) || (redirect_uri && /^https:\/\/[a-z0-9-]+\.lovable\.app\//.test(redirect_uri))
-        || (redirect_uri && /^https:\/\/[a-z0-9-]+\.workers\.dev\//.test(redirect_uri));
-
-      if (!isAllowedRedirect) {
+      if (!isAllowedReturn(redirect_uri)) {
         return new Response(JSON.stringify({ error: "Invalid redirect_uri" }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
