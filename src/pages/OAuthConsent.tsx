@@ -4,8 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ShieldCheck, ExternalLink, CheckCircle2 } from "lucide-react";
+import { Loader2, ShieldCheck, ExternalLink, CheckCircle2, AlertTriangle } from "lucide-react";
 import { explainConsentError, type ConsentProblem } from "@/lib/oauthConsentError";
+import { identifyOAuthClient } from "@/lib/oauthClient";
 
 // The consent screen for Supabase's OAuth 2.1 server (Authentication > OAuth Server, Authorization
 // Path = /oauth/consent). Supabase authenticates and issues the tokens; this page is the only part
@@ -38,6 +39,7 @@ export default function OAuthConsent() {
   const [details, setDetails] = useState<Details | null>(null);
   const [error, setError] = useState<ConsentProblem | null>(null);
   const [busy, setBusy] = useState(false);
+  const [trusted, setTrusted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [done, setDone] = useState<{ approved: boolean; url: string; earlier?: boolean } | null>(null);
 
@@ -102,6 +104,7 @@ export default function OAuthConsent() {
   };
 
   if (done) {
+    const app = identifyOAuthClient(done.url);
     return (
       <div className="mx-auto max-w-md px-4 py-16">
         <Card>
@@ -112,7 +115,7 @@ export default function OAuthConsent() {
             </div>
             <CardDescription>
               {done.approved
-                ? `${done.earlier ? "You approved this app before, so it is connected without asking again. " : ""}Claude can now act as you in BBQS. Return to Claude — it should already show the connection as authorized.`
+                ? `${done.earlier ? "You approved this app before, so it is connected without asking again. " : ""}Access granted to ${app.name}: it can now act as you in BBQS. Go back to it, and it should already show the connection as authorized.`
                 : "Nothing was granted. You can close this tab."}
             </CardDescription>
           </CardHeader>
@@ -123,12 +126,12 @@ export default function OAuthConsent() {
                   If your terminal is still waiting, finish the hand-off here:
                 </p>
                 <Button asChild className="w-full">
-                  <a href={done.url}>Return to Claude</a>
+                  <a href={done.url}>Return to {app.name}</a>
                 </Button>
               </>
             )}
             {!done.url && (
-              <p className="text-xs text-muted-foreground">You can close this tab and return to Claude.</p>
+              <p className="text-xs text-muted-foreground">You can close this tab and return to the app.</p>
             )}
           </CardContent>
         </Card>
@@ -164,8 +167,7 @@ export default function OAuthConsent() {
   }
 
   const scopes = details.scope.split(/\s+/).filter(Boolean);
-  let host = details.redirect_uri;
-  try { host = new URL(details.redirect_uri).host || details.redirect_uri; } catch { /* show it raw */ }
+  const app = identifyOAuthClient(details.redirect_uri);
 
   return (
     <div className="mx-auto max-w-md px-4 py-16">
@@ -191,6 +193,23 @@ export default function OAuthConsent() {
         </CardHeader>
 
         <CardContent className="space-y-5">
+          {!app.known && (
+            <div role="alert" className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm">
+              <div className="flex items-center gap-2 font-medium text-destructive">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                We don't recognize this app
+              </div>
+              <p className="mt-1">
+                It calls itself “{details.client.name || "nothing"}”, but any app can choose any name.
+                Approving gives your full BBQS access to whoever runs{" "}
+                <span className="break-all font-medium">{app.address}</span>.
+              </p>
+              <label className="mt-3 flex items-start gap-2">
+                <input type="checkbox" className="mt-1" checked={trusted} onChange={(e) => setTrusted(e.target.checked)} />
+                <span>I started this connection and I trust this address.</span>
+              </label>
+            </div>
+          )}
           <div className="rounded-md border p-3 text-sm">
             <div className="text-muted-foreground">It will be able to do what you can do</div>
             <p className="mt-1">
@@ -207,7 +226,7 @@ export default function OAuthConsent() {
           <div className="text-xs text-muted-foreground">
             <div className="flex items-center gap-1">
               <ExternalLink className="h-3 w-3" />
-              Returns you to <code className="text-foreground">{host}</code>
+              Returns you to <code className="break-all text-foreground">{app.address}</code>
             </div>
             <p className="mt-2">
               Only approve this if you started it. If a page you did not open sent you here, deny.
@@ -215,7 +234,7 @@ export default function OAuthConsent() {
           </div>
 
           <div className="flex gap-2">
-            <Button className="flex-1" onClick={() => decide(true)} disabled={busy}>
+            <Button className="flex-1" onClick={() => decide(true)} disabled={busy || (!app.known && !trusted)}>
               {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Approve
             </Button>
