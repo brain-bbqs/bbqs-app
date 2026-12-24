@@ -2,6 +2,8 @@ import { McpServer, StreamableHttpTransport } from "npm:mcp-lite@^0.10.0";
 import { Hono } from "npm:hono@^4.9.7";
 import { searchProjects, listSpecies } from "../_shared/kg.ts";
 import { askKG } from "../_shared/rag.ts";
+import { readPath } from "../_shared/read-path.ts";
+import { checkRateLimit, getClientIP } from "../_shared/security.ts";
 
 // BBQS MCP — one endpoint, three tiers, gated by step-up OAuth.
 //
@@ -55,13 +57,14 @@ function challenge(extra?: Record<string, string>) {
 // ── Tiers ───────────────────────────────────────────────────
 // A tool's tier is the authority the STEP-UP GATE below demands before the transport ever runs it.
 // PUBLIC runs anonymously; MEMBER needs any signed-in consortium member; CURATOR needs admin/curator.
+// A tool listed nowhere counts as CURATOR, so forgetting to list one never makes it public.
 const PUBLIC_TOOLS = new Set(["search_projects", "list_species", "ask_bbqs", "list_funding_opportunities"]);
 const MEMBER_TOOLS = new Set(["whoami", "my_onboarding_status", "update_my_profile", "request_working_groups"]);
 const CURATOR_TOOLS = new Set([
   "onboarding_status", "recent_onboardings", "find_person", "whois", "list_admins", "kg_query",
   "onboard_member", "sync_member_groups", "group_audit", "send_welcome_email", "slack_channels",
   "set_onboarding_step", "offboard_member", "add_funding_opportunity", "refresh_grant_from_reporter",
-  "create_grant", "repoint_grant", "detect_grant_renumbers", "confirm_species_candidate",
+  "create_grant", "delete_grant", "repoint_grant", "detect_grant_renumbers", "confirm_species_candidate",
   "add_secondary_species", "add_resource", "set_suggestion_status", "import_questionnaire_response", "onboarding_digest",
   "revoke_role", "set_dandiset_hidden",
 ]);
@@ -160,8 +163,9 @@ function requiredTier(bodyText: string): "public" | "member" | "curator" {
   for (const m of msgs) {
     if (m?.method !== "tools/call") continue;
     const name = m?.params?.name ?? "";
-    if (CURATOR_TOOLS.has(name)) return "curator";
-    if (MEMBER_TOOLS.has(name)) tier = "member";
+    const t = tierOf(name);
+    if (t === "curator") return "curator";
+    if (t === "member") tier = "member";
   }
   return tier;
 }
@@ -175,7 +179,7 @@ const ICONS = [
 ];
 
 const tierOf = (n: string): "public" | "member" | "curator" =>
-  CURATOR_TOOLS.has(n) ? "curator" : MEMBER_TOOLS.has(n) ? "member" : "public";
+  PUBLIC_TOOLS.has(n) ? "public" : MEMBER_TOOLS.has(n) ? "member" : "curator";
 
 /** The tools/call and initialize messages in a JSON-RPC body (one message or a batch). */
 function rpcMessages(bodyText: string): Array<{ method: string; params?: { name?: string; arguments?: unknown; clientInfo?: { name?: string; version?: string } } }> {
@@ -188,7 +192,7 @@ function rpcMessages(bodyText: string): Array<{ method: string; params?: { name?
   }
 }
 
-type RequestMeta = { userAgent: string | null; sessionId: string | null };
+type RequestMeta = { userAgent: string | null; sessionId: string | null; ip: string };
 type CallLog = {
   tool: string; tier: string; outcome: "ok" | "error" | "refused"; error?: string | null;
   durationMs?: number | null; args?: unknown; method?: string; clientName?: string | null;
@@ -207,6 +211,20 @@ async function logCall(jwt: string, meta: RequestMeta, e: CallLog, clientTag?: s
     }, clientTag);
   } catch {
     try { await rpc(token, "log_mcp_usage", base, clientTag); } catch { /* best-effort */ }
+  }
+}
+
+// ask_bbqs is open to anyone and every answer is paid for with our own OpenRouter key. These counts
+// live in one server instance, so the hard ceiling is the spending limit set on that key.
+const ASK_MAX_CHARS = 2000;
+const ASK_PER_CALLER = { maxRequests: 10, windowMs: 60_000 };
+const ASK_TOTAL = { maxRequests: 60, windowMs: 60_000 };
+
+function checkAsk(question: string, who: string) {
+  if (typeof question !== "string" || !question.trim()) throw new Error("Ask a question.");
+  if (question.length > ASK_MAX_CHARS) throw new Error(`Question too long (max ${ASK_MAX_CHARS} characters).`);
+  if (!checkRateLimit(`ask_bbqs:${who}`, ASK_PER_CALLER).allowed || !checkRateLimit("ask_bbqs", ASK_TOTAL).allowed) {
+    throw new Error("Too many questions. Try again in a minute.");
   }
 }
 
@@ -274,6 +292,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
     description: "Ask a natural-language question about the consortium; answered from the knowledge base. Public; no sign-in.",
     parameters: obj({ question: { type: "string" } }, ["question"]),
     handler: async (a: { question: string }) => {
+      checkAsk(a.question, caller?.id ?? meta.ip);
       const { answer, sources } = await askKG(a.question, ANON);
       const src = sources.length ? sources.map((s) => `[${s.type}] ${s.title}`).join(", ") : "none";
       return text(`${answer}\n\nSources: ${src}`);
@@ -455,9 +474,7 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
     description: "[curator] Read-only PostgREST escape hatch, run as the caller so RLS applies. e.g. \"grants?select=grant_number,title&limit=5\". For exceptions no fixed tool anticipates. Refuses anything but a read.",
     parameters: obj({ path: { type: "string" } }, ["path"]),
     handler: async (a: { path: string }) => {
-      const p = a.path.replace(/^\/+/, "");
-      if (/^rpc\//i.test(p)) throw new Error("kg_query is read-only; use the dedicated tools for RPCs.");
-      return text(await restC( p));
+      return text(await restC(readPath(a.path)));
     },
   });
 
@@ -589,6 +606,13 @@ function buildServer(jwt: string, caller: Caller | null, meta: RequestMeta) {
       const q = a.grant_number ? `?action=refresh&grant=${encodeURIComponent(a.grant_number)}` : "?action=refresh";
       return text(await callFunction(jwt, `nih-grants${q}`, {}));
     },
+  });
+
+  T("delete_grant", {
+    description: "[admin] Delete a grant record that nothing hangs from, such as a test grant. Refuses a grant with a project, people on its roster, linked datasets, a knowledge-graph node or an NIH RePORTER record, and says which; take people off with offboard_member first. The deleted row stays in the audit log. THE tool for \"remove this test grant\" — do not write SQL.",
+    parameters: obj({ grant_number: { type: "string", description: "exactly as recorded, e.g. TEST-PI-TEAM" } }, ["grant_number"]),
+    handler: async (a: { grant_number: string }) =>
+      text(await rpcC("delete_grant", { _grant_number: a.grant_number })),
   });
 
   T("repoint_grant", {
@@ -826,6 +850,7 @@ app.all("/bbqs-mcp/*", async (c) => {
   const meta: RequestMeta = {
     userAgent: c.req.header("User-Agent") ?? null,
     sessionId: c.req.header("mcp-session-id") ?? null,
+    ip: getClientIP(req),
   };
 
   // The body is read before anything can refuse the request, so a refusal is logged with the tools
