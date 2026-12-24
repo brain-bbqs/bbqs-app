@@ -1,0 +1,1113 @@
+# Every table and view in schema public, and where it sits in the knowledge graph (#522 phase 1).
+# graph: class (its own node) | attributes (adds to the `of` node through resource_id) |
+#        link (an edge from -> slot -> to, plus a row node) | provenance (mapped, but its form is #522
+#        OQ1, still open: exported and measured apart from the graph) | out (with a reason) | view.
+# slot: the bbqs: slot a column becomes; @id is the node's key (in its IRI), @of the node it describes,
+#       @from/@to the edge's ends. at: record puts a cell on the row's own node, not the entity's.
+# vis and rows are derived from live grants and RLS: refresh them with `python kg/table_map.py refresh`.
+tables:
+  access_requests:
+    graph: class
+    class: AccessRequest
+    node: "access_requests/{id}"
+    rows: curators
+    columns:
+      id:             {slot: "@id", vis: curators}
+      email:          {slot: email, vis: curators}
+      globus_name:    {slot: globus_name, vis: curators}
+      globus_subject: {slot: globus_subject, vis: curators}
+      requested_role: {slot: requested_role, vis: curators}
+      message:        {slot: message, vis: curators}
+      status:         {slot: status, vis: curators}
+      reviewed_by:    {slot: reviewed_by, vis: curators}
+      reviewed_at:    {slot: reviewed_at, vis: curators}
+      review_notes:   {slot: review_notes, vis: curators}
+      created_at:     {slot: created_at, vis: curators}
+      updated_at:     {slot: updated_at, vis: curators}
+      full_name:      {slot: full_name, vis: curators}
+      institution:    {slot: institution, vis: curators}
+      association:    {slot: association, vis: curators}
+  allowed_domains:
+    graph: class
+    class: AllowedDomain
+    node: "allowed_domains/{id}"
+    rows: members
+    columns:
+      id:              {slot: "@id", vis: members}
+      domain:          {slot: domain, vis: members}
+      organization_id: {slot: domain_of, vis: members, ref: organizations.id}
+      created_at:      {slot: created_at, vis: members}
+  analytics_clicks:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "telemetry: about use of the site, not a fact about the consortium"
+  analytics_pageviews:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "telemetry: about use of the site, not a fact about the consortium"
+  announcements:
+    graph: attributes
+    class: Announcement
+    of: resources
+    node: "announcements/{id}"
+    rows: public
+    columns:
+      id:               {slot: "@id", vis: public}
+      title:            {slot: title, vis: public}
+      content:          {slot: content, vis: public}
+      link:             {slot: link, vis: public}
+      link_text:        {slot: link_text, vis: public}
+      is_external_link: {slot: is_external_link, vis: public}
+      posted_by:        {slot: posted_by, vis: members, ref: auth.users.id}
+      created_at:       {slot: created_at, vis: public, at: record}
+      updated_at:       {slot: updated_at, vis: public, at: record}
+      resource_id:      {slot: "@of", vis: public, ref: resources.id}
+      organization_id:  {slot: part_of_org, vis: public, ref: organizations.id, at: record}
+  auth_audit_log:
+    graph: out
+    rows: curators
+    decision: "pending: #522 'your call'"
+    reason: "audit history: out under the 2026-12-08 rule that history stays in Postgres"
+  budget_config:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "Lovable billing: goes with Lovable"
+  budget_snapshots:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "Lovable billing: goes with Lovable"
+  cohort_summaries:
+    graph: class
+    class: CohortSummary
+    node: "cohort_summaries/{mechanism}"
+    rows: members
+    columns:
+      mechanism:    {slot: mechanism, vis: members}
+      summary:      {slot: summary, vis: members}
+      n_grants:     {slot: n_grants, vis: members}
+      generated_at: {slot: generated_at, vis: members}
+      created_at:   {slot: created_at, vis: members}
+      updated_at:   {slot: updated_at, vis: members}
+  curation_audit_log:
+    graph: out
+    rows: curators
+    decision: "pending: #522 'your call'"
+    reason: "audit history: out under the 2026-12-08 rule that history stays in Postgres"
+  dandisets:
+    graph: attributes
+    class: Dandiset
+    of: resources
+    node: "dandisets/{id}"
+    rows: public
+    columns:
+      id:             {slot: "@id", vis: public}
+      resource_id:    {slot: "@of", vis: public, ref: resources.id}
+      instance:       {slot: dandi_instance, vis: public}
+      dandiset_id:    {slot: dandiset_id, vis: public}
+      name:           {slot: name, vis: public, at: record}
+      description:    {slot: description, vis: public, at: record}
+      contact_name:   {slot: contact_name, vis: public}
+      file_count:     {slot: file_count, vis: public}
+      size_bytes:     {slot: size_bytes, vis: public}
+      license:        {slot: license, vis: public}
+      access:         {slot: access, vis: public}
+      species:        {slot: dataset_species_name, vis: public}
+      award_numbers:  {slot: award_numbers, vis: public}
+      draft_url:      {slot: draft_url, vis: public}
+      api_url:        {slot: api_url, vis: public}
+      neurosift_url:  {slot: neurosift_url, vis: public}
+      raw:            {slot: dandi_raw, vis: members}
+      last_synced_at: {slot: last_synced_at, vis: public}
+      created_at:     {slot: created_at, vis: public, at: record}
+      updated_at:     {slot: updated_at, vis: public, at: record}
+      hidden:         {slot: hidden, vis: public}
+      hidden_reason:  {slot: hidden_reason, vis: members}
+      hidden_by:      {slot: hidden_by, vis: members}
+      hidden_at:      {slot: hidden_at, vis: members}
+  data_audit_log:
+    graph: provenance
+    class: AuditRecord
+    node: "data_audit_log/{id}"
+    rows: curators
+    decision: "pending: #522 OQ1, the form provenance takes (PROV-O in the graph, or the Postgres audit log that moves with the data)"
+    columns:
+      id:             {slot: "@id", vis: curators}
+      table_name:     {slot: audit_table, vis: curators}
+      record_id:      {slot: audit_record_id, vis: curators}
+      operation:      {slot: audit_operation, vis: curators}
+      actor_id:       {slot: audit_actor_id, vis: curators}
+      actor_role:     {slot: audit_actor_role, vis: curators}
+      changed_fields: {slot: audit_changed_fields, vis: curators}
+      old_data:       {slot: audit_old_data, vis: curators}
+      new_data:       {slot: audit_new_data, vis: curators}
+      occurred_at:    {slot: audit_occurred_at, vis: curators}
+      client_source:  {slot: audit_client_source, vis: curators}
+      actor_label:    {slot: audit_actor_label, vis: curators}
+  device_categories:
+    graph: attributes
+    class: DeviceCategory
+    of: resources
+    node: "device_categories/{id}"
+    rows: public
+    columns:
+      id:                {slot: "@id", vis: public}
+      key:               {slot: category_key, vis: public}
+      label:             {slot: label, vis: public}
+      description:       {slot: description, vis: public, at: record}
+      measures:          {slot: measures, vis: public}
+      typical_use_cases: {slot: typical_use_cases, vis: public}
+      schema_org_type:   {slot: schema_org_type, vis: public}
+      resource_id:       {slot: "@of", vis: public, ref: resources.id}
+      created_at:        {slot: created_at, vis: public, at: record}
+      updated_at:        {slot: updated_at, vis: public, at: record}
+  device_category_ml_specs:
+    graph: class
+    class: DeviceCategoryMLSpec
+    node: "device_category_ml_specs/{id}"
+    rows: public
+    columns:
+      id:               {slot: "@id", vis: public}
+      category_key:     {slot: category, vis: public, ref: device_categories.key}
+      task:             {slot: task, vis: public}
+      input_signal:     {slot: input_signal, vis: public}
+      sampling_rate_hz: {slot: sampling_rate_hz, vis: public}
+      preprocessing:    {slot: preprocessing, vis: public}
+      feature_set:      {slot: feature_set, vis: public}
+      common_models:    {slot: common_models, vis: public}
+      label_source:     {slot: label_source, vis: public}
+      dataset_examples: {slot: dataset_examples, vis: public}
+      notes:            {slot: notes, vis: public}
+      created_at:       {slot: created_at, vis: public}
+      updated_at:       {slot: updated_at, vis: public}
+  device_category_parameters:
+    graph: class
+    class: DeviceCategoryParameter
+    node: "device_category_parameters/{id}"
+    rows: public
+    columns:
+      id:            {slot: "@id", vis: public}
+      category_key:  {slot: category, vis: public, ref: device_categories.key}
+      name:          {slot: name, vis: public}
+      symbol:        {slot: symbol, vis: public}
+      unit:          {slot: unit, vis: public}
+      typical_range: {slot: typical_range, vis: public}
+      window_spec:   {slot: window_spec, vis: public}
+      standard_ref:  {slot: standard_ref, vis: public}
+      notes:         {slot: notes, vis: public}
+      created_at:    {slot: created_at, vis: public}
+      updated_at:    {slot: updated_at, vis: public}
+  device_category_pitfalls:
+    graph: class
+    class: DeviceCategoryPitfall
+    node: "device_category_pitfalls/{id}"
+    rows: public
+    columns:
+      id:           {slot: "@id", vis: public}
+      category_key: {slot: category, vis: public, ref: device_categories.key}
+      issue:        {slot: issue, vis: public}
+      mitigation:   {slot: mitigation, vis: public}
+      severity:     {slot: severity, vis: public}
+      created_at:   {slot: created_at, vis: public}
+      updated_at:   {slot: updated_at, vis: public}
+  device_category_references:
+    graph: class
+    class: DeviceCategoryReference
+    node: "device_category_references/{id}"
+    rows: public
+    columns:
+      id:           {slot: "@id", vis: public}
+      category_key: {slot: category, vis: public, ref: device_categories.key}
+      kind:         {slot: kind, vis: public}
+      title:        {slot: title, vis: public}
+      url:          {slot: url, vis: public}
+      doi:          {slot: doi, vis: public}
+      year:         {slot: year, vis: public}
+      authority:    {slot: authority, vis: public}
+      created_at:   {slot: created_at, vis: public}
+      updated_at:   {slot: updated_at, vis: public}
+  device_class_crosswalk:
+    graph: class
+    class: DeviceClassCrosswalk
+    node: "device_class_crosswalk/{id}"
+    rows: public
+    columns:
+      id:           {slot: "@id", vis: public}
+      legacy_key:   {slot: legacy_key, vis: public}
+      category_key: {slot: category, vis: public, ref: device_categories.key}
+      created_at:   {slot: created_at, vis: public}
+      updated_at:   {slot: updated_at, vis: public}
+  device_manufacturers:
+    graph: attributes
+    class: DeviceManufacturer
+    of: resources
+    node: "device_manufacturers/{id}"
+    rows: public
+    columns:
+      id:              {slot: "@id", vis: public}
+      name:            {slot: name, vis: public, at: record}
+      aliases:         {slot: aliases, vis: public}
+      homepage_url:    {slot: homepage_url, vis: public}
+      country:         {slot: country, vis: public}
+      notes:           {slot: notes, vis: public}
+      last_crawled_at: {slot: last_crawled_at, vis: public}
+      created_at:      {slot: created_at, vis: public, at: record}
+      updated_at:      {slot: updated_at, vis: public, at: record}
+      resource_id:     {slot: "@of", vis: public, ref: resources.id}
+  device_models:
+    graph: attributes
+    class: Device
+    of: resources
+    node: "device_models/{id}"
+    rows: public
+    columns:
+      id:               {slot: "@id", vis: public}
+      manufacturer_id:  {slot: manufacturer, vis: public, ref: device_manufacturers.id}
+      device_class:     {slot: device_class, vis: public}
+      model_name:       {slot: model_name, vis: public}
+      product_url:      {slot: product_url, vis: public}
+      regulatory:       {slot: regulatory, vis: public}
+      manual_urls:      {slot: manual_urls, vis: public}
+      aliases:          {slot: aliases, vis: public}
+      confidence:       {slot: confidence, vis: public}
+      first_seen_at:    {slot: first_seen_at, vis: public}
+      last_verified_at: {slot: last_verified_at, vis: public}
+      created_at:       {slot: created_at, vis: public, at: record}
+      updated_at:       {slot: updated_at, vis: public, at: record}
+      sampling_rate_hz: {slot: sampling_rate_hz, vis: public}
+      output_signals:   {slot: output_signals, vis: public}
+      sdk_urls:         {slot: sdk_urls, vis: public}
+      firmware_notes:   {slot: firmware_notes, vis: public}
+      regulatory_class: {slot: regulatory_class, vis: public}
+      price_tier:       {slot: price_tier, vis: public}
+      resource_id:      {slot: "@of", vis: public, ref: resources.id}
+  edit_history:
+    graph: out
+    rows: curators
+    decision: "pending: #522 'your call'"
+    reason: "audit history: out under the 2026-12-08 rule that history stays in Postgres"
+  entity_comments:
+    graph: class
+    class: Comment
+    node: "entity_comments/{id}"
+    rows: public
+    columns:
+      id:          {slot: "@id", vis: public}
+      resource_id: {slot: comment_on, vis: public, ref: resources.id}
+      user_id:     {slot: user_id, vis: members, ref: auth.users.id}
+      content:     {slot: content, vis: public}
+      parent_id:   {slot: reply_to, vis: public, ref: entity_comments.id}
+      created_at:  {slot: created_at, vis: public}
+      updated_at:  {slot: updated_at, vis: public}
+  feature_suggestions:
+    graph: out
+    rows: curators
+    decision: "pending: #522 'your call'"
+    reason: "curation queue or site feedback: not a fact until accepted"
+  feature_votes:
+    graph: out
+    rows: members
+    decision: "pending: #522 'your call'"
+    reason: "curation queue or site feedback: not a fact until accepted"
+  field_provenance:
+    graph: provenance
+    class: ProvenanceRecord
+    node: "field_provenance/{id}"
+    rows: curators
+    decision: "pending: #522 OQ1, the form provenance takes (PROV-O in the graph, or the Postgres audit log that moves with the data)"
+    columns:
+      id:                    {slot: "@id", vis: curators}
+      entity_table:          {slot: prov_entity_table, vis: curators}
+      entity_id:             {slot: prov_entity_id, vis: curators}
+      entity_column:         {slot: prov_entity_column, vis: curators}
+      source_class:          {slot: prov_source_class, vis: curators, ref: source_classes.code}
+      activity:              {slot: prov_activity, vis: curators}
+      agent_id:              {slot: prov_agent_id, vis: curators}
+      agent_label:           {slot: prov_agent_label, vis: curators}
+      source_ref:            {slot: prov_source_ref, vis: curators}
+      value_text:            {slot: prov_value_text, vis: curators}
+      evidence:              {slot: prov_evidence, vis: curators}
+      model_id:              {slot: prov_model_id, vis: curators}
+      confidence:            {slot: prov_confidence, vis: curators}
+      recorded_at:           {slot: prov_recorded_at, vis: curators}
+      recorded_by:           {slot: prov_recorded_by, vis: curators}
+      authored_at:           {slot: prov_authored_at, vis: curators}
+      authored_at_precision: {slot: prov_authored_at_precision, vis: curators}
+  funding_opportunities:
+    graph: attributes
+    class: FundingOpportunity
+    of: resources
+    node: "funding_opportunities/{id}"
+    rows: public
+    columns:
+      id:                      {slot: "@id", vis: public}
+      fon:                     {slot: fon, vis: public}
+      title:                   {slot: title, vis: public}
+      activity_code:           {slot: activity_code, vis: public}
+      announcement_type:       {slot: opportunity_type, vis: public}
+      participating_orgs:      {slot: participating_orgs, vis: public}
+      purpose:                 {slot: purpose, vis: public}
+      posted_date:             {slot: posted_date, vis: public}
+      open_date:               {slot: open_date, vis: public}
+      due_dates:               {slot: due_dates, vis: public}
+      expiration_date:         {slot: expiration_date, vis: public}
+      budget_ceiling:          {slot: budget_ceiling, vis: public}
+      budget_floor:            {slot: budget_floor, vis: public}
+      url:                     {slot: url, vis: public}
+      status:                  {slot: status, vis: public}
+      relevance_tags:          {slot: relevance_tags, vis: public}
+      eligible_activity_codes: {slot: eligible_activity_codes, vis: public}
+      notes:                   {slot: notes, vis: public}
+      created_at:              {slot: created_at, vis: public, at: record}
+      updated_at:              {slot: updated_at, vis: public, at: record}
+      resource_id:             {slot: "@of", vis: public, ref: resources.id}
+  funding_opportunity_orgs:
+    graph: link
+    node: "funding_opportunity_orgs/{id}"
+    link: {from: funding_opportunity_id, slot: funding_org, to: organization_id}
+    rows: public
+    columns:
+      funding_opportunity_id: {slot: "@from", vis: public, ref: funding_opportunities.id}
+      organization_id:        {slot: "@to", vis: public, ref: organizations.id}
+      id:                     {slot: "@id", vis: public}
+      created_at:             {slot: created_at, vis: public}
+      updated_at:             {slot: updated_at, vis: public}
+  grant_dandisets:
+    graph: link
+    node: "grant_dandisets/{id}"
+    link: {from: grant_id, slot: funded_datasets, to: dandiset_id}
+    rows: public
+    columns:
+      grant_id:      {slot: "@from", vis: public, ref: grants.id}
+      dandiset_id:   {slot: "@to", vis: public, ref: dandisets.id}
+      match_source:  {slot: match_source, vis: public}
+      matched_award: {slot: matched_award, vis: public}
+      created_at:    {slot: created_at, vis: public}
+      id:            {slot: "@id", vis: public}
+  grant_investigators:
+    graph: class
+    class: ProjectRole
+    node: "role/{id}"
+    rows: public
+    columns:
+      investigator_id: {slot: held_by, vis: public, ref: investigators.id}
+      role:            {slot: project_role, vis: public}
+      grant_id:        {slot: on_project, vis: public, ref: grants.id}
+      role_source:     {slot: role_source, vis: public}
+      created_at:      {slot: created_at, vis: public}
+      updated_at:      {slot: updated_at, vis: public}
+      id:              {slot: "@id", vis: public}
+  grant_methods_evidence:
+    graph: class
+    class: MethodsEvidence
+    node: "grant_methods_evidence/{id}"
+    rows: public
+    columns:
+      id:                  {slot: "@id", vis: public}
+      seed_grant_number:   {slot: seed_grant_number, vis: public}
+      source_grant_number: {slot: source_grant_number, vis: public}
+      source_grant_title:  {slot: source_grant_title, vis: public}
+      source_org:          {slot: source_org, vis: public}
+      source_org_type:     {slot: source_org_type, vis: public}
+      depth:               {slot: depth, vis: public}
+      match_score:         {slot: match_score, vis: public}
+      pmid:                {slot: pmid, vis: public}
+      publication_title:   {slot: publication_title, vis: public}
+      publication_year:    {slot: publication_year, vis: public}
+      source_url:          {slot: source_url, vis: public}
+      methods_snippet:     {slot: methods_snippet, vis: public}
+      device_hardware:     {slot: device_hardware, vis: public}
+      stimulation_params:  {slot: stimulation_params, vis: public}
+      recording_params:    {slot: recording_params, vis: public}
+      analysis_metrics:    {slot: analysis_metrics, vis: public}
+      setting:             {slot: setting, vis: public}
+      irb_or_population:   {slot: irb_or_population, vis: public}
+      quote:               {slot: quote, vis: public}
+      confidence:          {slot: confidence, vis: public}
+      extracted_at:        {slot: extracted_at, vis: public}
+      created_at:          {slot: created_at, vis: public}
+      discovery_path_id:   {slot: discovery_path, vis: public, ref: grant_methods_traversal_paths.id}
+      species:             {slot: species, vis: public}
+      behavior_paradigm:   {slot: behavior_paradigm, vis: public}
+      device_class:        {slot: device_class, vis: public}
+      subject_n:           {slot: subject_n, vis: public}
+      study_arm:           {slot: study_arm, vis: public}
+      device_model:        {slot: device_model, vis: public}
+      manufacturer:        {slot: manufacturer, vis: public}
+      modality:            {slot: modality, vis: public}
+      manual_urls:         {slot: manual_urls, vis: public}
+      regulatory:          {slot: regulatory, vis: public}
+      environment_tags:    {slot: environment_tags, vis: public}
+      use_case:            {slot: use_case, vis: public}
+      updated_at:          {slot: updated_at, vis: public}
+  grant_methods_traversal_paths:
+    graph: class
+    class: MethodsTraversalPath
+    node: "grant_methods_traversal_paths/{id}"
+    rows: public
+    columns:
+      id:                   {slot: "@id", vis: public}
+      seed_grant_number:    {slot: seed_grant_number, vis: public}
+      path:                 {slot: path, vis: public}
+      chain_score:          {slot: chain_score, vis: public}
+      terminal_evidence_id: {slot: terminal_evidence, vis: public, ref: grant_methods_evidence.id}
+      planner_model:        {slot: planner_model, vis: public}
+      replan_count:         {slot: replan_count, vis: public}
+      created_at:           {slot: created_at, vis: public}
+      updated_at:           {slot: updated_at, vis: public}
+  grants:
+    graph: attributes
+    class: Project
+    of: resources
+    node: "grants/{id}"
+    rows: public
+    columns:
+      id:                   {slot: "@id", vis: public}
+      resource_id:          {slot: "@of", vis: public, ref: resources.id}
+      grant_number:         {slot: grant_number, vis: public}
+      title:                {slot: title, vis: public}
+      abstract:             {slot: abstract, vis: public}
+      fiscal_year:          {slot: fiscal_year, vis: public}
+      award_amount:         {slot: award_amount, vis: public}
+      nih_link:             {slot: nih_link, vis: public}
+      created_at:           {slot: created_at, vis: public, at: record}
+      updated_at:           {slot: updated_at, vis: public, at: record}
+      reporter_project_num: {slot: reporter_project_num, vis: public}
+  group_audit_dismissals:
+    graph: class
+    class: GroupAuditDismissal
+    node: "group_audit_dismissals/{group_email}/{member_email}"
+    rows: curators
+    columns:
+      group_email:       {slot: group_email, vis: curators}
+      member_email:      {slot: member_email, vis: curators}
+      role_at_dismissal: {slot: role_at_dismissal, vis: curators}
+      reason:            {slot: reason, vis: curators}
+      dismissed_by:      {slot: dismissed_by, vis: curators, ref: auth.users.id}
+      dismissed_at:      {slot: dismissed_at, vis: curators}
+  harvester_keywords:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "pipeline internals"
+  harvester_queue:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "pipeline internals"
+  harvester_relations:
+    graph: out
+    rows: public
+    decision: "proposed in #522"
+    reason: "pipeline internals"
+  harvester_runs:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "pipeline internals"
+  harvester_settings:
+    graph: out
+    rows: public
+    decision: "proposed in #522"
+    reason: "pipeline internals"
+  harvester_synonyms:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "pipeline internals"
+  investigator_organizations:
+    graph: link
+    node: "investigator_organizations/{id}"
+    link: {from: organization_id, slot: members, to: investigator_id}
+    rows: public
+    columns:
+      investigator_id: {slot: "@to", vis: public, ref: investigators.id}
+      organization_id: {slot: "@from", vis: public, ref: organizations.id}
+      created_at:      {slot: created_at, vis: public}
+      updated_at:      {slot: updated_at, vis: public}
+      id:              {slot: "@id", vis: public}
+  investigators:
+    graph: attributes
+    class: Investigator
+    of: resources
+    node: "investigators/{id}"
+    rows: curators
+    columns:
+      id:                       {slot: "@id", vis: public}
+      name:                     {slot: name, vis: public, at: record}
+      email:                    {slot: email, vis: members}
+      profile_url:              {slot: profile_url, vis: public}
+      orcid:                    {slot: orcid, vis: public}
+      created_at:               {slot: created_at, vis: public, at: record}
+      updated_at:               {slot: updated_at, vis: public, at: record}
+      resource_id:              {slot: "@of", vis: public, ref: resources.id}
+      scholar_id:               {slot: scholar_id, vis: public}
+      skills:                   {slot: skills, vis: public}
+      research_areas:           {slot: research_areas, vis: public}
+      user_id:                  {slot: user_id, vis: members, ref: auth.users.id}
+      secondary_emails:         {slot: secondary_emails, vis: curators}
+      working_groups:           {slot: working_groups, vis: public}
+      role:                     {slot: consortium_role, vis: public}
+      pending_role:             {slot: pending_role, vis: members}
+      onboarding_checklist:     {slot: onboarding_checklist, vis: members}
+      onboarding_completed_at:  {slot: onboarding_completed_at, vis: members}
+      institution:              {slot: institution, vis: members}
+      requested_working_groups: {slot: requested_groups, vis: curators}
+      last_reminder_sent_at:    {slot: last_reminder_sent_at, vis: curators}
+      reminder_count:           {slot: reminder_count, vis: curators}
+      reporter_profile_id:      {slot: reporter_profile_id, vis: curators}
+  jobs:
+    graph: attributes
+    class: Job
+    of: resources
+    node: "jobs/{id}"
+    rows: curators
+    columns:
+      id:              {slot: "@id", vis: curators}
+      title:           {slot: title, vis: curators}
+      institution:     {slot: job_institution, vis: curators}
+      department:      {slot: department, vis: curators}
+      location:        {slot: location, vis: curators}
+      job_type:        {slot: job_type, vis: curators}
+      description:     {slot: description, vis: curators, at: record}
+      contact_name:    {slot: contact_name, vis: curators}
+      contact_email:   {slot: contact_email, vis: curators}
+      application_url: {slot: application_url, vis: curators}
+      posted_by:       {slot: posted_by, vis: curators, ref: auth.users.id}
+      resource_id:     {slot: "@of", vis: curators, ref: resources.id}
+      is_active:       {slot: is_active, vis: curators}
+      expires_at:      {slot: expires_at, vis: curators}
+      created_at:      {slot: created_at, vis: curators, at: record}
+      updated_at:      {slot: updated_at, vis: curators, at: record}
+      organization_id: {slot: part_of_org, vis: curators, ref: organizations.id, at: record}
+  knowledge_embeddings:
+    graph: out
+    rows: public
+    decision: "proposed in #522"
+    reason: "derived from text: rebuilt, not restored"
+  lovable_credit_events:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "Lovable billing: goes with Lovable"
+  lovable_invoices:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "Lovable billing: goes with Lovable"
+  lovable_user_usage:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "Lovable billing: goes with Lovable"
+  mcp_usage_log:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "telemetry: about use of the site, not a fact about the consortium"
+  meeting_turns:
+    graph: class
+    class: MeetingTurn
+    node: "meeting_turns/{id}"
+    rows: curators
+    decision: "pending: consent decision (#522)"
+    columns:
+      id:                 {slot: "@id", vis: curators}
+      meeting_id:         {slot: in_meeting, vis: curators, ref: meetings.id}
+      idx:                {slot: idx, vis: curators}
+      speaker_label:      {slot: speaker_label, vis: curators}
+      speaker_identified: {slot: speaker_identified, vis: curators}
+      investigator_id:    {slot: speaker, vis: curators, ref: investigators.id}
+      start_sec:          {slot: start_sec, vis: curators}
+      text:               {slot: text, vis: curators}
+      created_at:         {slot: created_at, vis: curators}
+      updated_at:         {slot: updated_at, vis: curators}
+  meetings:
+    graph: class
+    class: Meeting
+    node: "meetings/{id}"
+    rows: curators
+    decision: "pending: consent decision (#522)"
+    columns:
+      id:                  {slot: "@id", vis: curators}
+      slug:                {slot: slug, vis: curators}
+      title:               {slot: title, vis: curators}
+      meeting_date:        {slot: meeting_date, vis: curators}
+      act:                 {slot: act, vis: curators}
+      setting:             {slot: setting, vis: curators}
+      transcript_kind:     {slot: transcript_kind, vis: curators}
+      speaker_attribution: {slot: speaker_attribution, vis: curators}
+      source_note:         {slot: source_note, vis: curators}
+      recording_url:       {slot: recording_url, vis: curators}
+      turn_count:          {slot: turn_count, vis: curators}
+      created_at:          {slot: created_at, vis: curators}
+      updated_at:          {slot: updated_at, vis: curators}
+  news_candidates:
+    graph: out
+    rows: curators
+    decision: "pending: #522 'your call'"
+    reason: "curation queue or site feedback: not a fact until accepted"
+  organizations:
+    graph: attributes
+    class: ResearchOrganization
+    of: resources
+    node: "organizations/{id}"
+    rows: public
+    columns:
+      id:          {slot: "@id", vis: public}
+      name:        {slot: name, vis: public, at: record}
+      url:         {slot: url, vis: public, at: record}
+      created_at:  {slot: created_at, vis: public, at: record}
+      resource_id: {slot: "@of", vis: public, ref: resources.id}
+      ror_id:      {slot: ror_id, vis: public, pending: "20261209120000_organizations_ror_id"}
+  profiles:
+    graph: class
+    class: Profile
+    node: "profiles/{id}"
+    rows: curators
+    columns:
+      id:               {slot: "@id", vis: curators, ref: auth.users.id}
+      email:            {slot: email, vis: curators}
+      full_name:        {slot: full_name, vis: curators}
+      organization_id:  {slot: part_of_org, vis: curators, ref: organizations.id}
+      created_at:       {slot: created_at, vis: curators}
+      updated_at:       {slot: updated_at, vis: curators}
+      theme_preference: {slot: theme_preference, vis: curators}
+  project_publications:
+    graph: link
+    node: "project_publications/{id}"
+    link: {from: project_id, slot: produced, to: publication_id}
+    rows: public
+    columns:
+      project_id:     {slot: "@from", vis: public, ref: projects.id}
+      publication_id: {slot: "@to", vis: public, ref: publications.id}
+      created_at:     {slot: created_at, vis: public}
+      id:             {slot: "@id", vis: public}
+  project_software_tools:
+    graph: link
+    node: "project_software_tools/{id}"
+    link: {from: project_id, slot: uses_software, to: software_tool_id, when: "relation=uses"}
+    rows: public
+    reason: "the edge is written for relation uses only; develops has no slot yet"
+    columns:
+      project_id:       {slot: "@from", vis: public, ref: projects.id}
+      software_tool_id: {slot: "@to", vis: public, ref: software_tools.id}
+      relation:         {slot: relation, vis: public}
+      id:               {slot: "@id", vis: public}
+      created_at:       {slot: created_at, vis: public}
+      updated_at:       {slot: updated_at, vis: public}
+  projects:
+    graph: attributes
+    class: Project
+    of: resources
+    node: "projects/{id}"
+    rows: public
+    columns:
+      id:                         {slot: "@id", vis: public}
+      grant_id:                   {slot: of_grant, vis: public, ref: grants.id, at: record}
+      grant_number:               {slot: grant_number, vis: public, at: record}
+      study_species:              {slot: studies_species_name, vis: public}
+      study_human:                {slot: studies_human, vis: public}
+      keywords:                   {slot: keywords, vis: public}
+      website:                    {slot: website, vis: public}
+      metadata_completeness:      {slot: metadata_completeness, vis: public}
+      last_edited_by:             {slot: last_edited_by, vis: members}
+      created_at:                 {slot: created_at, vis: public, at: record}
+      updated_at:                 {slot: updated_at, vis: public, at: record}
+      metadata:                   {slot: metadata, vis: public, at: record}
+      resource_id:                {slot: "@of", vis: public, ref: resources.id}
+      organization_id:            {slot: part_of_org, vis: public, ref: organizations.id, at: record}
+      onboarding_status:          {slot: onboarding_status, vis: public}
+      questionnaire_submitted_by: {slot: questionnaire_submitted_by, vis: members}
+      questionnaire_submitted_at: {slot: questionnaire_submitted_at, vis: members}
+      questionnaire_response_id:  {slot: questionnaire_response_id, vis: members}
+  proposed_relations:
+    graph: out
+    rows: curators
+    decision: "pending: #522 'your call'"
+    reason: "curation queue or site feedback: not a fact until accepted"
+  publication_figure:
+    graph: class
+    class: PublicationFigure
+    node: "publication_figure/{id}"
+    rows: curators
+    columns:
+      id:             {slot: "@id", vis: curators}
+      publication_id: {slot: figure_of, vis: curators, ref: publications.id}
+      fig_label:      {slot: fig_label, vis: curators}
+      caption:        {slot: caption, vis: curators}
+      storage_path:   {slot: storage_path, vis: curators}
+      content_type:   {slot: content_type, vis: curators}
+      byte_size:      {slot: byte_size, vis: curators}
+      sha256:         {slot: sha256, vis: curators}
+      created_at:     {slot: created_at, vis: curators}
+      updated_at:     {slot: updated_at, vis: curators}
+  publication_fulltext:
+    graph: class
+    class: PublicationFulltext
+    node: "publication_fulltext/{id}"
+    rows: curators
+    columns:
+      id:             {slot: "@id", vis: curators}
+      publication_id: {slot: fulltext_of, vis: curators, ref: publications.id}
+      text_source:    {slot: text_source, vis: curators}
+      text_sha256:    {slot: text_sha256, vis: curators}
+      char_count:     {slot: char_count, vis: curators}
+      license:        {slot: license, vis: curators}
+      retrieved_at:   {slot: retrieved_at, vis: curators}
+      figure_count:   {slot: figure_count, vis: curators}
+      created_at:     {slot: created_at, vis: curators}
+      updated_at:     {slot: updated_at, vis: curators}
+  publication_fulltext_body:
+    graph: class
+    class: PublicationFulltextBody
+    node: "publication_fulltext_body/{fulltext_id}"
+    rows: curators
+    columns:
+      fulltext_id: {slot: "@id", vis: curators, ref: publication_fulltext.id}
+      body:        {slot: body, vis: curators}
+      structure:   {slot: structure, vis: curators}
+  publications:
+    graph: attributes
+    class: Publication
+    of: resources
+    node: "publications/{id}"
+    rows: public
+    columns:
+      id:            {slot: "@id", vis: public}
+      resource_id:   {slot: "@of", vis: public, ref: resources.id}
+      pmid:          {slot: pmid, vis: public}
+      doi:           {slot: doi, vis: public}
+      title:         {slot: title, vis: public}
+      authors:       {slot: authors, vis: public}
+      journal:       {slot: journal, vis: public}
+      year:          {slot: year, vis: public}
+      citations:     {slot: citations, vis: public}
+      rcr:           {slot: rcr, vis: public}
+      pubmed_link:   {slot: pubmed_link, vis: public}
+      created_at:    {slot: created_at, vis: public, at: record}
+      keywords:      {slot: keywords, vis: public}
+      author_orcids: {slot: author_orcids, vis: public}
+      updated_at:    {slot: updated_at, vis: public, at: record}
+  reporter_pi_observations:
+    graph: class
+    class: ReporterPIObservation
+    node: "reporter_pi_observations/{core_project_num}/{fiscal_year}/{profile_id}"
+    rows: members
+    columns:
+      core_project_num:  {slot: core_project_num, vis: members}
+      fiscal_year:       {slot: fiscal_year, vis: members}
+      profile_id:        {slot: profile_id, vis: members}
+      project_num:       {slot: project_num, vis: members}
+      award_notice_date: {slot: award_notice_date, vis: members}
+      full_name:         {slot: full_name, vis: members}
+      first_name:        {slot: first_name, vis: members}
+      last_name:         {slot: last_name, vis: members}
+      is_contact_pi:     {slot: is_contact_pi, vis: members}
+      title:             {slot: title, vis: members}
+      observed_at:       {slot: observed_at, vis: members}
+  resource_links:
+    graph: link
+    node: "resource_links/{id}"
+    link: {from: subject_id, slot: "{predicate}", to: object_id}
+    rows: public
+    columns:
+      id:         {slot: "@id", vis: public}
+      subject_id: {slot: "@from", vis: public, ref: resources.id}
+      predicate:  {slot: predicate, vis: public}
+      object_id:  {slot: "@to", vis: public, ref: resources.id}
+      basis:      {slot: basis, vis: public, ref: source_classes.code}
+      evidence:   {slot: evidence, vis: public}
+      created_at: {slot: created_at, vis: public}
+      updated_at: {slot: updated_at, vis: public}
+  resources:
+    graph: class
+    class: Entity
+    node: "{id}"
+    rows: public
+    columns:
+      id:              {slot: "@id", vis: public}
+      resource_type:   {slot: resource_type, vis: public}
+      name:            {slot: name, vis: public}
+      description:     {slot: description, vis: public}
+      external_url:    {slot: external_url, vis: public}
+      metadata:        {slot: metadata, vis: public}
+      created_at:      {slot: created_at, vis: public}
+      updated_at:      {slot: updated_at, vis: public}
+      created_by:      {slot: created_by, vis: members, ref: auth.users.id}
+      organization_id: {slot: part_of_org, vis: public, ref: organizations.id}
+  search_queries:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "telemetry: about use of the site, not a fact about the consortium"
+  security_audit_results:
+    graph: out
+    rows: curators
+    decision: "pending: #522 'your call'"
+    reason: "operational record of the site, not a fact about the consortium"
+  slack_channel_members:
+    graph: class
+    class: SlackChannelMembership
+    node: "slack_channel_members/{channel_id}/{email}"
+    rows: curators
+    decision: "pending: #522 OQ2 (observed snapshot of an external system)"
+    columns:
+      channel_id:  {slot: in_channel, vis: curators, ref: slack_channels.channel_id}
+      email:       {slot: email, vis: curators}
+      observed_at: {slot: observed_at, vis: curators}
+  slack_channel_pending:
+    graph: class
+    class: SlackChannelPending
+    node: "slack_channel_pending/{channel_id}/{email}"
+    rows: curators
+    decision: "pending: #522 OQ2 (observed snapshot of an external system)"
+    columns:
+      channel_id:    {slot: in_channel, vis: curators, ref: slack_channels.channel_id}
+      email:         {slot: email, vis: curators}
+      first_seen_at: {slot: first_seen_at, vis: curators}
+      last_seen_at:  {slot: last_seen_at, vis: curators}
+      resolved_at:   {slot: resolved_at, vis: curators}
+  slack_channels:
+    graph: class
+    class: SlackChannel
+    node: "slack_channels/{channel_id}"
+    rows: curators
+    columns:
+      channel_id:   {slot: channel_id, vis: curators}
+      channel_name: {slot: channel_name, vis: curators}
+      scope:        {slot: scope, vis: curators}
+      wg_token:     {slot: wg_token, vis: curators}
+      active:       {slot: active, vis: curators}
+      created_at:   {slot: created_at, vis: curators}
+      updated_at:   {slot: updated_at, vis: curators}
+  software_tools:
+    graph: attributes
+    class: SoftwareTool
+    of: resources
+    node: "software_tools/{id}"
+    rows: public
+    columns:
+      id:          {slot: "@id", vis: public}
+      resource_id: {slot: "@of", vis: public, ref: resources.id}
+      name:        {slot: name, vis: public, at: record}
+      description: {slot: description, vis: public, at: record}
+      repo_url:    {slot: repo_url, vis: public}
+      docs_url:    {slot: docs_url, vis: public}
+      language:    {slot: language, vis: public}
+      license:     {slot: software_license, vis: public}
+      created_at:  {slot: created_at, vis: public, at: record}
+      updated_at:  {slot: updated_at, vis: public, at: record}
+      version:     {slot: version, vis: public}
+  source_classes:
+    graph: class
+    class: SourceClass
+    node: "source_classes/{code}"
+    rows: members
+    columns:
+      code:        {slot: source_code, vis: members}
+      grade:       {slot: grade, vis: members}
+      label:       {slot: label, vis: members}
+      agent_kind:  {slot: agent_kind, vis: members}
+      is_verified: {slot: is_verified, vis: members}
+      description: {slot: description, vis: members}
+  species:
+    graph: attributes
+    class: Species
+    of: resources
+    node: "species/{id}"
+    rows: public
+    columns:
+      id:              {slot: "@id", vis: public}
+      name:            {slot: name, vis: public, at: record}
+      common_name:     {slot: common_name, vis: public}
+      taxonomy_class:  {slot: taxonomy_class, vis: public}
+      taxonomy_order:  {slot: taxonomy_order, vis: public}
+      taxonomy_family: {slot: taxonomy_family, vis: public}
+      taxonomy_genus:  {slot: taxonomy_genus, vis: public}
+      resource_id:     {slot: "@of", vis: public, ref: resources.id}
+      metadata:        {slot: metadata, vis: public, at: record}
+      created_at:      {slot: created_at, vis: public, at: record}
+      updated_at:      {slot: updated_at, vis: public, at: record}
+  species_aliases:
+    graph: class
+    class: SpeciesAlias
+    node: "species_aliases/{alias}"
+    rows: public
+    columns:
+      alias:       {slot: alias, vis: public}
+      canonical:   {slot: canonical, vis: public}
+      kind:        {slot: kind, vis: public}
+      common_name: {slot: common_name, vis: public}
+      note:        {slot: note, vis: public}
+  species_candidates:
+    graph: class
+    class: SpeciesCandidate
+    node: "species_candidates/{grant_number}/{candidate}"
+    rows: public
+    columns:
+      grant_number: {slot: grant_number, vis: public}
+      candidate:    {slot: candidate, vis: public}
+      common_name:  {slot: common_name, vis: public}
+      evidence:     {slot: evidence, vis: public}
+      source:       {slot: source, vis: public}
+      confidence:   {slot: confidence, vis: public}
+      note:         {slot: note, vis: public}
+  state_privacy_rules:
+    graph: class
+    class: StatePrivacyRule
+    node: "state_privacy_rules/{id}"
+    rows: public
+    columns:
+      id:            {slot: "@id", vis: public}
+      state:         {slot: state, vis: public}
+      state_name:    {slot: state_name, vis: public}
+      last_reviewed: {slot: last_reviewed, vis: public}
+      categories:    {slot: categories, vis: public}
+      sources:       {slot: sources, vis: public}
+      scan_status:   {slot: scan_status, vis: public}
+      created_at:    {slot: created_at, vis: public}
+      updated_at:    {slot: updated_at, vis: public}
+  system_alerts:
+    graph: out
+    rows: curators
+    decision: "pending: #522 'your call'"
+    reason: "operational record of the site, not a fact about the consortium"
+  user_dashboard_layouts:
+    graph: out
+    rows: curators
+    decision: "proposed in #522"
+    reason: "UI settings"
+  user_roles:
+    graph: class
+    class: UserRole
+    node: "user_roles/{id}"
+    rows: curators
+    columns:
+      id:         {slot: "@id", vis: curators}
+      user_id:    {slot: user_id, vis: curators, ref: auth.users.id}
+      role:       {slot: app_role, vis: curators}
+      created_at: {slot: created_at, vis: curators}
+      granted_by: {slot: granted_by, vis: curators, ref: auth.users.id}
+  working_group_dashboard_defaults:
+    graph: out
+    rows: members
+    decision: "proposed in #522"
+    reason: "UI settings"
+views:
+  access_request_matches:
+    graph: view
+    rows: curators
+    reads: [access_requests, investigators]
+  feature_suggestions_public:
+    graph: view
+    rows: public
+    reads: [feature_suggestions]
+  field_provenance_current:
+    graph: provenance
+    class: ProvenanceRecord
+    node: "prov/{entity_table}/{entity_id}/{entity_column}"
+    rows: curators
+    decision: "pending: #522 OQ1, the form provenance takes (PROV-O in the graph, or the Postgres audit log that moves with the data); 2026-12-08 had put the current claim per cell in the graph as PROV-O, reopened"
+    reads: [field_provenance, source_classes]
+    columns:
+      entity_table:          {slot: prov_entity_table, vis: curators}
+      entity_id:             {slot: prov_entity_id, vis: curators}
+      entity_column:         {slot: prov_entity_column, vis: curators}
+      source_class:          {slot: prov_source_class, vis: curators}
+      source_grade:          {slot: prov_source_grade, vis: curators}
+      source_label:          {slot: prov_source_label, vis: curators}
+      agent_kind:            {slot: prov_agent_kind, vis: curators}
+      is_verified:           {slot: prov_is_verified, vis: curators}
+      activity:              {slot: prov_activity, vis: curators}
+      agent_id:              {slot: prov_agent_id, vis: curators}
+      agent_label:           {slot: prov_agent_label, vis: curators}
+      source_ref:            {slot: prov_source_ref, vis: curators}
+      value_text:            {slot: prov_value_text, vis: curators}
+      evidence:              {slot: prov_evidence, vis: curators}
+      model_id:              {slot: prov_model_id, vis: curators}
+      confidence:            {slot: prov_confidence, vis: curators}
+      recorded_at:           {slot: prov_recorded_at, vis: curators}
+      recorded_by:           {slot: prov_recorded_by, vis: curators}
+      claim_count:           {slot: prov_claim_count, vis: curators}
+      authored_at:           {slot: prov_authored_at, vis: curators}
+      authored_at_precision: {slot: prov_authored_at_precision, vis: curators}
+  group_audit_dismissals_live:
+    graph: view
+    rows: curators
+    reads: [group_audit_dismissals, investigators]
+  investigator_cohorts:
+    graph: view
+    rows: public
+    reads: [grant_investigators, grants]
+  investigator_directory:
+    graph: view
+    rows: members
+    reads: [investigators]
+  investigators_public:
+    graph: view
+    rows: public
+    reads: [investigators]
+  onboarding_completed:
+    graph: view
+    rows: curators
+    reads: [grant_investigators, investigators]
+  onboarding_pipeline:
+    graph: view
+    rows: curators
+    reads: [grant_investigators, investigators]
+  project_device_usage:
+    graph: view
+    rows: public
+    reads: [device_categories, device_class_crosswalk, device_models, grant_methods_evidence, grants, projects]
+  project_devices_v:
+    graph: view
+    rows: public
+    reads: [grant_methods_evidence]
+  project_questionnaire_status:
+    graph: view
+    rows: curators
+    reads: [grant_investigators, grants, investigators, projects]
+  project_species:
+    graph: view
+    rows: public
+    reads: [projects, species_aliases]
+  provenance_coverage:
+    graph: view
+    rows: curators
+    reads: [field_provenance, provenance_guardable_tables, source_classes]
+  provenance_guardable_tables:
+    graph: view
+    rows: public
+    reads: []
+  provenance_worklist:
+    graph: view
+    rows: curators
+    reads: [announcements, device_categories, device_manufacturers, device_models, field_provenance, funding_opportunities, grant_investigators, grants, investigators, jobs, organizations, profiles, projects, provenance_guardable_tables, publications, resources, software_tools, source_classes, species, system_alerts]
+  public_job_posters:
+    graph: view
+    rows: public
+    reads: [investigators, jobs, resources]
+  public_jobs:
+    graph: view
+    rows: curators
+    reads: [jobs]
+  reporter_pi_current:
+    graph: view
+    rows: members
+    reads: [reporter_pi_observations]
+  reporter_pi_drift:
+    graph: view
+    rows: curators
+    reads: [grant_investigators, grants, investigators, reporter_pi_current]
+  slack_channel_backlog:
+    graph: view
+    rows: curators
+    reads: [slack_channel_pending, slack_channels]
+  slack_channel_expected:
+    graph: view
+    rows: curators
+    reads: [investigators, slack_channels]
