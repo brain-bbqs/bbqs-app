@@ -63,6 +63,10 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         run: python kg/test_exporter.py
 
+      - name: Full export and rebuild are exact on a fixture (#522)
+        if: steps.scope.outputs.run == 'true'
+        run: python kg/test_full_export.py
+
       - name: Quality summary
         if: steps.scope.outputs.run == 'true' && always()
         run: |
