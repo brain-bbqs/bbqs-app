@@ -101,6 +101,28 @@ Proven RED: dropping the #19 `FILTER EXISTS` guard fails it (`NodeHasProvenanceS
 
 `.github/CODEOWNERS` makes `kg/` changes need the KG owner's review. The `dev` ruleset makes both binding: every change to `dev` goes through a PR, the `kg` check must pass, and a PR touching `kg/` needs code-owner approval. Repo admins are not exempt.
 
+### Weekly re-export
+
+`.github/workflows/kg-reexport.yml` (#583) runs on Wednesdays at 14:17 UTC and on demand ("Run
+workflow" on the Actions tab). With the public key only, it measures how far the committed export is
+from the database (`kg/sync.py`, before anything is overwritten), re-exports, and, when the export
+changed, runs the gate and rebuilds `export/roundtrip.json`, `export/quality.json` and
+`browser/index.html`. It keeps one PR open into `dev` from the fixed branch `kg/reexport`
+(rebuilt as one commit on dev's tip and force-pushed each run), with the Sync figure in the body.
+The report is stamped with that dev commit, not `GITHUB_SHA` (main's, on a schedule). The checkout
+keeps no credential (`persist-credentials: false`): only the push step and the PR's API calls see the
+token, never pip or the `kg/*.py` steps. When the gate fails, the PR opens as a
+draft with the gate's tail: a database row needs a curator, and the baseline is never raised by the
+bot. When nothing changed, it closes a stale re-export PR.
+
+**An admin must add the `KG_REEXPORT_TOKEN` repository secret**, or every run fails at its first
+step. Use a GitHub App token or a fine-grained PAT with **contents: write** and **pull-requests:
+write** on this repository only. It must not belong to the KG code owner: the PR's author cannot
+give the code-owner review that `kg/` requires. GITHUB_TOKEN will not do, because a PR it opens
+starts none of the required checks. An App's installation tokens expire after an hour, so a stored
+one goes stale: with an App, the workflow should mint the token each run with
+`actions/create-github-app-token` (from the App's ID and private key) in place of reading this secret.
+
 ## Regenerate OWL + boilerplate SHACL from the schema
 
 `bbqs.owl.ttl` and `bbqs.shapes.gen.ttl` are committed. To regenerate after editing the schema

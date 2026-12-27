@@ -10,7 +10,7 @@
 //
 // DRY_RUN=1 reports what push mode would file without writing anything.
 import { execFileSync } from "node:child_process";
-import { referencesIssue, markedTrivial, size, isTiny, TINY } from "./tracking.mjs";
+import { referencesIssue, markedTrivial, size, isTiny, TINY, pushRange } from "./tracking.mjs";
 
 const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 64 << 20 }).trim();
 const env = process.env;
@@ -43,10 +43,8 @@ async function api(path, init = {}) {
 
 async function push() {
   if (ZERO.test(env.AFTER || "")) return 0;                                   // branch deleted
-  const range = ZERO.test(env.BEFORE || "")
-    ? [env.AFTER, "--not", ...git("branch", "-r", "--format=%(refname:short)").split("\n")
-        .filter(b => /^origin\/(dev|main)$/.test(b))]
-    : [`${env.BEFORE}..${env.AFTER}`];
+  const have = sha => { try { execFileSync("git", ["cat-file", "-e", `${sha}^{commit}`], { stdio: "ignore" }); return true; } catch { return false; } };
+  const range = pushRange(env.BEFORE, env.AFTER, git("branch", "-r", "--format=%(refname:short)").split("\n"), have);
   const shas = git("rev-list", "--max-count=200", ...range).split("\n").filter(Boolean).reverse();
   const untracked = [];
   for (const sha of shas) {
