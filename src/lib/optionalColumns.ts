@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 /** object -> { column: the migration that adds it }. */
 export const OPTIONAL_COLUMNS: Record<string, Record<string, string>> = {
   investigators_public: { onboarded: "20261008120000_people_page_onboarded_members" },
+  dandisets: { hidden: "20261105120000_dandiset_hidden" },
 };
 
 type Result<T> = { data: T | null; error: { code?: string; message?: string } | null };

@@ -98,6 +98,14 @@ jobs:
             --quality /tmp/quality.json --roundtrip /tmp/roundtrip.json
           mkdir -p dist/data && cp /tmp/progress/progress.json dist/data/progress.json
 
+      # EMBER dashboard data -> dist/data/ember-summaries.json, read by /ember (scripts/ember/). From
+      # Cody Baker's public ember-cache/dashboard-summaries, which updates daily, so the daily rebuild
+      # above keeps the page at most a day behind. No key or secret. Never blocks the site deploy;
+      # if it fails, the page says the summary could not be read.
+      - name: Build EMBER summaries
+        continue-on-error: true
+        run: node scripts/ember/build-ember-summaries.mjs --out dist/data/ember-summaries.json
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

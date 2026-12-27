@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "ember:summaries": "node scripts/ember/build-ember-summaries.mjs",
     "test:guards": "node --test \"tests/guards/**/*.test.mjs\"",
     "test:triage": "node --test \"tests/triage/**/*.test.mjs\"",
     "test:e2e": "playwright test"

@@ -67,6 +67,7 @@ const navCards: NavCard[] = [
       { label: "Grants", to: "/grants" },
       { label: "RFA-NS-25-016 (NOFO)", to: "https://grants.nih.gov/grants/guide/rfa-files/RFA-NS-25-016.html" },
       { label: "Species", to: "/species" },
+      { label: "EMBER Datasets", to: "/ember" },
       { label: "Publications", to: "/publications" },
       { label: "Data Provenance", to: "/data-provenance" },
     ],

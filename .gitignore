@@ -34,3 +34,5 @@ supabase/.temp/
 
 # The weekly digest the progress builder writes next to its JSON snapshot; only the JSON is served.
 public/data/progress.md
+# The EMBER dashboard's build-time data (scripts/ember/); the Pages workflow builds it into dist/data/.
+public/data/ember-summaries.json

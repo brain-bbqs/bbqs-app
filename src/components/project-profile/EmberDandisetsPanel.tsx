@@ -5,18 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import { useState } from "react";
-
-function formatBytes(bytes: number | null | undefined): string {
-  if (!bytes) return "—";
-  const units = ["B", "KB", "MB", "GB", "TB", "PB"];
-  let i = 0;
-  let v = bytes;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  return `${v.toFixed(v < 10 ? 1 : 0)} ${units[i]}`;
-}
+import { formatBytes } from "@/lib/formatBytes";
 
 export function EmberDandisetsPanel({ grantId, canSync = false }: { grantId: string; canSync?: boolean }) {
   const [syncing, setSyncing] = useState(false);

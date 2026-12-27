@@ -68,6 +68,7 @@ const knowledgeBaseItems: NavItem[] = [
   { title: "Projects", url: "/projects", icon: FolderOpen },
   { title: "Funding Calls", url: "/grants", icon: Globe },
   { title: "Species", url: "/species", icon: Bug },
+  { title: "EMBER Datasets", url: "/ember", icon: Database },
   { title: "Publications", url: "/publications", icon: FileText },
   // Was disabled on 2026-05-15 ("disable broken Data Provenance"). Re-enabled now that the page
   // carries the field-grade queue as well as the edit history. authRequired, not disabled: the page
