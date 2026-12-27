@@ -113,7 +113,7 @@ jobs:
             const result = JSON.parse(fs.readFileSync('classification.json', 'utf8'));
             const pr = context.payload.pull_request;
             const { owner, repo } = context.repo;
-            const SIGNERS = ['nadernik'];
+            const SIGNERS = ['nadernik', 'Sulstice'];
 
             if (result.klass !== 'C') {
               await github.rest.repos.createCommitStatus({
@@ -134,12 +134,15 @@ jobs:
                 { owner, repo, issue_number: pr.number, per_page: 100 });
               signer = events.filter(e => e.event === 'labeled' && e.label?.name === 'spec-signoff').pop()?.actor?.login ?? null;
             }
-            const hasSignoff = labeled && SIGNERS.includes(signer);
+            // A signer's label on their own PR does not count: a danger-layer change needs two people.
+            const own = signer !== null && signer === pr.user?.login;
+            const hasSignoff = labeled && SIGNERS.includes(signer) && !own;
 
             await github.rest.repos.createCommitStatus({
               owner, repo, sha: pr.head.sha, context: 'triage/spec-gate',
               state: hasSignoff ? 'success' : 'pending',
               description: hasSignoff ? `Spec signed off by ${signer}`
+                : labeled && own ? `spec-signoff added by the PR's author ${signer}: another signer must add it`
                 : labeled ? `spec-signoff added by ${signer}, who is not a signer (${SIGNERS.join(', ')})`
                 : 'Danger layer — needs Spec Kit + `spec-signoff` label',
             });
